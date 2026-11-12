@@ -1,0 +1,90 @@
+{
+  "character": "jamuna",
+  "id": "jamuna",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": {
+    "x": 256,
+    "y": 480
+  },
+  "sheet": "jamuna_sheet.png",
+  "frames": {
+    "idle": {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "file": "idle.png"
+    },
+    "walk": {
+      "x": 512,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "file": "walk.png"
+    },
+    "jump": {
+      "x": 1024,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "file": "jump.png"
+    },
+    "jab": {
+      "x": 1536,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "file": "jab.png"
+    },
+    "heavy": {
+      "x": 0,
+      "y": 512,
+      "w": 512,
+      "h": 512,
+      "file": "heavy.png"
+    },
+    "kick": {
+      "x": 512,
+      "y": 512,
+      "w": 512,
+      "h": 512,
+      "file": "kick.png"
+    },
+    "block": {
+      "x": 1024,
+      "y": 512,
+      "w": 512,
+      "h": 512,
+      "file": "block.png"
+    },
+    "special": {
+      "x": 1536,
+      "y": 512,
+      "w": 512,
+      "h": 512,
+      "file": "special.png"
+    },
+    "hit": {
+      "x": 0,
+      "y": 1024,
+      "w": 512,
+      "h": 512,
+      "file": "hit.png"
+    },
+    "knockdown": {
+      "x": 512,
+      "y": 1024,
+      "w": 512,
+      "h": 512,
+      "file": "knockdown.png"
+    },
+    "victory": {
+      "x": 1024,
+      "y": 1024,
+      "w": 512,
+      "h": 512,
+      "file": "victory.png"
+    }
+  }
+}
