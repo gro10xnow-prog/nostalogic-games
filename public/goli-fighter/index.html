@@ -7231,22 +7231,22 @@
                 ctx.stroke();
             };
 
-            drawSegmentedBar(35, 504, p1.josh, true);
+            drawSegmentedBar(35, 82, p1.josh, true);
             ctx.font = 'bold 11px Rajdhani';
             ctx.fillStyle = p1.josh >= 100 ? '#f0abfc' : (p1.josh >= 33 ? '#fde047' : '#cbd5e1');
             ctx.textAlign = 'left';
             ctx.fillText(
                 p1.josh >= 100 ? '⚡ 3 BARS FULL! PRESS [Y] FOR GOLI FINISHER!' : `JOSH: ${Math.floor(p1.josh / 33.3)}/3 BARS ([H] = 1-Bar EX)`,
-                38, 499
+                38, 109
             );
 
             if (!isBonusStage) {
-                drawSegmentedBar(670, 504, p2.josh, false);
+                drawSegmentedBar(670, 82, p2.josh, false);
                 ctx.fillStyle = p2.josh >= 100 ? '#f0abfc' : (p2.josh >= 33 ? '#fde047' : '#cbd5e1');
                 ctx.textAlign = 'right';
                 ctx.fillText(
                     p2.josh >= 100 ? '⚡ 3 BARS FULL! PRESS [P] FOR GOLI FINISHER!' : `JOSH: ${Math.floor(p2.josh / 33.3)}/3 BARS ([L] = 1-Bar EX)`,
-                    922, 499
+                    922, 109
                 );
             }
 
@@ -7255,13 +7255,13 @@
                 ctx.font = 'bold 19px "Bungee", cursive';
                 ctx.fillStyle = '#fbbf24';
                 ctx.textAlign = 'left';
-                ctx.fillText(`${p1.comboCount} HIT COMBO! (${p1.comboDamage} DMG)`, 38, 108);
+                ctx.fillText(`${p1.comboCount} HIT COMBO! (${p1.comboDamage} DMG)`, 38, 130);
             }
             if (!isBonusStage && p2.comboCount > 1) {
                 ctx.font = 'bold 19px "Bungee", cursive';
                 ctx.fillStyle = '#38bdf8';
                 ctx.textAlign = 'right';
-                ctx.fillText(`${p2.comboCount} HIT COMBO! (${p2.comboDamage} DMG)`, 922, 108);
+                ctx.fillText(`${p2.comboCount} HIT COMBO! (${p2.comboDamage} DMG)`, 922, 130);
             }
 
             // Cinematic 3-Bar GOLI FINISHER Freeze-Frame Splash Banner
