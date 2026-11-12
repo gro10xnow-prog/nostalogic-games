@@ -4260,12 +4260,12 @@
 
                 // ---- VOIDLESS SPRITE BLIT (If certified sprite sheet is loaded) ----
                 const charId = this.char.id;
-                const spriteEntry = FIGHTER_SPRITE_REGISTRY[charId];
+                const spriteEntry = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY[charId] : null;
                 if (spriteEntry && spriteEntry.loaded && spriteEntry.image && spriteEntry.manifest) {
                     let frameKey = 'idle';
                     const isAir = (this.y < GROUND_Y - 2);
                     
-                    if (matchState === 'VICTORY' && (this.hp > 0 && this.state !== 'ko')) {
+                    if (typeof matchState !== 'undefined' && matchState === 'VICTORY' && (this.hp > 0 && this.state !== 'ko')) {
                         frameKey = 'victory';
                     } else if (this.state === 'ko' || this.state === 'knockdown') {
                         frameKey = 'knockdown';
@@ -4292,9 +4292,6 @@
                     const fMeta = spriteEntry.manifest.frames[frameKey] || spriteEntry.manifest.frames['idle'];
                     if (fMeta) {
                         ctx.save();
-                        // Sprite pivot is (256, 480) inside 512x512
-                        // We scale the 512x512 frame to match the game character height (~126px base height, full figure ~150px)
-                        // A scale of 150/450 = ~0.33 matches standard fighter hitbox scale
                         const renderScale = 0.335;
                         const pivotX = 256 * renderScale;
                         const pivotY = 480 * renderScale;
@@ -4311,18 +4308,21 @@
                         );
                         ctx.restore();
 
-                        // Done rendering sprite! Restore context and draw indicator
+                        // RESTORE the single outer ctx.save() from line 4225
                         ctx.restore();
 
-                        // Player Indicator Tag above head
-                        ctx.save();
-                        ctx.font = 'bold 11px Rajdhani';
-                        ctx.textAlign = 'center';
-                        const tagY = this.y - this.height - 18;
-                        ctx.fillStyle = this.playerNum === 1 ? '#f42a41' : '#06b6d4';
-                        const p1Badge = this.isRageActive() ? '🔥 P1 (RAGE!)' : '▼ P1';
-                        ctx.fillText(this.playerNum === 1 ? p1Badge : (gameMode === '2P' ? '▼ P2' : '▼ CPU'), this.x, tagY);
-                        ctx.restore();
+                        // Player Indicator Tag above head (only in actual combat matches)
+                        if (typeof matchState !== 'undefined' && (matchState === 'FIGHT' || matchState === 'ROUND_OVER' || matchState === 'VICTORY')) {
+                            ctx.save();
+                            ctx.font = 'bold 11px Rajdhani';
+                            ctx.textAlign = 'center';
+                            const tagY = this.y - this.height - 18;
+                            ctx.fillStyle = this.playerNum === 1 ? '#f42a41' : '#06b6d4';
+                            const p1Badge = this.isRageActive() ? '🔥 P1 (RAGE!)' : '▼ P1';
+                            const p2Badge = (typeof gameMode !== 'undefined' && gameMode === '2P') ? '▼ P2' : '▼ CPU';
+                            ctx.fillText(this.playerNum === 1 ? p1Badge : p2Badge, this.x, tagY);
+                            ctx.restore();
+                        }
                         return;
                     }
                 }
