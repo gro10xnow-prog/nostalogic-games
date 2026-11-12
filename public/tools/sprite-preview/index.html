@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CHUNNU MAMA — Sprite Animation Preview | Nostalogic Games</title>
+<style>
+  :root {
+    --bg-navy: #070B12;
+    --bg-card: rgba(13, 23, 42, 0.85);
+    --gold: #f5b942;
+    --gold-glow: rgba(245, 185, 66, 0.4);
+    --emerald: #00DF89;
+    --cyan: #00F0FF;
+    --crimson: #ef4444;
+    --border-col: rgba(255, 255, 255, 0.12);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-navy);
+    color: #f8fafc;
+    font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* --- HEADER HUD --- */
+  .hud-header {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: linear-gradient(180deg, rgba(6, 11, 20, 0.95) 0%, rgba(7, 11, 18, 0.75) 100%);
+    border-bottom: 1px solid var(--border-col);
+    z-index: 10;
+  }
+
+  .fighter-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .portrait-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    border: 2px solid var(--emerald);
+    background: #0d172a;
+    box-shadow: 0 0 14px rgba(0, 223, 137, 0.35);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .portrait-box img {
+    width: 170%;
+    height: 170%;
+    object-fit: cover;
+    object-position: 50% 16%;
+  }
+
+  .fighter-info h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--emerald);
+    color: #070B12;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .bars-wrap {
+    margin-top: 4px;
+    width: 220px;
+  }
+
+  .hp-bar-outer, .meter-bar-outer {
+    height: 7px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 3px;
+  }
+
+  .hp-bar-inner {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+    transition: width 0.3s ease;
+  }
+
+  .meter-bar-inner {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald));
+  }
+
+  .state-readout {
+    text-align: center;
+  }
+
+  .current-move-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #94a3b8;
+  }
+
+  .current-move-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+  }
+
+  .hud-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .utility-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-col);
+    color: #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .utility-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .utility-btn.active {
+    background: rgba(0, 223, 137, 0.18);
+    border-color: var(--emerald);
+    color: var(--emerald);
+    box-shadow: 0 0 10px rgba(0, 223, 137, 0.25);
+  }
+
+  /* --- STAGE CANVAS --- */
+  .stage-wrap {
+    flex: 1 1 auto;
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 60%, #0d1a38 0%, #070B12 80%);
+  }
+
+  #dojoCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* --- BOTTOM CONTROL DECK --- */
+  .control-deck {
+    flex: 0 0 auto;
+    padding: 10px 18px 12px;
+    background: rgba(7, 11, 18, 0.92);
+    border-top: 1px solid var(--border-col);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+
+  .button-grid {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  .act-btn {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: all 0.15s ease;
+    min-width: 0;
+  }
+
+  .act-btn:hover {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .act-btn.playing {
+    background: rgba(0, 223, 137, 0.16);
+    border-color: var(--emerald);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 223, 137, 0.35);
+  }
+
+  .act-btn[data-cat="super"].playing {
+    background: rgba(0, 240, 255, 0.16);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+  }
+
+  .act-btn[data-cat="react"].playing {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: var(--crimson);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+  }
+
+  .btn-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    text-align: center;
+  }
+
+  .btn-key {
+    font-size: 0.62rem;
+    color: #64748b;
+    font-family: monospace;
+    font-weight: 600;
+  }
+
+  .deck-footer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-size: 0.68rem;
+    color: #64748b;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .deck-footer b {
+    color: #94a3b8;
+  }
+
+  /* COMBO POPUP */
+  .combo-popup {
+    position: absolute;
+    top: 70px;
+    left: 32px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 20;
+  }
+
+  .combo-popup.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .combo-num {
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+    text-shadow: 0 0 20px var(--gold-glow);
+  }
+
+  .combo-text {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP FIGHTER HUD -->
+  <header class="hud-header">
+    <div class="fighter-profile">
+      <div class="portrait-box">
+        <img id="hudPortrait" src="frames/01-idle.jpg" alt="Chunnu Mama Portrait">
+      </div>
+      <div class="fighter-info">
+        <h1>CHUNNU MAMA <span class="badge">P1</span></h1>
+        <div class="bars-wrap">
+          <div class="hp-bar-outer"><div class="hp-bar-inner" id="hpBar"></div></div>
+          <div class="meter-bar-outer"><div class="meter-bar-inner" id="meterBar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-readout">
+      <div class="current-move-label">Current Action</div>
+      <div class="current-move-name" id="moveBanner">IDLE STANCE</div>
+    </div>
+
+    <div class="hud-controls">
+      <button class="utility-btn" id="comboBtn" title="Play action showcase combo">
+        ⚡ Demo Combo
+      </button>
+      <button class="utility-btn" id="slowMoBtn" title="Toggle Slow Motion">
+        ⏱️ Slow-Mo
+      </button>
+      <button class="utility-btn active" id="sfxBtn" title="Toggle Synthesized Sound Effects">
+        🔊 SFX: ON
+      </button>
+    </div>
+  </header>
+
+  <!-- COMBO COUNTER POPUP -->
+  <div class="combo-popup" id="comboPopup">
+    <div class="combo-num" id="comboNum">3</div>
+    <div class="combo-text">HIT CHAIN!</div>
+  </div>
+
+  <!-- INTERACTIVE STAGE CANVAS -->
+  <div class="stage-wrap">
+    <canvas id="dojoCanvas"></canvas>
+  </div>
+
+  <!-- BOTTOM ACTION BUTTON BAR (11 Actions mapped strictly to their certified frames) -->
+  <footer class="control-deck">
+    <div class="button-grid" id="buttonGrid">
+      <button class="act-btn playing" data-action="idle" data-cat="move">
+        <span class="btn-title">Idle</span>
+        <span class="btn-key">[1]</span>
+      </button>
+      <button class="act-btn" data-action="walk" data-cat="move">
+        <span class="btn-title">Walk</span>
+        <span class="btn-key">[2 / ◄ ►]</span>
+      </button>
+      <button class="act-btn" data-action="jump" data-cat="move">
+        <span class="btn-title">Jump</span>
+        <span class="btn-key">[3 / ▲]</span>
+      </button>
+      <button class="act-btn" data-action="jab" data-cat="strike">
+        <span class="btn-title">Jab</span>
+        <span class="btn-key">[4 / J]</span>
+      </button>
+      <button class="act-btn" data-action="heavy" data-cat="strike">
+        <span class="btn-title">Heavy Whip</span>
+        <span class="btn-key">[5 / K]</span>
+      </button>
+      <button class="act-btn" data-action="kick" data-cat="strike">
+        <span class="btn-title">Kick</span>
+        <span class="btn-key">[6 / L]</span>
+      </button>
+      <button class="act-btn" data-action="block" data-cat="def">
+        <span class="btn-title">Block</span>
+        <span class="btn-key">[7 / B]</span>
+      </button>
+      <button class="act-btn" data-action="special" data-cat="super">
+        <span class="btn-title">Special</span>
+        <span class="btn-key">[8 / U]</span>
+      </button>
+      <button class="act-btn" data-action="hit" data-cat="react">
+        <span class="btn-title">Take Hit</span>
+        <span class="btn-key">[9 / H]</span>
+      </button>
+      <button class="act-btn" data-action="knockdown" data-cat="react">
+        <span class="btn-title">Knockdown</span>
+        <span class="btn-key">[0 / D]</span>
+      </button>
+      <button class="act-btn" data-action="victory" data-cat="win">
+        <span class="btn-title">Victory</span>
+        <span class="btn-key">[- / V]</span>
+      </button>
+    </div>
+    <div class="deck-footer">
+      <span><b>CLICK</b> any action button or press <b>HOTKEYS</b></span>
+      <span>•</span>
+      <span><b>VOIDLESS METHOD</b>: 11 certified frames anchored to (256, 480) foot pivot</span>
+    </div>
+  </footer>
+
+<script>
+  /**
+   * ============================================================================
+   * 1. 11-FRAME CERTIFIED ACTION MANIFEST
+   * Maps every button 1:1 to its real certified frame with accurate ground anchor.
+   * ============================================================================
+   */
+  const ACTION_MANIFEST = {
+    idle:      { file: 'frames/01-idle.jpg',       label: 'IDLE STANCE',         loop: true,  duration: 1.6,  anchorX: 0.46, anchorY: 0.98 },
+    walk:      { file: 'frames/02-walk.jpg',       label: 'FORWARD STRIDE',      loop: true,  duration: 0.75, anchorX: 0.50, anchorY: 0.98 },
+    jump:      { file: 'frames/03-jump.jpg',       label: 'AIRBORNE LEAP',       loop: false, duration: 0.90, anchorX: 0.48, anchorY: 0.96 },
+    jab:       { file: 'frames/04-jab.jpg',        label: 'QUICK STRAIGHT JAB',  loop: false, duration: 0.50, anchorX: 0.45, anchorY: 0.98 },
+    heavy:     { file: 'frames/05-heavy.jpg',      label: 'HEAVY CHAIN LASH',    loop: false, duration: 0.80, anchorX: 0.46, anchorY: 0.97 },
+    kick:      { file: 'frames/06-kick.jpg',       label: 'SWINGING LOW KICK',   loop: false, duration: 0.72, anchorX: 0.48, anchorY: 0.97 },
+    block:     { file: 'frames/07-block.jpg',      label: 'GUARD BLOCK',         loop: false, duration: 0.80, anchorX: 0.46, anchorY: 0.97 },
+    special:   { file: 'frames/08-special.jpg',    label: 'KHELA HOBE BLAST',    loop: false, duration: 1.35, anchorX: 0.48, anchorY: 0.97 },
+    hit:       { file: 'frames/09-hit.jpg',        label: 'DAMAGE RECOIL',       loop: false, duration: 0.60, anchorX: 0.48, anchorY: 0.98 },
+    knockdown: { file: 'frames/10-knockdown.jpg',  label: 'HEAVY KNOCKDOWN',     loop: false, duration: 1.50, anchorX: 0.50, anchorY: 0.92 },
+    victory:   { file: 'frames/11-victory.jpg',    label: 'VICTORY POSE!',       loop: true,  duration: 1.60, anchorX: 0.46, anchorY: 0.98 }
+  };
+
+  const loadedSprites = {};
+  let currentAction = 'idle';
+  let actionTime = 0;
+  let timeScale = 1.0;
+  let sfxEnabled = true;
+  let hitStopTimer = 0;
+  let comboCount = 0;
+  let comboResetTimer = 0;
+
+  // Real-time Chroma / Navy Keyer: isolates character cleanly
+  function cleanNavyMatte(img) {
+    try {
+      const off = document.createElement('canvas');
+      off.width = img.naturalWidth || img.width;
+      off.height = img.naturalHeight || img.height;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0);
+
+      const imgData = octx.getImageData(0, 0, off.width, off.height);
+      const d = imgData.data;
+      
+      // Sample 4 corners to establish median background color
+      const bgR = Math.round((d[0] + d[(off.width - 1) * 4] + d[(off.height - 1) * off.width * 4]) / 3);
+      const bgG = Math.round((d[1] + d[(off.width - 1) * 4 + 1] + d[(off.height - 1) * off.width * 4 + 1]) / 3);
+      const bgB = Math.round((d[2] + d[(off.width - 1) * 4 + 2] + d[(off.height - 1) * off.width * 4 + 2]) / 3);
+
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const dist = Math.sqrt((r - bgR)**2 + (g - bgG)**2 + (b - bgB)**2);
+
+        if (dist < 18) {
+          d[i + 3] = 0;
+        } else if (dist < 38) {
+          d[i + 3] = Math.round(((dist - 18) / 20) * 255);
+        }
+      }
+      octx.putImageData(imgData, 0, 0);
+      return off;
+    } catch (e) {
+      return img;
+    }
+  }
+
+  function loadAllSprites() {
+    Object.entries(ACTION_MANIFEST).forEach(([key, cfg]) => {
+      const img = new Image();
+      img.onload = () => {
+        loadedSprites[key] = cleanNavyMatte(img);
+      };
+      img.onerror = (e) => {
+        console.warn(`[SpritePreview] Failed to load frame for ${key} at ${cfg.file}`, e);
+      };
+      img.src = cfg.file;
+    });
+  }
+  loadAllSprites();
+
+  /**
+   * ============================================================================
+   * 2. SYNTHESIZED SOUND EFFECTS (Web Audio API)
+   * ============================================================================
+   */
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+
+  function initAudio() {
+    if (!actx && AudioContextClass) {
+      actx = new AudioContextClass();
+    }
+    if (actx && actx.state === 'suspended') {
+      actx.resume();
+    }
+  }
+
+  function playSfx(type) {
+    if (!sfxEnabled) return;
+    initAudio();
+    if (!actx) return;
+
+    const t = actx.currentTime;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.connect(gain);
+    gain.connect(actx.destination);
+
+    if (type === 'hit') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+      gain.gain.setValueAtTime(0.4, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.18);
+      osc.start(t);
+      osc.stop(t + 0.19);
+    } else if (type === 'heavy') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, t);
+      osc.frequency.exponentialRampToValueAtTime(50, t + 0.28);
+      gain.gain.setValueAtTime(0.45, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.28);
+      osc.start(t);
+      osc.stop(t + 0.29);
+    } else if (type === 'special') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, t);
+      osc.frequency.linearRampToValueAtTime(580, t + 0.35);
+      gain.gain.setValueAtTime(0.35, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+      osc.start(t);
+      osc.stop(t + 0.41);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(300, t);
+      osc.frequency.exponentialRampToValueAtTime(120, t + 0.12);
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    }
+  }
+
+  /**
+   * ============================================================================
+   * 3. ACTION SWITCHING & COMBO CHOREOGRAPHY
+   * ============================================================================
+   */
+  function setAction(actionKey) {
+    if (!ACTION_MANIFEST[actionKey]) return;
+    currentAction = actionKey;
+    actionTime = 0;
+
+    const banner = document.getElementById('moveBanner');
+    if (banner) banner.textContent = ACTION_MANIFEST[actionKey].label;
+
+    document.querySelectorAll('.act-btn').forEach(btn => {
+      btn.classList.toggle('playing', btn.getAttribute('data-action') === actionKey);
+    });
+
+    if (actionKey === 'special') playSfx('special');
+    else if (actionKey === 'heavy') playSfx('heavy');
+    else if (actionKey === 'hit' || actionKey === 'knockdown') playSfx('hit');
+    else if (actionKey === 'jab' || actionKey === 'kick') playSfx('jab');
+
+    comboCount++;
+    comboResetTimer = 2.0;
+    const popup = document.getElementById('comboPopup');
+    const num = document.getElementById('comboNum');
+    if (popup && num) {
+      num.textContent = comboCount;
+      popup.classList.add('show');
+    }
+  }
+
+  // Hotkeys & Buttons setup
+  document.querySelectorAll('.act-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      initAudio();
+      setAction(btn.getAttribute('data-action'));
+    });
+  });
+
+  const KEY_MAP = {
+    '1': 'idle',
+    '2': 'walk', 'ArrowRight': 'walk', 'ArrowLeft': 'walk',
+    '3': 'jump', 'ArrowUp': 'jump',
+    '4': 'jab', 'j': 'jab', 'J': 'jab',
+    '5': 'heavy', 'k': 'heavy', 'K': 'heavy',
+    '6': 'kick', 'l': 'kick', 'L': 'kick',
+    '7': 'block', 'b': 'block', 'B': 'block',
+    '8': 'special', 'u': 'special', 'U': 'special',
+    '9': 'hit', 'h': 'hit', 'H': 'hit',
+    '0': 'knockdown', 'd': 'knockdown', 'D': 'knockdown',
+    '-': 'victory', 'v': 'victory', 'V': 'victory'
+  };
+
+  window.addEventListener('keydown', e => {
+    if (KEY_MAP[e.key]) {
+      e.preventDefault();
+      initAudio();
+      setAction(KEY_MAP[e.key]);
+    }
+  });
+
+  document.getElementById('slowMoBtn').addEventListener('click', function() {
+    timeScale = (timeScale === 1.0) ? 0.35 : 1.0;
+    this.classList.toggle('active', timeScale !== 1.0);
+  });
+
+  document.getElementById('sfxBtn').addEventListener('click', function() {
+    sfxEnabled = !sfxEnabled;
+    this.classList.toggle('active', sfxEnabled);
+    this.textContent = sfxEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+  });
+
+  let comboRoutine = null;
+  document.getElementById('comboBtn').addEventListener('click', () => {
+    initAudio();
+    if (comboRoutine) clearTimeout(comboRoutine);
+    const seq = ['walk', 'jab', 'heavy', 'kick', 'special', 'victory'];
+    let idx = 0;
+    function runNext() {
+      if (idx < seq.length) {
+        setAction(seq[idx]);
+        idx++;
+        comboRoutine = setTimeout(runNext, (idx === 5) ? 1400 : 600);
+      }
+    }
+    runNext();
+  });
+
+  /**
+   * ============================================================================
+   * 4. RENDER LOOP (Fixed Foot Pivot & Clean Dynamic Ground Plane)
+   * ============================================================================
+   */
+  const canvas = document.getElementById('dojoCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  let lastTime = performance.now();
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+
+    let dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    dt *= timeScale;
+
+    // Combo reset timer
+    if (comboResetTimer > 0) {
+      comboResetTimer -= dt;
+      if (comboResetTimer <= 0) {
+        comboCount = 0;
+        const popup = document.getElementById('comboPopup');
+        if (popup) popup.classList.remove('show');
+      }
+    }
+
+    // Advance timeline
+    const cfg = ACTION_MANIFEST[currentAction];
+    actionTime += dt;
+    if (actionTime >= cfg.duration) {
+      if (cfg.loop) {
+        actionTime %= cfg.duration;
+      } else {
+        setAction('idle');
+      }
+    }
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const groundY = h * 0.78;
+    const centerX = w * 0.5;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Draw Dojo Floor Grid & Horizon
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 223, 137, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(w, groundY);
+    ctx.stroke();
+
+    // Perspective floor lines
+    for (let x = -w; x <= w * 2; x += 120) {
+      ctx.beginPath();
+      ctx.moveTo(centerX + (x - centerX) * 0.25, groundY);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Draw Dynamic Ground Shadow
+    let jumpOffsetY = 0;
+    if (currentAction === 'jump') {
+      const p = actionTime / cfg.duration;
+      jumpOffsetY = -Math.sin(p * Math.PI) * 160;
+    }
+
+    const shadowScale = Math.max(0.35, 1 - Math.abs(jumpOffsetY) / 220);
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(centerX, groundY + 4, 85 * shadowScale, 18 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 3. Draw Character Sprite with strict (256, 480) foot-pivot alignment
+    const sprite = loadedSprites[currentAction];
+    if (sprite) {
+      ctx.save();
+      
+      // Scaling: maintain original character proportions on stage
+      const targetHeight = Math.min(h * 0.62, 420);
+      const spriteH = sprite.height || 768;
+      const spriteW = sprite.width || 1376;
+      const scale = targetHeight / spriteH;
+
+      const pivotX = spriteW * cfg.anchorX;
+      const pivotY = spriteH * cfg.anchorY;
+
+      ctx.translate(centerX, groundY + jumpOffsetY);
+      ctx.drawImage(
+        sprite,
+        -pivotX * scale,
+        -pivotY * scale,
+        spriteW * scale,
+        spriteH * scale
+      );
+
+      ctx.restore();
+    }
+  }
+
+  requestAnimationFrame(animate);
+</script>
+</body>
+</html>
