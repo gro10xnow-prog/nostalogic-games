@@ -804,6 +804,9 @@
             transform: translate(-50%, -50%);
             width: min(100%, 177.78dvh);
             width: min(100cqw, 177.78cqh);
+            max-width: 100%;
+            max-height: 100dvh;
+            max-height: 100cqh;
             aspect-ratio: 16 / 9;
             container: stage / size;
             overflow: hidden;
@@ -1209,20 +1212,40 @@
         /* ---- Stage-height compression tiers (mirror the viewport tiers,
            but keyed to the STAGE, which is what actually constrains) ---- */
         @container stage (max-height: 880px) {
-            .title-logo { margin-top: 10px; }
-            .logo-word { font-size: clamp(36px, 9cqw, 62px); }
-            .title-heroes { max-width: 470px; }
-            .title-menu-item { min-height: 48px; }
-            .press-start { min-height: 56px; }
-            .title-hint { margin-top: 8px; }
-            .roster-cell { width: 58px; }
-            .title-roster { padding-top: 8px; }
+            .title-inner {
+                padding: calc(clamp(4px, 1.2cqh, 10px) + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(clamp(4px, 1.4cqh, 12px) + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+            }
+            .title-marquee { padding: clamp(4px, 0.9cqh, 8px) 12px clamp(5px, 1.1cqh, 10px); }
+            .title-logo { margin-top: clamp(2px, 1cqh, 10px); }
+            .logo-word { font-size: clamp(18px, 7.2cqh, 62px); }
+            .logo-banner { margin-top: clamp(2px, 0.7cqh, 8px); padding: clamp(2px, 0.6cqh, 6px) clamp(12px, 3cqw, 26px); }
+            .logo-banner span { font-size: clamp(9px, 2.5cqh, 26px); }
+            .title-tagline { margin-top: clamp(2px, 0.7cqh, 8px); font-size: clamp(8px, 1.7cqh, 13px); }
+            .title-heroes { max-width: min(350px, 46cqh); }
+            .title-menu { gap: clamp(3px, 0.7cqh, 6px); }
+            .title-menu-item { min-height: clamp(22px, 5.1cqh, 44px); font-size: clamp(8px, 1.8cqh, 14px); }
+            .press-start { min-height: clamp(26px, 6.2cqh, 52px); font-size: clamp(10px, 2.4cqh, 22px); }
+            .title-hint { margin-top: clamp(3px, 0.8cqh, 6px); font-size: clamp(9px, 1.4cqh, 11px); line-height: 1.4; }
+            .roster-cell { width: clamp(34px, 6.8cqh, 54px); }
+            .title-roster { padding-top: clamp(3px, 0.8cqh, 6px); }
+            .roster-meta { margin-top: clamp(3px, 0.8cqh, 7px); font-size: clamp(6px, 1.1cqh, 9px); }
         }
         @container stage (max-height: 560px) {
             .title-heroes { display: none; }
             .title-hint { display: none; }
-            .roster-cell { width: 46px; }
+            .roster-cell { width: clamp(28px, 7.5cqh, 44px); }
             .roster-cell figcaption { display: none; }
+        }
+        @container stage (max-height: 440px) {
+            .title-marquee { padding: 4px 10px 5px; }
+            .title-medallion, .medal-ring { width: clamp(26px, 9cqh, 40px); height: clamp(26px, 9cqh, 40px); }
+            .medal-disc { width: clamp(13px, 4.5cqh, 20px); height: clamp(13px, 4.5cqh, 20px); }
+            .medal-badge { display: none; }
+            .mq-label { font-size: clamp(5px, 1.4cqh, 7px); }
+            .mq-value { font-size: clamp(8px, 2.5cqh, 13px); margin-top: 1px; }
+        }
+        @container stage (max-height: 300px) {
+            .title-roster { display: none; }
         }
         @container stage (max-height: 500px) {
             .mode-heading { font-size: clamp(26px, 6cqw, 40px); margin-top: 6px; }
