@@ -4265,16 +4265,16 @@
                     let frameKey = 'idle';
                     const isAir = (this.y < GROUND_Y - 2);
                     
-                    if (this.state === 'win' || (typeof matchState !== 'undefined' && matchState === 'VICTORY' && (this.hp > 0 && this.state !== 'ko'))) {
+                    // Determine frameKey
+                    if (this.state === 'win' || (typeof matchState !== 'undefined' && (matchState === 'VICTORY' || matchState === 'MATCH_OVER' || matchState === 'ROUND_OVER') && (this.hp > 0 && this.state !== 'ko'))) {
                         frameKey = 'victory';
                     } else if (this.state === 'ko' || this.state === 'knockdown') {
                         frameKey = 'knockdown';
                     } else if (this.state === 'hit') {
                         frameKey = 'hit';
-                    } else if (this.state === 'special' || this.state === 'dir_special' || this.state === 'ulti' || this.state === 'launcher') {
+                    } else if (this.state === 'special' || this.state === 'dir_special' || this.state === 'launcher' || this.state === 'ulti') {
                         frameKey = 'special';
                     } else if (this.state === 'grab' || this.state === 'heavy') {
-                        // Close-range unblockable throw / heavy chain lash
                         frameKey = 'heavy';
                     } else if (this.state === 'kick' || this.state === 'air_kick' || this.state === 'sweep') {
                         frameKey = 'kick';
@@ -4293,13 +4293,37 @@
                     const fMeta = spriteEntry.manifest.frames[frameKey] || spriteEntry.manifest.frames['idle'];
                     if (fMeta) {
                         ctx.save();
-                        const renderScale = 0.335;
-                        const pivotX = 256 * renderScale;
-                        const pivotY = 480 * renderScale;
+                        
+                        // PRESENTATION LAYER: SCALE POP & ESCALATION FOR SPECIAL & ULTI
+                        // Base scale = 0.335 (~150px on screen).
+                        // Special Release: scale pop to 0.44 (+32% size pop) + glowing cyan/gold halo.
+                        // Ulti Release: scale pop to 0.58 (+73% massive escalation) + blinding aura shockwave.
+                        let renderScale = 0.335;
+                        const isSpecialActive = (this.state === 'special' || this.state === 'dir_special' || this.state === 'launcher');
+                        const isUltiActive = (this.state === 'ulti');
 
-                        if (this.state === 'hit' && (this.stateTimer % 2 === 0)) {
+                        if (isUltiActive) {
+                            renderScale = 0.58;
+                            // Cinematic impact aura for Ulti
+                            ctx.shadowColor = '#f59e0b';
+                            ctx.shadowBlur = 36;
+                            ctx.filter = 'drop-shadow(0 0 24px rgba(245, 158, 11, 0.85)) brightness(1.25)';
+                            if (typeof screenShake !== 'undefined' && screenShake < 12) screenShake = 14;
+                            if (typeof hitStopFrames !== 'undefined' && hitStopFrames < 6) hitStopFrames = 8;
+                        } else if (isSpecialActive) {
+                            renderScale = 0.44;
+                            // Dynamic special release pop & impact aura
+                            ctx.shadowColor = '#00F0FF';
+                            ctx.shadowBlur = 22;
+                            ctx.filter = 'drop-shadow(0 0 16px rgba(0, 240, 255, 0.7)) brightness(1.15)';
+                            if (typeof screenShake !== 'undefined' && screenShake < 6) screenShake = 8;
+                            if (typeof hitStopFrames !== 'undefined' && hitStopFrames < 4) hitStopFrames = 5;
+                        } else if (this.state === 'hit' && (this.stateTimer % 2 === 0)) {
                             ctx.filter = 'brightness(2.2) saturate(0.2)';
                         }
+
+                        const pivotX = 256 * renderScale;
+                        const pivotY = 480 * renderScale;
 
                         ctx.drawImage(
                             spriteEntry.image,
