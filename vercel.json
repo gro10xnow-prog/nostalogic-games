@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/goli-fighter",
+      "destination": "/goli-fighter/",
+      "statusCode": 308
+    }
+  ]
+}
