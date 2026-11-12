@@ -4265,7 +4265,7 @@
                     let frameKey = 'idle';
                     const isAir = (this.y < GROUND_Y - 2);
                     
-                    if (typeof matchState !== 'undefined' && matchState === 'VICTORY' && (this.hp > 0 && this.state !== 'ko')) {
+                    if (this.state === 'win' || (typeof matchState !== 'undefined' && matchState === 'VICTORY' && (this.hp > 0 && this.state !== 'ko'))) {
                         frameKey = 'victory';
                     } else if (this.state === 'ko' || this.state === 'knockdown') {
                         frameKey = 'knockdown';
@@ -4273,13 +4273,14 @@
                         frameKey = 'hit';
                     } else if (this.state === 'special' || this.state === 'dir_special' || this.state === 'ulti' || this.state === 'launcher') {
                         frameKey = 'special';
+                    } else if (this.state === 'grab' || this.state === 'heavy') {
+                        // Close-range unblockable throw / heavy chain lash
+                        frameKey = 'heavy';
                     } else if (this.state === 'kick' || this.state === 'air_kick' || this.state === 'sweep') {
                         frameKey = 'kick';
-                    } else if (this.state === 'heavy') {
-                        frameKey = 'heavy';
                     } else if (this.state === 'punch' || this.state === 'air_punch') {
                         frameKey = 'jab';
-                    } else if (this.state === 'crouch' || this.state === 'parry') {
+                    } else if (this.state === 'crouch' || this.state === 'parry' || this.state === 'block') {
                         frameKey = 'block';
                     } else if (isAir || this.state === 'jump') {
                         frameKey = 'jump';
