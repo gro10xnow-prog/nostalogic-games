@@ -4,6 +4,17 @@
       "source": "/goli-fighter",
       "destination": "/goli-fighter/",
       "statusCode": 308
+    },
+    {
+      "source": "/superleague",
+      "destination": "/superleague/",
+      "statusCode": 308
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/leads",
+      "destination": "https://gro10x-ai.vercel.app/api/leads"
     }
   ]
 }

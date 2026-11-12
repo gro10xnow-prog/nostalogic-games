@@ -14,7 +14,7 @@ export interface GameEntry {
   waitlistGameId?: WaitlistGameId
 }
 
-export const SUPER_LEAGUE_URL = 'https://gro10x-ai.vercel.app/superleague/'
+export const SUPER_LEAGUE_URL = '/superleague/'
 export const GOLI_FIGHTER_URL = '/goli-fighter/'
 
 export const GAMES_SLATE: readonly GameEntry[] = [
@@ -27,7 +27,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     description:
       'The original football auction league. Create a room, draft your legends, win the season.',
     playUrl: SUPER_LEAGUE_URL,
-    launchTarget: '_blank',
+    launchTarget: '_self',
   },
   {
     id: 'goli-fighter-dhaka-showdown',

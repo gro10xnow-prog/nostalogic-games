@@ -77,8 +77,7 @@ export function App() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
                   href={SUPER_LEAGUE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target="_self"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00DF89] px-5 py-3.5 font-display text-xs font-bold tracking-wider text-[#070B12] uppercase transition hover:bg-[#00F0FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00DF89] sm:text-sm"
                 >
                   <Play
