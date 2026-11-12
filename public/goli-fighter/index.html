@@ -3444,11 +3444,11 @@
                         .then(m => {
                             entry.manifest = m;
                             entry.loaded = true;
-                            console.log([Voidless] Loaded sprite sheet & manifest for );
+                            console.log('[Voidless] Loaded sprite sheet & manifest for ' + charId);
                         })
-                        .catch(err => console.warn([Voidless] Manifest load error for :, err));
+                        .catch(err => console.warn('[Voidless] Manifest load error for ' + charId, err));
                 };
-                img.onerror = (e) => console.warn([Voidless] Sprite sheet load failed for :, e);
+                img.onerror = (e) => console.warn('[Voidless] Sprite sheet load failed for ' + charId, e);
             });
         }
         initFighterSprites();
