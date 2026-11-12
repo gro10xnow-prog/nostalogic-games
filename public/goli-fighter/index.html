@@ -207,10 +207,10 @@
             overflow: hidden;
         }
         #screen-select.active, #screen-moves.active { height: 100%; min-height: 0; }
-        #selectMount, #movesMount { min-width: 0; max-width: min(64rem, 100%); }
+        #selectMount, #movesMount { min-width: 0; max-width: min(92rem, 100%); }
 
-        /* Menu inners scroll INSIDE their own box when a short viewport needs it */
-        .title-inner, .mode-inner { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+        /* One-screen locked: inner containers never scroll */
+        .title-inner, .mode-inner { min-height: 0; overflow: hidden; overscroll-behavior: none; }
 
         /* Select & Move List become true full-screen panels, not canvas overlays */
         #selectOverlay {
@@ -222,9 +222,8 @@
             max-width: 100%;
             min-width: 0;
             border-radius: 14px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            overscroll-behavior: contain;
+            overflow: hidden;
+            overscroll-behavior: none;
             padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
         }
         @media (min-width: 640px) {
@@ -241,9 +240,8 @@
             max-width: 100%;
             min-width: 0;
             border-radius: 14px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            overscroll-behavior: contain;
+            overflow: hidden;
+            overscroll-behavior: none;
             padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
         }
         @media (min-width: 640px) {
@@ -1121,7 +1119,7 @@
         @media (min-width: 640px) { #screen-moves { padding-left: 16px; padding-right: 16px; } }
         #movesMount { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; width: 100%; }
         #moveListModal { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; max-height: 100%;
-            overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+            overflow: hidden; overscroll-behavior: none; }
         #moveListModal.hidden { display: none; }
         #moveListModal > * { flex-shrink: 0; }
 
@@ -1246,6 +1244,9 @@
         }
         @container stage (max-height: 300px) {
             .title-roster { display: none; }
+            .title-tagline { display: none; }
+            .title-menu-item { min-height: 18px; font-size: 7.5px; }
+            .press-start { min-height: 22px; font-size: 9px; }
         }
         @container stage (max-height: 500px) {
             .mode-heading { font-size: clamp(26px, 6cqw, 40px); margin-top: 6px; }
@@ -1260,6 +1261,106 @@
             .mode-back { min-height: 40px; }
             .select-heading { font-size: clamp(20px, 5cqw, 30px); }
             .preview-desc { display: none; }
+        }
+
+        /* ---- All-Screens One-Screen Fit Tiers (Mode, Select/Arena, Move List) ---- */
+        @container stage (max-height: 1120px) {
+            /* Mode Select */
+            .mode-inner { max-width: min(920px, 100%); }
+            .mode-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(4px, 1cqh, 10px); margin-top: clamp(6px, 1.4cqh, 16px); }
+            .mode-heading { font-size: clamp(16px, 5.2cqh, 54px); margin-top: clamp(2px, 0.8cqh, 12px); }
+            .mode-kicker { margin-top: clamp(2px, 0.6cqh, 8px); font-size: clamp(5px, 1.2cqh, 9px); }
+            .mode-card { min-height: clamp(26px, 8.5cqh, 68px); padding: clamp(4px, 1.1cqh, 11px) clamp(8px, 1.4cqw, 14px); gap: clamp(6px, 1cqw, 12px); }
+            .mode-icon { width: clamp(24px, 5.5cqh, 46px); height: clamp(24px, 5.5cqh, 46px); }
+            .mode-icon svg { width: 58%; height: 58%; }
+            .mode-name { font-size: clamp(9px, 2.3cqh, 19px); }
+            .mode-sub { font-size: clamp(5.5px, 1.2cqh, 9.5px); line-height: 1.35; }
+            .mode-back { min-height: clamp(22px, 5cqh, 44px); padding: clamp(3px, 0.8cqh, 8px) clamp(8px, 1.4cqw, 14px); font-size: clamp(8px, 1.6cqh, 13px); }
+
+            /* Fighter + Arena Select one-screen dashboard */
+            #selectOverlay { display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: clamp(3px, 0.7cqh, 8px) !important; padding: clamp(4px, 1cqh, 12px) clamp(6px, 1.2cqw, 14px) !important; }
+            #selectTopBar { padding-bottom: clamp(2px, 0.5cqh, 6px) !important; gap: clamp(4px, 0.8cqw, 8px) !important; }
+            .select-heading { font-size: clamp(11px, 3cqh, 34px) !important; }
+            .select-sub { margin-top: 2px !important; font-size: clamp(5px, 1.1cqh, 8.5px) !important; }
+            .select-mode-badge { font-size: clamp(5px, 1.1cqh, 8.5px) !important; padding: 3px 6px !important; }
+            #fighterPickLayout { flex-direction: row !important; align-items: stretch !important; gap: clamp(6px, 1cqw, 12px) !important; margin: 0 !important; min-height: 0 !important; }
+            #fighterPreview { width: clamp(130px, 23cqw, 300px) !important; max-width: clamp(130px, 23cqw, 300px) !important; flex: 0 0 clamp(130px, 23cqw, 300px) !important; position: static !important; display: flex; flex-direction: column; justify-content: space-between; }
+            #previewCanvas { max-height: clamp(40px, 15cqh, 145px) !important; width: 100% !important; object-fit: contain; }
+            .preview-info { padding: clamp(4px, 0.8cqh, 10px) clamp(6px, 1cqw, 12px) !important; }
+            .preview-name { font-size: clamp(10px, 2.4cqh, 22px) !important; }
+            .preview-title, .preview-bangla { font-size: clamp(8px, 1.4cqh, 12px) !important; }
+            .preview-desc { display: none !important; }
+            .preview-meta { margin-top: clamp(2px, 0.5cqh, 6px) !important; gap: 3px !important; }
+            .preview-meta div { padding: clamp(2px, 0.4cqh, 4px) 6px !important; }
+            .preview-meta span { font-size: clamp(5px, 0.9cqh, 7px) !important; }
+            .preview-meta strong { font-size: clamp(8px, 1.4cqh, 11.5px) !important; }
+            .stat-rows { margin-top: clamp(3px, 0.6cqh, 8px) !important; gap: clamp(2px, 0.4cqh, 5px) !important; }
+            .stat-label, .stat-val { font-size: clamp(5.5px, 1cqh, 8px) !important; width: clamp(32px, 5cqw, 48px) !important; }
+            .stat-track { height: clamp(5px, 1.1cqh, 10px) !important; }
+            #charGrid { flex: 1 1 0% !important; grid-template-columns: repeat(9, minmax(0, 1fr)) !important; gap: clamp(3px, 0.6cqw, 8px) !important; align-content: start !important; }
+            #charGrid .char-card { padding: clamp(2px, 0.6cqh, 7px) !important; border-radius: clamp(6px, 1cqh, 12px) !important; }
+            #charGrid .h-12 { height: clamp(22px, 10cqh, 86px) !important; }
+            #charGrid h3 { font-size: clamp(6.5px, 1.35cqh, 12px) !important; line-height: 1.15 !important; }
+            #charGrid .char-card p, #charGrid .char-card .text-\[10px\], #charGrid .char-card .text-xs { font-size: clamp(5.5px, 1.1cqh, 10px) !important; line-height: 1.15 !important; }
+            .arena-step { flex: 1 1 0% !important; min-height: 0 !important; gap: clamp(2px, 0.6cqh, 7px) !important; padding-top: clamp(3px, 0.6cqh, 8px) !important; justify-content: space-between !important; }
+            .arena-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; text-align: left; }
+            .arena-heading { font-size: clamp(10px, 2.7cqh, 30px) !important; }
+            .arena-context { margin-top: 0 !important; font-size: clamp(5px, 1.1cqh, 8.5px) !important; }
+            .arena-note { margin-top: 0 !important; font-size: clamp(7px, 1.2cqh, 10px) !important; }
+            .arena-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: clamp(3px, 0.7cqh, 9px) !important; }
+            .arena-thumb { aspect-ratio: 16 / 9; max-height: clamp(20px, 11.5cqh, 96px); }
+            .arena-name { margin: clamp(2px, 0.5cqh, 6px) clamp(3px, 0.6cqw, 8px) clamp(2px, 0.5cqh, 6px) !important; padding: clamp(1.5px, 0.35cqh, 4px) 5px !important; font-size: clamp(6.5px, 1.35cqh, 13px) !important; }
+            .arena-hazard { display: none !important; }
+            .arena-actions { flex-direction: row !important; gap: clamp(4px, 0.8cqw, 10px) !important; }
+            #btnStartFight.arena-start { flex: 2 1 0%; min-height: clamp(22px, 5.4cqh, 54px) !important; padding: clamp(3px, 0.8cqh, 10px) 12px !important; font-size: clamp(9px, 2.3cqh, 22px) !important; border-radius: clamp(6px, 1cqh, 12px) !important; }
+            #btnStartBonusDirect.arena-bonus { flex: 1 1 0%; min-height: clamp(22px, 5.4cqh, 54px) !important; padding: clamp(3px, 0.8cqh, 10px) 10px !important; font-size: clamp(6.5px, 1.35cqh, 12px) !important; border-radius: clamp(6px, 1cqh, 12px) !important; }
+
+            /* Move List one-screen layout */
+            #moveListModal { padding: clamp(4px, 1cqh, 14px) clamp(6px, 1.2cqw, 16px) !important; justify-content: space-between; }
+            .ml-head { padding-bottom: clamp(2px, 0.5cqh, 6px) !important; }
+            .ml-title { font-size: clamp(12px, 3.2cqh, 36px) !important; }
+            .ml-sub { margin-top: 2px !important; font-size: clamp(7px, 1.2cqh, 11px) !important; }
+            .ml-back { min-height: clamp(20px, 4cqh, 38px) !important; padding: clamp(2px, 0.5cqh, 6px) clamp(6px, 1cqw, 12px) !important; font-size: clamp(7px, 1.3cqh, 11px) !important; }
+            .ml-picker { margin: clamp(3px, 0.7cqh, 8px) 0 !important; gap: clamp(3px, 0.5cqw, 6px) !important; }
+            .ml-pick { padding: clamp(2px, 0.4cqh, 4px) !important; }
+            .ml-pick img { max-height: clamp(16px, 4.5cqh, 46px); width: 100%; object-fit: cover; }
+            .ml-pick span { margin-top: 2px !important; font-size: clamp(6px, 1cqh, 9px) !important; }
+            .ml-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important; gap: clamp(4px, 0.8cqw, 10px) !important; flex: 1 1 0%; min-height: 0; align-items: stretch !important; }
+            .ml-card { padding: clamp(4px, 0.9cqh, 11px) !important; display: flex; flex-direction: column; min-height: 0; }
+            .ml-card-head { margin: 0 0 clamp(3px, 0.6cqh, 7px) !important; font-size: clamp(7.5px, 1.4cqh, 12px) !important; }
+            .ml-f-portrait { width: clamp(44px, 10cqh, 104px) !important; flex-basis: clamp(44px, 10cqh, 104px) !important; }
+            .ml-f-name { font-size: clamp(10px, 2.2cqh, 22px) !important; }
+            .ml-f-title, .ml-f-meta { font-size: clamp(7px, 1.2cqh, 11.5px) !important; }
+            .ml-weapon { margin-top: clamp(3px, 0.6cqh, 8px) !important; padding: clamp(3px, 0.5cqh, 6px) 8px !important; font-size: clamp(7.5px, 1.25cqh, 11.5px) !important; }
+            .ml-rows { margin-top: clamp(3px, 0.6cqh, 8px) !important; gap: clamp(2px, 0.45cqh, 5px) !important; }
+            .ml-row { padding: clamp(2px, 0.5cqh, 5px) 7px !important; gap: 6px !important; }
+            .ml-row-kind { font-size: clamp(5.5px, 0.9cqh, 8.5px) !important; }
+            .ml-row-name { font-size: clamp(7.5px, 1.3cqh, 12px) !important; }
+            .ml-row-note { display: none !important; }
+            .ml-chip { font-size: clamp(6px, 1.1cqh, 9.5px) !important; padding: clamp(1px, 0.25cqh, 2.5px) clamp(3px, 0.5cqw, 6px) !important; }
+            .ml-chiplabel { font-size: clamp(5.5px, 0.9cqh, 8px) !important; }
+            .ml-foot { margin-top: auto !important; padding-top: clamp(3px, 0.6cqh, 8px) !important; }
+            .ml-foot-note { font-size: clamp(7px, 1.15cqh, 11px) !important; }
+            .ml-hitbox { min-height: clamp(18px, 3.6cqh, 34px) !important; padding: clamp(2px, 0.5cqh, 6px) 10px !important; font-size: clamp(7px, 1.2cqh, 11px) !important; }
+        }
+        @container stage (max-height: 560px) {
+            .mode-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .mode-sub { display: none; }
+            .arena-grid { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; }
+            .arena-selected-tag { display: none !important; }
+            .ml-sub, .ml-weapon { display: none !important; }
+            .ml-card-universal .ml-rows { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px !important; }
+        }
+        @container stage (max-height: 300px) {
+            .mode-kicker { display: none; }
+            .mode-medal { display: none; }
+            #selectTopBar .select-sub, #btnHazardToggle { display: none !important; }
+            #previewCanvas, .preview-meta { display: none !important; }
+            .preview-title, .preview-bangla { display: none !important; }
+            #charGrid .char-card .card-title-line, #charGrid .char-card p { display: none !important; }
+            .ml-picker, .ml-f-portrait, .ml-foot { display: none !important; }
+            .ml-card-universal .ml-rows { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+            .ml-chiplabel { display: none !important; }
         }
     </style>
 </head>
