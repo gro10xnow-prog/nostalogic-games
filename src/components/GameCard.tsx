@@ -57,8 +57,8 @@ export function GameCard({ game }: GameCardProps) {
         <div className="mt-6">
           <a
             href={game.playUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            target={game.launchTarget ?? '_blank'}
+            rel={game.launchTarget === '_self' ? undefined : 'noopener noreferrer'}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#00DF89] px-4 py-2.5 font-display text-xs font-bold tracking-wider text-[#070B12] uppercase transition hover:bg-[#00F0FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00DF89] sm:w-auto"
           >
             <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />

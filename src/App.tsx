@@ -94,8 +94,7 @@ export function App() {
 
                 <a
                   href={GOLI_FIGHTER_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target="_self"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#00F0FF]/55 bg-[#0B111C]/90 px-5 py-3.5 font-display text-xs font-bold tracking-wider text-white uppercase transition hover:border-[#00F0FF] hover:bg-[#00F0FF]/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00F0FF] sm:text-sm"
                 >
                   <Play

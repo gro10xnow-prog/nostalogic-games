@@ -10,12 +10,12 @@ export interface GameEntry {
   statusTone: GameStatusTone
   description: string
   playUrl?: string
+  launchTarget?: '_self' | '_blank'
   waitlistGameId?: WaitlistGameId
 }
 
 export const SUPER_LEAGUE_URL = 'https://gro10x-ai.vercel.app/superleague/'
-export const GOLI_FIGHTER_URL =
-  'https://muse.ai/s/goli-fighter-dhaka-showdown-xpn6xmlyxqxaxc5j/4NWnuLENT7rKbXhBh9_ugCEivcCb4Xf5b8hC6klyCkM'
+export const GOLI_FIGHTER_URL = '/goli-fighter/'
 
 export const GAMES_SLATE: readonly GameEntry[] = [
   {
@@ -27,6 +27,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     description:
       'The original football auction league. Create a room, draft your legends, win the season.',
     playUrl: SUPER_LEAGUE_URL,
+    launchTarget: '_blank',
   },
   {
     id: 'goli-fighter-dhaka-showdown',
@@ -37,6 +38,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     description:
       "Dhaka's own street-fighting championship. Nine fighters, eight arenas, one city.",
     playUrl: GOLI_FIGHTER_URL,
+    launchTarget: '_self',
   },
   {
     id: 'doura-baagh-ailo',
