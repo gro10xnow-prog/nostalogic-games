@@ -591,15 +591,17 @@
         #btnFullscreenFight .fs-ico { width: 14px; height: 14px; }
         #btnFullscreenFight { display: inline-flex; align-items: center; gap: 5px; }
         #btnFocusExit { display: none; }
-        body.playing-focus #btnFocusExit { display: inline-block; }
+        body.playing-focus #btnFocusExit { display: inline-flex; align-items: center; order: 2; padding: 2px 7px !important; font-size: clamp(8px, 1.9cqh, 11px) !important; line-height: 1.1; border-radius: 6px; }
         body.playing-focus #screen-fight header { display: none !important; }
-        body.playing-focus .fight-deck { gap: 4px !important; margin-top: 4px !important; }
-        body.playing-focus .fight-deck > div { padding: 4px 6px !important; }
+        body.playing-focus .fight-deck { gap: 0 !important; margin-top: 0 !important; }
+        body.playing-focus .fight-deck > div { padding: 0 !important; }
         body.playing-focus .fight-deck > div > div:first-child { display: none !important; }
         body.playing-focus .fight-deck .grid { display: none !important; }
-        body.playing-focus .fight-status-bar { flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 10px; }
+        body.playing-focus .fight-status-bar { width: 100%; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: clamp(4px, 0.8cqw, 10px); background: transparent !important; border: none !important; box-shadow: none !important; }
         body.playing-focus .fight-status-bar p { display: none !important; }
-        body.playing-focus .fight-status-bar #scoreReadout { font-size: 13px; margin: 0; }
+        body.playing-focus .fight-status-bar #scoreReadout { font-size: clamp(8px, 2cqh, 12px); margin: 0; line-height: 1.1; padding: 2px 6px; border-radius: 5px; background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(251, 191, 36, 0.45); }
+        body.playing-focus .fight-status-bar #bestRecordsLine { font-size: clamp(7px, 1.7cqh, 10px); line-height: 1.1; margin-right: auto; padding: 2px 6px; border-radius: 5px; background: rgba(2, 6, 23, 0.68); white-space: nowrap; }
+        body.playing-focus .fight-status-bar #ladderStatusBadge { width: auto !important; order: 1; font-size: clamp(7px, 1.7cqh, 10px); line-height: 1.1; padding: 2px 6px !important; white-space: nowrap; }
 
         /* ============ ARCADE MARQUEE TITLE SCREEN ============ */
         #screen-title { position: relative; overflow: hidden; background: #12081f; }
@@ -820,14 +822,23 @@
         body.playing-focus #fightMount { padding: 0; }
         body.playing-focus #fightMount > main { position: absolute; inset: 0; z-index: 1;
             width: 100%; max-width: 100% !important; }
-        body.playing-focus .fight-deck { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7;
-            display: flex; justify-content: center; align-items: flex-end; max-width: 100%;
+        body.playing-focus .fight-deck { position: absolute; left: 0; right: 0; top: 0; bottom: auto; z-index: 8;
+            display: flex; justify-content: space-between; align-items: flex-start; max-width: 100%;
+            padding: clamp(2px, 0.5cqh, 4px) 3.6% 0;
             background: transparent; pointer-events: none; margin-top: 0 !important; }
         body.playing-focus .fight-deck > div:first-child,
         body.playing-focus .fight-deck > #p2Deck { display: none !important; }
-        body.playing-focus .fight-status-bar { pointer-events: none;
-            background: rgba(2, 6, 23, 0.55); border-radius: 10px; padding: 3px 10px !important; }
+        body.playing-focus .fight-status-bar { pointer-events: none; }
         body.playing-focus #btnFocusExit { pointer-events: auto; }
+
+        /* ---- Victory / Defeat / Continue overlay: own the full stage, decluttered ---- */
+        #fightMount:has(#victoryOverlay.vic-on) { padding: 0 !important; }
+        #fightMount:has(#victoryOverlay.vic-on) > header,
+        #fightMount:has(#victoryOverlay.vic-on) > .fight-deck,
+        #fightMount:has(#victoryOverlay.vic-on) #matchupStrip,
+        #fightMount:has(#victoryOverlay.vic-on) #fightTouch { display: none !important; }
+        #fightMount:has(#victoryOverlay.vic-on) > main { position: absolute; inset: 0; z-index: 1;
+            width: 100%; max-width: 100% !important; height: 100%; }
 
         /* ---- Matchup strip: slim bar across the top of the stage, shown
            during INTRO and ROUND_OVER, hidden during active FIGHT ---- */
@@ -970,9 +981,38 @@
             #victoryOverlay.vic-on .vic-hero, #victoryOverlay.vic-on .vic-heading { animation: none; }
         }
         @container stage (max-height: 460px) {
-            .vic-quote { display: none; }
-            .vic-heading { font-size: clamp(26px, 9cqh, 44px); }
-            .vic-btn { min-height: 40px; padding: 7px 16px; }
+            .vic-inner { padding: clamp(6px, 2.2cqh, 14px) clamp(8px, 2.5cqw, 20px); gap: clamp(6px, 2cqw, 16px); }
+            .vic-info { gap: clamp(3px, 1.3cqh, 8px); }
+            .vic-heading { font-size: clamp(18px, 9.2cqh, 44px); -webkit-text-stroke: 1.2px #000; }
+            .vic-winner { font-size: clamp(11px, 4.2cqh, 22px); padding: 3px 10px; }
+            .vic-quote { font-size: clamp(9px, 2.8cqh, 15px); line-height: 1.2; }
+            .vic-score { padding: 3px 8px; gap: 5px; }
+            .vic-score strong { font-size: clamp(9px, 3.2cqh, 16px); }
+            .vic-count-label { font-size: clamp(10px, 3.8cqh, 20px); }
+            .vic-count-num { font-size: clamp(20px, 9cqh, 48px); }
+            .vic-btn { min-height: 0; padding: clamp(5px, 1.8cqh, 9px) clamp(10px, 2.5cqw, 18px); font-size: clamp(10px, 3.4cqh, 16px); border-radius: 8px; }
+            .vic-hint { font-size: clamp(8px, 2.2cqh, 12px); }
+        }
+        @container stage (max-height: 300px) {
+            .vic-inner { padding: 6px 10px; gap: 8px; }
+            .vic-info { gap: 3px; }
+            .vic-heading { font-size: clamp(16px, 8.8cqh, 24px); }
+            .vic-winner { font-size: clamp(10px, 4.2cqh, 14px); padding: 2px 8px; border-radius: 7px; }
+            .vic-quote { font-size: clamp(8px, 2.9cqh, 11px); line-height: 1.15; }
+            .vic-scores { gap: 5px; }
+            .vic-score { padding: 2px 6px; gap: 4px; border-radius: 6px; }
+            .vic-score span { font-size: 6px; }
+            .vic-score strong { font-size: 9px; }
+            .vic-count { gap: 8px; }
+            .vic-count-label { font-size: 10px; }
+            .vic-count-num { font-size: 18px; }
+            .vic-actions { gap: 6px; margin-top: 0; }
+            .vic-btn { padding: 4px 10px; font-size: 10px; border-radius: 7px; box-shadow: 0 3px 0 #7c2d12; }
+            .vic-hint { font-size: 8px; }
+            .vic-side-tag { font-size: 9px; padding: 3px 6px; top: 5px; left: 5px; }
+            .vic-stamp { padding: 3px 7px 4px; right: 4px; bottom: 4px; }
+            .vic-stamp-grade { font-size: clamp(18px, 8cqh, 28px); }
+            .vic-stamp-title { font-size: 7px; }
         }
 
         /* ---- Rotate prompt: once per session on portrait launches.
