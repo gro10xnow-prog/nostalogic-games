@@ -3418,6 +3418,41 @@
             return pCanvas.toDataURL();
         }
 
+        
+        // ====================================================================
+        // VOIDLESS SPRITE ENGINE — FIGHTER SPRITE SHEET & MANIFEST SUBSYSTEM
+        // ====================================================================
+        const FIGHTER_SPRITE_REGISTRY = {
+            kader: {
+                sheetSrc: 'sprites/chunnu/chunnu_sheet.png',
+                manifestSrc: 'sprites/chunnu/chunnu_manifest.json',
+                loaded: false,
+                image: null,
+                manifest: null
+            }
+        };
+
+        function initFighterSprites() {
+            Object.keys(FIGHTER_SPRITE_REGISTRY).forEach(charId => {
+                const entry = FIGHTER_SPRITE_REGISTRY[charId];
+                const img = new Image();
+                img.src = entry.sheetSrc;
+                img.onload = () => {
+                    entry.image = img;
+                    fetch(entry.manifestSrc)
+                        .then(r => r.json())
+                        .then(m => {
+                            entry.manifest = m;
+                            entry.loaded = true;
+                            console.log([Voidless] Loaded sprite sheet & manifest for );
+                        })
+                        .catch(err => console.warn([Voidless] Manifest load error for :, err));
+                };
+                img.onerror = (e) => console.warn([Voidless] Sprite sheet load failed for :, e);
+            });
+        }
+        initFighterSprites();
+
         class Fighter {
             constructor(playerNum, charData, x, facing) {
                 this.playerNum = playerNum;
@@ -4222,7 +4257,78 @@
                     ctx.restore();
                 }
 
-                // Knockdown / KO / Tech Roll Transformations
+
+                // ---- VOIDLESS SPRITE BLIT (If certified sprite sheet is loaded) ----
+                const charId = this.char.id;
+                const spriteEntry = FIGHTER_SPRITE_REGISTRY[charId];
+                if (spriteEntry && spriteEntry.loaded && spriteEntry.image && spriteEntry.manifest) {
+                    let frameKey = 'idle';
+                    const isAir = (this.y < GROUND_Y - 2);
+                    
+                    if (matchState === 'VICTORY' && (this.hp > 0 && this.state !== 'ko')) {
+                        frameKey = 'victory';
+                    } else if (this.state === 'ko' || this.state === 'knockdown') {
+                        frameKey = 'knockdown';
+                    } else if (this.state === 'hit') {
+                        frameKey = 'hit';
+                    } else if (this.state === 'special' || this.state === 'dir_special' || this.state === 'ulti' || this.state === 'launcher') {
+                        frameKey = 'special';
+                    } else if (this.state === 'kick' || this.state === 'air_kick' || this.state === 'sweep') {
+                        frameKey = 'kick';
+                    } else if (this.state === 'heavy') {
+                        frameKey = 'heavy';
+                    } else if (this.state === 'punch' || this.state === 'air_punch') {
+                        frameKey = 'jab';
+                    } else if (this.state === 'crouch' || this.state === 'parry') {
+                        frameKey = 'block';
+                    } else if (isAir || this.state === 'jump') {
+                        frameKey = 'jump';
+                    } else if (this.state === 'walk' || this.state === 'dash' || this.state === 'roll') {
+                        frameKey = 'walk';
+                    } else {
+                        frameKey = 'idle';
+                    }
+
+                    const fMeta = spriteEntry.manifest.frames[frameKey] || spriteEntry.manifest.frames['idle'];
+                    if (fMeta) {
+                        ctx.save();
+                        // Sprite pivot is (256, 480) inside 512x512
+                        // We scale the 512x512 frame to match the game character height (~126px base height, full figure ~150px)
+                        // A scale of 150/450 = ~0.33 matches standard fighter hitbox scale
+                        const renderScale = 0.335;
+                        const pivotX = 256 * renderScale;
+                        const pivotY = 480 * renderScale;
+
+                        if (this.state === 'hit' && (this.stateTimer % 2 === 0)) {
+                            ctx.filter = 'brightness(2.2) saturate(0.2)';
+                        }
+
+                        ctx.drawImage(
+                            spriteEntry.image,
+                            fMeta.x, fMeta.y, fMeta.w, fMeta.h,
+                            -pivotX, -pivotY,
+                            512 * renderScale, 512 * renderScale
+                        );
+                        ctx.restore();
+
+                        // Done rendering sprite! Restore context and draw indicator
+                        ctx.restore();
+
+                        // Player Indicator Tag above head
+                        ctx.save();
+                        ctx.font = 'bold 11px Rajdhani';
+                        ctx.textAlign = 'center';
+                        const tagY = this.y - this.height - 18;
+                        ctx.fillStyle = this.playerNum === 1 ? '#f42a41' : '#06b6d4';
+                        const p1Badge = this.isRageActive() ? '🔥 P1 (RAGE!)' : '▼ P1';
+                        ctx.fillText(this.playerNum === 1 ? p1Badge : (gameMode === '2P' ? '▼ P2' : '▼ CPU'), this.x, tagY);
+                        ctx.restore();
+                        return;
+                    }
+                }
+                // ---- END VOIDLESS SPRITE BLIT (Falls through to procedural vector rig if not loaded) ----
+
+                                // Knockdown / KO / Tech Roll Transformations
                 if (this.state === 'ko' || this.state === 'knockdown') {
                     ctx.translate(0, -18);
                     ctx.rotate(-Math.PI / 2);
