@@ -899,9 +899,9 @@
         #victoryOverlay::after { content: ''; position: absolute; inset: 0; pointer-events: none;
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%);
             background-size: 100% 4px; }
-        .vic-inner { position: relative; z-index: 1; height: 100%; display: flex; align-items: stretch;
+        .vic-inner { position: relative; z-index: 1; height: 100%; box-sizing: border-box; overflow: hidden; display: flex; align-items: stretch;
             gap: clamp(8px, 2.4cqw, 22px); padding: clamp(8px, 2.6cqh, 20px) clamp(10px, 3cqw, 26px); }
-        .vic-hero { position: relative; flex: 0 0 36%; min-width: 0; border-radius: 14px; overflow: hidden;
+        .vic-hero { position: relative; flex: 0 0 36%; min-width: 0; min-height: 0; border-radius: 14px; overflow: hidden;
             background: linear-gradient(180deg, rgba(36, 16, 64, 0.85), rgba(2, 6, 23, 0.92));
             border: 3px solid #fbbf24;
             box-shadow: 0 0 0 2px #7c2d12, 0 14px 30px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(251, 191, 36, 0.14); }
