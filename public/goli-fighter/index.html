@@ -772,8 +772,8 @@
         .vs-skip { position: relative; z-index: 2; flex: 0 0 auto; text-align: center; padding: 0 8px clamp(2px, 1.2cqh, 8px);
             font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: 0.22em;
             font-size: clamp(6.5px, 1.8cqh, 11px); color: rgba(226, 232, 240, 0.75); }
-        @keyframes vsInL { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        @keyframes vsInR { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes vsInL { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes vsInR { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @keyframes vsPop { 0% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
             60% { transform: translate(-50%, -50%) scale(0.94); opacity: 1; }
             100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
@@ -1438,11 +1438,13 @@
             .ml-f-portrait, .ml-f-title, .ml-f-meta { display: none !important; }
             .ml-f-name { font-size: 9px !important; }
             .ml-rows { margin-top: 2px !important; gap: 1.5px !important; }
-            .ml-row { padding: 1px 3px !important; border-radius: 4px !important; gap: 2px !important; }
-            .ml-row-name { font-size: 6.5px !important; line-height: 1.05 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .ml-chip { font-size: 5.5px !important; padding: 0 2px !important; border-width: 1px !important; border-radius: 3px !important; box-shadow: none !important; }
-            .ml-chiplabel { font-size: 5px !important; }
-            .ml-card-universal .ml-rows { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 1.5px !important; }
+            .ml-row { padding: 1px 3px !important; border-radius: 4px !important; gap: 1.5px !important; }
+            .ml-row-text { width: 100%; min-width: 0; overflow: hidden; }
+            .ml-row-name { font-size: 5.5px !important; line-height: 1.05 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .ml-chips { gap: 1px !important; width: 100%; }
+            .ml-chip { font-size: 4.5px !important; padding: 0 1.5px !important; line-height: 1.15 !important; border-width: 0.5px !important; border-radius: 2px !important; box-shadow: none !important; }
+            .ml-chiplabel { display: none !important; }
+            .ml-card-universal .ml-rows { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 1.5px !important; }
             .ml-foot { padding-top: 2px !important; gap: 4px !important; }
             .ml-foot-note { font-size: 6px !important; line-height: 1.05 !important; }
             .ml-hitbox { min-height: 14px !important; padding: 1px 5px !important; font-size: 6px !important; border-radius: 4px !important; }
