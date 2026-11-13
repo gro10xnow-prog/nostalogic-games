@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.0</title>
+    <title>Goli Fighter: Dhaka Showdown v1.0.2</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -1486,7 +1486,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.0</span>
+                    <span class="medal-badge">v1.0.2</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1529,10 +1529,10 @@
 
             <p class="title-hint">Turn your phone sideways for the full 16:9 showdown. Keyboard works too:<br>Move <kbd>A</kbd><kbd>D</kbd> · Punch <kbd>F</kbd> · Kick <kbd>G</kbd> · Special <kbd>H</kbd> · Ulti <kbd>Y</kbd></p>
 
-            <!-- Roster strip: all 9 fighters, portraits from the fighter-select renderer -->
+            <!-- Roster strip: all 11 fighters, portraits from the fighter-select renderer -->
             <div class="title-roster">
                 <div class="roster-row" id="titleRosterRow"></div>
-                <p class="roster-meta">9 FIGHTERS · 8 ARENAS · 8-STAGE TOUR</p>
+                <p class="roster-meta">11 FIGHTERS · 8 ARENAS · 8-STAGE TOUR</p>
             </div>
         </div>
     </section>
@@ -1634,7 +1634,7 @@
                 </button>
             </div>
 
-            <p class="mode-foot">9 FIGHTERS · 8 ARENAS · 8-STAGE TOUR</p>
+            <p class="mode-foot">11 FIGHTERS · 8 ARENAS · 8-STAGE TOUR</p>
         </div>
     </section>
 
@@ -1775,7 +1775,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.0</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.0.2</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -1783,11 +1783,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.0 SIGNATURE WEAPONS EDITION
+                        v1.0.2 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.০ • 9 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.০.২ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -1960,7 +1960,7 @@
                             <h2 class="select-heading">CHOOSE YOUR FIGHTER</h2>
                             <span id="selectModeBadge" class="select-mode-badge">ARCADE CAMPAIGN</span>
                         </div>
-                        <p class="select-sub">9 FIGHTERS · DHAKA SHOWDOWN</p>
+                        <p class="select-sub">11 FIGHTERS · DHAKA SHOWDOWN</p>
                     </div>
                     <!-- Mode & Slot Selector Bar -->
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -2111,9 +2111,9 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.0</span>
+                            <span class="ml-version">v1.0.2</span>
                         </div>
-                        <p class="ml-sub">Command card for all 9 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
+                        <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
                     <button id="btnCloseMoves" class="ml-back">BACK [TAB]</button>
                 </div>
@@ -2487,13 +2487,52 @@
         const sfx = new SoundEngine();
 
         /********************************************************************
-         * 2. EXPANDED v0.9 BANGLADESHI FIGHTER ROSTER (9 Fighters: 4 Heroines!)
+         * 2. BANGLADESHI FIGHTER ROSTER (11 Active Fighters)
          ********************************************************************/
+        const HIDDEN_POOL = [
+            {
+                id: 'jashim',
+                name: 'Pahalwan Jashim',
+                banglaName: 'পাহলোয়ান জসিম',
+                gender: 'M',
+                title: 'Boli Khela Champion',
+                origin: 'Laldighi, Chattogram',
+                bodyType: 'colossus',
+                speed: 3.9,
+                dashSpeed: 9.8,
+                jumpForce: 13.5,
+                maxHp: 140,
+                powerMult: 1.28,
+                skinColor: '#b87642',
+                skinShadow: '#854d22',
+                topColor: '#d97706',      // Oiled Wrestler Golden Chest
+                bottomColor: '#7c2d12',   // Traditional Boli Dhoti/Malkocha
+                accentColor: '#fbbf24',   // Championship Gold Belt
+                goldColor: '#fde047',
+                passiveName: 'Deshi Ghee Armor (Super-Armor on Heavy/Special)',
+                specialName: 'Armored Boli Lariat',
+                dirSpecialName: 'Chattogram Crusher Grab',
+                dirInputHint: 'Fwd + Special',
+                ultiName: 'JOBBARER BOLI MEGA SLAM',
+                projType: 'shock',
+                projColor: '#f97316',
+                weapon: 'mugur',
+                weaponName: 'Twin Mugur Clubs',
+                rivalId: 'haji',
+                rivalBanter: '"ওস্তাদ! আগে কুস্তি জিতি, তারপর এক ডেগ কাচ্চি খাবো!"',
+                introQuote: '"চট্টগ্রামের বলি, এক আছাড়ে সব খালি!"',
+                quote: '"চট্টগ্রামের বলি! Ek aachhar-e shob khali!"',
+                endingTitle: 'UNDISPUTED EMPEROR OF BOLI KHELA!',
+                endingText: 'After suplexing Boro Bhai and his entire fleet of Bangla Teslas into the Karnaphuli river, Pahalwan Jashim lifts the Golden Jobbarer Boli Shield in Laldighi Maidan to thunderous Dhol beats!',
+                desc: 'Colossal Chattogram Boli wrestler with barrel chest, super-armor lariat, and command grab slam.'
+            }
+        ];
+
         const CHARACTERS = [
             {
                 id: 'kader',
                 name: 'Chunnu Mama',
-                banglaName: 'কাদের মামা',
+                banglaName: 'চুন্নু মামা',
                 gender: 'M',
                 title: 'Puran Dhaka Rickshaw Boss',
                 origin: 'Bangshal, Old Dhaka',
@@ -2554,8 +2593,8 @@
                 projColor: '#ef4444',
                 weapon: 'khunti',
                 weaponName: 'Khunti Spatula & Degchi-Lid Shield',
-                rivalId: 'jashim',
-                rivalBanter: '"জসিম ভাই! বিশ প্লেট কাচ্চি খাইয়া বিল না দিয়ে কই যান?"',
+                rivalId: 'shesh_alam',
+                rivalBanter: '"আলম সাহেব! বিশ প্লেট কাচ্চি খাইয়া বিল না দিয়ে কই যান?"',
                 introQuote: '"কাচ্চিতে আলু ছাড়া কোনো কথা হবে না!"',
                 quote: '"এক প্লেট স্পেশাল! Kacchi-te aloo chhara kotha hobe na!"',
                 endingTitle: 'THE GRAND SULTAN OF SHAHI KACCHI!',
@@ -2635,45 +2674,9 @@
                 desc: 'High-voltage heroine with long braided beni, Reshmi Churi bangles, and lightning kick flurries.'
             },
             {
-                id: 'jashim',
-                name: 'Pahalwan Jashim',
-                banglaName: 'পাহলোয়ান জসিম',
-                gender: 'M',
-                title: 'Boli Khela Champion',
-                origin: 'Laldighi, Chattogram',
-                bodyType: 'colossus',
-                speed: 3.9,
-                dashSpeed: 9.8,
-                jumpForce: 13.5,
-                maxHp: 140,
-                powerMult: 1.28,
-                skinColor: '#b87642',
-                skinShadow: '#854d22',
-                topColor: '#d97706',      // Oiled Wrestler Golden Chest
-                bottomColor: '#7c2d12',   // Traditional Boli Dhoti/Malkocha
-                accentColor: '#fbbf24',   // Championship Gold Belt
-                goldColor: '#fde047',
-                passiveName: 'Deshi Ghee Armor (Super-Armor on Heavy/Special)',
-                specialName: 'Armored Boli Lariat',
-                dirSpecialName: 'Chattogram Crusher Grab',
-                dirInputHint: 'Fwd + Special',
-                ultiName: 'JOBBARER BOLI MEGA SLAM',
-                projType: 'shock',
-                projColor: '#f97316',
-                weapon: 'mugur',
-                weaponName: 'Twin Mugur Clubs',
-                rivalId: 'haji',
-                rivalBanter: '"ওস্তাদ! আগে কুস্তি জিতি, তারপর এক ডেগ কাচ্চি খাবো!"',
-                introQuote: '"চট্টগ্রামের বলি, এক আছাড়ে সব খালি!"',
-                quote: '"চট্টগ্রামের বলি! Ek aachhar-e shob khali!"',
-                endingTitle: 'UNDISPUTED EMPEROR OF BOLI KHELA!',
-                endingText: 'After suplexing Boro Bhai and his entire fleet of Bangla Teslas into the Karnaphuli river, Pahalwan Jashim lifts the Golden Jobbarer Boli Shield in Laldighi Maidan to thunderous Dhol beats!',
-                desc: 'Colossal Chattogram Boli wrestler with barrel chest, super-armor lariat, and command grab slam.'
-            },
-            {
                 id: 'baul',
                 name: 'Laila',
-                banglaName: 'বাউল মায়া',
+                banglaName: 'লায়লা',
                 gender: 'F',
                 title: '♀ Mystic Ektara Zoner',
                 origin: 'Cheuria, Kushtia',
@@ -2745,7 +2748,7 @@
             {
                 id: 'aparajita',
                 name: 'Maya',
-                banglaName: 'যাত্রা সম্রাজ্ঞী অপরাজিতা',
+                banglaName: 'মায়া',
                 gender: 'F',
                 title: '🔥 ♀ Sonargaon Jatra Firebrand',
                 origin: 'Sonargaon, Narayanganj',
@@ -2832,6 +2835,15 @@
                 skinShadow: '#9a622a',
                 topColor: '#334155',
                 bottomColor: '#f8fafc',
+                accentColor: '#f59e0b',
+                goldColor: '#fbbf24',
+                passiveName: 'Crowd Rally (+15% Meter Gain on Forward Advance)',
+                specialName: 'TYRES',
+                dirSpecialName: 'Mic Shockwave',
+                dirInputHint: 'Fwd + Special',
+                ultiName: 'HISTORIC UDYAN RALLY OVERDRIVE',
+                projType: 'shock',
+                projColor: '#f59e0b',
                 weapon: 'staff',
                 weaponName: 'Microphone Staff',
                 rivalId: 'shesh_alam',
@@ -2859,6 +2871,15 @@
                 skinShadow: '#a46f40',
                 topColor: '#1e293b',
                 bottomColor: '#1e293b',
+                accentColor: '#38bdf8',
+                goldColor: '#38bdf8',
+                passiveName: 'Liquidated Balance (-15% Chip Damage Taken)',
+                specialName: 'Account Freeze',
+                dirSpecialName: 'Asset Freeze Blast',
+                dirInputHint: 'Down + Special',
+                ultiName: 'TOTAL SOVEREIGN ASSET LIQUIDATION',
+                projType: 'shock',
+                projColor: '#38bdf8',
                 weapon: 'ledger',
                 weaponName: 'Defaulted Ledger & Ice Stamp',
                 rivalId: 'phatakeshto',
@@ -2886,6 +2907,15 @@
                 skinShadow: '#84501a',
                 topColor: '#10b981',
                 bottomColor: '#0f172a',
+                accentColor: '#10b981',
+                goldColor: '#34d399',
+                passiveName: 'Customs Cut (+20% Meter on Block)',
+                specialName: 'Takeover Wave',
+                dirSpecialName: 'Contraband Flare Sweep',
+                dirInputHint: 'Fwd + Special',
+                ultiName: 'CHITTAGONG HARBOR MEGA INVASION',
+                projType: 'shock',
+                projColor: '#10b981',
                 weapon: 'revolver',
                 weaponName: 'Gold-Plated Flare Revolver',
                 rivalId: 'borobhai',
@@ -3788,6 +3818,7 @@
                     this.state = 'special';
                     this.stateTimer = 25;
                     this.hasDealtHit = false;
+                    if (this.isExSpecial && typeof hitStopFrames !== 'undefined') hitStopFrames = 5;
                     if (this.char.id === 'jashim' || this.char.id === 'borobhai') this.armorActive = true;
                     if (this.char.id === 'borobhai') sfx.play('tesla_horn');
                     else sfx.play('special');
@@ -4461,7 +4492,6 @@
                             ctx.shadowBlur = 36;
                             ctx.filter = 'drop-shadow(0 0 24px rgba(245, 158, 11, 0.85)) brightness(1.25)';
                             if (typeof screenShake !== 'undefined' && screenShake < 12) screenShake = 14;
-                            if (typeof hitStopFrames !== 'undefined' && hitStopFrames < 6) hitStopFrames = 8;
                         } else if (isSpecialActive) {
                             renderScale = 0.44;
                             // Dynamic special release pop & impact aura
@@ -4469,7 +4499,6 @@
                             ctx.shadowBlur = 22;
                             ctx.filter = 'drop-shadow(0 0 16px rgba(0, 240, 255, 0.7)) brightness(1.15)';
                             if (typeof screenShake !== 'undefined' && screenShake < 6) screenShake = 8;
-                            if (typeof hitStopFrames !== 'undefined' && hitStopFrames < 4) hitStopFrames = 5;
                         } else if (this.state === 'hit' && (this.stateTimer % 2 === 0)) {
                             ctx.filter = 'brightness(2.2) saturate(0.2)';
                         }
