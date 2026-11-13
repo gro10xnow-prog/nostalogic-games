@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.0</title>
+    <title>Goli Fighter: Dhaka Showdown v1.1.1</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -670,7 +670,7 @@
             box-shadow: 0 0 24px rgba(244, 42, 65, 0.4), inset 0 0 16px rgba(251, 191, 36, 0.2); }
         .press-start .mi-arrow { opacity: 1; color: #fbbf24; }
         .press-start .ps-text { animation: psBlink 1.15s steps(2, start) infinite; }
-        @keyframes psBlink { 50% { opacity: 0.1; } }
+        @keyframes psBlink { 0%, 100% { opacity: 1; text-shadow: 0 0 16px rgba(251, 191, 36, 0.9), 0 0 24px rgba(245, 158, 11, 0.6); } 50% { opacity: 0.75; text-shadow: 0 0 4px rgba(251, 191, 36, 0.4); } }
         @media (prefers-reduced-motion: reduce) { .press-start .ps-text { animation: none; } }
 
         .title-hint { margin-top: 14px; text-align: center; font-size: 11px; line-height: 1.7; color: #cbd5e1;
@@ -1486,7 +1486,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.0</span>
+                    <span class="medal-badge">v1.1.1</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1775,7 +1775,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.0</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.1</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -1783,7 +1783,7 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.0 SIGNATURE WEAPONS EDITION
+                        v1.1.1 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
@@ -1911,6 +1911,7 @@
                     <div class="vs-mark">VS</div>
                 </div>
                 <div id="vsBanter"><span class="vs-banter-name" id="vsBanterName"></span><span id="vsBanterText"></span></div>
+                <div id="vsStoryCard" class="vs-story-card px-3 py-1.5 rounded-lg bg-black/80 border border-amber-400/40 text-amber-200 text-xs text-center max-w-[85%] mx-auto shadow-lg backdrop-blur-sm" style="display:none"></div>
                 <div class="vs-skip">TAP OR PRESS ANY KEY TO SKIP</div>
             </div>
 
@@ -2000,6 +2001,11 @@
                                 <div class="stat-row"><span class="stat-label">HP</span><div class="stat-track"><div id="previewHpFill" class="stat-fill stat-hp"></div></div><span id="previewHpVal" class="stat-val"></span></div>
                                 <div class="stat-row"><span class="stat-label">POWER</span><div class="stat-track"><div id="previewPowerFill" class="stat-fill stat-power"></div></div><span id="previewPowerVal" class="stat-val"></span></div>
                                 <div class="stat-row"><span class="stat-label">SPEED</span><div class="stat-track"><div id="previewSpeedFill" class="stat-fill stat-speed"></div></div><span id="previewSpeedVal" class="stat-val"></span></div>
+                                <div class="stat-row"><span class="stat-label">RANGE</span><div class="stat-track"><div id="previewRangeFill" class="stat-fill stat-speed" style="background:#38bdf8"></div></div><span id="previewRangeVal" class="stat-val"></span></div>
+                            </div>
+                            <div class="legacy-slot text-[9px] text-amber-300/80 bg-slate-950/80 px-2 py-1 rounded border border-amber-400/30 mt-1.5 flex items-center justify-between">
+                                <span>🔒 LEGACY</span>
+                                <span class="italic text-slate-400">Coming with platform accounts</span>
                             </div>
                         </div>
                     </aside>
@@ -2111,7 +2117,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.0</span>
+                            <span class="ml-version">v1.1.1</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -2571,7 +2577,7 @@
                 name: 'Viral Mizan',
                 banglaName: 'বিরিয়ানি ওস্তাদ',
                 gender: 'M',
-                title: 'Sultan of Nazirabazar',
+                title: 'The Hyper-Local Influencer',
                 origin: 'Nazirabazar, Dhaka',
                 bodyType: 'stout',
                 speed: 4.3,
@@ -2600,7 +2606,7 @@
                 introQuote: '"কাচ্চিতে আলু ছাড়া কোনো কথা হবে না!"',
                 quote: '"এক প্লেট স্পেশাল! Kacchi-te aloo chhara kotha hobe na!"',
                 endingTitle: 'THE GRAND SULTAN OF SHAHI KACCHI!',
-                endingText: 'After smashing Boro Bhai’s spice-hoarding syndicate, Biriyani Ustad opens a 10-story Kacchi Palace in Nazirabazar where every citizen gets extra golden Aloo and unlimited Shahi Borhani!',
+                endingText: 'After smashing Boro Bhai’s spice-hoarding syndicate, Viral Mizan opens a 10-story Kacchi Palace in Nazirabazar where every citizen gets extra golden Aloo and unlimited Shahi Borhani!',
                 desc: 'Stout master chef who hurls Naga chili fireballs and slams a Degchi lid for low shockwaves.'
             },
             {
@@ -2682,7 +2688,7 @@
                 name: 'Laila',
                 banglaName: 'লায়লা',
                 gender: 'F',
-                title: '♀ Mystic Ektara Zoner',
+                title: 'The Mystic Siren',
                 origin: 'Cheuria, Kushtia',
                 bodyType: 'feminine',
                 speed: 5.4,
@@ -2698,14 +2704,14 @@
                 accentColor: '#c084fc',   // Spiritual Violet Aura & Marigold Garland
                 goldColor: '#fbbf24',
                 passiveName: 'Fakiri Teleport (Invulnerable Petal Backstep)',
-                specialName: 'Ektara Sonic Ring',
+                specialName: 'Golden Mic Sonic Wave',
                 dirSpecialName: 'Lalon Soul Pillar',
                 dirInputHint: 'Down + Special',
                 ultiName: 'MONER MANUSH COSMIC RAGA',
                 projType: 'raga',
                 projColor: '#c084fc',
-                weapon: 'ektara',
-                weaponName: 'Ektara Staff & Kartal Cymbals',
+                weapon: 'mic',
+                weaponName: 'Vintage Stage Microphone',
                 rivalId: 'aparajita',
                 rivalBanter: '"অপরাজিতা দিদি! যাত্রাপালার আগুন আর লালনের একতারার সুর আজ একসাথে বাজবে!"',
                 introQuote: '"একতারার সুরে মাটির মানুষ চিনে নাও!"',
@@ -2793,7 +2799,7 @@
                 name: 'Dorbesh Baba',
                 banglaName: 'সিন্ডিকেট ডন বড় ভাই',
                 gender: 'M',
-                title: '👑 Auto-Mafia Syndicate Kingpin',
+                title: 'The Default Shadow Baron',
                 origin: 'VIP Syndicate Dock, Dhaka',
                 bodyType: 'boss',
                 speed: 5.1,
@@ -2927,8 +2933,8 @@
                 ultiName: 'CHITTAGONG HARBOR MEGA INVASION',
                 projType: 'shock',
                 projColor: '#10b981',
-                weapon: 'revolver',
-                weaponName: 'Gold-Plated Flare Revolver',
+                weapon: 'smartwatch',
+                weaponName: 'Tactical Smartwatch & Holographic Kit',
                 rivalId: 'borobhai',
                 rivalBanter: '"এই কারবার আমার! কেউ আটকাতে পারবে না!"',
                 introQuote: '"প্লাবন আসছে! সামলাও তোমার গতি!"',
@@ -4540,8 +4546,17 @@
                             ctx.filter = 'brightness(2.2) saturate(0.2)';
                         }
 
+                        const GROUND_OFFSETS = {
+                            bagh: -2.68,
+                            rupa: -2.68,
+                            jamuna: 1.34,
+                            borobhai: 2.01,
+                            baul: 10.39,
+                            escobar: 10.39
+                        };
+                        const groundOffset = (GROUND_OFFSETS[charId] || 0.00) * renderScale;
                         const pivotX = 256 * renderScale;
-                        const pivotY = 480 * renderScale;
+                        const pivotY = (480 * renderScale) + groundOffset;
 
                         ctx.drawImage(
                             spriteEntry.image,
@@ -5821,25 +5836,6 @@
         }
 
         function drawProjectilesAndEffects(ctx) {
-            // Draw Destructible Sadarghat Cargo Crates
-            stageCrates.forEach(crate => {
-                if (crate.hp <= 0) return;
-                ctx.save();
-                ctx.fillStyle = '#92400e';
-                ctx.fillRect(crate.x - 26, crate.y - 52, 52, 52);
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 2.5;
-                ctx.strokeRect(crate.x - 26, crate.y - 52, 52, 52);
-                ctx.beginPath();
-                ctx.moveTo(crate.x - 26, crate.y - 52);
-                ctx.lineTo(crate.x + 26, crate.y);
-                ctx.stroke();
-                ctx.fillStyle = '#fef3c7';
-                ctx.font = 'bold 10px Rajdhani';
-                ctx.textAlign = 'center';
-                ctx.fillText('চাঁদপুর কার্গো', crate.x, crate.y - 24);
-                ctx.restore();
-            });
 
             // Draw Bonus Stage Breakable "BANGLA TESLA" (Easybike / Battery Auto-Rickshaw)
             if (isBonusStage && bonusTesla) {
@@ -8127,13 +8123,25 @@
 
         function renderCharacterCards() {
             charGridEl.innerHTML = '';
+            charGridEl.className = 'flex flex-col gap-1.5 my-1 w-full';
+
+            const row1El = document.createElement('div');
+            row1El.className = 'grid grid-cols-7 gap-1.5 w-full';
+
+            const row2El = document.createElement('div');
+            row2El.className = 'grid grid-cols-6 gap-1.5 w-[85.7%] mx-auto';
+
+            // Active 11 fighters
+            // Row 1 (7 slots): 0..6 (kader, haji, bagh, jamuna, baul, rupa, aparajita)
+            // Row 2 (6 slots): 7..10 (borobhai, phatakeshto, shesh_alam, escobar) + 2 silhouettes (Bodi, Dana Kata Pori)
+
             CHARACTERS.forEach((c, idx) => {
                 const isP1 = idx === selectedP1Index;
                 const isP2 = idx === selectedP2Index;
                 const portraitUrl = renderFighterPortraitToDataURL(c);
 
                 const card = document.createElement('div');
-                card.className = `char-card cursor-pointer rounded-xl p-2 bg-slate-900 border-2 flex flex-col justify-between relative ${
+                card.className = `char-card cursor-pointer rounded-xl p-1.5 sm:p-2 bg-slate-900 border-2 flex flex-col justify-between relative select-none ${
                     isP1 && isP2
                         ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)]'
                         : isP1
@@ -8160,12 +8168,12 @@
                             <span class="ml-auto font-bangla font-bold text-[10px] text-amber-300 bg-slate-950/80 px-1 py-0.5 rounded border border-amber-400/40">${c.banglaName}</span>
                         </div>
 
-                        <h3 class="font-arcade text-[11px] text-white leading-tight">${c.name}</h3>
-                        <p class="card-title-line text-[9px] text-amber-400 font-semibold mb-0.5">${String(c.title).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').replace(/\s+/g, ' ').trim()}</p>
+                        <h3 class="font-arcade text-[10px] sm:text-[11px] text-white leading-tight truncate">${c.name}</h3>
+                        <p class="card-title-line text-[8.5px] sm:text-[9px] text-amber-400 font-semibold mb-0.5 truncate">${String(c.title).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').replace(/\s+/g, ' ').trim()}</p>
                     </div>
 
-                    <div class="border-t border-slate-800 pt-0.5 text-[9px] space-y-0.5">
-                        <div class="text-cyan-300 font-bold truncate">★ ${c.dirSpecialName}</div>
+                    <div class="border-t border-slate-800 pt-0.5 text-[8.5px] sm:text-[9px] space-y-0.5">
+                        <div class="text-cyan-300 font-bold truncate">★ ${c.specialName}</div>
                         <div class="text-emerald-400 font-semibold truncate">⚡ ${c.passiveName}</div>
                     </div>
                 `;
@@ -8183,8 +8191,53 @@
                     renderCharacterCards();
                 });
 
-                charGridEl.appendChild(card);
+                if (idx < 7) {
+                    row1El.appendChild(card);
+                } else {
+                    row2El.appendChild(card);
+                }
             });
+
+            // 2 Silhouette slots in Row 2: Bodi (Slot 12) & Dana Kata Pori (Slot 13)
+            const silhouettes = [
+                { name: 'Bodi', bangla: 'বডি', title: 'Bodybuilder of Lalbagh' },
+                { name: 'Dana Kata Pori', bangla: 'ডানা কাটা পরী', title: 'Dhaka Cinema Diva' }
+            ];
+
+            silhouettes.forEach(s => {
+                const sCard = document.createElement('div');
+                sCard.className = 'char-card rounded-xl p-1.5 sm:p-2 bg-slate-950/90 border-2 border-slate-800 flex flex-col justify-between relative select-none opacity-85';
+                sCard.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                            <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800 truncate">
+                                SECRET
+                            </span>
+                            <span class="px-1 py-0.5 text-[7.5px] font-arcade rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                                COMING SOON
+                            </span>
+                        </div>
+
+                        <div class="h-12 rounded-lg mb-1 flex items-center justify-center relative overflow-hidden bg-slate-900 border border-slate-800 shadow-inner">
+                            <svg class="w-8 h-8 text-slate-700" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/>
+                            </svg>
+                            <span class="absolute bottom-1 right-1 font-bangla font-bold text-[9px] text-slate-400 bg-black/60 px-1 rounded">${s.bangla}</span>
+                        </div>
+
+                        <h3 class="font-arcade text-[10px] sm:text-[11px] text-slate-300 leading-tight truncate">${s.name}</h3>
+                        <p class="card-title-line text-[8.5px] sm:text-[9px] text-slate-400 font-semibold mb-0.5 truncate">${s.title}</p>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-0.5 text-[8.5px] text-center">
+                        <span class="text-amber-400 font-arcade text-[8px] tracking-wider animate-pulse">LOCKED</span>
+                    </div>
+                `;
+                row2El.appendChild(sCard);
+            });
+
+            charGridEl.appendChild(row1El);
+            charGridEl.appendChild(row2El);
         }
 
         function updateSlotToggleUI() {
@@ -8311,6 +8364,27 @@
                     matchState = 'FIGHT';
                 }
                 drawStageBackground(ctx);
+
+            // Draw Destructible Sadarghat Cargo Crates
+            stageCrates.forEach(crate => {
+                if (crate.hp <= 0) return;
+                ctx.save();
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(crate.x - 26, crate.y - 52, 52, 52);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(crate.x - 26, crate.y - 52, 52, 52);
+                ctx.beginPath();
+                ctx.moveTo(crate.x - 26, crate.y - 52);
+                ctx.lineTo(crate.x + 26, crate.y);
+                ctx.stroke();
+                ctx.fillStyle = '#fef3c7';
+                ctx.font = 'bold 10px Rajdhani';
+                ctx.textAlign = 'center';
+                ctx.fillText('চাঁদপুর কার্গো', crate.x, crate.y - 24);
+                ctx.restore();
+            });
+
                 p1.draw(ctx);
                 if (!isBonusStage) p2.draw(ctx);
                 drawProjectilesAndEffects(ctx);
@@ -8488,6 +8562,37 @@
             ctx.restore();
         }
 
+        
+        // Virtual Touch Controls Sensitivity & Immediate Triggering
+        (function initTouchSensitivity() {
+            const touchBtns = document.querySelectorAll('.touch-btn, .touch-dpad-btn, .ctrl-btn');
+            touchBtns.forEach(btn => {
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+                btn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+            });
+        })();
+
+        
+        // Global Title Screen Key Handler (Enter / Space)
+        window.addEventListener('keydown', (e) => {
+            const titleScreen = document.getElementById('screen-title');
+            if (titleScreen && titleScreen.classList.contains('active')) {
+                if (e.code === 'Enter' || e.code === 'Space') {
+                    e.preventDefault();
+                    if (typeof switchScreen === 'function') {
+                        switchScreen('mode');
+                    } else {
+                        const startBtn = document.getElementById('btnStartTitle');
+                        if (startBtn) startBtn.click();
+                    }
+                }
+            }
+        });
+
         window.onload = function () {
             renderCharacterCards();
             refreshBestLine();
@@ -8582,7 +8687,7 @@
             }
             // Mosque dome + minaret silhouette for the Dhaka skyline
             c.fillStyle = color;
-            var dx = w * 0.15, dy = baseY;
+            var dx = w * 0.50, dy = baseY;
             c.fillRect(dx - 24, dy - maxH * 0.5, 48, maxH * 0.5 + (h - baseY) + 2);
             c.beginPath(); c.arc(dx, dy - maxH * 0.5, 20, Math.PI, 0); c.fill();
             c.fillRect(dx - 2, dy - maxH * 0.5 - 30, 4, 12);
@@ -8737,7 +8842,7 @@
             bctx.fillRect(0, h * 0.84, w, h * 0.16);
             // A rickshaw rolls through the street
             var span = w + 340;
-            var rx = ((now * 0.045) % span) - 250;
+            var rx = w * 0.50 - 30;
             drawRickshaw(bctx, rx, h - 54, now);
             // Crowd silhouettes in the foreground
             if (crowdStrip) bctx.drawImage(crowdStrip, 0, h - 54 + Math.sin(now * 0.0016) * 1.5);
@@ -8764,8 +8869,8 @@
                     if (c.id === 'borobhai') dChar = c;
                 });
                 if (kChar && dChar) {
-                    heroL = new Fighter(1, kChar, 348, 1);
-                    heroR = new Fighter(2, dChar, 612, -1);
+                    heroL = new Fighter(1, kChar, 140, 1);
+                    heroR = new Fighter(2, dChar, 820, -1);
                     heroL.josh = 0; heroR.josh = 0;         // no aura rings on the marquee
                     heroL.height = 400; heroR.height = 400; // pushes the in-fight ▼ player tag off-canvas
                 }
@@ -9189,7 +9294,8 @@
                 f.josh = 0;        // no aura ring on the marquee
                 f.height = 400;    // pushes the in-fight player tag off-canvas
                 f.animTick = tick;
-                var S = 1.5, groundCanvasY = 216;
+                // Big Zoomed profile (~2.2x zoom scale, filling >=75% of preview height, centered on chest/head)
+                var S = 2.2, groundCanvasY = 275;
                 pctx.save();
                 pctx.scale(S, S);
                 pctx.translate((W / 2) / S - 480, groundCanvasY / S - GROUND_Y);
@@ -9225,6 +9331,13 @@
             els.powerVal.textContent = char.powerMult.toFixed(2) + 'x';
             els.speedFill.style.width = Math.round(char.dashSpeed / maxDash * 100) + '%';
             els.speedVal.textContent = char.dashSpeed.toFixed(1);
+            var rFill = document.getElementById('previewRangeFill');
+            var rVal = document.getElementById('previewRangeVal');
+            if (rFill && rVal) {
+                var rng = char.range || 3;
+                rFill.style.width = Math.round(rng / 5 * 100) + '%';
+                rVal.textContent = rng + '/5';
+            }
             if (els.badge) els.badge.textContent = MODE_LABELS[gameMode] || gameMode;
             drawPreviewFighter(char, slot);
         }
@@ -9494,6 +9607,25 @@
                 els.banter.classList.remove('vs-on');
                 els.banterName.textContent = '';
                 els.banterText.textContent = '';
+            }
+
+            // 8-Stage Story Cards (pre-fight VS overlay, bound to stage number, non-scrolling, verbatim)
+            var storyCardEl = document.getElementById('vsStoryCard');
+            if (storyCardEl) {
+                var STORY_CARDS = {
+                    1: "Narrow alleyways echo with spinning bell rings. The street championship begins where every Dhaka ride starts—in the heart of Bangshal.",
+                    2: "River mist hangs over rocking wooden sampans. Buriganga launch horns blast as dock brawlers trade blows on the greasy loading pontoons.",
+                    3: "Monsoon rain drums on tea stall tarps. Under dripping umbrellas at TSC, campus street legends clash over boiling kettles and spilled cha.",
+                    4: "Concrete defense blocks slope to the murky riverbank. Boatmen watch from the shore as raw power shakes the Buriganga embankment.",
+                    5: "Turbines roar low over the perimeter fence. Kashful grass flattens under supersonic dash attacks beneath incoming international jets.",
+                    6: "Brick pathways and steel pergolas shade the promenade. Street grit invades diplomatic calm in an uncompromising high-stakes turf duel.",
+                    7: "Red stone parapets loom over the sacred Pari Bibi plaza. Ancient Mughal flags flutter as the final gate to Dhanmondi is contested.",
+                    8: "Night falls across shattered walls and historic rubble. Dorbesh Baba waits inside the broken fortress for the ultimate Dhaka showdown."
+                };
+                var curStage = (typeof arcadeStageNum === 'number') ? arcadeStageNum : (selectedStageIndex + 1);
+                var text = STORY_CARDS[curStage] || STORY_CARDS[1];
+                storyCardEl.textContent = text;
+                storyCardEl.style.display = 'block';
             }
             drawVsFighter(els.canvasP1, curP1, 1, 1);
             drawVsFighter(els.canvasP2, curP2, 2, -1);
