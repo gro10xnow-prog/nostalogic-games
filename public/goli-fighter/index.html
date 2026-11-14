@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.1</title>
+    <title>Goli Fighter: Dhaka Showdown v1.1.2</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -707,7 +707,7 @@
             .title-roster { padding-top: 8px; }
         }
         @media (max-height: 560px) {
-            .title-heroes { display: none; }
+            /* .title-heroes visible on all stages */
             .title-hint { display: none; }
             .roster-cell { width: 46px; }
             .roster-cell figcaption { display: none; }
@@ -1276,7 +1276,6 @@
             .roster-meta { margin-top: clamp(3px, 0.8cqh, 7px); font-size: clamp(6px, 1.1cqh, 9px); }
         }
         @container stage (max-height: 560px) {
-            .title-heroes { display: none; }
             .title-hint { display: none; }
             .roster-cell { width: clamp(28px, 7.5cqh, 44px); }
             .roster-cell figcaption { display: none; }
@@ -1486,7 +1485,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.1</span>
+                    <span class="medal-badge">v1.1.2</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1693,7 +1692,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.0 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.1.2 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -1775,7 +1774,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.1</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.2</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -1783,11 +1782,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.1 SIGNATURE WEAPONS EDITION
+                        v1.1.2 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.০.২ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.১.২ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -2117,7 +2116,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.1</span>
+                            <span class="ml-version">v1.1.2</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -2575,7 +2574,7 @@
             {
                 id: 'haji',
                 name: 'Viral Mizan',
-                banglaName: 'বিরিয়ানি ওস্তাদ',
+                banglaName: 'ভাইরাল মিজান',
                 gender: 'M',
                 title: 'The Hyper-Local Influencer',
                 origin: 'Nazirabazar, Dhaka',
@@ -2797,7 +2796,7 @@
             {
                 id: 'borobhai',
                 name: 'Dorbesh Baba',
-                banglaName: 'সিন্ডিকেট ডন বড় ভাই',
+                banglaName: 'দরবেশ বাবা',
                 gender: 'M',
                 title: 'The Default Shadow Baron',
                 origin: 'VIP Syndicate Dock, Dhaka',
@@ -3328,9 +3327,10 @@
                     pCtx.arc(0, 0, 42, 0, Math.PI * 2);
                     pCtx.fill();
                     pCtx.restore();
-                    // Crop upper bust from painted sprite frame
-                    const cropH = Math.floor(frame.h * 0.55);
-                    pCtx.drawImage(reg.image, frame.x, frame.y, frame.w, cropH, 18, 2, 124, 84);
+                    // Render crisp from certified 512x512 painted master frame (idle frame)
+                    // Phatakeshto & Dorbesh Baba + all 11 fighters rendered with clean vertical crop
+                    const cropH = Math.floor(frame.h * 0.62);
+                    pCtx.drawImage(reg.image, frame.x, frame.y, frame.w, cropH, 12, 0, 136, 88);
                     return pCanvas.toDataURL();
                 }
             }
@@ -8577,17 +8577,18 @@
         })();
 
         
-        // Global Title Screen Key Handler (Enter / Space)
+        // Global Title Screen Key Handler (Enter / Space) - armed on window
         window.addEventListener('keydown', (e) => {
-            const titleScreen = document.getElementById('screen-title');
-            if (titleScreen && titleScreen.classList.contains('active')) {
-                if (e.code === 'Enter' || e.code === 'Space') {
+            if (e.code === 'Enter' || e.code === 'Space') {
+                const titleScreen = document.getElementById('screen-title');
+                if (titleScreen && titleScreen.classList.contains('active')) {
                     e.preventDefault();
-                    if (typeof switchScreen === 'function') {
-                        switchScreen('mode');
-                    } else {
-                        const startBtn = document.getElementById('btnStartTitle');
-                        if (startBtn) startBtn.click();
+                    if (typeof sfx !== 'undefined' && sfx.init) sfx.init();
+                    const btnPlay = document.getElementById('btnPlay');
+                    if (btnPlay) {
+                        btnPlay.click();
+                    } else if (typeof __goliShowScreen === 'function') {
+                        __goliShowScreen('mode');
                     }
                 }
             }
@@ -8721,7 +8722,7 @@
             var h = section.clientHeight || 0;
             if (w < 50 || h < 50 || (w === BW && h === BH)) return;
             BW = w; BH = h;
-            bg.width = Math.min(w, 1100);
+            bg.width = w;
             bg.height = h;
             skylineFar = buildSkyline(bg.width, bg.height, bg.height * 0.78, '#2a1245', null, 1234, bg.height * 0.10, bg.height * 0.30, false);
             skylineNear = buildSkyline(bg.width, bg.height, bg.height * 0.86, '#150826', '#fbbf24', 987, bg.height * 0.08, bg.height * 0.24, true);
@@ -8846,6 +8847,9 @@
             drawRickshaw(bctx, rx, h - 54, now);
             // Crowd silhouettes in the foreground
             if (crowdStrip) bctx.drawImage(crowdStrip, 0, h - 54 + Math.sin(now * 0.0016) * 1.5);
+            // KOF AFK Lineup: Bookends Chunnu & Dorbesh + 9 middle action figures
+            drawTitleKofLineup(bctx, w, h, now);
+
             // Drifting embers
             embers.forEach(function (e) {
                 var ey = h - ((now * 0.012 * e.s + e.y * h) % h);
@@ -8857,7 +8861,7 @@
             bctx.globalAlpha = 1;
         }
 
-        /* ---------- Hero face-off: the game's own Fighter rig, larger scale ---------- */
+        /* ---------- KOF AFK Lineup: Chunnu Mama Left, Dorbesh Baba Right, 9 Middle Fighters ---------- */
         var heroCanvas = document.getElementById('titleHeroCanvas');
         var hctx = heroCanvas ? heroCanvas.getContext('2d') : null;
         var heroL = null, heroR = null;
@@ -8871,66 +8875,102 @@
                 if (kChar && dChar) {
                     heroL = new Fighter(1, kChar, 140, 1);
                     heroR = new Fighter(2, dChar, 820, -1);
-                    heroL.josh = 0; heroR.josh = 0;         // no aura rings on the marquee
-                    heroL.height = 400; heroR.height = 400; // pushes the in-fight ▼ player tag off-canvas
+                    heroL.josh = 0; heroR.josh = 0;
+                    heroL.height = 400;
+                    heroR.height = 400;
                 }
             }
         } catch (e) { heroL = null; heroR = null; }
 
-        var poseTimer = 70, poseWho = 0;
-        function drawHeroes(now) {
-            if (!hctx || !heroL || !heroR) return;
-            hctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
-            heroL.animTick++;
-            heroR.animTick++;
-            [heroL, heroR].forEach(function (f) {
-                if (f.state !== 'idle') {
-                    f.stateTimer--;
-                    if (f.stateTimer <= 0) { f.state = 'idle'; f.stateTimer = 0; }
+        // Middle 9 fighters in signature action poses
+        var middleFighters = [
+            { id: 'haji', pose: 'victory', facing: 1 },
+            { id: 'bagh', pose: 'heavy', facing: 1 },
+            { id: 'jamuna', pose: 'special', facing: 1 },
+            { id: 'baul', pose: 'victory', facing: 1 },
+            { id: 'rupa', pose: 'kick', facing: -1 },
+            { id: 'maya', pose: 'special', facing: -1 },
+            { id: 'phatakeshto', pose: 'heavy', facing: -1 },
+            { id: 'shesh_alam', pose: 'special', facing: -1 },
+            { id: 'escobar', pose: 'walk', facing: -1 }
+        ];
+
+        function drawTitleKofLineup(c, w, h, now) {
+            if (!c) return;
+            // 1. Chunnu Mama (FAR LEFT BOOKEND - >= 40% stage height)
+            var regK = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY['kader'] : null;
+            var targetH = Math.max(180, h * 0.44); // >= 40% stage height
+            var scaleK = targetH / 460;
+            var gy = h - 22; // Ground baseline
+
+            if (regK && regK.loaded && regK.image && regK.manifest) {
+                var fMetaK = regK.manifest.frames['idle'] || regK.manifest.frames['01-idle.png'];
+                if (fMetaK) {
+                    c.save();
+                    c.translate(targetH * 0.38, gy);
+                    c.scale(scaleK, scaleK);
+                    c.drawImage(regK.image, fMetaK.x, fMetaK.y, fMetaK.w, fMetaK.h, -256, -480, 512, 512);
+                    c.restore();
                 }
+            } else if (heroL) {
+                c.save();
+                c.translate(targetH * 0.38, gy);
+                c.scale(scaleK * 1.5, scaleK * 1.5);
+                c.translate(-140, -GROUND_Y);
+                heroL.draw(c);
+                c.restore();
+            }
+
+            // 2. Dorbesh Baba (FAR RIGHT BOOKEND - >= 40% stage height)
+            var regD = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY['borobhai'] : null;
+            var scaleD = targetH / 460;
+            if (regD && regD.loaded && regD.image && regD.manifest) {
+                var fMetaD = regD.manifest.frames['idle'];
+                if (fMetaD) {
+                    c.save();
+                    c.translate(w - targetH * 0.38, gy);
+                    c.scale(-scaleD, scaleD); // Facing left
+                    c.drawImage(regD.image, fMetaD.x, fMetaD.y, fMetaD.w, fMetaD.h, -256, -480, 512, 512);
+                    c.restore();
+                }
+            } else if (heroR) {
+                c.save();
+                c.translate(w - targetH * 0.38, gy);
+                c.scale(scaleD * 1.5, scaleD * 1.5);
+                c.translate(-820, -GROUND_Y);
+                heroR.draw(c);
+                c.restore();
+            }
+
+            // 3. Middle 9 Fighters along BOTTOM in signature action poses
+            var leftBound = targetH * 0.65;
+            var rightBound = w - targetH * 0.65;
+            var midSpan = rightBound - leftBound;
+            var stepX = midSpan / (middleFighters.length + 1);
+            var midScale = Math.min(0.24, (targetH * 0.58) / 460);
+
+            middleFighters.forEach(function (mf, idx) {
+                var reg = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY[mf.id] : null;
+                if (!reg || !reg.loaded || !reg.image || !reg.manifest) return;
+                var frame = reg.manifest.frames[mf.pose] || reg.manifest.frames['idle'];
+                if (!frame) return;
+
+                var fx = leftBound + stepX * (idx + 1);
+                var bob = Math.sin(now * 0.002 + idx * 0.7) * 2.5;
+
+                c.save();
+                c.translate(fx, gy + bob);
+                c.scale(mf.facing * midScale, midScale);
+                c.drawImage(reg.image, frame.x, frame.y, frame.w, frame.h, -256, -480, 512, 512);
+                c.restore();
             });
-            poseTimer--;
-            if (poseTimer <= 0) {
-                var pf = poseWho === 0 ? heroL : heroR;
-                pf.state = 'punch';
-                pf.stateTimer = 15;
-                poseWho = 1 - poseWho;
-                poseTimer = 100 + Math.floor(Math.random() * 80);
+        }
+
+        function drawHeroes(now) {
+            // Replaced by drawTitleKofLineup rendered in backdrop pass
+            if (hctx && heroCanvas) {
+                hctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
             }
-            var impact = (heroL.state === 'punch' && heroL.stateTimer <= 10 && heroL.stateTimer >= 5) ||
-                         (heroR.state === 'punch' && heroR.stateTimer <= 10 && heroR.stateTimer >= 5);
-            // Game-coordinate window: x 202..760, ground (GROUND_Y 465) lands at y≈291 of 300
-            hctx.save();
-            hctx.scale(1.72, 1.72);
-            hctx.translate(-202, -300);
-            heroL.draw(hctx);
-            heroR.draw(hctx);
-            hctx.restore();
-            // Spark burst between the two fighters
-            var cxp = 478, cyp = 103;
-            var pulse = impact ? 30 : 15 + Math.sin(now * 0.006) * 4;
-            hctx.save();
-            if (impact) {
-                hctx.globalAlpha = 0.45;
-                hctx.fillStyle = '#fbbf24';
-                hctx.beginPath(); hctx.arc(cxp, cyp, 21, 0, Math.PI * 2); hctx.fill();
-                hctx.globalAlpha = 1;
-            }
-            hctx.translate(cxp, cyp);
-            hctx.rotate(now * 0.0012);
-            hctx.fillStyle = impact ? '#fef08a' : 'rgba(254, 240, 138, 0.85)';
-            for (var k = 0; k < 4; k++) {
-                hctx.rotate(Math.PI / 4);
-                hctx.beginPath();
-                hctx.moveTo(0, -pulse);
-                hctx.lineTo(4.5, -4);
-                hctx.lineTo(-4.5, -4);
-                hctx.closePath();
-                hctx.fill();
-            }
-            hctx.restore();
-            hctx.fillStyle = '#fff7cc';
-            hctx.beginPath(); hctx.arc(cxp, cyp, impact ? 7 : 4.5, 0, Math.PI * 2); hctx.fill();
         }
 
         /* ---------- Drive the title animation only while the title screen is up ---------- */
