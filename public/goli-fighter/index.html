@@ -9113,18 +9113,6 @@
                 c.drawImage(reg.image, frame.x, frame.y, frame.w, frame.h, -256, -480, 512, 512);
                 c.restore();
             });
-                var frame = reg.manifest.frames[mf.pose] || reg.manifest.frames['idle'];
-                if (!frame) return;
-
-                var fx = leftBound + stepX * (idx + 1);
-                var bob = Math.sin(now * 0.002 + idx * 0.7) * 2;
-
-                c.save();
-                c.translate(fx, gy + bob);
-                c.scale(mf.facing * midScale, midScale);
-                c.drawImage(reg.image, frame.x, frame.y, frame.w, frame.h, -256, -480, 512, 512);
-                c.restore();
-            });
         }
 
         function drawHeroes(now) {
