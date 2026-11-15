@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.4</title>
+    <title>Goli Fighter: Dhaka Showdown v1.1.5</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -1484,7 +1484,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.4</span>
+                    <span class="medal-badge">v1.1.5</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1691,7 +1691,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.1.4 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.1.5 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -1773,7 +1773,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.4</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.5</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -1781,11 +1781,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.4 SIGNATURE WEAPONS EDITION
+                        v1.1.5 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.১.৪ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.১.৫ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -2115,7 +2115,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.4</span>
+                            <span class="ml-version">v1.1.5</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -8763,92 +8763,209 @@
 
         function drawMosqueArch(c, cx, baseY, w, h) {
             c.save();
-            var archW = Math.min(w * 0.32, Math.max(160, h * 0.42));
-            var archH = archW * 0.82;
-            var topY = baseY - archH;
+            // Mosque dimensions sized to boldly fill the central skyline opening
+            var mw = Math.min(w * 0.36, Math.max(220, h * 0.48));
+            var mh = mw * 0.75;
+            var topY = baseY - mh;
 
-            // 1. Minarets left and right
-            var mw = archW * 0.08;
-            [-archW * 0.52, archW * 0.52].forEach(function (mxOffset) {
-                var mx = cx + mxOffset;
-                var my = topY - archH * 0.22;
-                var mg = c.createLinearGradient(mx - mw, 0, mx + mw, 0);
-                mg.addColorStop(0, '#7f1d1d'); mg.addColorStop(0.5, '#b91c1c'); mg.addColorStop(1, '#450a0a');
-                c.fillStyle = mg;
-                c.fillRect(mx - mw * 0.5, my, mw, baseY - my);
-                c.fillStyle = '#fbbf24';
-                c.fillRect(mx - mw * 0.8, my + archH * 0.3, mw * 1.6, 3);
-                c.fillRect(mx - mw * 0.8, my + archH * 0.6, mw * 1.6, 3);
+            var wallColor = '#24081c';
+            var wallHighlight = '#4c1135';
+            var goldTrim = '#fbbf24';
+
+            // 1. Minarets (Far Left & Far Right)
+            var minaretW = mw * 0.085;
+            var minaretH = mh * 1.35;
+            var minOffsets = [-mw * 0.48, mw * 0.48];
+
+            minOffsets.forEach(function (ox) {
+                var mx = cx + ox;
+                var my = baseY - minaretH;
+
+                // Tapered shaft
+                c.fillStyle = wallColor;
                 c.beginPath();
-                c.moveTo(mx - mw * 0.6, my);
-                c.lineTo(mx, my - archH * 0.16);
-                c.lineTo(mx + mw * 0.6, my);
+                c.moveTo(mx - minaretW * 0.45, baseY);
+                c.lineTo(mx - minaretW * 0.35, my + minaretH * 0.2);
+                c.lineTo(mx + minaretW * 0.35, my + minaretH * 0.2);
+                c.lineTo(mx + minaretW * 0.45, baseY);
                 c.closePath();
-                c.fillStyle = '#f59e0b';
                 c.fill();
-                c.strokeStyle = '#fbbf24'; c.lineWidth = 1.5; c.stroke();
+                c.strokeStyle = '#581c87'; c.lineWidth = 1.5; c.stroke();
+
+                // Lower Balcony (Chhatri gallery)
+                c.fillStyle = goldTrim;
+                c.fillRect(mx - minaretW * 0.6, my + minaretH * 0.55, minaretW * 1.2, 3.5);
+                c.fillRect(mx - minaretW * 0.55, my + minaretH * 0.32, minaretW * 1.1, 3.5);
+
+                // Upper pavilion (Arched Chhatri with columns)
+                var pTop = my + minaretH * 0.08;
+                c.fillStyle = wallColor;
+                c.fillRect(mx - minaretW * 0.5, pTop, minaretW, minaretH * 0.12);
+                c.fillStyle = '#fbbf24';
+                c.fillRect(mx - minaretW * 0.2, pTop + 2, minaretW * 0.4, minaretH * 0.09);
+
+                // Minaret pointed dome & spire
+                c.fillStyle = wallHighlight;
+                c.beginPath();
+                c.moveTo(mx - minaretW * 0.55, pTop);
+                c.quadraticCurveTo(mx - minaretW * 0.5, my, mx, my);
+                c.quadraticCurveTo(mx + minaretW * 0.5, my, mx + minaretW * 0.55, pTop);
+                c.closePath();
+                c.fill();
+                c.strokeStyle = goldTrim; c.lineWidth = 1.5; c.stroke();
+
+                // Needle spire + golden crescent
+                c.strokeStyle = goldTrim; c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(mx, my);
+                c.lineTo(mx, my - minaretH * 0.12);
+                c.stroke();
+                c.beginPath();
+                c.arc(mx + 2, my - minaretH * 0.12, 3.5, Math.PI * 0.6, Math.PI * 1.8);
+                c.stroke();
             });
 
-            // 2. Central Mughal Dome
-            var domeR = archW * 0.25;
-            var domeCY = topY + domeR * 0.25;
-            c.save();
+            // 2. Main Building Facade (Rectangular central Pishtaq flanked by wings)
+            var facadeW = mw * 0.76;
+            var facadeH = mh * 0.70;
+            var fTop = baseY - facadeH;
+
+            c.fillStyle = wallColor;
+            c.fillRect(cx - facadeW * 0.5, fTop, facadeW, facadeH);
+            c.strokeStyle = goldTrim; c.lineWidth = 2;
+            c.strokeRect(cx - facadeW * 0.5, fTop, facadeW, facadeH);
+
+            // Parapet merlons along roof
+            for (var pmx = cx - facadeW * 0.48; pmx <= cx + facadeW * 0.48; pmx += 14) {
+                c.fillStyle = goldTrim;
+                c.fillRect(pmx - 3.5, fTop - 5, 7, 5);
+            }
+
+            // 3. Side Domes (Left and Right of central dome)
+            [-facadeW * 0.32, facadeW * 0.32].forEach(function (sox) {
+                var sx = cx + sox;
+                var sDomeR = mw * 0.12;
+                var sDomeH = sDomeR * 1.4;
+                var sBase = fTop;
+
+                c.fillStyle = wallHighlight;
+                c.beginPath();
+                c.moveTo(sx - sDomeR, sBase);
+                c.bezierCurveTo(sx - sDomeR * 1.25, sBase - sDomeH * 0.5, sx - sDomeR * 0.3, sBase - sDomeH * 0.95, sx, sBase - sDomeH);
+                c.bezierCurveTo(sx + sDomeR * 0.3, sBase - sDomeH * 0.95, sx + sDomeR * 1.25, sBase - sDomeH * 0.5, sx + sDomeR, sBase);
+                c.closePath();
+                c.fill();
+                c.strokeStyle = goldTrim; c.lineWidth = 1.5; c.stroke();
+
+                c.strokeStyle = goldTrim; c.lineWidth = 1.5;
+                c.beginPath();
+                c.moveTo(sx, sBase - sDomeH);
+                c.lineTo(sx, sBase - sDomeH - 10);
+                c.stroke();
+            });
+
+            // 4. Grand Central Bulbous Mughal Onion Dome
+            var cDomeR = mw * 0.20;
+            var cDomeH = cDomeR * 1.6;
+            var cBase = fTop - 2;
+
+            // Dome drum / neck
+            c.fillStyle = wallColor;
+            c.fillRect(cx - cDomeR * 0.85, cBase - 8, cDomeR * 1.7, 8);
+            c.strokeStyle = goldTrim; c.lineWidth = 1.5;
+            c.strokeRect(cx - cDomeR * 0.85, cBase - 8, cDomeR * 1.7, 8);
+
+            // Bulbous onion curve
+            c.fillStyle = '#2d0a27';
             c.beginPath();
-            c.arc(cx, domeCY, domeR, Math.PI, 0);
-            c.quadraticCurveTo(cx, topY - domeR * 0.6, cx, topY - domeR * 0.65);
-            var dg = c.createLinearGradient(cx - domeR, 0, cx + domeR, 0);
-            dg.addColorStop(0, '#991b1b'); dg.addColorStop(0.4, '#dc2626'); dg.addColorStop(1, '#7f1d1d');
-            c.fillStyle = dg;
-            c.fill();
-            c.restore();
-
-            // Gold crescent finial
-            c.strokeStyle = '#fbbf24'; c.lineWidth = 2.5;
-            c.beginPath();
-            c.moveTo(cx, topY - domeR * 0.65);
-            c.lineTo(cx, topY - domeR * 0.95);
-            c.stroke();
-            c.beginPath();
-            c.arc(cx + 3, topY - domeR * 0.95, 5, Math.PI * 0.5, Math.PI * 1.8);
-            c.stroke();
-
-            // 3. Main Archway Facade (Terracotta & Sandstone with gold trim)
-            var facadeW = archW * 0.84;
-            var fg = c.createLinearGradient(cx - facadeW / 2, 0, cx + facadeW / 2, 0);
-            fg.addColorStop(0, '#881337'); fg.addColorStop(0.5, '#991b1b'); fg.addColorStop(1, '#701a75');
-            c.fillStyle = fg;
-            c.fillRect(cx - facadeW * 0.5, topY + domeR * 0.4, facadeW, baseY - (topY + domeR * 0.4));
-            c.strokeStyle = '#fbbf24'; c.lineWidth = 2;
-            c.strokeRect(cx - facadeW * 0.5, topY + domeR * 0.4, facadeW, baseY - (topY + domeR * 0.4));
-
-            // 4. Grand Pointed Multifold Mughal Arch (illuminated with warm golden lantern glow)
-            var innerW = facadeW * 0.62;
-            var archBaseY = baseY;
-            var archPeakY = topY + domeR * 0.8;
-            var archSpringY = archBaseY - (archBaseY - archPeakY) * 0.55;
-
-            var ig = c.createRadialGradient(cx, archSpringY, 4, cx, archSpringY, innerW);
-            ig.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-            ig.addColorStop(0.4, 'rgba(245, 158, 11, 0.85)');
-            ig.addColorStop(0.85, 'rgba(120, 53, 15, 0.9)');
-            ig.addColorStop(1, '#1e050b');
-
-            c.beginPath();
-            c.moveTo(cx - innerW * 0.5, archBaseY);
-            c.lineTo(cx - innerW * 0.5, archSpringY);
-            c.quadraticCurveTo(cx - innerW * 0.45, archPeakY, cx, archPeakY);
-            c.quadraticCurveTo(cx + innerW * 0.45, archPeakY, cx + innerW * 0.5, archSpringY);
-            c.lineTo(cx + innerW * 0.5, archBaseY);
+            c.moveTo(cx - cDomeR * 0.85, cBase - 8);
+            c.bezierCurveTo(cx - cDomeR * 1.35, cBase - cDomeH * 0.45, cx - cDomeR * 0.4, cBase - cDomeH * 0.95, cx, cBase - cDomeH);
+            c.bezierCurveTo(cx + cDomeR * 0.4, cBase - cDomeH * 0.95, cx + cDomeR * 1.35, cBase - cDomeH * 0.45, cx + cDomeR * 0.85, cBase - 8);
             c.closePath();
-            c.fillStyle = ig;
+            c.fill();
+            c.strokeStyle = goldTrim; c.lineWidth = 2.5; c.stroke();
+
+            // Decorative ribs on central dome
+            c.strokeStyle = 'rgba(251, 191, 36, 0.45)'; c.lineWidth = 1.2;
+            [-0.5, -0.25, 0, 0.25, 0.5].forEach(function (frac) {
+                c.beginPath();
+                c.moveTo(cx + cDomeR * frac * 1.2, cBase - 8);
+                c.quadraticCurveTo(cx + cDomeR * frac * 0.8, cBase - cDomeH * 0.6, cx, cBase - cDomeH);
+                c.stroke();
+            });
+
+            // Central Grand Spire + Large Glowing Crescent
+            var spireTip = cBase - cDomeH - 22;
+            c.strokeStyle = goldTrim; c.lineWidth = 2.5;
+            c.beginPath();
+            c.moveTo(cx, cBase - cDomeH);
+            c.lineTo(cx, spireTip);
+            c.stroke();
+            c.beginPath();
+            c.arc(cx + 4, spireTip - 2, 7, Math.PI * 0.5, Math.PI * 1.85);
+            c.stroke();
+
+            // 5. Grand Mughal Multifold Archway (Great Central Pishtaq)
+            var archW = facadeW * 0.52;
+            var archSpringY = baseY - facadeH * 0.42;
+            var archPeakY = fTop + facadeH * 0.16;
+
+            var archGrad = c.createRadialGradient(cx, archSpringY, 4, cx, archSpringY, archW * 0.7);
+            archGrad.addColorStop(0, 'rgba(254, 240, 138, 0.98)');
+            archGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.90)');
+            archGrad.addColorStop(0.75, 'rgba(180, 83, 9, 0.85)');
+            archGrad.addColorStop(1, '#1a051d');
+
+            c.fillStyle = archGrad;
+            c.beginPath();
+            c.moveTo(cx - archW * 0.5, baseY);
+            c.lineTo(cx - archW * 0.5, archSpringY);
+            c.quadraticCurveTo(cx - archW * 0.42, archPeakY + 12, cx - archW * 0.2, archPeakY + 4);
+            c.quadraticCurveTo(cx - archW * 0.08, archPeakY, cx, archPeakY);
+            c.quadraticCurveTo(cx + archW * 0.08, archPeakY, cx + archW * 0.2, archPeakY + 4);
+            c.quadraticCurveTo(cx + archW * 0.42, archPeakY + 12, cx + archW * 0.5, archSpringY);
+            c.lineTo(cx + archW * 0.5, baseY);
+            c.closePath();
             c.fill();
             c.strokeStyle = '#fef08a'; c.lineWidth = 3; c.stroke();
 
-            // Inner jaali lattice pattern
-            c.strokeStyle = 'rgba(251, 191, 36, 0.35)'; c.lineWidth = 1;
-            for (var jx = cx - innerW * 0.35; jx <= cx + innerW * 0.35; jx += 12) {
-                c.beginPath(); c.moveTo(jx, archSpringY); c.lineTo(jx, archBaseY); c.stroke();
-            }
+            // Outer decorative arch frame
+            c.strokeStyle = goldTrim; c.lineWidth = 1.5;
+            c.beginPath();
+            c.moveTo(cx - archW * 0.58, baseY);
+            c.lineTo(cx - archW * 0.58, archSpringY - 4);
+            c.quadraticCurveTo(cx - archW * 0.48, archPeakY - 8, cx, archPeakY - 12);
+            c.quadraticCurveTo(cx + archW * 0.48, archPeakY - 8, cx + archW * 0.58, archSpringY - 4);
+            c.lineTo(cx + archW * 0.58, baseY);
+            c.stroke();
+
+            // Hanging brass mosque lamp silhouette
+            c.strokeStyle = goldTrim; c.lineWidth = 1.5;
+            c.beginPath();
+            c.moveTo(cx, archPeakY);
+            c.lineTo(cx, archPeakY + 22);
+            c.stroke();
+            c.fillStyle = '#fef08a';
+            c.beginPath();
+            c.arc(cx, archPeakY + 25, 4, 0, Math.PI * 2);
+            c.fill();
+
+            // 6. Flanking Arched Niches on Side Walls
+            [-facadeW * 0.35, facadeW * 0.35].forEach(function (nox) {
+                var nx = cx + nox;
+                var nw = facadeW * 0.14;
+                var ny = baseY - facadeH * 0.38;
+                c.fillStyle = '#120315';
+                c.beginPath();
+                c.moveTo(nx - nw * 0.5, baseY);
+                c.lineTo(nx - nw * 0.5, ny);
+                c.quadraticCurveTo(nx, ny - 14, nx + nw * 0.5, ny);
+                c.lineTo(nx + nw * 0.5, baseY);
+                c.closePath();
+                c.fill();
+                c.strokeStyle = goldTrim; c.lineWidth = 1.2; c.stroke();
+            });
+
             c.restore();
         }
 
@@ -9024,7 +9141,7 @@
             { id: 'jamuna', pose: 'special', facing: 1 },
             { id: 'baul', pose: 'victory', facing: 1 },
             { id: 'rupa', pose: 'kick', facing: -1 },
-            { id: 'maya', pose: 'special', facing: -1 },
+            { id: 'aparajita', pose: 'special', facing: -1 },
             { id: 'phatakeshto', pose: 'heavy', facing: -1 },
             { id: 'shesh_alam', pose: 'special', facing: -1 },
             { id: 'escobar', pose: 'walk', facing: -1 }
