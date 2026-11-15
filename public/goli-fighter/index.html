@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.6</title>
+    <title>Goli Fighter: Dhaka Showdown v1.1.7</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -1484,7 +1484,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.5</span>
+                    <span class="medal-badge">v1.1.7</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1691,7 +1691,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.1.5 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.1.7 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -1773,7 +1773,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.5</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.7</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -1781,11 +1781,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.5 SIGNATURE WEAPONS EDITION
+                        v1.1.7 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.১.৫ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.১.৭ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -2115,7 +2115,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.5</span>
+                            <span class="ml-version">v1.1.7</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -4550,12 +4550,32 @@
                             rupa: -2.68,
                             jamuna: 1.34,
                             borobhai: 2.01,
-                            baul: 10.39,
+                            baul: 0.00,
                             escobar: 10.39
                         };
+                        // DEFECT NOTE #5 v1.1.7: Knockdown grounding across all fighters.
+                        // Upright frames align at pivot row 480 (feet on the curb).
+                        // In knockdown/ko, the body lies horizontally; each character's lowest non-transparent
+                        // pixel row in their 512x512 frame is mapped below so the downed body lies ON the ground strip.
+                        const KNOCKDOWN_BODY_BOTTOM = {
+                            kader: 454,
+                            haji: 479,
+                            bagh: 426,
+                            jamuna: 441,
+                            baul: 511,
+                            rupa: 433,
+                            aparajita: 413,
+                            borobhai: 444,
+                            phatakeshto: 400,
+                            shesh_alam: 425,
+                            escobar: 438
+                        };
+                        const isKnockdown = (this.state === 'ko' || this.state === 'knockdown' || frameKey === 'knockdown');
                         const groundOffset = (GROUND_OFFSETS[charId] || 0.00) * renderScale;
                         const pivotX = 256 * renderScale;
-                        const pivotY = (480 * renderScale) + groundOffset;
+                        const pivotY = isKnockdown
+                            ? ((KNOCKDOWN_BODY_BOTTOM[charId] || 450) * renderScale - 2)
+                            : ((480 * renderScale) + groundOffset);
 
                         ctx.drawImage(
                             spriteEntry.image,
@@ -4587,7 +4607,7 @@
 
                                 // Knockdown / KO / Tech Roll Transformations
                 if (this.state === 'ko' || this.state === 'knockdown') {
-                    ctx.translate(0, -18);
+                    ctx.translate(0, 0); // v1.1.7: Downed fighter grounded directly on the ground strip
                     ctx.rotate(-Math.PI / 2);
                 } else if (this.state === 'roll') {
                     ctx.translate(0, -45);
