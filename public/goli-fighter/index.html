@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.3</title>
+    <title>Goli Fighter: Dhaka Showdown v1.1.4</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -612,13 +612,13 @@
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.17) 50%);
             background-size: 100% 4px; }
         .title-inner { position: relative; z-index: 10; width: 100%; max-width: 880px; margin: 0 auto;
-            flex: 1; display: flex; flex-direction: column; align-items: center;
-            padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(clamp(60px, 16cqh, 110px) + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); }
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(clamp(150px, 26cqh, 230px) + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); }
 
         /* Marquee ticker strip */
         .title-marquee { position: relative; width: 100%; max-width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
             background: linear-gradient(180deg, rgba(24, 10, 4, 0.94), rgba(52, 18, 6, 0.94));
-            border: 2px solid #fbbf24; border-radius: 10px; padding: 8px 14px 12px;
+            border: 2px solid #fbbf24; border-radius: 10px; padding: 6px 14px 8px;
             box-shadow: 0 0 0 2px #7c2d12, 0 8px 22px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(251, 191, 36, 0.16); }
         .marquee-side { display: flex; flex-direction: column; justify-content: center; min-width: 0; flex: 1 1 0%; overflow: hidden; }
         .mq-label { overflow-wrap: anywhere; }
@@ -635,46 +635,46 @@
             background: #fbbf24; color: #111827; padding: 1px 6px; border-radius: 4px; border: 1px solid #92400e; white-space: nowrap; }
 
         /* Logo lockup */
-        .title-logo { text-align: center; margin-top: 20px; transform: rotate(-2deg); }
+        .title-logo { text-align: center; margin-top: 8px; transform: rotate(-2deg); }
         .logo-word { font-family: 'Bungee', cursive; font-style: italic; line-height: 0.95; margin: 0;
-            font-size: clamp(42px, 11.5vw, 92px); letter-spacing: 0.01em;
+            font-size: clamp(34px, 8.5vw, 76px); letter-spacing: 0.01em;
             background: linear-gradient(180deg, #fef9c3 0%, #fde047 22%, #fbbf24 45%, #f97316 78%, #ea580c 100%);
             -webkit-background-clip: text; background-clip: text; color: transparent;
             -webkit-text-stroke: 2px #000;
             filter: drop-shadow(5px 5px 0 #0891b2) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
-        .logo-banner { display: inline-block; margin-top: 10px; padding: 7px 30px;
+        .logo-banner { display: inline-block; margin-top: 6px; padding: 5px 24px;
             background: linear-gradient(180deg, #fb2c4d, #be123c);
             clip-path: polygon(2.5% 0, 100% 0, 97.5% 100%, 0 100%);
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
         .logo-banner span { display: block; font-family: 'Bungee', cursive; color: #fff;
-            font-size: clamp(17px, 4.6vw, 32px); letter-spacing: 0.07em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
-        .title-tagline { margin-top: 12px; font-size: 14px; color: #fde68a; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }
+            font-size: clamp(14px, 3.8vw, 26px); letter-spacing: 0.07em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+        .title-tagline { margin-top: 6px; font-size: 13px; color: #fde68a; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }
 
-        /* Hero face-off (drawn with the game's own Fighter rig) */
-        .title-heroes { width: 100%; max-width: 620px; margin-top: -4px; }
-        #titleHeroCanvas { width: 100%; height: auto; display: block; }
+        /* Hero face-off replaced by background canvas KOF lineup */
+        .title-heroes { display: none !important; }
+        #titleHeroCanvas { display: none !important; }
 
-        /* Arcade menu list */
-        .title-menu { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; max-width: 430px; margin-top: 0; }
-        .title-menu-item { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px;
-            font-family: 'Bungee', cursive; font-size: 15px; letter-spacing: 0.05em; color: #e2e8f0; cursor: pointer;
-            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(2, 6, 23, 0.92));
-            border: 2px solid rgba(148, 163, 184, 0.4); border-radius: 10px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); transition: border-color 0.12s ease, background 0.12s ease; }
-        .title-menu-item .mi-arrow { color: #fb2c4d; opacity: 0; transform: translateX(-5px); transition: opacity 0.12s ease, transform 0.12s ease; }
+        /* Arcade menu list: compact grid that NEVER overlaps the bottom 9 painted action figures */
+        .title-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; max-width: 380px; margin-top: 6px; }
+        .title-menu-item { width: 100%; min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-family: 'Bungee', cursive; font-size: 11px; letter-spacing: 0.05em; color: #e2e8f0; cursor: pointer;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.96));
+            border: 2px solid rgba(148, 163, 184, 0.45); border-radius: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); transition: border-color 0.12s ease, background 0.12s ease; padding: 4px 8px; }
+        .title-menu-item .mi-arrow { color: #fb2c4d; opacity: 0; transform: translateX(-5px); transition: opacity 0.12s ease, transform 0.12s ease; font-size: 10px; }
         .title-menu-item:hover .mi-arrow, .title-menu-item:focus-visible .mi-arrow { opacity: 1; transform: none; }
         .title-menu-item:hover, .title-menu-item:focus-visible { border-color: #fbbf24; outline: none; }
         .title-menu-item:active { transform: translateY(2px); }
-        .press-start { min-height: 66px; font-size: clamp(19px, 5.2vw, 26px); color: #fef08a; border-color: #fbbf24;
-            background: linear-gradient(180deg, rgba(80, 12, 20, 0.92), rgba(35, 5, 26, 0.94));
-            box-shadow: 0 0 24px rgba(244, 42, 65, 0.4), inset 0 0 16px rgba(251, 191, 36, 0.2); }
+        .press-start { grid-column: 1 / -1; min-height: 50px; font-size: clamp(16px, 4.4vw, 22px); color: #fef08a; border-color: #fbbf24;
+            background: linear-gradient(180deg, rgba(80, 12, 20, 0.94), rgba(35, 5, 26, 0.96));
+            box-shadow: 0 0 22px rgba(244, 42, 65, 0.4), inset 0 0 16px rgba(251, 191, 36, 0.2); }
         .press-start .mi-arrow { opacity: 1; color: #fbbf24; }
         .press-start .ps-text { animation: psBlink 1.15s steps(2, start) infinite; }
         @keyframes psBlink { 0%, 100% { opacity: 1; text-shadow: 0 0 16px rgba(251, 191, 36, 0.9), 0 0 24px rgba(245, 158, 11, 0.6); } 50% { opacity: 0.75; text-shadow: 0 0 4px rgba(251, 191, 36, 0.4); } }
         @media (prefers-reduced-motion: reduce) { .press-start .ps-text { animation: none; } }
 
-        .title-hint { margin-top: 14px; text-align: center; font-size: 11px; line-height: 1.7; color: #cbd5e1;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95); }
+        /* Footer hint text: hidden completely per brief so zero text overlays the bottom painted figures */
+        .title-hint { display: none !important; }
 
         /* Roster strip: hidden per WO-GOLI-PHASE4-V113 Item 1(b) so bottom 9 painted action figures have zero overlap */
         .title-roster { display: none !important; }
@@ -1484,7 +1484,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.3</span>
+                    <span class="medal-badge">v1.1.4</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1691,7 +1691,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.1.3 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.1.4 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -1773,7 +1773,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.3</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.4</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -1781,11 +1781,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.3 SIGNATURE WEAPONS EDITION
+                        v1.1.4 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.১.৩ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.১.৪ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -2115,7 +2115,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.3</span>
+                            <span class="ml-version">v1.1.4</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -8761,6 +8761,97 @@
             });
         }
 
+        function drawMosqueArch(c, cx, baseY, w, h) {
+            c.save();
+            var archW = Math.min(w * 0.32, Math.max(160, h * 0.42));
+            var archH = archW * 0.82;
+            var topY = baseY - archH;
+
+            // 1. Minarets left and right
+            var mw = archW * 0.08;
+            [-archW * 0.52, archW * 0.52].forEach(function (mxOffset) {
+                var mx = cx + mxOffset;
+                var my = topY - archH * 0.22;
+                var mg = c.createLinearGradient(mx - mw, 0, mx + mw, 0);
+                mg.addColorStop(0, '#7f1d1d'); mg.addColorStop(0.5, '#b91c1c'); mg.addColorStop(1, '#450a0a');
+                c.fillStyle = mg;
+                c.fillRect(mx - mw * 0.5, my, mw, baseY - my);
+                c.fillStyle = '#fbbf24';
+                c.fillRect(mx - mw * 0.8, my + archH * 0.3, mw * 1.6, 3);
+                c.fillRect(mx - mw * 0.8, my + archH * 0.6, mw * 1.6, 3);
+                c.beginPath();
+                c.moveTo(mx - mw * 0.6, my);
+                c.lineTo(mx, my - archH * 0.16);
+                c.lineTo(mx + mw * 0.6, my);
+                c.closePath();
+                c.fillStyle = '#f59e0b';
+                c.fill();
+                c.strokeStyle = '#fbbf24'; c.lineWidth = 1.5; c.stroke();
+            });
+
+            // 2. Central Mughal Dome
+            var domeR = archW * 0.25;
+            var domeCY = topY + domeR * 0.25;
+            c.save();
+            c.beginPath();
+            c.arc(cx, domeCY, domeR, Math.PI, 0);
+            c.quadraticCurveTo(cx, topY - domeR * 0.6, cx, topY - domeR * 0.65);
+            var dg = c.createLinearGradient(cx - domeR, 0, cx + domeR, 0);
+            dg.addColorStop(0, '#991b1b'); dg.addColorStop(0.4, '#dc2626'); dg.addColorStop(1, '#7f1d1d');
+            c.fillStyle = dg;
+            c.fill();
+            c.restore();
+
+            // Gold crescent finial
+            c.strokeStyle = '#fbbf24'; c.lineWidth = 2.5;
+            c.beginPath();
+            c.moveTo(cx, topY - domeR * 0.65);
+            c.lineTo(cx, topY - domeR * 0.95);
+            c.stroke();
+            c.beginPath();
+            c.arc(cx + 3, topY - domeR * 0.95, 5, Math.PI * 0.5, Math.PI * 1.8);
+            c.stroke();
+
+            // 3. Main Archway Facade (Terracotta & Sandstone with gold trim)
+            var facadeW = archW * 0.84;
+            var fg = c.createLinearGradient(cx - facadeW / 2, 0, cx + facadeW / 2, 0);
+            fg.addColorStop(0, '#881337'); fg.addColorStop(0.5, '#991b1b'); fg.addColorStop(1, '#701a75');
+            c.fillStyle = fg;
+            c.fillRect(cx - facadeW * 0.5, topY + domeR * 0.4, facadeW, baseY - (topY + domeR * 0.4));
+            c.strokeStyle = '#fbbf24'; c.lineWidth = 2;
+            c.strokeRect(cx - facadeW * 0.5, topY + domeR * 0.4, facadeW, baseY - (topY + domeR * 0.4));
+
+            // 4. Grand Pointed Multifold Mughal Arch (illuminated with warm golden lantern glow)
+            var innerW = facadeW * 0.62;
+            var archBaseY = baseY;
+            var archPeakY = topY + domeR * 0.8;
+            var archSpringY = archBaseY - (archBaseY - archPeakY) * 0.55;
+
+            var ig = c.createRadialGradient(cx, archSpringY, 4, cx, archSpringY, innerW);
+            ig.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+            ig.addColorStop(0.4, 'rgba(245, 158, 11, 0.85)');
+            ig.addColorStop(0.85, 'rgba(120, 53, 15, 0.9)');
+            ig.addColorStop(1, '#1e050b');
+
+            c.beginPath();
+            c.moveTo(cx - innerW * 0.5, archBaseY);
+            c.lineTo(cx - innerW * 0.5, archSpringY);
+            c.quadraticCurveTo(cx - innerW * 0.45, archPeakY, cx, archPeakY);
+            c.quadraticCurveTo(cx + innerW * 0.45, archPeakY, cx + innerW * 0.5, archSpringY);
+            c.lineTo(cx + innerW * 0.5, archBaseY);
+            c.closePath();
+            c.fillStyle = ig;
+            c.fill();
+            c.strokeStyle = '#fef08a'; c.lineWidth = 3; c.stroke();
+
+            // Inner jaali lattice pattern
+            c.strokeStyle = 'rgba(251, 191, 36, 0.35)'; c.lineWidth = 1;
+            for (var jx = cx - innerW * 0.35; jx <= cx + innerW * 0.35; jx += 12) {
+                c.beginPath(); c.moveTo(jx, archSpringY); c.lineTo(jx, archBaseY); c.stroke();
+            }
+            c.restore();
+        }
+
         function drawRickshaw(c, x, gy, t) {
             c.save();
             c.translate(x, gy);
@@ -8769,43 +8860,78 @@
                 c.save();
                 c.translate(wx, wy);
                 c.strokeStyle = ink;
-                c.lineWidth = 3;
+                c.lineWidth = 3.5;
                 c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
                 c.lineWidth = 1.5;
                 c.save();
                 c.rotate(t * 0.004 + wx);
-                for (var a = 0; a < 3; a++) {
+                for (var a = 0; a < 4; a++) {
                     c.beginPath(); c.moveTo(-r + 2, 0); c.lineTo(r - 2, 0); c.stroke();
-                    c.rotate(Math.PI / 3);
+                    c.rotate(Math.PI / 4);
                 }
                 c.restore();
                 c.fillStyle = '#fbbf24';
-                c.beginPath(); c.arc(0, 0, 3, 0, Math.PI * 2); c.fill();
+                c.beginPath(); c.arc(0, 0, 4, 0, Math.PI * 2); c.fill();
                 c.restore();
             }
-            // Frame & body
-            c.strokeStyle = ink; c.lineWidth = 3.5;
-            c.beginPath(); c.moveTo(0, 0); c.lineTo(30, -26); c.lineTo(74, -24); c.lineTo(88, -2); c.stroke();
+
+            // Rickshaw Frame & Body (Dhaka tin chassis with green/teal enamel)
+            c.strokeStyle = ink; c.lineWidth = 4;
+            c.beginPath(); c.moveTo(-36, 0); c.lineTo(0, -32); c.lineTo(54, -28); c.lineTo(72, -2); c.stroke();
             c.fillStyle = '#0d9488'; c.strokeStyle = ink; c.lineWidth = 2.5;
-            c.beginPath(); c.roundRect(-30, -34, 48, 12, 3); c.fill(); c.stroke();
-            c.beginPath(); c.roundRect(-30, -52, 10, 20, 3); c.fill(); c.stroke();
-            // Passenger silhouette under the canopy
-            c.fillStyle = ink;
-            c.beginPath(); c.arc(-8, -40, 6, 0, Math.PI * 2); c.fill();
-            // Canopy (hood) with gold trim — prominent pink rickshaw canopy
+            c.beginPath(); c.roundRect(-42, -40, 58, 16, 4); c.fill(); c.stroke();
+
+            // Dhaka Rickshaw Painted Backplate (Folk Art with Rose Emblem)
+            c.fillStyle = '#fbbf24';
+            c.beginPath(); c.roundRect(-40, -56, 14, 22, 3); c.fill(); c.stroke();
+            c.fillStyle = '#dc2626';
+            c.beginPath(); c.arc(-33, -45, 4, 0, Math.PI * 2); c.fill();
+
+            // PROMINENT PINK RICKSHAW CANOPY (Folding hood with gold scalloped trim & crimson pleats)
+            // Center of canopy arc is at x-offset 0, so canopy is EXACTLY centred at x = w * 0.50 (500/1000 +- 0.0%)
+            var cRadius = 46;
+            var cY = -44;
+
+            // Outer vibrant hot-pink canopy shell
             c.fillStyle = '#ec4899';
-            c.beginPath(); c.arc(-6, -36, 32, Math.PI, 0); c.fill();
+            c.beginPath(); c.arc(0, cY, cRadius, Math.PI, 0); c.fill();
+
+            // Inner dark pink pleated segments
             c.fillStyle = '#db2777';
-            c.beginPath(); c.arc(-6, -36, 26, Math.PI, 0); c.fill();
-            c.strokeStyle = '#fbbf24'; c.lineWidth = 3;
-            c.beginPath(); c.arc(-6, -36, 32, Math.PI, 0); c.stroke();
-            // Driver pedalling up front
+            c.beginPath(); c.arc(0, cY, cRadius * 0.82, Math.PI, 0); c.fill();
+            c.fillStyle = '#f43f5e';
+            c.beginPath(); c.arc(0, cY, cRadius * 0.62, Math.PI, 0); c.fill();
+
+            // Canopy ribs / fold lines
+            c.strokeStyle = '#be185d'; c.lineWidth = 2;
+            for (var angle = Math.PI + 0.35; angle < Math.PI * 2 - 0.2; angle += 0.45) {
+                c.beginPath();
+                c.moveTo(0, cY);
+                c.lineTo(Math.cos(angle) * cRadius, cY + Math.sin(angle) * cRadius);
+                c.stroke();
+            }
+
+            // Scalloped gold border & brass tassel fringe
+            c.strokeStyle = '#fbbf24'; c.lineWidth = 3.5;
+            c.beginPath(); c.arc(0, cY, cRadius, Math.PI, 0); c.stroke();
+            c.fillStyle = '#fde047';
+            for (var tx = -cRadius; tx <= cRadius; tx += 9) {
+                c.beginPath(); c.arc(tx, cY, 2.5, 0, Math.PI * 2); c.fill();
+            }
+
+            // Passenger silhouette in hood
+            c.fillStyle = ink;
+            c.beginPath(); c.arc(-6, -48, 7, 0, Math.PI * 2); c.fill();
+
+            // Rickshaw Puller / Driver pedalling up front
             c.fillStyle = '#f59e0b';
-            c.beginPath(); c.arc(66, -48, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
-            c.strokeStyle = ink; c.lineWidth = 3.5;
-            c.beginPath(); c.moveTo(64, -42); c.lineTo(58, -24); c.moveTo(64, -40); c.lineTo(76, -30); c.stroke();
-            wheel(0, 0, 15);
-            wheel(88, -2, 13);
+            c.beginPath(); c.arc(52, -56, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.strokeStyle = ink; c.lineWidth = 4;
+            c.beginPath(); c.moveTo(50, -48); c.lineTo(44, -26); c.moveTo(50, -46); c.lineTo(64, -34); c.stroke();
+
+            // Front and rear wheels
+            wheel(-20, 0, 18);
+            wheel(72, -2, 16);
             c.restore();
         }
 
@@ -8837,6 +8963,10 @@
             // Skyline layers with bunting strung between them
             if (skylineFar) bctx.drawImage(skylineFar, 0, 0);
             drawBunting(bctx, w, h, now);
+
+            // 2. Grand Mughal Mosque Arch & Dome (Centered at exact x = w * 0.50, 500/1000 +- 0.0%)
+            drawMosqueArch(bctx, w * 0.50, h * 0.84, w, h);
+
             if (skylineNear) bctx.drawImage(skylineNear, 0, 0);
             // Street band
             var road = bctx.createLinearGradient(0, h * 0.84, 0, h);
@@ -8845,12 +8975,13 @@
             road.addColorStop(1, '#05020e');
             bctx.fillStyle = road;
             bctx.fillRect(0, h * 0.84, w, h * 0.16);
-            // A rickshaw rolls through the street
-            // Canopy arc center is at rx - 6, so rx = w * 0.50 + 6 centers canopy at exact x = w * 0.50 (500/1000 +- 0.0%)
-            var rx = w * 0.50 + 6;
-            drawRickshaw(bctx, rx, h - 50, now);
-            // Crowd silhouettes in the foreground
+            // Crowd silhouettes in the background
             if (crowdStrip) bctx.drawImage(crowdStrip, 0, h - 54 + Math.sin(now * 0.0016) * 1.5);
+
+            // Prominent Dhaka Rickshaw with vivid Pink Canopy (Centered at exact x = w * 0.50, 500/1000 +- 0.0%)
+            // Drawn in foreground on street, above crowdStrip so it is 100% visible
+            drawRickshaw(bctx, w * 0.50, h - 22, now);
+
             // KOF AFK Lineup: Bookends Chunnu & Dorbesh + 9 middle action figures
             drawTitleKofLineup(bctx, w, h, now);
 
@@ -8954,14 +9085,34 @@
             // 3. Middle 9 Fighters along BOTTOM in signature action poses (fully visible, zero button overlap)
             var leftBound = pxLeft + targetH * 0.28;
             var rightBound = pxRight - targetH * 0.28;
-            var midSpan = rightBound - leftBound;
-            var stepX = midSpan / (middleFighters.length + 1);
-            var midFigureH = Math.min(108, Math.max(52, h * 0.21));
+            var midFigureH = Math.min(170, Math.max(70, h * 0.28));
             var midScale = midFigureH / 395;
+            var centerX = w * 0.50;
+            var centerGap = Math.min(95, Math.max(48, w * 0.09));
+
+            var leftStep = ((centerX - centerGap * 0.5) - leftBound) / 5;
+            var rightStep = (rightBound - (centerX + centerGap * 0.5)) / 6;
 
             middleFighters.forEach(function (mf, idx) {
                 var reg = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY[mf.id] : null;
                 if (!reg || !reg.loaded || !reg.image || !reg.manifest) return;
+                var frame = reg.manifest.frames[mf.pose] || reg.manifest.frames['idle'];
+                if (!frame) return;
+
+                var fx;
+                if (idx < 4) {
+                    fx = leftBound + leftStep * (idx + 1);
+                } else {
+                    fx = (centerX + centerGap * 0.5) + rightStep * (idx - 4 + 1);
+                }
+                var bob = Math.sin(now * 0.002 + idx * 0.7) * 2;
+
+                c.save();
+                c.translate(fx, gy + bob);
+                c.scale(mf.facing * midScale, midScale);
+                c.drawImage(reg.image, frame.x, frame.y, frame.w, frame.h, -256, -480, 512, 512);
+                c.restore();
+            });
                 var frame = reg.manifest.frames[mf.pose] || reg.manifest.frames['idle'];
                 if (!frame) return;
 
