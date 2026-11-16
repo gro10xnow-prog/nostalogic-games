@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.9</title>
+    <title>Goli Fighter: Dhaka Showdown v1.1.10</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -303,7 +303,7 @@
             background: linear-gradient(180deg, #fef9c3 0%, #fde047 22%, #fbbf24 45%, #f97316 78%, #ea580c 100%);
             -webkit-background-clip: text; background-clip: text; color: transparent;
             -webkit-text-stroke: 2px #000;
-            filter: drop-shadow(4px 4px 0 #0891b2) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.55)); }
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.55)); }
         .mode-kicker { text-align: center; margin-top: 10px; font-family: 'Press Start 2P', monospace;
             font-size: clamp(7px, 2.1vw, 9px); letter-spacing: 0.14em; color: #fda4af;
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
@@ -388,7 +388,7 @@
             background: linear-gradient(180deg, #fef9c3 0%, #fde047 22%, #fbbf24 45%, #f97316 78%, #ea580c 100%);
             -webkit-background-clip: text; background-clip: text; color: transparent;
             -webkit-text-stroke: 1.5px #000;
-            filter: drop-shadow(3px 3px 0 #0891b2) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)); }
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)); }
         .select-sub { margin-top: 7px; font-family: 'Press Start 2P', monospace;
             font-size: clamp(7px, 2vw, 9px); letter-spacing: 0.14em; color: #fda4af;
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
@@ -1437,6 +1437,21 @@
             .mode-sub {
                 display: none !important;
             }
+            .mode-side {
+                width: 100% !important;
+                justify-content: center !important;
+                gap: 0 !important;
+            }
+            .mode-chevron {
+                display: none !important;
+            }
+            .mode-active-tag {
+                font-size: 5px !important;
+                padding: 1px 4px !important;
+                border-radius: 3px !important;
+                line-height: 1 !important;
+                letter-spacing: 0.04em !important;
+            }
             .mode-foot {
                 margin-top: auto !important;
             }
@@ -1445,7 +1460,7 @@
                 padding: 1px 3px !important;
             }
 
-            /* DEFECT NOTE #7: Item 2 - Select Detail Panel (No overlapping text) */
+            /* DEFECT NOTE #7 & #8: Item 2 & 3 - Select Detail Panel (No overlapping text, legacy note visible) */
             #selectOverlay { padding: 3px 5px !important; gap: 2px !important; }
             #selectTopBar { padding-bottom: 2px !important; }
             #selectTopBar .select-sub, #btnHazardToggle { display: none !important; }
@@ -1468,14 +1483,16 @@
                 align-items: center !important;
                 justify-content: space-between !important;
                 position: static !important;
-                margin-bottom: 1px !important;
-                height: auto !important;
+                margin-bottom: 0 !important;
+                height: 12px !important;
                 background: transparent !important;
             }
             .preview-slot-tag, .preview-picking {
                 position: static !important;
-                font-size: 5.5px !important;
-                padding: 1px 3px !important;
+                font-size: 5px !important;
+                padding: 1px 2.5px !important;
+                line-height: 1 !important;
+                height: auto !important;
                 box-shadow: none !important;
             }
             #previewCanvas, .preview-meta, .preview-title, .preview-desc { display: none !important; }
@@ -1489,36 +1506,36 @@
                 text-overflow: ellipsis !important;
             }
             .preview-bangla {
-                font-size: 7px !important;
-                line-height: 1.1 !important;
-                margin-top: 1px !important;
+                font-size: 6px !important;
+                line-height: 1 !important;
+                margin-top: 0 !important;
                 display: block !important;
             }
             .stat-rows {
-                margin-top: 2px !important;
+                margin-top: 1px !important;
                 display: flex !important;
                 flex-direction: column !important;
-                gap: 1.5px !important;
+                gap: 1px !important;
             }
             .stat-row {
                 display: flex !important;
                 align-items: center !important;
                 gap: 2px !important;
-                height: 7px !important;
-                line-height: 7px !important;
+                height: 6px !important;
+                line-height: 6px !important;
             }
             .stat-label, .stat-val {
-                font-size: 5px !important;
-                width: 22px !important;
-                line-height: 7px !important;
+                font-size: 4.8px !important;
+                width: 20px !important;
+                line-height: 6px !important;
                 flex: 0 0 auto !important;
             }
             .stat-track {
-                height: 3px !important;
+                height: 2.5px !important;
                 flex: 1 !important;
             }
             .legacy-slot {
-                margin-top: 1px !important;
+                margin-top: 2px !important;
                 padding: 1px 2px !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -1526,20 +1543,20 @@
                 gap: 0.5px !important;
             }
             .legacy-slot span {
-                font-size: 5px !important;
+                font-size: 4.5px !important;
                 line-height: 1.1 !important;
             }
 
-            /* DEFECT NOTE #7: Item 1 - Fighter Select (All 11 reachable, whole names) */
+            /* DEFECT NOTE #8: Item 1, 2 & 7 - Fighter Select (All 11 + 2 slots, whole names, no clip, shortened chips) */
             #charGrid {
                 display: grid !important;
-                grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+                grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
                 gap: 2px !important;
                 flex: 1 1 0% !important;
                 align-content: stretch !important;
             }
             #charGrid .char-card {
-                padding: 2px !important;
+                padding: 1.5px !important;
                 border-radius: 5px !important;
                 min-width: 0 !important;
                 display: flex !important;
@@ -1547,36 +1564,38 @@
                 justify-content: space-between !important;
             }
             #charGrid .char-card .card-thumb, #charGrid .char-card .h-12 {
-                height: 18px !important;
+                height: 14px !important;
                 margin-bottom: 1px !important;
                 border-radius: 3px !important;
             }
             #charGrid .char-card h3 {
-                font-size: 6px !important;
-                line-height: 1.15 !important;
+                font-size: 4.4px !important;
+                line-height: 1.12 !important;
                 white-space: normal !important;
-                overflow-wrap: break-word !important;
-                word-break: normal !important;
+                overflow-wrap: normal !important;
+                word-break: keep-all !important;
                 hyphens: none !important;
                 margin: 0 !important;
+                text-align: center !important;
             }
             #charGrid .char-card .card-origin {
-                font-size: 5px !important;
+                font-size: 4.5px !important;
                 line-height: 1 !important;
-                max-width: 28px !important;
-                overflow: hidden !important;
-                text-overflow: ellipsis !important;
+                max-width: none !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
                 white-space: nowrap !important;
             }
             #charGrid .char-card .card-slot-badge {
-                font-size: 5.5px !important;
-                padding: 0 2px !important;
+                font-size: 5px !important;
+                padding: 0 1.5px !important;
+                line-height: 1 !important;
             }
             #charGrid .char-card .card-specials {
                 border-top: 1px solid #1e293b !important;
-                padding-top: 1px !important;
-                font-size: 5px !important;
-                line-height: 1.1 !important;
+                padding-top: 0.5px !important;
+                font-size: 4.5px !important;
+                line-height: 1 !important;
             }
             #charGrid .char-card .card-title-line, #charGrid .char-card p {
                 display: none !important;
@@ -1587,17 +1606,17 @@
             .arena-name { font-size: 5.5px !important; margin: 1px 2px !important; padding: 1px 2px !important; }
             #btnStartFight.arena-start, #btnStartBonusDirect.arena-bonus { min-height: 18px !important; padding: 2px 6px !important; font-size: 7px !important; }
 
-            /* DEFECT NOTE #7: Item 4 - Move List (No ellipsis truncation, full names readable) */
-            #moveListModal { padding: 3px 5px !important; justify-content: flex-start !important; gap: 2px !important; }
-            .ml-head { padding-bottom: 1px !important; }
-            .ml-title { font-size: 11px !important; -webkit-text-stroke: 0.8px #000 !important; }
-            .ml-version { font-size: 7px !important; padding: 1px 4px !important; }
-            .ml-back { min-height: 16px !important; padding: 1px 6px !important; font-size: 7px !important; border-radius: 5px !important; }
-            .ml-picker { margin: 1px 0 !important; gap: 2px !important; }
-            .ml-pick { padding: 1px !important; border-width: 1px !important; border-radius: 4px !important; }
-            .ml-pick img { max-height: 12px !important; }
-            .ml-layout { gap: 3px !important; grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr) !important; }
-            .ml-card { padding: 2px 3px !important; border-radius: 6px !important; }
+            /* DEFECT NOTE #8: Item 4 - Move List (No clipping, whole panel + footer + toggle fit inside stage) */
+            #moveListModal { padding: 2px 4px !important; justify-content: flex-start !important; gap: 1px !important; }
+            .ml-head { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+            .ml-title { font-size: 9px !important; -webkit-text-stroke: 0.8px #000 !important; }
+            .ml-version { font-size: 6px !important; padding: 1px 3px !important; }
+            .ml-back { min-height: 13px !important; padding: 0 4px !important; font-size: 6px !important; border-radius: 4px !important; }
+            .ml-picker { margin: 0 !important; gap: 1px !important; }
+            .ml-pick { padding: 0 !important; border-width: 1px !important; border-radius: 3px !important; }
+            .ml-pick img { max-height: 9px !important; }
+            .ml-layout { gap: 2px !important; grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr) !important; }
+            .ml-card { padding: 2px 3px !important; border-radius: 5px !important; }
             .ml-card-head { font-size: 6px !important; margin-bottom: 1px !important; }
             .ml-f-portrait, .ml-f-title, .ml-f-meta { display: none !important; }
             .ml-f-name { font-size: 8px !important; }
@@ -1616,11 +1635,11 @@
             .ml-chips { gap: 1px !important; width: 100%; }
             .ml-chip { font-size: 4px !important; padding: 0 1.5px !important; line-height: 1.1 !important; border-width: 0.5px !important; border-radius: 2px !important; box-shadow: none !important; }
             .ml-chiplabel { display: none !important; }
-            .ml-card-universal .ml-rows { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 2px !important; }
+            .ml-card-universal .ml-rows { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 1.5px !important; }
             .ml-card-universal .ml-row { padding: 1px 2px !important; gap: 1px !important; }
-            .ml-foot { margin-top: 2px !important; padding-top: 1px !important; gap: 3px !important; }
-            .ml-foot-note { font-size: 5.5px !important; line-height: 1.05 !important; }
-            .ml-hitbox { min-height: 12px !important; padding: 1px 4px !important; font-size: 5.5px !important; border-radius: 3px !important; }
+            .ml-foot { margin-top: 1px !important; padding-top: 1px !important; gap: 2px !important; height: 12px !important; }
+            .ml-foot-note { font-size: 5px !important; line-height: 1 !important; }
+            .ml-hitbox { min-height: 11px !important; padding: 0 3px !important; font-size: 5px !important; border-radius: 3px !important; line-height: 1 !important; }
             .ml-chiplabel { display: none !important; }
         }
 
@@ -1707,7 +1726,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.9</span>
+                    <span class="medal-badge">v1.1.10</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1914,7 +1933,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.1.9 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.1.10 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -1996,7 +2015,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.9</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.10</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -2004,7 +2023,7 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.9 SIGNATURE WEAPONS EDITION
+                        v1.1.10 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
@@ -2338,7 +2357,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.9</span>
+                            <span class="ml-version">v1.1.10</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -8388,15 +8407,45 @@
             ];
 
             if (isPort) {
-                // DEFECT NOTE #7: Item 1 - In portrait frame mode, render all 11 fighters in a 6x2 grid so all are visible and reachable
-                charGridEl.className = 'grid grid-cols-6 gap-1 w-full my-0.5';
+                // DEFECT NOTE #8: Item 1, 2, 7 - In portrait frame mode, render all 11 fighters + 2 silhouettes in a 7-column grid
+                charGridEl.className = 'grid grid-cols-7 gap-1 w-full my-0.5';
                 charGridEl.style.display = 'grid';
-                charGridEl.style.setProperty('grid-template-columns', 'repeat(6, minmax(0, 1fr))', 'important');
+                charGridEl.style.setProperty('grid-template-columns', 'repeat(7, minmax(0, 1fr))', 'important');
+
+                const SHORT_ORIGIN = {
+                    'kader': 'Bangshal',
+                    'haji': 'Nazira',
+                    'bagh': 'Satkhira',
+                    'jamuna': 'Shahbagh',
+                    'baul': 'Kushtia',
+                    'rupa': 'Sylhet',
+                    'aparajita': 'Sonargaon',
+                    'borobhai': 'VIP Dock',
+                    'phatakeshto': 'Udyan',
+                    'shesh_alam': 'Motijheel',
+                    'escobar': 'CTG Port'
+                };
+
+                const SHORT_SPECIAL = {
+                    'kader': 'Wheel Toss',
+                    'haji': 'Naga Fire',
+                    'bagh': 'Claw Wave',
+                    'jamuna': 'Storm Bolt',
+                    'baul': 'Sonic Wave',
+                    'rupa': 'Razor Swirl',
+                    'aparajita': 'Agni Spiral',
+                    'borobhai': 'Loan Bless',
+                    'phatakeshto': 'Tyre Roll',
+                    'shesh_alam': 'Acct Freeze',
+                    'escobar': 'Takeover'
+                };
 
                 CHARACTERS.forEach((c, idx) => {
                     const isP1 = idx === selectedP1Index;
                     const isP2 = idx === selectedP2Index;
                     const portraitUrl = renderFighterPortraitToDataURL(c);
+                    const shortOrigin = SHORT_ORIGIN[c.id] || c.origin.split(',')[0];
+                    const shortSpecial = SHORT_SPECIAL[c.id] || c.specialName.split(' ')[0];
 
                     const card = document.createElement('div');
                     card.className = `char-card cursor-pointer rounded-lg p-1 bg-slate-900 border flex flex-col justify-between relative select-none ${
@@ -8410,9 +8459,9 @@
                     }`;
 
                     card.innerHTML = `
-                        <div>
+                        <div style="min-width:0;">
                             <div class="flex items-center justify-between gap-0.5 mb-0.5">
-                                <span class="card-origin text-amber-300 font-bold">${c.origin.split(',')[0]}</span>
+                                <span class="card-origin text-amber-300 font-bold">${shortOrigin}</span>
                                 <div class="flex gap-0.5 shrink-0">
                                     ${isP1 ? '<span class="card-slot-badge font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
                                     ${isP2 ? `<span class="card-slot-badge font-arcade rounded bg-cyan-500 text-slate-950">${gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
@@ -8422,7 +8471,7 @@
                             <h3 class="font-arcade text-white">${c.name}</h3>
                         </div>
                         <div class="card-specials">
-                            <div class="text-cyan-300 font-bold truncate">★ ${c.specialName.split(' ')[0]}</div>
+                            <div class="text-cyan-300 font-bold truncate">★ ${shortSpecial}</div>
                         </div>
                     `;
 
@@ -8443,24 +8492,25 @@
                     charGridEl.appendChild(card);
                 });
 
-                // Silhouette slot 12
-                const s = silhouettes[0];
-                const sCard = document.createElement('div');
-                sCard.className = 'char-card rounded-lg p-1 bg-slate-950/90 border border-slate-800 flex flex-col justify-between relative select-none opacity-75';
-                sCard.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-0.5 mb-0.5">
-                            <span class="card-origin text-slate-400">SECRET</span>
-                            <span class="card-slot-badge font-arcade rounded bg-amber-500/20 text-amber-300">SOON</span>
+                // Silhouette slots 12 & 13 (Bodi & Dana Kata Pori)
+                silhouettes.forEach(s => {
+                    const sCard = document.createElement('div');
+                    sCard.className = 'char-card rounded-lg p-1 bg-slate-950/90 border border-slate-800 flex flex-col justify-between relative select-none opacity-75';
+                    sCard.innerHTML = `
+                        <div style="min-width:0;">
+                            <div class="flex items-center justify-between gap-0.5 mb-0.5">
+                                <span class="card-origin text-slate-400 font-bold">SECRET</span>
+                                <span class="card-slot-badge font-arcade rounded bg-amber-500/20 text-amber-300">SOON</span>
+                            </div>
+                            <div class="card-thumb mb-0.5 flex items-center justify-center bg-slate-900 border border-slate-800">
+                                <span class="font-bangla text-[6px] text-slate-500">${s.bangla}</span>
+                            </div>
+                            <h3 class="font-arcade text-slate-400">${s.name}</h3>
                         </div>
-                        <div class="card-thumb mb-0.5 flex items-center justify-center bg-slate-900 border border-slate-800">
-                            <span class="font-bangla text-[6px] text-slate-500">${s.bangla}</span>
-                        </div>
-                        <h3 class="font-arcade text-slate-400">${s.name}</h3>
-                    </div>
-                    <div class="card-specials text-center text-amber-400 font-arcade">LOCK</div>
-                `;
-                charGridEl.appendChild(sCard);
+                        <div class="card-specials text-center text-amber-400 font-arcade">LOCK</div>
+                    `;
+                    charGridEl.appendChild(sCard);
+                });
 
             } else {
                 charGridEl.className = 'flex flex-col gap-1.5 my-1 w-full';
