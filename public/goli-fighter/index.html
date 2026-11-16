@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.8</title>
+    <title>Goli Fighter: Dhaka Showdown v1.1.9</title>
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -1405,23 +1405,189 @@
             .ml-foot { padding-top: 3px !important; margin-top: auto !important; flex-wrap: nowrap !important; }
         }
         @container stage (max-height: 300px) {
-            .mode-kicker { display: none; }
-            .mode-medal { display: none; }
+            /* DEFECT NOTE #7: Item 3 - Mode Select (All 5 mode cards visible in portrait) */
+            .mode-kicker { display: none !important; }
+            .mode-medal { display: none !important; }
+            .mode-list {
+                display: grid !important;
+                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                gap: 4px !important;
+                margin: 4px 0 0 !important;
+                width: 100% !important;
+            }
+            .mode-card {
+                padding: 5px 3px 4px !important;
+                min-height: 0 !important;
+                gap: 3px !important;
+                border-radius: 8px !important;
+                justify-content: flex-start !important;
+            }
+            .mode-icon {
+                width: 24px !important;
+                height: 24px !important;
+            }
+            .mode-icon svg {
+                width: 14px !important;
+                height: 14px !important;
+            }
+            .mode-name {
+                font-size: 7px !important;
+                line-height: 1.15 !important;
+            }
+            .mode-sub {
+                display: none !important;
+            }
+            .mode-foot {
+                margin-top: auto !important;
+            }
+            .mode-foot span {
+                font-size: 5.5px !important;
+                padding: 1px 3px !important;
+            }
+
+            /* DEFECT NOTE #7: Item 2 - Select Detail Panel (No overlapping text) */
             #selectOverlay { padding: 3px 5px !important; gap: 2px !important; }
             #selectTopBar { padding-bottom: 2px !important; }
             #selectTopBar .select-sub, #btnHazardToggle { display: none !important; }
-            #previewCanvas, .preview-meta { display: none !important; }
-            .preview-title, .preview-bangla { display: none !important; }
-            .preview-info { padding: 3px 5px !important; }
-            .stat-rows { margin-top: 2px !important; gap: 1px !important; }
-            .stat-track { height: 4px !important; }
-            #charGrid .h-12 { height: 14px !important; }
-            #charGrid h3 { font-size: 5.5px !important; }
-            #charGrid .char-card .card-title-line, #charGrid .char-card p { display: none !important; }
+            #fighterPickLayout {
+                flex-direction: row !important;
+                gap: 4px !important;
+                align-items: stretch !important;
+            }
+            #fighterPreview {
+                width: 78px !important;
+                flex: 0 0 78px !important;
+                max-width: 78px !important;
+                padding: 3px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+            .preview-stage {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                position: static !important;
+                margin-bottom: 1px !important;
+                height: auto !important;
+                background: transparent !important;
+            }
+            .preview-slot-tag, .preview-picking {
+                position: static !important;
+                font-size: 5.5px !important;
+                padding: 1px 3px !important;
+                box-shadow: none !important;
+            }
+            #previewCanvas, .preview-meta, .preview-title, .preview-desc { display: none !important; }
+            .preview-info { padding: 0 !important; }
+            .preview-name {
+                font-size: 7.5px !important;
+                line-height: 1.1 !important;
+                margin: 0 !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .preview-bangla {
+                font-size: 7px !important;
+                line-height: 1.1 !important;
+                margin-top: 1px !important;
+                display: block !important;
+            }
+            .stat-rows {
+                margin-top: 2px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 1.5px !important;
+            }
+            .stat-row {
+                display: flex !important;
+                align-items: center !important;
+                gap: 2px !important;
+                height: 7px !important;
+                line-height: 7px !important;
+            }
+            .stat-label, .stat-val {
+                font-size: 5px !important;
+                width: 22px !important;
+                line-height: 7px !important;
+                flex: 0 0 auto !important;
+            }
+            .stat-track {
+                height: 3px !important;
+                flex: 1 !important;
+            }
+            .legacy-slot {
+                margin-top: 1px !important;
+                padding: 1px 2px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 0.5px !important;
+            }
+            .legacy-slot span {
+                font-size: 5px !important;
+                line-height: 1.1 !important;
+            }
+
+            /* DEFECT NOTE #7: Item 1 - Fighter Select (All 11 reachable, whole names) */
+            #charGrid {
+                display: grid !important;
+                grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+                gap: 2px !important;
+                flex: 1 1 0% !important;
+                align-content: stretch !important;
+            }
+            #charGrid .char-card {
+                padding: 2px !important;
+                border-radius: 5px !important;
+                min-width: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+            #charGrid .char-card .card-thumb, #charGrid .char-card .h-12 {
+                height: 18px !important;
+                margin-bottom: 1px !important;
+                border-radius: 3px !important;
+            }
+            #charGrid .char-card h3 {
+                font-size: 6px !important;
+                line-height: 1.15 !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+                word-break: normal !important;
+                hyphens: none !important;
+                margin: 0 !important;
+            }
+            #charGrid .char-card .card-origin {
+                font-size: 5px !important;
+                line-height: 1 !important;
+                max-width: 28px !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                white-space: nowrap !important;
+            }
+            #charGrid .char-card .card-slot-badge {
+                font-size: 5.5px !important;
+                padding: 0 2px !important;
+            }
+            #charGrid .char-card .card-specials {
+                border-top: 1px solid #1e293b !important;
+                padding-top: 1px !important;
+                font-size: 5px !important;
+                line-height: 1.1 !important;
+            }
+            #charGrid .char-card .card-title-line, #charGrid .char-card p {
+                display: none !important;
+            }
+
             .arena-step { gap: 2px !important; padding-top: 2px !important; }
             .arena-thumb { max-height: 12px !important; }
             .arena-name { font-size: 5.5px !important; margin: 1px 2px !important; padding: 1px 2px !important; }
             #btnStartFight.arena-start, #btnStartBonusDirect.arena-bonus { min-height: 18px !important; padding: 2px 6px !important; font-size: 7px !important; }
+
+            /* DEFECT NOTE #7: Item 4 - Move List (No ellipsis truncation, full names readable) */
             #moveListModal { padding: 3px 5px !important; justify-content: flex-start !important; gap: 2px !important; }
             .ml-head { padding-bottom: 1px !important; }
             .ml-title { font-size: 11px !important; -webkit-text-stroke: 0.8px #000 !important; }
@@ -1430,23 +1596,80 @@
             .ml-picker { margin: 1px 0 !important; gap: 2px !important; }
             .ml-pick { padding: 1px !important; border-width: 1px !important; border-radius: 4px !important; }
             .ml-pick img { max-height: 12px !important; }
-            .ml-layout { gap: 3px !important; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr) !important; }
+            .ml-layout { gap: 3px !important; grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr) !important; }
             .ml-card { padding: 2px 3px !important; border-radius: 6px !important; }
             .ml-card-head { font-size: 6px !important; margin-bottom: 1px !important; }
             .ml-f-portrait, .ml-f-title, .ml-f-meta { display: none !important; }
-            .ml-f-name { font-size: 8.5px !important; }
+            .ml-f-name { font-size: 8px !important; }
             .ml-rows { margin-top: 1px !important; gap: 1px !important; }
-            .ml-row { padding: 1px 2px !important; border-radius: 3px !important; gap: 1px !important; }
-            .ml-row-text { width: 100%; min-width: 0; overflow: hidden; }
-            .ml-row-name { font-size: 5.5px !important; line-height: 1.05 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .ml-row { padding: 1px 2px !important; border-radius: 3px !important; gap: 1px !important; min-width: 0 !important; white-space: normal !important; }
+            .ml-row-text { width: 100% !important; min-width: 0 !important; overflow: visible !important; }
+            .ml-row-name {
+                font-size: 5px !important;
+                line-height: 1.15 !important;
+                white-space: normal !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+                overflow-wrap: break-word !important;
+                word-break: normal !important;
+            }
             .ml-chips { gap: 1px !important; width: 100%; }
-            .ml-chip { font-size: 4px !important; padding: 0 1px !important; line-height: 1.1 !important; border-width: 0.5px !important; border-radius: 2px !important; box-shadow: none !important; }
+            .ml-chip { font-size: 4px !important; padding: 0 1.5px !important; line-height: 1.1 !important; border-width: 0.5px !important; border-radius: 2px !important; box-shadow: none !important; }
             .ml-chiplabel { display: none !important; }
-            .ml-card-universal .ml-rows { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 1px !important; }
+            .ml-card-universal .ml-rows { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 2px !important; }
+            .ml-card-universal .ml-row { padding: 1px 2px !important; gap: 1px !important; }
             .ml-foot { margin-top: 2px !important; padding-top: 1px !important; gap: 3px !important; }
             .ml-foot-note { font-size: 5.5px !important; line-height: 1.05 !important; }
             .ml-hitbox { min-height: 12px !important; padding: 1px 4px !important; font-size: 5.5px !important; border-radius: 3px !important; }
             .ml-chiplabel { display: none !important; }
+        }
+
+        /* DEFECT NOTE #7: Item 5 - In-Fight Touch Controls Tray in Portrait Frame Mode */
+        @media (max-aspect-ratio: 1/1) {
+            #stage {
+                overflow: visible !important;
+            }
+            #screen-fight {
+                overflow: visible !important;
+            }
+            #fightMount, #fightMount > main, #fightMount .rickshaw-frame {
+                overflow: visible !important;
+            }
+            #fightTouch {
+                position: absolute !important;
+                top: calc(100% + 14px) !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: auto !important;
+                height: 180px !important;
+                display: block !important;
+                pointer-events: none !important;
+            }
+            #fightTouch .touch-cluster {
+                position: absolute !important;
+                top: 0 !important;
+                bottom: auto !important;
+            }
+            #fightTouch .touch-dpad {
+                left: 14px !important;
+                gap: 6px !important;
+            }
+            #fightTouch .touch-dpad-row {
+                gap: 6px !important;
+            }
+            #fightTouch .touch-actions {
+                right: 14px !important;
+                max-width: 60% !important;
+                gap: 8px !important;
+                justify-content: flex-end !important;
+            }
+            #fightTouch .touch-key {
+                width: 44px !important;
+                height: 44px !important;
+            }
+            #fightTouch .touch-key .tk-label {
+                font-size: 8px !important;
+            }
         }
     </style>
 </head>
@@ -1484,7 +1707,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.8</span>
+                    <span class="medal-badge">v1.1.9</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1691,7 +1914,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.1.8 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.1.9 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -1773,7 +1996,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.8</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.9</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -1781,11 +2004,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.8 SIGNATURE WEAPONS EDITION
+                        v1.1.9 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.১.৮ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.১.৯ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -2115,7 +2338,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.8</span>
+                            <span class="ml-version">v1.1.9</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -8156,122 +8379,198 @@
         const btnSelectSlotP2 = document.getElementById('btnSelectSlotP2');
 
         function renderCharacterCards() {
+            const isPort = window.innerHeight > window.innerWidth;
             charGridEl.innerHTML = '';
-            charGridEl.className = 'flex flex-col gap-1.5 my-1 w-full';
 
-            const row1El = document.createElement('div');
-            row1El.className = 'grid grid-cols-7 gap-1.5 w-full';
-
-            const row2El = document.createElement('div');
-            row2El.className = 'grid grid-cols-6 gap-1.5 w-[85.7%] mx-auto';
-
-            // Active 11 fighters
-            // Row 1 (7 slots): 0..6 (kader, haji, bagh, jamuna, baul, rupa, aparajita)
-            // Row 2 (6 slots): 7..10 (borobhai, phatakeshto, shesh_alam, escobar) + 2 silhouettes (Bodi, Dana Kata Pori)
-
-            CHARACTERS.forEach((c, idx) => {
-                const isP1 = idx === selectedP1Index;
-                const isP2 = idx === selectedP2Index;
-                const portraitUrl = renderFighterPortraitToDataURL(c);
-
-                const card = document.createElement('div');
-                card.className = `char-card cursor-pointer rounded-xl p-1.5 sm:p-2 bg-slate-900 border-2 flex flex-col justify-between relative select-none ${
-                    isP1 && isP2
-                        ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)]'
-                        : isP1
-                        ? 'selected-p1'
-                        : isP2
-                        ? 'selected-p2'
-                        : 'border-slate-700 hover:border-amber-400/60'
-                }`;
-
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-1 mb-0.5">
-                            <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 truncate">
-                                ${c.origin}
-                            </span>
-                            <div class="flex gap-1 shrink-0">
-                                ${isP1 ? '<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
-                                ${isP2 ? `<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-cyan-500 text-slate-950">${gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
-                            </div>
-                        </div>
-
-                        <div class="h-12 rounded-lg mb-1 flex items-center justify-between px-1.5 relative overflow-hidden"
-                             style="background-image: url('${portraitUrl}'); background-size: cover; background-position: center; border: 1.5px solid ${c.projColor}">
-                            <span class="ml-auto font-bangla font-bold text-[10px] text-amber-300 bg-slate-950/80 px-1 py-0.5 rounded border border-amber-400/40">${c.banglaName}</span>
-                        </div>
-
-                        <h3 class="font-arcade text-[10px] sm:text-[11px] text-white leading-tight truncate">${c.name}</h3>
-                        <p class="card-title-line text-[8.5px] sm:text-[9px] text-amber-400 font-semibold mb-0.5 truncate">${String(c.title).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').replace(/\s+/g, ' ').trim()}</p>
-                    </div>
-
-                    <div class="border-t border-slate-800 pt-0.5 text-[8.5px] sm:text-[9px] space-y-0.5">
-                        <div class="text-cyan-300 font-bold truncate">★ ${c.specialName}</div>
-                        <div class="text-emerald-400 font-semibold truncate">⚡ ${c.passiveName}</div>
-                    </div>
-                `;
-
-                card.addEventListener('click', () => {
-                    sfx.play('punch');
-                    if (currentSelectSlot === 'P1') {
-                        selectedP1Index = idx;
-                        currentSelectSlot = 'P2';
-                    } else {
-                        selectedP2Index = idx;
-                        currentSelectSlot = 'P1';
-                    }
-                    updateSlotToggleUI();
-                    renderCharacterCards();
-                });
-
-                if (idx < 7) {
-                    row1El.appendChild(card);
-                } else {
-                    row2El.appendChild(card);
-                }
-            });
-
-            // 2 Silhouette slots in Row 2: Bodi (Slot 12) & Dana Kata Pori (Slot 13)
             const silhouettes = [
                 { name: 'Bodi', bangla: 'বডি', title: 'Bodybuilder of Lalbagh' },
                 { name: 'Dana Kata Pori', bangla: 'ডানা কাটা পরী', title: 'Dhaka Cinema Diva' }
             ];
 
-            silhouettes.forEach(s => {
+            if (isPort) {
+                // DEFECT NOTE #7: Item 1 - In portrait frame mode, render all 11 fighters in a 6x2 grid so all are visible and reachable
+                charGridEl.className = 'grid grid-cols-6 gap-1 w-full my-0.5';
+                charGridEl.style.display = 'grid';
+                charGridEl.style.setProperty('grid-template-columns', 'repeat(6, minmax(0, 1fr))', 'important');
+
+                CHARACTERS.forEach((c, idx) => {
+                    const isP1 = idx === selectedP1Index;
+                    const isP2 = idx === selectedP2Index;
+                    const portraitUrl = renderFighterPortraitToDataURL(c);
+
+                    const card = document.createElement('div');
+                    card.className = `char-card cursor-pointer rounded-lg p-1 bg-slate-900 border flex flex-col justify-between relative select-none ${
+                        isP1 && isP2
+                            ? 'border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.7)]'
+                            : isP1
+                            ? 'selected-p1 border-rose-500'
+                            : isP2
+                            ? 'selected-p2 border-cyan-400'
+                            : 'border-slate-700 hover:border-amber-400/60'
+                    }`;
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-0.5 mb-0.5">
+                                <span class="card-origin text-amber-300 font-bold">${c.origin.split(',')[0]}</span>
+                                <div class="flex gap-0.5 shrink-0">
+                                    ${isP1 ? '<span class="card-slot-badge font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
+                                    ${isP2 ? `<span class="card-slot-badge font-arcade rounded bg-cyan-500 text-slate-950">${gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="card-thumb mb-0.5 relative overflow-hidden" style="background-image: url('${portraitUrl}'); background-size: cover; background-position: center; border: 1px solid ${c.projColor};"></div>
+                            <h3 class="font-arcade text-white">${c.name}</h3>
+                        </div>
+                        <div class="card-specials">
+                            <div class="text-cyan-300 font-bold truncate">★ ${c.specialName.split(' ')[0]}</div>
+                        </div>
+                    `;
+
+                    card.addEventListener('click', () => {
+                        sfx.play('punch');
+                        if (currentSelectSlot === 'P1') {
+                            selectedP1Index = idx;
+                            currentSelectSlot = 'P2';
+                        } else {
+                            selectedP2Index = idx;
+                            currentSelectSlot = 'P1';
+                        }
+                        updateSlotToggleUI();
+                        renderCharacterCards();
+                        updateFighterPreview(CHARACTERS[currentSelectSlot === 'P1' ? selectedP1Index : selectedP2Index]);
+                    });
+
+                    charGridEl.appendChild(card);
+                });
+
+                // Silhouette slot 12
+                const s = silhouettes[0];
                 const sCard = document.createElement('div');
-                sCard.className = 'char-card rounded-xl p-1.5 sm:p-2 bg-slate-950/90 border-2 border-slate-800 flex flex-col justify-between relative select-none opacity-85';
+                sCard.className = 'char-card rounded-lg p-1 bg-slate-950/90 border border-slate-800 flex flex-col justify-between relative select-none opacity-75';
                 sCard.innerHTML = `
                     <div>
-                        <div class="flex items-center justify-between gap-1 mb-0.5">
-                            <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800 truncate">
-                                SECRET
-                            </span>
-                            <span class="px-1 py-0.5 text-[7.5px] font-arcade rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                                COMING SOON
-                            </span>
+                        <div class="flex items-center justify-between gap-0.5 mb-0.5">
+                            <span class="card-origin text-slate-400">SECRET</span>
+                            <span class="card-slot-badge font-arcade rounded bg-amber-500/20 text-amber-300">SOON</span>
                         </div>
-
-                        <div class="h-12 rounded-lg mb-1 flex items-center justify-center relative overflow-hidden bg-slate-900 border border-slate-800 shadow-inner">
-                            <svg class="w-8 h-8 text-slate-700" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/>
-                            </svg>
-                            <span class="absolute bottom-1 right-1 font-bangla font-bold text-[9px] text-slate-400 bg-black/60 px-1 rounded">${s.bangla}</span>
+                        <div class="card-thumb mb-0.5 flex items-center justify-center bg-slate-900 border border-slate-800">
+                            <span class="font-bangla text-[6px] text-slate-500">${s.bangla}</span>
                         </div>
-
-                        <h3 class="font-arcade text-[10px] sm:text-[11px] text-slate-300 leading-tight truncate">${s.name}</h3>
-                        <p class="card-title-line text-[8.5px] sm:text-[9px] text-slate-400 font-semibold mb-0.5 truncate">${s.title}</p>
+                        <h3 class="font-arcade text-slate-400">${s.name}</h3>
                     </div>
-
-                    <div class="border-t border-slate-800 pt-0.5 text-[8.5px] text-center">
-                        <span class="text-amber-400 font-arcade text-[8px] tracking-wider animate-pulse">LOCKED</span>
-                    </div>
+                    <div class="card-specials text-center text-amber-400 font-arcade">LOCK</div>
                 `;
-                row2El.appendChild(sCard);
-            });
+                charGridEl.appendChild(sCard);
 
-            charGridEl.appendChild(row1El);
-            charGridEl.appendChild(row2El);
+            } else {
+                charGridEl.className = 'flex flex-col gap-1.5 my-1 w-full';
+                charGridEl.style.display = '';
+                charGridEl.style.gridTemplateColumns = '';
+
+                const row1El = document.createElement('div');
+                row1El.className = 'grid grid-cols-7 gap-1.5 w-full';
+
+                const row2El = document.createElement('div');
+                row2El.className = 'grid grid-cols-6 gap-1.5 w-[85.7%] mx-auto';
+
+                CHARACTERS.forEach((c, idx) => {
+                    const isP1 = idx === selectedP1Index;
+                    const isP2 = idx === selectedP2Index;
+                    const portraitUrl = renderFighterPortraitToDataURL(c);
+
+                    const card = document.createElement('div');
+                    card.className = `char-card cursor-pointer rounded-xl p-1.5 sm:p-2 bg-slate-900 border-2 flex flex-col justify-between relative select-none ${
+                        isP1 && isP2
+                            ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)]'
+                            : isP1
+                            ? 'selected-p1'
+                            : isP2
+                            ? 'selected-p2'
+                            : 'border-slate-700 hover:border-amber-400/60'
+                    }`;
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                                <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 truncate">
+                                    ${c.origin}
+                                </span>
+                                <div class="flex gap-1 shrink-0">
+                                    ${isP1 ? '<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
+                                    ${isP2 ? `<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-cyan-500 text-slate-950">${gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="h-12 rounded-lg mb-1 flex items-center justify-between px-1.5 relative overflow-hidden"
+                                 style="background-image: url('${portraitUrl}'); background-size: cover; background-position: center; border: 1.5px solid ${c.projColor}">
+                                <span class="ml-auto font-bangla font-bold text-[10px] text-amber-300 bg-slate-950/80 px-1 py-0.5 rounded border border-amber-400/40">${c.banglaName}</span>
+                            </div>
+
+                            <h3 class="font-arcade text-[10px] sm:text-[11px] text-white leading-tight truncate">${c.name}</h3>
+                            <p class="card-title-line text-[8.5px] sm:text-[9px] text-amber-400 font-semibold mb-0.5 truncate">${String(c.title).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').replace(/\s+/g, ' ').trim()}</p>
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-0.5 text-[8.5px] sm:text-[9px] space-y-0.5">
+                            <div class="text-cyan-300 font-bold truncate">★ ${c.specialName}</div>
+                            <div class="text-emerald-400 font-semibold truncate">⚡ ${c.passiveName}</div>
+                        </div>
+                    `;
+
+                    card.addEventListener('click', () => {
+                        sfx.play('punch');
+                        if (currentSelectSlot === 'P1') {
+                            selectedP1Index = idx;
+                            currentSelectSlot = 'P2';
+                        } else {
+                            selectedP2Index = idx;
+                            currentSelectSlot = 'P1';
+                        }
+                        updateSlotToggleUI();
+                        renderCharacterCards();
+                    });
+
+                    if (idx < 7) {
+                        row1El.appendChild(card);
+                    } else {
+                        row2El.appendChild(card);
+                    }
+                });
+
+                silhouettes.forEach(s => {
+                    const sCard = document.createElement('div');
+                    sCard.className = 'char-card rounded-xl p-1.5 sm:p-2 bg-slate-950/90 border-2 border-slate-800 flex flex-col justify-between relative select-none opacity-85';
+                    sCard.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                                <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800 truncate">
+                                    SECRET
+                                </span>
+                                <span class="px-1 py-0.5 text-[7.5px] font-arcade rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                                    COMING SOON
+                                </span>
+                            </div>
+
+                            <div class="h-12 rounded-lg mb-1 flex items-center justify-center relative overflow-hidden bg-slate-900 border border-slate-800 shadow-inner">
+                                <svg class="w-8 h-8 text-slate-700" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/>
+                                </svg>
+                                <span class="absolute bottom-1 right-1 font-bangla font-bold text-[9px] text-slate-400 bg-black/60 px-1 rounded">${s.bangla}</span>
+                            </div>
+
+                            <h3 class="font-arcade text-[10px] sm:text-[11px] text-slate-300 leading-tight truncate">${s.name}</h3>
+                            <p class="card-title-line text-[8.5px] sm:text-[9px] text-slate-400 font-semibold mb-0.5 truncate">${s.title}</p>
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-0.5 text-[8.5px] text-center">
+                            <span class="text-amber-400 font-arcade text-[8px] tracking-wider animate-pulse">LOCKED</span>
+                        </div>
+                    `;
+                    row2El.appendChild(sCard);
+                });
+
+                charGridEl.appendChild(row1El);
+                charGridEl.appendChild(row2El);
+            }
         }
 
         function updateSlotToggleUI() {
@@ -9378,12 +9677,20 @@
                 selectOverlayEl.classList.remove('hidden');
                 selectStep = 'fighters';
                 applySelectStep();
+                renderCharacterCards();
             }
             if (name === 'moves') moveListModalEl.classList.remove('hidden');
             document.body.setAttribute('data-mode', gameMode);
             window.scrollTo(0, 0);
         }
         window.__goliShowScreen = showScreen;
+
+        window.addEventListener('resize', function () {
+            if (currentScreen === 'select') renderCharacterCards();
+        });
+        window.addEventListener('orientationchange', function () {
+            if (currentScreen === 'select') renderCharacterCards();
+        });
 
         // ---- Title screen ----
         document.getElementById('btnPlay').addEventListener('click', function () {
