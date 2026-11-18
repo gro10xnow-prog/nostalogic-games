@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.1.11</title>
+    <title>Goli Fighter: Dhaka Showdown v1.2.0</title>
+    <link rel="preload" as="image" href="assets/arenas/stage-1-puran-dhaka.jpg">
+    <link rel="preload" as="image" href="assets/arenas/stage-2-sadarghat.jpg">
+    <link rel="preload" as="image" href="assets/arenas/stage-3-tsc.jpg">
+    <link rel="preload" as="image" href="assets/arenas/stage-4-beribadh.jpg">
+    <link rel="preload" as="image" href="assets/arenas/stage-5-diabari.jpg">
+    <link rel="preload" as="image" href="assets/arenas/stage-6-shahabuddin-park.jpg">
+    <link rel="preload" as="image" href="assets/arenas/stage-7-lalbagh-fort.jpg">
+    <link rel="preload" as="image" href="assets/arenas/stage-8-dhanmondi-32.jpg">
     <script>
         /* Embedded-context detection — must run before first paint so the
            shell sizes correctly from the start. When this document is not
@@ -1726,7 +1734,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.1.11</span>
+                    <span class="medal-badge">v1.2.0</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1933,7 +1941,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.1.11 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.2.0 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -2015,7 +2023,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.1.11</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.0</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -2023,11 +2031,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.1.11 SIGNATURE WEAPONS EDITION
+                        v1.2.0 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.১.৯ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.২.০ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -2266,73 +2274,73 @@
                         <button data-stage="0" class="stage-btn arena-card is-selected" aria-pressed="true">
                             <span class="arena-thumb arena-thumb-0">
                                 <span class="arena-thumb-fallback" aria-hidden="true">PURAN DHAKA</span>
-                                <img class="arena-thumb-img" data-thumb-stage="0" alt="Puran Dhaka Rickshaw Goli arena preview">
+                                <img class="arena-thumb-img" data-thumb-stage="0" src="assets/arenas/stage-1-puran-dhaka.jpg" alt="PURAN DHAKA arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>Puran Dhaka Rickshaw Goli</span>
+                            <span class="arena-name" data-stage-name>PURAN DHAKA</span>
                             <span class="arena-hazard" data-stage-hazard>Rogue high-beam "Bangla Tesla" swerves through + cheering Rickshaw pullers!</span>
                         </button>
                         <button data-stage="1" class="stage-btn arena-card" aria-pressed="false">
                             <span class="arena-thumb arena-thumb-1">
                                 <span class="arena-thumb-fallback" aria-hidden="true">SADARGHAT</span>
-                                <img class="arena-thumb-img" data-thumb-stage="1" alt="Sadarghat Launch Ghat arena preview">
+                                <img class="arena-thumb-img" data-thumb-stage="1" src="assets/arenas/stage-2-sadarghat.jpg" alt="SADARGHAT arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>Sadarghat Launch Ghat</span>
+                            <span class="arena-name" data-stage-name>SADARGHAT</span>
                             <span class="arena-hazard" data-stage-hazard>Destructible wooden cargo crates, launch wakes &amp; cheering deck passengers!</span>
                         </button>
                         <button data-stage="2" class="stage-btn arena-card" aria-pressed="false">
                             <span class="arena-thumb arena-thumb-2">
-                                <span class="arena-thumb-fallback" aria-hidden="true">TSC MONSOON</span>
-                                <img class="arena-thumb-img" data-thumb-stage="2" alt="TSC Monsoon Chayer Dokan arena preview">
+                                <span class="arena-thumb-fallback" aria-hidden="true">TSC</span>
+                                <img class="arena-thumb-img" data-thumb-stage="2" src="assets/arenas/stage-3-tsc.jpg" alt="TSC arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>TSC Monsoon Chayer Dokan</span>
+                            <span class="arena-name" data-stage-name>TSC</span>
                             <span class="arena-hazard" data-stage-hazard>Monsoon lightning strikes, splashing puddles &amp; cheering student adda crowd!</span>
                         </button>
                         <button data-stage="3" class="stage-btn arena-card" aria-pressed="false">
                             <span class="arena-thumb arena-thumb-3">
                                 <span class="arena-thumb-fallback" aria-hidden="true">BERIBADH</span>
-                                <img class="arena-thumb-img" data-thumb-stage="3" alt="Mohammadpur Beribadh arena preview">
+                                <img class="arena-thumb-img" data-thumb-stage="3" src="assets/arenas/stage-4-beribadh.jpg" alt="BERIBADH arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>Mohammadpur Beribadh</span>
+                            <span class="arena-name" data-stage-name>BERIBADH</span>
                             <span class="arena-hazard" data-stage-hazard>Embankment gusts snatch airborne fighters + kite-string swoops over the sunset adda!</span>
                         </button>
                         <button data-stage="4" class="stage-btn arena-card" aria-pressed="false">
                             <span class="arena-thumb arena-thumb-4">
                                 <span class="arena-thumb-fallback" aria-hidden="true">DIABARI</span>
-                                <img class="arena-thumb-img" data-thumb-stage="4" alt="Uttara Diabari Airport Fields arena preview">
+                                <img class="arena-thumb-img" data-thumb-stage="4" src="assets/arenas/stage-5-diabari.jpg" alt="DIABARI arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>Uttara Diabari — Airport Fields</span>
+                            <span class="arena-name" data-stage-name>DIABARI</span>
                             <span class="arena-hazard" data-stage-hazard>A low plane's shadow &amp; wash sweeps the whole field — brace when the roar builds!</span>
                         </button>
                         <button data-stage="5" class="stage-btn arena-card" aria-pressed="false">
                             <span class="arena-thumb arena-thumb-5">
                                 <span class="arena-thumb-fallback" aria-hidden="true">SHAHABUDDIN PARK</span>
-                                <img class="arena-thumb-img" data-thumb-stage="5" alt="Tri-State Shahabuddin Park Gulshan arena preview">
+                                <img class="arena-thumb-img" data-thumb-stage="5" src="assets/arenas/stage-6-shahabuddin-park.jpg" alt="SHAHABUDDIN PARK arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>Tri-State — Shahabuddin Park, Gulshan</span>
+                            <span class="arena-name" data-stage-name>SHAHABUDDIN PARK</span>
                             <span class="arena-hazard" data-stage-hazard>Stray cricket balls from the park match + joggers looping the rain-tree path!</span>
                         </button>
                         <button data-stage="6" class="stage-btn arena-card" aria-pressed="false">
                             <span class="arena-thumb arena-thumb-6">
                                 <span class="arena-thumb-fallback" aria-hidden="true">LALBAGH FORT</span>
-                                <img class="arena-thumb-img" data-thumb-stage="6" alt="Lalbagh Fort arena preview">
+                                <img class="arena-thumb-img" data-thumb-stage="6" src="assets/arenas/stage-7-lalbagh-fort.jpg" alt="LALBAGH FORT arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>Lalbagh Fort</span>
+                            <span class="arena-name" data-stage-name>LALBAGH FORT</span>
                             <span class="arena-hazard" data-stage-hazard>Pigeon bursts explode from the Mughal arches over the red sandstone gardens!</span>
                         </button>
                         <button data-stage="7" class="stage-btn arena-card" aria-pressed="false">
                             <span class="arena-thumb arena-thumb-7">
                                 <span class="arena-thumb-fallback" aria-hidden="true">DHANMONDI 32</span>
-                                <img class="arena-thumb-img" data-thumb-stage="7" alt="Dhanmondi 32 The Broken House arena preview">
+                                <img class="arena-thumb-img" data-thumb-stage="7" src="assets/arenas/stage-8-dhanmondi-32.jpg" alt="DHANMONDI 32 arena preview">
                                 <span class="arena-selected-tag">SELECTED</span>
                             </span>
-                            <span class="arena-name" data-stage-name>Dhanmondi 32 — The Broken House</span>
+                            <span class="arena-name" data-stage-name>DHANMONDI 32</span>
                             <span class="arena-hazard" data-stage-hazard>Falling plaster dust over the rubble. No crowd. No cheers. Just dust and dusk.</span>
                         </button>
                     </div>
@@ -2357,7 +2365,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.1.11</span>
+                            <span class="ml-version">v1.2.0</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -3188,53 +3196,68 @@
         const STAGES = [
             {
                 id: 'goli',
-                name: 'Puran Dhaka Rickshaw Goli',
-                bangla: 'পুরান ঢাকার গলি',
+                name: 'PURAN DHAKA',
+                bangla: 'পুরান ঢাকা',
+                file: 'assets/arenas/stage-1-puran-dhaka.jpg',
                 hazardDesc: 'Rogue high-beam "Bangla Tesla" swerves through + cheering Rickshaw pullers!'
             },
             {
                 id: 'sadarghat',
-                name: 'Sadarghat Launch Ghat',
-                bangla: 'সদরঘাট লঞ্চ টার্মিনাল',
+                name: 'SADARGHAT',
+                bangla: 'সদরঘাট',
+                file: 'assets/arenas/stage-2-sadarghat.jpg',
                 hazardDesc: 'Destructible wooden cargo crates, launch wakes & cheering deck passengers!'
             },
             {
                 id: 'tsc',
-                name: 'TSC Monsoon Chayer Dokan',
-                bangla: 'টিএসসি বৃষ্টির সন্ধ্যা ও চায়ের দোকান',
+                name: 'TSC',
+                bangla: 'টিএসসি',
+                file: 'assets/arenas/stage-3-tsc.jpg',
                 hazardDesc: 'Monsoon lightning strikes, splashing puddles & cheering student adda crowd!'
             },
             {
                 id: 'beribadh',
-                name: 'Mohammadpur Beribadh',
-                bangla: 'মোহাম্মদপুর বেড়িবাঁধ',
+                name: 'BERIBADH',
+                bangla: 'বেড়িবাঁধ',
+                file: 'assets/arenas/stage-4-beribadh.jpg',
                 hazardDesc: 'Embankment gusts snatch airborne fighters + kite-string swoops over the sunset adda!'
             },
             {
                 id: 'diabari',
-                name: 'Uttara Diabari — Airport Fields',
-                bangla: 'উত্তরা দিয়াবাড়ি',
+                name: 'DIABARI',
+                bangla: 'দিয়াবাড়ি',
+                file: 'assets/arenas/stage-5-diabari.jpg',
                 hazardDesc: 'A low plane\'s shadow & wash sweeps the whole field — brace when the roar builds!'
             },
             {
                 id: 'park',
-                name: 'Tri-State — Shahabuddin Park, Gulshan',
-                bangla: 'শাহাবুদ্দিন পার্ক, গুলশান',
+                name: 'SHAHABUDDIN PARK',
+                bangla: 'শাহাবুদ্দিন পার্ক',
+                file: 'assets/arenas/stage-6-shahabuddin-park.jpg',
                 hazardDesc: 'Stray cricket balls from the park match + joggers looping the rain-tree path!'
             },
             {
                 id: 'lalbagh',
-                name: 'Lalbagh Fort',
+                name: 'LALBAGH FORT',
                 bangla: 'লালবাগ কেল্লা',
+                file: 'assets/arenas/stage-7-lalbagh-fort.jpg',
                 hazardDesc: 'Pigeon bursts explode from the Mughal arches over the red sandstone gardens!'
             },
             {
                 id: 'dhanmondi32',
-                name: 'Dhanmondi 32 — The Broken House',
-                bangla: 'ধানমন্ডি ৩২ — ভাঙা বাড়ি',
+                name: 'DHANMONDI 32',
+                bangla: 'ধানমন্ডি ৩২',
+                file: 'assets/arenas/stage-8-dhanmondi-32.jpg',
                 hazardDesc: 'Falling plaster dust over the rubble. No crowd. No cheers. Just dust and dusk.'
             }
         ];
+
+        const STAGE_BG_IMAGES = {};
+        STAGES.forEach(function (s) {
+            const img = new Image();
+            img.src = s.file;
+            STAGE_BG_IMAGES[s.id] = img;
+        });
 
         /********************************************************************
          * 3. GAME STATE, MODES, ARCADE CAMPAIGN LADDER & SCORE ENGINE
@@ -6798,6 +6821,125 @@
             const panMid = cameraPanX * 0.75;
             const panFore = cameraPanX * 1.25;
 
+            // Certified Painted Arena Background
+            const bgImg = STAGE_BG_IMAGES[stage.id];
+            if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+                const pan = cameraPanX * 0.45;
+                ctx.drawImage(bgImg, -28 + pan, 0, canvas.width + 56, canvas.height);
+
+                // Destructible slots: Stage 2 keeps its breakable crates, Stage 3 keeps its kettle spot
+                if (stage.id === 'sadarghat') {
+                    stageCrates.forEach(crate => {
+                        if (crate.hp <= 0) return;
+                        ctx.save();
+                        ctx.fillStyle = '#92400e';
+                        ctx.fillRect(crate.x - 26, crate.y - 52, 52, 52);
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2.5;
+                        ctx.strokeRect(crate.x - 26, crate.y - 52, 52, 52);
+                        ctx.beginPath();
+                        ctx.moveTo(crate.x - 26, crate.y - 52);
+                        ctx.lineTo(crate.x + 26, crate.y);
+                        ctx.stroke();
+                        ctx.fillStyle = '#fef3c7';
+                        ctx.font = 'bold 10px Rajdhani';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('চাঁদপুর কার্গো', crate.x, crate.y - 24);
+                        ctx.restore();
+                    });
+                } else if (stage.id === 'tsc') {
+                    // Coded kettle spot + steam on TSC
+                    ctx.save();
+                    ctx.translate(panMid, 0);
+                    ctx.fillStyle = '#451a03';
+                    ctx.fillRect(430, GROUND_Y - 45, 100, 45);
+                    ctx.fillStyle = '#0ea5e9';
+                    ctx.fillRect(425, GROUND_Y - 50, 110, 8);
+                    ctx.save();
+                    ctx.translate(480, GROUND_Y - 52);
+                    drawPickupShape(ctx, 'kettle', 1.2);
+                    ctx.restore();
+                    for (let s = 0; s < 6; s++) {
+                        const ph = ((bgTick * 0.011) + s * 0.19) % 1;
+                        const sx = 475 + (s % 3) * 12 + Math.sin(bgTick * 0.05 + s * 2) * 4 - ph * 6;
+                        const sy = GROUND_Y - 60 - ph * 50;
+                        ctx.fillStyle = `rgba(226, 232, 240, ${0.34 * (1 - ph)})`;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 3 + ph * 8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                // Stage curb & grounding strip
+                const stripeW = 40;
+                for (let x = -80; x < canvas.width + 80; x += stripeW) {
+                    ctx.fillStyle = stage.id === 'dhanmondi32'
+                        ? (Math.abs(Math.floor(x / stripeW)) % 2 === 0 ? '#57534e' : '#44403c')
+                        : (Math.abs(Math.floor(x / stripeW)) % 2 === 0 ? '#006a4e' : '#f42a41');
+                    ctx.fillRect(x + (panFore % stripeW), GROUND_Y, stripeW, 10);
+                }
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(0, GROUND_Y + 10, canvas.width, 3);
+
+                // Tesla Hazard on Puran Dhaka
+                if (stage.id === 'goli' && stageHazard.active && stageHazard.kind === 'tesla') {
+                    ctx.save();
+                    ctx.translate(stageHazard.x, GROUND_Y);
+                    ctx.save();
+                    ctx.globalAlpha = 0.45;
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.moveTo(-55, -45);
+                    ctx.lineTo(-190, -80);
+                    ctx.lineTo(-190, -10);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#eab308';
+                    ctx.beginPath();
+                    ctx.roundRect(-54, -74, 108, 56, 12);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ca8a04';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(-44, -68, 30, 24);
+                    ctx.fillRect(-6, -68, 50, 24);
+
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath();
+                    ctx.arc(-30, -18, 18, 0, Math.PI * 2);
+                    ctx.arc(30, -18, 18, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.font = 'bold 9px "Press Start 2P"';
+                    ctx.fillText('TESLA', -26, -30);
+                    ctx.restore();
+                }
+
+                // Reflective Monsoon rain on TSC
+                if (stage.id === 'tsc') {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(186, 230, 253, 0.4)';
+                    ctx.lineWidth = 1.2;
+                    for (let r = 0; r < 45; r++) {
+                        const rx = (r * 23 + bgTick * 8) % canvas.width;
+                        const ry = (r * 37 + bgTick * 18) % GROUND_Y;
+                        ctx.beginPath();
+                        ctx.moveTo(rx, ry);
+                        ctx.lineTo(rx - 4, ry + 16);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                return;
+            }
+
             if (stage.id === 'goli') {
                 // === STAGE 1: PURAN DHAKA RICKSHAW GOLI (Parallax + Tangled Wires + Cheering Crowd) ===
                 const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -10198,11 +10340,10 @@
                 if (nameEl) nameEl.textContent = stage.name;
                 if (hazardEl) hazardEl.textContent = stage.hazardDesc;
             }
-            var url = renderStageThumbnail(idx);
             var img = document.querySelector('img[data-thumb-stage="' + idx + '"]');
             if (img) {
-                if (url) { img.src = url; }
-                else { img.style.display = 'none'; } // flat panel + arcade name fallback stays visible
+                img.src = stage.file;
+                img.style.display = 'block';
             }
         });
 
