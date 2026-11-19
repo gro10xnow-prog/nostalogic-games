@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.2.1</title>
+    <title>Goli Fighter: Dhaka Showdown v1.2.2</title>
     <link rel="preload" as="image" href="assets/arenas/stage-1-puran-dhaka.jpg">
     <link rel="preload" as="image" href="assets/arenas/stage-2-sadarghat.jpg">
     <link rel="preload" as="image" href="assets/arenas/stage-3-tsc.jpg">
@@ -513,10 +513,10 @@
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55); }
         .arena-card.is-selected .arena-selected-tag { display: inline-block; }
         .arena-name { display: block; margin: 8px 10px 0; padding: 5px 8px; text-align: center;
-            font-family: 'Bungee', cursive; font-size: clamp(12px, 3vw, 15px); line-height: 1.25;
+            font-family: 'Bungee', cursive; font-size: clamp(9.5px, 2.4vw, 13.5px); line-height: 1.25;
             color: #111827; background: linear-gradient(180deg, #fde047, #f59e0b);
-            border: 1px solid #92400e; border-radius: 6px; overflow-wrap: anywhere;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
+            border: 1px solid #92400e; border-radius: 6px; white-space: nowrap; overflow: hidden;
+            letter-spacing: -0.01em; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
         .arena-hazard { display: block; padding: 7px 10px 11px; font-size: 11.5px; line-height: 1.4;
             font-weight: 600; color: #cbd5e1; overflow-wrap: break-word; }
         .arena-actions { display: flex; flex-direction: column; gap: 9px; width: 100%; min-width: 0; }
@@ -525,7 +525,8 @@
             background: linear-gradient(90deg, #e11d48, #f59e0b, #059669);
             border: 3px solid #fde047; border-radius: 14px;
             box-shadow: 0 6px 0 #7f1d1d, 0 0 28px rgba(251, 191, 36, 0.45), 0 12px 26px rgba(0, 0, 0, 0.55);
-            text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+            -webkit-text-stroke: 0 !important; filter: none !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
         #btnStartBonusDirect.arena-bonus { width: 100%; min-height: 48px; padding: 10px 14px;
             font-size: 12px; letter-spacing: 0.04em; color: #111827;
             background: linear-gradient(90deg, #facc15, #f59e0b, #dc2626);
@@ -1362,7 +1363,7 @@
             .arena-note { margin-top: 0 !important; font-size: clamp(7px, 1.2cqh, 10px) !important; }
             .arena-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: clamp(3px, 0.7cqh, 9px) !important; }
             .arena-thumb { aspect-ratio: 16 / 9; max-height: clamp(20px, 11.5cqh, 96px); }
-            .arena-name { margin: clamp(2px, 0.5cqh, 6px) clamp(3px, 0.6cqw, 8px) clamp(2px, 0.5cqh, 6px) !important; padding: clamp(1.5px, 0.35cqh, 4px) 5px !important; font-size: clamp(6.5px, 1.35cqh, 13px) !important; }
+            .arena-name { margin: clamp(2px, 0.5cqh, 6px) clamp(3px, 0.6cqw, 8px) clamp(2px, 0.5cqh, 6px) !important; padding: clamp(1.5px, 0.35cqh, 4px) 5px !important; font-size: clamp(6.5px, 1.35cqh, 11px) !important; white-space: nowrap !important; overflow: hidden !important; }
             .arena-hazard { display: none !important; }
             .arena-actions { flex-direction: row !important; gap: clamp(4px, 0.8cqw, 10px) !important; }
             #btnStartFight.arena-start { flex: 2 1 0%; min-height: clamp(22px, 5.4cqh, 54px) !important; padding: clamp(3px, 0.8cqh, 10px) 12px !important; font-size: clamp(9px, 2.3cqh, 22px) !important; border-radius: clamp(6px, 1cqh, 12px) !important; }
@@ -1735,7 +1736,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.2.1</span>
+                    <span class="medal-badge">v1.2.2</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1942,7 +1943,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.2.1 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.2.2 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -2024,7 +2025,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.1</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.2</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -2032,11 +2033,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.2.1 SIGNATURE WEAPONS EDITION
+                        v1.2.2 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.২.১ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.২.২ • 11 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -2366,7 +2367,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.2.1</span>
+                            <span class="ml-version">v1.2.2</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -2436,6 +2437,7 @@
                         </div>
                         <div class="ml-foot">
                             <span class="ml-foot-note">Signature weapons are in hand and swung on heavy attacks.</span>
+                            <button id="btnReducedShakeToggle" class="ml-hitbox">REDUCED SHAKE: OFF</button>
                             <button id="btnHitboxToggle" class="ml-hitbox">HITBOX VIEW: OFF</button>
                         </div>
                     </div>
@@ -3301,6 +3303,11 @@
         let lastSecondTick = 0;
         let hitStopFrames = 0;
         let screenShake = 0;
+        let trauma = 0;
+        let shakeTime = 0;
+        let superFlashTimer = 0;
+        let superFlashCaster = null;
+        let hitSparks = [];
         let announceText = '';
         let announceSubText = '';
 
@@ -4124,9 +4131,10 @@
                         this.isExSpecial = true;
                     }
                     this.state = 'special';
-                    this.stateTimer = 25;
+                    // Item 10: Two-part timing per special (coil 5F -> held peak windup 14F -> snap 2F -> active 5F -> recovery 18F)
+                    this.stateTimer = 30;
+                    this.hasTriggeredSuperFlash = false;
                     this.hasDealtHit = false;
-                    if (this.isExSpecial && typeof hitStopFrames !== 'undefined') hitStopFrames = 5;
                     if (this.char.id === 'jashim' || this.char.id === 'borobhai') this.armorActive = true;
                     if (this.char.id === 'borobhai') sfx.play('tesla_horn');
                     else sfx.play('special');
@@ -4185,8 +4193,20 @@
 
                 // Training Mode Infinite HP & Josh Refill
                 if (gameMode === 'TRAINING') {
-                    if (this.state === 'idle' && this.comboCount === 0) this.hp = this.maxHp;
-                    if (this.josh < 100 && this.animTick % 3 === 0) this.josh = Math.min(100, this.josh + 1);
+                    if (this.playerNum === 1) {
+                        this.hp = this.maxHp;
+                        if (this.josh < 100 && this.animTick % 3 === 0) this.josh = Math.min(100, this.josh + 1);
+                    } else if (this.playerNum === 2) {
+                        // Training dummy stays at 100% untouched; after damage, HP refills smoothly to 100% after 2.5s out of hitstun
+                        if (this.hp < this.maxHp) {
+                            const timeSinceHit = performance.now() - (this.lastHitTime || 0);
+                            if (timeSinceHit >= 2500 && (this.state === 'idle' || this.state === 'crouch' || this.state === 'block')) {
+                                this.hp = Math.min(this.maxHp, this.hp + (this.maxHp * 0.035));
+                                if (Math.abs(this.hp - this.maxHp) < 0.5) this.hp = this.maxHp;
+                                this.displayHp = this.hp;
+                            }
+                        }
+                    }
                 }
 
                 // Passive: Jamuna Express builds static Josh meter when moving/dashing
@@ -4253,8 +4273,16 @@
                 if (this.stateTimer > 0) {
                     this.stateTimer--;
 
-                    // Spawn Neutral / EX Special Projectile (v1.0 RESTORED for all 9 fighters)
-                    if (this.state === 'special' && this.stateTimer === 14 && !this.hasDealtHit) {
+                    // Item 9 & 10: Peak windup trigger for Super Flash (Coil 5F -> trigger at stateTimer === 25)
+                    if (this.state === 'special' && this.stateTimer === 25 && !this.hasTriggeredSuperFlash) {
+                        this.hasTriggeredSuperFlash = true;
+                        superFlashTimer = 14; // World pauses 14F (12-16F window)
+                        superFlashCaster = this;
+                        triggerSpecialCue(this.char.id);
+                    }
+
+                    // Release snap (2F) -> Spawn Neutral / EX Special Projectile at stateTimer === 23
+                    if (this.state === 'special' && this.stateTimer === 23 && !this.hasDealtHit) {
                         this.hasDealtHit = true;
                         this.canCancel = true;
                         const ex = !!this.isExSpecial;
@@ -4594,6 +4622,7 @@
             takeDamage(amount, attackerDir, isHeavy, hitProperty = 'mid', attacker = null) {
                 if (matchState !== 'FIGHT' && matchState !== 'ULTI_FREEZE') return;
                 if (this.invulnTimer > 0) return;
+                this.lastHitTime = performance.now();
 
                 // 1. v0.7 Just-Frame FAKIRI PARRY Check!
                 if (this.parryWindow > 0) {
@@ -4636,7 +4665,7 @@
                     this.vx = attackerDir * 4.2;
                     this.josh = Math.min(this.maxJosh, this.josh + 6);
                     sfx.play('block');
-                    spawnParticles(this.x + this.facing * 20, this.y - 75, '#38bdf8', 10);
+                    triggerHitConfirm(attacker, this, 'block', this.x + this.facing * 20, this.y - 75, attackerDir, 0);
                     spawnFloatingText(this.x, this.y - 120, '🛡️ ঠেকাইছে! BLOCKED', '#38bdf8', 14);
                     return;
                 }
@@ -4646,53 +4675,72 @@
                     this.armorActive = false;
                     this.hp = Math.max(1, this.hp - Math.round(amount * 0.5));
                     sfx.play('block');
-                    spawnParticles(this.x, this.y - 80, '#fde047', 16);
+                    triggerHitConfirm(attacker, this, 'block', this.x, this.y - 80, attackerDir, 0);
                     spawnFloatingText(this.x, this.y - 135, '💪 দেশি ঘি আর্মার! ARMOR!', '#fde047', 16);
                     return;
+                }
+
+                const isKO = (this.hp - amount <= 0);
+                let tier = 'jab';
+                if (isKO) {
+                    tier = 'ko';
+                } else if (hitProperty === 'knockdown' || (attacker && (attacker.state === 'special' || attacker.state === 'dir_special'))) {
+                    tier = 'special';
+                } else if (isHeavy || hitProperty === 'launch') {
+                    tier = 'heavy';
+                } else if (attacker && (attacker.state === 'kick' || attacker.state === 'air_kick')) {
+                    tier = 'kick';
+                } else {
+                    tier = 'jab';
+                }
+
+                // Knockback: decelerating (friction decay), tier-scaled (Item 6)
+                if (isKO) {
+                    this.hp = 0;
+                    this.state = 'ko';
+                    this.vx = attackerDir * 5.0;
+                    this.vy = -3.0;
+                    this.stateTimer = 45;
+                } else if (hitProperty === 'launch') {
+                    this.state = 'hit';
+                    this.stateTimer = 28;
+                    this.vx = attackerDir * 3.8;
+                    this.vy = -13.2; // Pop high into the air for aerial follow-up!
+                } else if (tier === 'special' || hitProperty === 'knockdown') {
+                    this.state = 'knockdown';
+                    this.stateTimer = 36;
+                    this.vx = attackerDir * 11.5; // Special arcing launch into knockdown
+                    this.vy = -6.8;
+                } else if (tier === 'heavy') {
+                    this.state = 'hit';
+                    this.stateTimer = 20;
+                    this.vx = attackerDir * 9.0; // heavy slide + small hop
+                    this.vy = (this.y >= GROUND_Y) ? -3.2 : -5.0;
+                } else if (tier === 'kick') {
+                    this.state = 'hit';
+                    this.stateTimer = 16;
+                    this.vx = attackerDir * 7.0; // medium slide
+                    this.vy = 0;
+                } else {
+                    this.state = 'hit';
+                    this.stateTimer = 12;
+                    this.vx = attackerDir * 4.5; // small slide
+                    this.vy = 0;
                 }
 
                 this.hp = Math.max(0, this.hp - amount);
                 this.josh = Math.min(this.maxJosh, this.josh + 9);
 
-                // Apply Juggle Launch, Knockdown, or Hitstun
-                if (hitProperty === 'launch') {
-                    this.state = 'hit';
-                    this.stateTimer = 28;
-                    this.vx = attackerDir * 3.8;
-                    this.vy = -13.2; // Pop high into the air for aerial follow-up!
-                } else if (hitProperty === 'low' || hitProperty === 'knockdown') {
-                    this.state = 'knockdown';
-                    this.stateTimer = 36;
-                    this.vx = attackerDir * 7.2;
-                    this.vy = 0;
-                    this.y = GROUND_Y;
-                } else {
-                    const isJuggledInAir = this.y < GROUND_Y - 10;
-                    this.state = 'hit';
-                    this.stateTimer = isHeavy ? 19 : 14;
-                    this.vx = attackerDir * (isHeavy ? 7.2 : 4.8);
-                    if (isJuggledInAir) {
-                        this.vy = -7.8; // Keep airborne during air juggle combo!
-                    } else if (isHeavy && this.y >= GROUND_Y) {
-                        this.vy = -4.2;
-                    }
-                }
+                // Item 5: Unified Hit-Confirm event!
+                triggerHitConfirm(attacker, this, tier, this.x, this.y - 75, attackerDir, (this.vy < 0 ? -0.4 : 0));
 
-                hitStopFrames = isHeavy ? 5 : 3;
-                screenShake = isHeavy ? 9 : 5;
-                if (isHeavy) crowdCheerTimer = 75; // Background spectators jump & cheer on heavy hits!
+                if (tier === 'heavy' || tier === 'special' || tier === 'ko') crowdCheerTimer = 75;
 
                 const callouts = ['ধুম! DHISHUM!', 'ঠাস! THASH!', 'কড়া হিট! KORA!', 'সাবাশ! SABASH!', 'একবারে কুপোকাত!'];
                 const text = callouts[Math.floor(Math.random() * callouts.length)];
-                spawnFloatingText(this.x, this.y - 125, text, isHeavy ? '#f43f5e' : '#fbbf24', isHeavy ? 18 : 15);
-                spawnParticles(this.x, this.y - 75, isHeavy ? '#f43f5e' : '#fbbf24', isHeavy ? 18 : 11);
+                spawnFloatingText(this.x, this.y - 125, text, (tier === 'heavy' || tier === 'special' || tier === 'ko') ? '#f43f5e' : '#fbbf24', (tier === 'heavy' || tier === 'special') ? 18 : 15);
 
                 if (this.hp <= 0) {
-                    this.hp = 0;
-                    this.state = 'ko';
-                    this.vx = attackerDir * 4;
-                    this.vy = 0;
-                    this.y = GROUND_Y;
                     sfx.play('ko');
                     triggerRoundEnd();
                 }
@@ -4731,7 +4779,13 @@
                 ctx.fill();
 
                 const drawY = isKnockdown ? GROUND_Y : this.y;
-                ctx.translate(this.x, drawY);
+                let jitterX = 0;
+                let jitterY = 0;
+                if (hitStopFrames > 0 && (this.state === 'hit' || this.state === 'knockdown')) {
+                    jitterX = (Math.random() - 0.5) * 6; // Item 6: visual-only jitter during hit-stop (±3px)
+                    jitterY = (Math.random() - 0.5) * 4;
+                }
+                ctx.translate(this.x + jitterX, drawY + jitterY);
                 ctx.scale(this.facing, 1);
 
                 // 3. Auras (Kader Rage, 3-Bar Josh Aura, or Golden Fakiri Parry Shield)
@@ -4813,6 +4867,10 @@
                             ctx.shadowBlur = 22;
                             ctx.filter = 'drop-shadow(0 0 16px rgba(0, 240, 255, 0.7)) brightness(1.15)';
                             if (typeof screenShake !== 'undefined' && screenShake < 6) screenShake = 8;
+                        } else if (this.hitFlashFrames > 0) {
+                            // Item 7: White flash 2-3F on defender, alpha preserved, outlines stay dark
+                            this.hitFlashFrames--;
+                            ctx.filter = 'brightness(3.2) contrast(1.15)';
                         } else if (this.state === 'hit' && (this.stateTimer % 2 === 0)) {
                             ctx.filter = 'brightness(2.2) saturate(0.2)';
                         }
@@ -5645,6 +5703,159 @@
         /********************************************************************
          * 6. BANGLA TESLA 4-TIER DESTRUCTION, PROJECTILES & STREET HAZARDS
          ********************************************************************/
+        // Item 2: Canvas single-line shrink-to-fit text helper
+        function drawFitText(ctx, text, cx, cy, maxW, baseSize, fontFam) {
+            let size = baseSize;
+            ctx.font = `bold ${size}px ${fontFam}`;
+            while (ctx.measureText(text).width > maxW && size > 7) {
+                size -= 0.5;
+                ctx.font = `bold ${size}px ${fontFam}`;
+            }
+            ctx.fillText(text, cx, cy);
+        }
+
+        // Item 8: Trauma-decay Screen Shake (trauma^2, capped <= 4px, smooth noise)
+        function addTrauma(amount) {
+            if (localStorage.getItem('goli_reduced_shake') === '1') {
+                trauma = 0;
+                return;
+            }
+            trauma = Math.min(1.0, trauma + amount);
+        }
+
+        // Item 9: Special Activation Cue Hook (silent hook prepared for Phase 5C)
+        function triggerSpecialCue(charId) {
+            if (typeof sfx !== 'undefined' && typeof sfx.playSpecialCue === 'function') {
+                sfx.playSpecialCue(charId);
+            }
+        }
+
+        // Item 7: Additive Directional Sparks at Contact Point (above sprites, largest frame 1)
+        function spawnDirectionalSparks(cx, cy, isBlock, attackVecX = 1, attackVecY = 0) {
+            const count = isBlock ? 10 : 16;
+            const baseAngle = Math.atan2(attackVecY, attackVecX);
+            const palette = isBlock
+                ? ['#38bdf8', '#bae6fd', '#e0f2fe', '#ffffff'] // distinct cooler guard sparks
+                : ['#fde047', '#f59e0b', '#ef4444', '#ffffff']; // warm hit sparks
+            for (let i = 0; i < count; i++) {
+                const spread = (Math.random() - 0.5) * 1.5;
+                const spd = 4.0 + Math.random() * 8.0;
+                const angle = baseAngle + spread;
+                hitSparks.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd,
+                    maxLife: 6 + Math.floor(Math.random() * 5),
+                    age: 0,
+                    size: i === 0 ? 10 : (4 + Math.random() * 4), // largest shape on frame 1
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    isBlock: isBlock
+                });
+            }
+        }
+
+        function drawHitSparks(ctx) {
+            if (hitSparks.length === 0) return;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = hitSparks.length - 1; i >= 0; i--) {
+                const s = hitSparks[i];
+                s.age++;
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vx *= 0.88;
+                s.vy *= 0.88;
+                const prog = s.age / s.maxLife;
+                if (prog >= 1.0) {
+                    hitSparks.splice(i, 1);
+                    continue;
+                }
+                const alpha = 1.0 - prog;
+                ctx.fillStyle = s.color;
+                ctx.globalAlpha = alpha;
+                const len = Math.max(s.size * (1.0 - prog * 0.45), 2.5);
+                const angle = Math.atan2(s.vy, s.vx);
+                ctx.save();
+                ctx.translate(s.x, s.y);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.moveTo(len * 1.8, 0);
+                ctx.lineTo(0, s.size * 0.45);
+                ctx.lineTo(-len * 0.8, 0);
+                ctx.lineTo(0, -s.size * 0.45);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        // Item 5: Tiered hit-stop on ONE shared hit-confirm event
+        // projectile 2F (1-2F) · jab/block 2-3F · kick 4F (3-4F) · heavy 5F (5-6F) · special/grab 6F · KO 7F (cap 7F)
+        function triggerHitConfirm(attacker, defender, tier, cx, cy, vecX = 1, vecY = 0) {
+            let hitStop = 3;
+            let traumaAmount = 0;
+            let flashFrames = 0;
+            const isBlock = (tier === 'block');
+
+            switch (tier) {
+                case 'projectile':
+                    hitStop = 2; // 1-2F
+                    traumaAmount = 0;
+                    flashFrames = 2;
+                    break;
+                case 'block':
+                    hitStop = 2; // 2-3F
+                    traumaAmount = 0; // ZERO shake on blocks
+                    flashFrames = 0; // No white hit-flash on block
+                    break;
+                case 'jab':
+                    hitStop = 3; // 2-3F
+                    traumaAmount = 0; // ZERO shake on jabs
+                    flashFrames = 2;
+                    break;
+                case 'kick':
+                    hitStop = 4; // 3-4F
+                    traumaAmount = 0; // ZERO shake on normal kicks
+                    flashFrames = 3;
+                    break;
+                case 'heavy':
+                    hitStop = 5; // 5-6F
+                    traumaAmount = 0.55; // capped ~1.5px
+                    flashFrames = 3;
+                    break;
+                case 'grab':
+                case 'special':
+                    hitStop = 6; // 6-7F
+                    traumaAmount = 0.95; // capped <= 4px
+                    flashFrames = 3;
+                    break;
+                case 'ko':
+                    hitStop = 7; // strictly capped at 7F, never above 7F
+                    traumaAmount = 1.0; // hard cap 4.0px
+                    flashFrames = 3;
+                    break;
+                default:
+                    hitStop = 3;
+                    break;
+            }
+
+            hitStopFrames = Math.min(7, hitStop);
+
+            if (traumaAmount > 0) {
+                addTrauma(traumaAmount);
+            }
+
+            if (defender && flashFrames > 0) {
+                defender.hitFlashFrames = flashFrames;
+            }
+
+            if (cx !== undefined && cy !== undefined) {
+                spawnDirectionalSparks(cx, cy, isBlock, vecX, vecY);
+            }
+        }
+
         function rectsOverlap(x1, y1, w1, h1, x2, y2, w2, h2) {
             return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
         }
@@ -7929,22 +8140,57 @@
             ctx.strokeStyle = '#fbbf24';
             ctx.strokeRect(550, 22, 375, 26);
 
-            // Fighter Names & Passive Subtitles
+            // Fighter Names & Passive Subtitles (Item 4: Dark backing pill + dark stroke for high contrast)
+            const p1NameText = p1.char.name.toUpperCase();
             ctx.font = 'bold 15px "Bungee", sans-serif';
+            const p1NameW = ctx.measureText(p1NameText).width;
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(34, 50, p1NameW + 12, 19, 4);
+            else ctx.rect(34, 50, p1NameW + 12, 19);
+            ctx.fill();
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 2.5;
+            ctx.strokeText(p1NameText, 40, 65);
             ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'left';
-            ctx.fillText(p1.char.name.toUpperCase(), 38, 65);
-            ctx.font = 'bold 10px Rajdhani';
-            ctx.fillStyle = '#fde047';
-            ctx.fillText(p1.char.passiveName, 38, 77);
+            ctx.fillText(p1NameText, 40, 65);
+            ctx.restore();
 
-            ctx.font = 'bold 15px "Bungee", sans-serif';
-            ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'right';
-            ctx.fillText(isBonusStage ? 'ROGUE BANGLA TESLA (VIP)' : p2.char.name.toUpperCase(), 922, 65);
             ctx.font = 'bold 10px Rajdhani';
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.strokeText(p1.char.passiveName, 38, 79);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(p1.char.passiveName, 38, 79);
+            ctx.restore();
+
+            const p2NameText = isBonusStage ? 'ROGUE BANGLA TESLA (VIP)' : p2.char.name.toUpperCase();
+            ctx.font = 'bold 15px "Bungee", sans-serif';
+            const p2NameW = ctx.measureText(p2NameText).width;
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(922 - p2NameW - 6, 50, p2NameW + 12, 19, 4);
+            else ctx.rect(922 - p2NameW - 6, 50, p2NameW + 12, 19);
+            ctx.fill();
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 2.5;
+            ctx.strokeText(p2NameText, 922, 65);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(p2NameText, 922, 65);
+            ctx.restore();
+
+            ctx.font = 'bold 10px Rajdhani';
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+            ctx.lineWidth = 2;
+            const p2SubText = isBonusStage ? '75% GLASS • 50% ROOF • 25% WHEELS • 0% 4x BATTERIES!' : p2.char.passiveName;
+            ctx.strokeText(p2SubText, 922, 79);
             ctx.fillStyle = '#38bdf8';
-            ctx.fillText(isBonusStage ? '75% GLASS • 50% ROOF • 25% WHEELS • 0% 4x BATTERIES!' : p2.char.passiveName, 922, 77);
+            ctx.fillText(p2SubText, 922, 79);
+            ctx.restore();
 
             // Best of 3 Round Win Dots
             if (!isBonusStage) {
@@ -8137,8 +8383,7 @@
                     ctx.stroke();
 
                     ctx.fillStyle = '#fde047';
-                    ctx.font = 'bold 10.5px Bungee, cursive';
-                    ctx.fillText(nd.title, nx + 103, ny + 24);
+                    drawFitText(ctx, nd.title, nx + 103, ny + 24, 195, 10.5, 'Bungee, cursive');
 
                     ctx.font = '30px sans-serif';
                     ctx.fillText(isCleared ? '✅' : nd.icon, nx + 103, ny + 64);
@@ -8452,6 +8697,12 @@
             stateTimer = 105;
 
             if (gameMode === 'TRAINING') {
+                hazardsEnabled = false;
+                stageHazard.active = false;
+                stageHazard.timer = 999999;
+                p1.hp = p1.maxHp; p1.displayHp = p1.maxHp;
+                p2.hp = p2.maxHp; p2.displayHp = p2.maxHp;
+                p2.lastHitTime = 0;
                 announceText = 'TRAINING DOJO';
                 announceSubText = `${p1.char.name}: ${p1.char.introQuote}`;
             } else if (gameMode === 'ARCADE' && arcadeStageNum === 3 && roundNumber === 1) {
@@ -8781,6 +9032,25 @@
             btnHitboxToggle.textContent = showHitboxes ? 'HITBOX VIEW: ON' : 'HITBOX VIEW: OFF';
         });
 
+        // Reduced Shake Settings Toggle (Addendum to Phase 5A)
+        const btnReducedShake = document.getElementById('btnReducedShakeToggle');
+        function syncReducedShakeButton() {
+            const isReduced = localStorage.getItem('goli_reduced_shake') === '1';
+            if (btnReducedShake) {
+                btnReducedShake.textContent = isReduced ? 'REDUCED SHAKE: ON' : 'REDUCED SHAKE: OFF';
+                btnReducedShake.style.background = isReduced ? '#0284c7' : '';
+                btnReducedShake.style.borderColor = isReduced ? '#38bdf8' : '';
+            }
+        }
+        if (btnReducedShake) {
+            btnReducedShake.addEventListener('click', () => {
+                const now = localStorage.getItem('goli_reduced_shake') === '1';
+                localStorage.setItem('goli_reduced_shake', now ? '0' : '1');
+                syncReducedShakeButton();
+            });
+        }
+        syncReducedShakeButton();
+
         // Move List Modal Buttons
         document.getElementById('btnMoveList').addEventListener('click', () => moveListModalEl.classList.remove('hidden'));
         document.getElementById('btnCloseMoves').addEventListener('click', () => moveListModalEl.classList.add('hidden'));
@@ -8898,12 +9168,57 @@
                 hitStopFrames--;
                 // v1.0 hit-stop fix: keep RENDERING the frozen frame instead of skipping the draw entirely
                 ctx.save();
+                let hsShakeX = 0, hsShakeY = 0;
+                const hsReduced = (localStorage.getItem('goli_reduced_shake') === '1');
+                if (trauma > 0 && !hsReduced) {
+                    shakeTime += 0.05;
+                    trauma = Math.max(0, trauma - 0.045);
+                    const shakeMag = Math.min(4.0, trauma * trauma * 4.0);
+                    hsShakeX = (Math.sin(shakeTime * 42.0) + 0.5 * Math.sin(shakeTime * 87.0)) * 0.67 * shakeMag;
+                    hsShakeY = (Math.cos(shakeTime * 35.0) + 0.5 * Math.cos(shakeTime * 79.0)) * 0.67 * shakeMag;
+                    ctx.translate(hsShakeX, hsShakeY);
+                }
                 drawStageBackground(ctx);
                 p1.draw(ctx);
                 if (!isBonusStage) p2.draw(ctx);
                 drawProjectilesAndEffects(ctx);
-                drawHUD(ctx);
+                drawHitSparks(ctx);
                 ctx.restore();
+                drawHUD(ctx);
+                return;
+            }
+
+            // Item 9: Super Flash 14F global world pause on peak wind-up
+            if (superFlashTimer > 0) {
+                superFlashTimer--;
+                ctx.save();
+                drawStageBackground(ctx);
+                // Dim backdrop ~35-45% (0.40)
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.40)';
+                ctx.fillRect(-10, -10, canvas.width + 20, canvas.height + 20);
+                // Additive radial burst behind caster
+                if (superFlashCaster) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    const burstGrad = ctx.createRadialGradient(
+                        superFlashCaster.x, superFlashCaster.y - 120, 10,
+                        superFlashCaster.x, superFlashCaster.y - 120, 240
+                    );
+                    burstGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+                    burstGrad.addColorStop(0.35, 'rgba(251, 191, 36, 0.5)');
+                    burstGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                    ctx.fillStyle = burstGrad;
+                    ctx.beginPath();
+                    ctx.arc(superFlashCaster.x, superFlashCaster.y - 120, 240, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                p1.draw(ctx);
+                if (!isBonusStage) p2.draw(ctx);
+                drawProjectilesAndEffects(ctx);
+                drawHitSparks(ctx);
+                ctx.restore();
+                drawHUD(ctx);
                 return;
             }
 
@@ -9045,23 +9360,31 @@
             if (!isBonusStage) p2.update(p1, p2Input);
             updateProjectilesAndEffects();
 
-            // Render Frame with Screen Shake
+            // Render Frame with Screen Shake (Item 8: Trauma-decay with smooth time-based noise, HUD isolated)
             ctx.save();
-            if (screenShake > 0) {
-                const sx = (Math.random() - 0.5) * screenShake * 2;
-                const sy = (Math.random() - 0.5) * screenShake * 2;
-                ctx.translate(sx, sy);
-                screenShake *= 0.85;
-                if (screenShake < 0.5) screenShake = 0;
+            let shakeX = 0;
+            let shakeY = 0;
+            const isReducedShake = (localStorage.getItem('goli_reduced_shake') === '1');
+            if (trauma > 0 && !isReducedShake) {
+                shakeTime += 0.05;
+                trauma = Math.max(0, trauma - 0.045);
+                const shakeMag = Math.min(4.0, trauma * trauma * 4.0); // Hard cap 4.0px
+                shakeX = (Math.sin(shakeTime * 42.0) + 0.5 * Math.sin(shakeTime * 87.0)) * 0.67 * shakeMag;
+                shakeY = (Math.cos(shakeTime * 35.0) + 0.5 * Math.cos(shakeTime * 79.0)) * 0.67 * shakeMag;
+                ctx.translate(shakeX, shakeY);
+            } else {
+                trauma = 0;
             }
 
             drawStageBackground(ctx);
             p1.draw(ctx);
             if (!isBonusStage) p2.draw(ctx);
             drawProjectilesAndEffects(ctx);
-            drawHUD(ctx);
+            drawHitSparks(ctx);
 
             ctx.restore();
+
+            drawHUD(ctx);
         }
 
         
@@ -9100,6 +9423,23 @@
             renderCharacterCards();
             refreshBestLine();
             requestAnimationFrame(gameLoop);
+        };
+
+        // Development & Automated Test Harness Hook
+        window.__GF_CORE__ = {
+            Fighter,
+            CHARACTERS,
+            STAGES,
+            getP1: () => p1,
+            getP2: () => p2,
+            setP1: (f) => { p1 = f; },
+            setP2: (f) => { p2 = f; },
+            getState: () => ({ gameMode, matchState, roundTimeLeft, stageHazard, trauma, hitStopFrames }),
+            setGameMode: (m) => { gameMode = m; },
+            setMatchState: (s) => { matchState = s; },
+            setArenaIndex: (idx) => { currentArenaIndex = idx; },
+            startRound: () => startRound(),
+            triggerHitConfirm
         };
     </script>
 
@@ -9853,6 +10193,22 @@
             window.scrollTo(0, 0);
         }
         window.__goliShowScreen = showScreen;
+        window.__goliState = () => ({
+            p1: typeof p1 !== 'undefined' ? p1 : null,
+            p2: typeof p2 !== 'undefined' ? p2 : null,
+            gameMode: typeof gameMode !== 'undefined' ? gameMode : null,
+            matchState: typeof matchState !== 'undefined' ? matchState : null,
+            hazardsEnabled: typeof hazardsEnabled !== 'undefined' ? hazardsEnabled : null,
+            stageHazard: typeof stageHazard !== 'undefined' ? stageHazard : null,
+            hitStopFrames: typeof hitStopFrames !== 'undefined' ? hitStopFrames : 0,
+            trauma: typeof trauma !== 'undefined' ? trauma : 0,
+            roundTimeLeft: typeof roundTimeLeft !== 'undefined' ? roundTimeLeft : 0,
+            superFlashTimer: typeof superFlashTimer !== 'undefined' ? superFlashTimer : 0,
+            selectedStageIndex: typeof selectedStageIndex !== 'undefined' ? selectedStageIndex : 0,
+            setStage: (idx) => { selectedStageIndex = idx; },
+            setMatchState: (m) => { matchState = m; },
+            triggerHitConfirm: typeof triggerHitConfirm === 'function' ? triggerHitConfirm : null
+        });
 
         window.addEventListener('resize', function () {
             if (currentScreen === 'select') renderCharacterCards();
