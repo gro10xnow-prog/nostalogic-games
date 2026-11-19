@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.2.4</title>
+    <title>Goli Fighter: Dhaka Showdown v1.2.5</title>
     <link rel="preload" as="image" href="assets/arenas/stage-1-puran-dhaka.jpg">
     <link rel="preload" as="image" href="assets/arenas/stage-2-sadarghat.jpg">
     <link rel="preload" as="image" href="assets/arenas/stage-3-tsc.jpg">
@@ -512,11 +512,11 @@
             color: #111827; background: #fbbf24; border: 1px solid #92400e; border-radius: 4px; padding: 4px 6px;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55); }
         .arena-card.is-selected .arena-selected-tag { display: inline-block; }
-        .arena-name { display: block; margin: clamp(3px, 1vh, 8px) clamp(3px, 0.8vw, 8px) 0; padding: clamp(3px, 0.8vh, 5px) clamp(3px, 0.8vw, 6px); text-align: center;
-            font-family: 'Bungee', cursive; font-size: clamp(8px, 1.8vw, 12px); line-height: 1.15;
+        .arena-name { display: block; margin: clamp(3px, 1vh, 8px) clamp(3px, 0.8vw, 8px) 0; padding: clamp(2px, 0.6vh, 4px) clamp(2px, 0.6vw, 5px); text-align: center;
+            font-family: 'Bungee', cursive; font-size: clamp(7.5px, 1.6vw, 11px); line-height: 1.15;
             color: #111827; background: linear-gradient(180deg, #fde047, #f59e0b);
             border: 1px solid #92400e; border-radius: 6px; white-space: normal !important; overflow: visible !important;
-            word-break: break-word; overflow-wrap: break-word;
+            word-break: normal !important; overflow-wrap: normal !important; hyphens: none !important;
             letter-spacing: -0.02em; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
         .arena-hazard { display: block; padding: 7px 10px 11px; font-size: 11.5px; line-height: 1.4;
             font-weight: 600; color: #cbd5e1; overflow-wrap: break-word; }
@@ -1364,7 +1364,7 @@
             .arena-note { margin-top: 0 !important; font-size: clamp(7px, 1.2cqh, 10px) !important; }
             .arena-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: clamp(3px, 0.7cqh, 9px) !important; }
             .arena-thumb { aspect-ratio: 16 / 9; max-height: clamp(20px, 11.5cqh, 96px); }
-            .arena-name { margin: clamp(2px, 0.5cqh, 6px) clamp(2px, 0.5cqw, 6px) clamp(2px, 0.5cqh, 6px) !important; padding: clamp(1.5px, 0.35cqh, 4px) 3px !important; font-size: clamp(6.5px, 1.35cqh, 11px) !important; white-space: normal !important; overflow: visible !important; line-height: 1.1 !important; word-break: break-word !important; }
+            .arena-name { margin: clamp(2px, 0.5cqh, 6px) clamp(2px, 0.5cqw, 6px) clamp(2px, 0.5cqh, 6px) !important; padding: clamp(1px, 0.3cqh, 3px) 2px !important; font-size: clamp(6px, 1.25cqh, 10px) !important; white-space: normal !important; overflow: visible !important; line-height: 1.1 !important; word-break: normal !important; overflow-wrap: normal !important; hyphens: none !important; }
             .arena-hazard { display: none !important; }
             .arena-actions { flex-direction: row !important; gap: clamp(4px, 0.8cqw, 10px) !important; }
             #btnStartFight.arena-start { flex: 2 1 0%; min-height: clamp(22px, 5.4cqh, 54px) !important; padding: clamp(3px, 0.8cqh, 10px) 12px !important; font-size: clamp(9px, 2.3cqh, 22px) !important; border-radius: clamp(6px, 1cqh, 12px) !important; }
@@ -1614,7 +1614,7 @@
             .arena-step { gap: 2px !important; padding-top: 2px !important; }
             .arena-heading { font-size: 9px !important; -webkit-text-stroke: 0.8px #000 !important; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) !important; }
             .arena-thumb { max-height: 12px !important; }
-            .arena-name { font-size: 5.5px !important; margin: 1px 2px !important; padding: 1px 2px !important; white-space: normal !important; overflow: visible !important; line-height: 1.05 !important; word-break: break-word !important; }
+            .arena-name { font-size: 5.5px !important; margin: 1px 2px !important; padding: 1px 2px !important; white-space: normal !important; overflow: visible !important; line-height: 1.05 !important; word-break: normal !important; overflow-wrap: normal !important; hyphens: none !important; }
             #btnStartFight.arena-start, #btnStartBonusDirect.arena-bonus { min-height: 18px !important; padding: 2px 6px !important; font-size: 7px !important; }
 
             /* DEFECT NOTE #8: Item 4 - Move List (No clipping, whole panel + footer + toggle fit inside stage) */
@@ -1737,7 +1737,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.2.4</span>
+                    <span class="medal-badge">v1.2.5</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1944,7 +1944,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.2.4 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.2.5 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -2026,7 +2026,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.4</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.5</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -2034,7 +2034,7 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.2.4 SIGNATURE WEAPONS EDITION
+                        v1.2.5 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
@@ -2368,7 +2368,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.2.4</span>
+                            <span class="ml-version">v1.2.5</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -2786,6 +2786,48 @@
             }
         ];
 
+        // ====================================================================
+        // PHASE 5B: ENGINE FEEL & TIMING MODEL (WEIGHT CLASS SCALARS)
+        // ====================================================================
+        const WEIGHT_CLASS_CONFIG = {
+            nimble: {
+                class: 'nimble',
+                preJumpF: 3,
+                softLandF: 3,
+                hardLandF: 6,
+                lightFlinchF: 10,
+                heavyStaggerF: 16,
+                hitStopScalar: 0.85,
+                knockbackScalar: 1.05,
+                startupMod: -1,
+                recoveryMod: -1
+            },
+            mid: {
+                class: 'mid',
+                preJumpF: 3,
+                softLandF: 4,
+                hardLandF: 7,
+                lightFlinchF: 11,
+                heavyStaggerF: 18,
+                hitStopScalar: 1.00,
+                knockbackScalar: 1.00,
+                startupMod: 0,
+                recoveryMod: 0
+            },
+            heavy: {
+                class: 'heavy',
+                preJumpF: 4,
+                softLandF: 5,
+                hardLandF: 8,
+                lightFlinchF: 12,
+                heavyStaggerF: 20,
+                hitStopScalar: 1.20,
+                knockbackScalar: 0.82,
+                startupMod: 2,
+                recoveryMod: 2
+            }
+        };
+
         const CHARACTERS = [
             {
                 id: 'kader',
@@ -2795,6 +2837,7 @@
                 title: 'Puran Dhaka Rickshaw Boss',
                 origin: 'Bangshal, Old Dhaka',
                 bodyType: 'athletic',
+                weightClass: 'mid',
                 speed: 5.5,
                 dashSpeed: 12.5,
                 jumpForce: 15.2,
@@ -2832,6 +2875,7 @@
                 title: 'The Hyper-Local Influencer',
                 origin: 'Nazirabazar, Dhaka',
                 bodyType: 'stout',
+                weightClass: 'nimble',
                 speed: 4.3,
                 dashSpeed: 10.5,
                 jumpForce: 14.0,
@@ -2869,6 +2913,7 @@
                 title: 'Royal Bengal Warrior',
                 origin: 'Satkhira Mangrove',
                 bodyType: 'prowler',
+                weightClass: 'heavy',
                 speed: 6.1,
                 dashSpeed: 14.8,
                 jumpForce: 16.0,
@@ -2906,6 +2951,7 @@
                 title: '♀ Kalboishakhi Striker',
                 origin: 'TSC, Shahbagh Dhaka',
                 bodyType: 'feminine',
+                weightClass: 'mid',
                 speed: 5.9,
                 dashSpeed: 13.8,
                 jumpForce: 15.6,
@@ -2943,6 +2989,7 @@
                 title: 'The Mystic Siren',
                 origin: 'Cheuria, Kushtia',
                 bodyType: 'feminine',
+                weightClass: 'nimble',
                 speed: 5.4,
                 dashSpeed: 13.8,
                 jumpForce: 15.6,
@@ -2980,6 +3027,7 @@
                 title: '🌸 ♀ Sylheti Tea-Garden Ninja',
                 origin: 'Srimangal, Sylhet',
                 bodyType: 'acrobat',
+                weightClass: 'nimble',
                 speed: 6.4,
                 dashSpeed: 15.2,
                 jumpForce: 16.5,
@@ -3017,6 +3065,7 @@
                 title: '🔥 ♀ Sonargaon Jatra Firebrand',
                 origin: 'Sonargaon, Narayanganj',
                 bodyType: 'feminine',
+                weightClass: 'mid',
                 speed: 5.2,
                 dashSpeed: 12.8,
                 jumpForce: 15.0,
@@ -3054,6 +3103,7 @@
                 title: 'The Default Shadow Baron',
                 origin: 'VIP Syndicate Dock, Dhaka',
                 bodyType: 'boss',
+                weightClass: 'heavy',
                 speed: 5.1,
                 dashSpeed: 12.8,
                 jumpForce: 14.8,
@@ -3092,6 +3142,7 @@
                 title: 'Showman Politician',
                 origin: 'Suhrawardy Udyan, Dhaka',
                 bodyType: 'athletic',
+                weightClass: 'heavy',
                 speed: 5.6,
                 dashSpeed: 12.8,
                 jumpForce: 15.0,
@@ -3129,6 +3180,7 @@
                 title: 'Fallen Banking Magnate',
                 origin: 'Motijheel, Dhaka',
                 bodyType: 'athletic',
+                weightClass: 'mid',
                 speed: 5.3,
                 dashSpeed: 12.0,
                 jumpForce: 14.8,
@@ -3166,6 +3218,7 @@
                 title: 'Custom Syndicate Boss',
                 origin: 'Chittagong Port',
                 bodyType: 'heavy',
+                weightClass: 'mid',
                 speed: 5.7,
                 dashSpeed: 13.0,
                 jumpForce: 15.2,
@@ -4012,6 +4065,27 @@
                 this.passiveTick = 0;
                 this.heldPickup = null;
                 this.isExSpecial = false;
+
+                // Phase 5B Timing & Weight Model Properties:
+                this.weightClass = charData.weightClass || 'mid';
+                this.prejumpTimer = 0;
+                this.landingTimer = 0;
+                this.isHardLanding = false;
+                this.takeoffSquashTimer = 0;
+                this.actionTick = 0;
+                this.movePhase = 'none';
+                this.hitTier = 'light';
+                this.grabWhiff = false;
+                this.isBackWalk = false;
+                this.strideDistance = 0;
+                this.blockSnapTimer = 0;
+                this.victoryTimer = 0;
+            }
+
+            getWeightConfig() {
+                return (typeof WEIGHT_CLASS_CONFIG !== 'undefined' && WEIGHT_CLASS_CONFIG[this.weightClass])
+                    ? WEIGHT_CLASS_CONFIG[this.weightClass]
+                    : { class: 'mid', preJumpF: 3, softLandF: 4, hardLandF: 7, lightFlinchF: 11, heavyStaggerF: 18, hitStopScalar: 1.0, knockbackScalar: 1.0, startupMod: 0, recoveryMod: 0 };
             }
 
             resetForRound(x, facing) {
@@ -4035,6 +4109,18 @@
                 this.armorActive = false;
                 this.afterimages = [];
                 this.heldPickup = null;
+                this.prejumpTimer = 0;
+                this.landingTimer = 0;
+                this.isHardLanding = false;
+                this.takeoffSquashTimer = 0;
+                this.actionTick = 0;
+                this.movePhase = 'none';
+                this.hitTier = 'light';
+                this.grabWhiff = false;
+                this.isBackWalk = false;
+                this.strideDistance = 0;
+                this.blockSnapTimer = 0;
+                this.victoryTimer = 0;
             }
 
             isRageActive() {
@@ -4155,8 +4241,10 @@
                         this.isExSpecial = true;
                     }
                     this.state = 'special';
-                    // Item 10: Two-part timing per special (coil 5F -> held peak windup 14F -> snap 2F -> active 5F -> recovery 18F)
-                    this.stateTimer = 30;
+                    const w = this.getWeightConfig();
+                    this.actionTick = 0;
+                    // Binding: Special 16-22F total incl. flash (coil 4F -> Super Flash 14F -> snap 2F -> active 4F -> recovery 8F = 18F action duration)
+                    this.stateTimer = 18 + w.recoveryMod;
                     this.hasTriggeredSuperFlash = false;
                     this.hasDealtHit = false;
                     if (this.char.id === 'jashim' || this.char.id === 'borobhai') this.armorActive = true;
@@ -4169,11 +4257,14 @@
                         this.isExSpecial ? '#fde047' : this.char.projColor,
                         15
                     );
-                } else if (type === 'launcher') {
-                    this.state = 'launcher';
-                    this.stateTimer = 22;
+                } else if (type === 'launcher' || type === 'heavy') {
+                    this.state = (type === 'launcher') ? 'launcher' : 'heavy';
+                    const w = this.getWeightConfig();
+                    this.actionTick = 0;
+                    // Binding: Heavy 11-13F startup (Mid baseline: 12F startup, 5F active, 15F recovery = 32F total)
+                    this.stateTimer = 32 + w.recoveryMod;
                     this.hasDealtHit = false;
-                    this.vx = this.facing * 3.5;
+                    if (type === 'launcher') this.vx = this.facing * 3.5;
                     sfx.play('launcher');
                 } else if (type === 'grab') {
                     // v1.0 Street Pickups: Grab next to a street object picks it up; Grab again hurls it!
@@ -4187,22 +4278,33 @@
                         return;
                     }
                     this.state = 'grab';
-                    this.stateTimer = 18;
+                    this.actionTick = 0;
+                    // Binding: Grab 5F startup + cinematic slam timing (5F startup + 14F whiff recovery)
+                    this.stateTimer = 19;
                     this.hasDealtHit = false;
+                    this.grabWhiff = false;
                     sfx.play('grab');
                 } else if (type === 'sweep') {
                     this.state = 'sweep';
-                    this.stateTimer = 22;
+                    const w = this.getWeightConfig();
+                    this.actionTick = 0;
+                    this.stateTimer = 22 + w.recoveryMod;
                     this.hasDealtHit = false;
                     sfx.play('sweep');
                 } else if (type === 'punch') {
                     this.state = isAirborne ? 'air_punch' : 'punch';
-                    this.stateTimer = isAirborne ? 18 : 14;
+                    const w = this.getWeightConfig();
+                    this.actionTick = 0;
+                    // Binding: Jab 4F startup / 12-14F total (Mid baseline: 4F startup, 3F active, 6F recovery = 13F total)
+                    this.stateTimer = isAirborne ? 16 : (13 + w.recoveryMod);
                     this.hasDealtHit = false;
                     sfx.play('punch');
                 } else if (type === 'kick') {
                     this.state = isAirborne ? 'air_kick' : 'kick';
-                    this.stateTimer = isAirborne ? 20 : 21;
+                    const w = this.getWeightConfig();
+                    this.actionTick = 0;
+                    // Binding: Kick 7-9F startup (Mid baseline: 8F startup, 4F active, 10F recovery = 22F total)
+                    this.stateTimer = isAirborne ? 18 : (22 + w.recoveryMod);
                     this.hasDealtHit = false;
                     if (this.char.id === 'jashim') this.armorActive = true;
                     sfx.play('kick');
@@ -4288,25 +4390,81 @@
 
                 // Auto-face opponent (or Bangla Tesla target in bonus stage)
                 const targetX = isBonusStage && bonusTesla ? bonusTesla.x : opponent.x;
-                if (!['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'special', 'dir_special', 'ulti', 'dash', 'roll', 'knockdown', 'ko'].includes(this.state)) {
+                if (!['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'grab_slam', 'grabbed', 'special', 'dir_special', 'ulti', 'dash', 'roll', 'knockdown', 'knockdown_arc', 'wakeup', 'ko'].includes(this.state)) {
                     if (targetX > this.x + 8) this.facing = 1;
                     else if (targetX < this.x - 8) this.facing = -1;
+                }
+
+                // Handle prejump and landing states
+                if (this.state === 'prejump') {
+                    this.actionTick++;
+                    this.prejumpTimer--;
+                    this.vx *= 0.5;
+                    if (this.prejumpTimer <= 0) {
+                        this.vy = -this.char.jumpForce;
+                        this.state = 'jump';
+                        this.actionTick = 0;
+                        this.takeoffSquashTimer = 3; // 1.15 takeoff squash-stretch
+                        sfx.play('jump');
+                        spawnParticles(this.x, GROUND_Y, '#cbd5e1', 6);
+                    }
+                } else if (this.state === 'landing') {
+                    this.actionTick++;
+                    this.landingTimer--;
+                    this.vx *= 0.4;
+                    if (this.landingTimer <= 0) {
+                        this.state = 'idle';
+                        this.actionTick = 0;
+                        this.isHardLanding = false;
+                    }
+                } else if (this.state === 'grab_slam') {
+                    this.actionTick++;
+                    this.vx = 0;
+                    if (this.actionTick === 16) {
+                        sfx.play('kick');
+                        sfx.play('special');
+                        screenShake = 4;
+                        spawnParticles(opponent.x, GROUND_Y, '#fbbf24', 16);
+                        spawnParticles(opponent.x, GROUND_Y, '#cbd5e1', 14);
+                        opponent.takeDamage(16, this.facing, true, 'knockdown', this);
+                    }
+                    if (this.actionTick >= 24) {
+                        this.state = 'idle';
+                        this.actionTick = 0;
+                    }
+                } else if (this.state === 'grabbed') {
+                    this.actionTick++;
+                    this.vx = 0;
+                    this.vy = 0;
+                    if (this.actionTick < 8) {
+                        this.x = opponent.x + opponent.facing * 35;
+                        this.y = GROUND_Y - 35;
+                    } else if (this.actionTick < 16) {
+                        const t = (this.actionTick - 8) / 8;
+                        this.x = opponent.x + opponent.facing * (35 + t * 90);
+                        this.y = GROUND_Y - Math.sin(t * Math.PI) * 60;
+                    } else {
+                        this.y = GROUND_Y;
+                    }
                 }
 
                 // Handle timed states
                 if (this.stateTimer > 0) {
                     this.stateTimer--;
+                    if (this.state === 'hit') {
+                        this.actionTick++;
+                    }
 
-                    // Item 9 & 10: Peak windup trigger for Super Flash (Coil 5F -> trigger at stateTimer === 25)
-                    if (this.state === 'special' && this.stateTimer === 25 && !this.hasTriggeredSuperFlash) {
+                    // Item 9 & 10: Peak windup trigger for Super Flash (Coil 4F -> trigger at actionTick === 4)
+                    if (this.state === 'special' && (this.actionTick === 4 || this.stateTimer === 14) && !this.hasTriggeredSuperFlash) {
                         this.hasTriggeredSuperFlash = true;
                         superFlashTimer = 14; // World pauses 14F (12-16F window)
                         superFlashCaster = this;
                         triggerSpecialCue(this.char.id);
                     }
 
-                    // Release snap (2F) -> Spawn Neutral / EX Special Projectile at stateTimer === 23
-                    if (this.state === 'special' && this.stateTimer === 23 && !this.hasDealtHit) {
+                    // Release snap (2F) -> Spawn Neutral / EX Special Projectile at actionTick === 6
+                    if (this.state === 'special' && (this.actionTick === 6 || this.stateTimer === 12) && !this.hasDealtHit) {
                         this.hasDealtHit = true;
                         this.canCancel = true;
                         const ex = !!this.isExSpecial;
@@ -4438,13 +4596,31 @@
                     if (this.stateTimer === 0 && this.state !== 'ko' && this.state !== 'win') {
                         this.armorActive = false;
                         this.canCancel = false;
-                        this.state = this.y < GROUND_Y ? 'jump' : 'idle';
+                        if (this.state === 'knockdown') {
+                            this.state = 'wakeup';
+                            this.stateTimer = 12;
+                            this.invulnTimer = 14;
+                            this.actionTick = 0;
+                        } else {
+                            this.state = this.y < GROUND_Y ? 'jump' : 'idle';
+                            this.actionTick = 0;
+                        }
                     }
+                }
+
+                if (this.takeoffSquashTimer > 0) this.takeoffSquashTimer--;
+                if (this.state === 'block') {
+                    this.blockSnapTimer++;
+                } else {
+                    this.blockSnapTimer = 0;
+                }
+                if (this.state === 'win' || ((typeof matchState !== 'undefined' && (matchState === 'ROUND_OVER' || matchState === 'MATCH_OVER')) && this.hp > 0 && this.state !== 'ko')) {
+                    this.victoryTimer++;
                 }
 
                 // Movement & High/Low Blocking when free
                 this.isBlocking = false;
-                const canMove = !['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'special', 'dir_special', 'ulti', 'parry', 'roll', 'hit', 'knockdown', 'ko', 'win'].includes(this.state);
+                const canMove = !['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'grab_slam', 'grabbed', 'heavy', 'special', 'dir_special', 'ulti', 'parry', 'roll', 'hit', 'knockdown', 'knockdown_arc', 'wakeup', 'prejump', 'landing', 'ko', 'win'].includes(this.state);
 
                 if (canMove && matchState === 'FIGHT') {
                     if (input.down && this.y >= GROUND_Y) {
@@ -4465,15 +4641,24 @@
                             if (this.y >= GROUND_Y) this.state = 'idle';
                         }
 
-                        if (input.up && this.y >= GROUND_Y) {
-                            this.vy = -this.char.jumpForce;
-                            this.state = 'jump';
-                            sfx.play('jump');
-                            spawnParticles(this.x, GROUND_Y, '#cbd5e1', 6);
+                        // Jump package: pre-jump crouch (3-4F) before takeoff
+                        if (input.up && this.y >= GROUND_Y && this.state !== 'prejump' && this.state !== 'landing') {
+                            const w = this.getWeightConfig();
+                            this.state = 'prejump';
+                            this.prejumpTimer = w.preJumpF; // 3F nimble/mid, 4F heavy
+                            this.actionTick = 0;
+                            this.vx *= 0.3;
                         }
                     }
                 } else if (!['dash', 'roll', 'dir_special'].includes(this.state)) {
                     this.vx *= 0.82;
+                }
+
+                // Walk Foot-Lock & Cadence Stride Tracking
+                if (this.state === 'walk') {
+                    this.strideDistance += Math.abs(this.vx) * 0.18;
+                    const isRetreating = (this.facing === 1 && input.left) || (this.facing === -1 && input.right);
+                    this.isBackWalk = isRetreating;
                 }
 
                 // Beribadh Embankment Gust + Kite-String Swoop Effect on Airborne Fighters
@@ -4486,29 +4671,73 @@
                 this.x += this.vx;
                 this.x = Math.max(55, Math.min(canvas.width - 55, this.x));
 
-                // Apply Gravity & Grounding
-                if (this.state === 'ko' || this.state === 'knockdown') {
+                // Apply Gravity, Grounding & Landing Recovery Package
+                if (this.state === 'ko' || this.state === 'knockdown' || this.state === 'grab_slam') {
                     this.y = GROUND_Y;
                     this.vy = 0;
+                } else if (this.state === 'knockdown_arc') {
+                    this.vy += GRAVITY;
+                    this.y += this.vy;
+                    this.x += this.vx;
+                    this.x = Math.max(55, Math.min(canvas.width - 55, this.x));
+                    if (this.y >= GROUND_Y) {
+                        this.y = GROUND_Y;
+                        this.vy = 0;
+                        this.vx = 0;
+                        this.state = 'knockdown';
+                        this.stateTimer = 24; // held prone on ground
+                        this.actionTick = 0;
+                        sfx.play('block');
+                        screenShake = 3;
+                        spawnParticles(this.x, GROUND_Y, '#cbd5e1', 12);
+                    }
                 } else {
+                    const prevY = this.y;
                     this.y += this.vy;
                     if (this.y < GROUND_Y) {
                         this.vy += GRAVITY;
                     } else {
-                        if (this.y > GROUND_Y && STAGES[selectedStageIndex].id === 'tsc') {
+                        const hitGroundFromAir = (prevY < GROUND_Y || ['jump', 'air_punch', 'air_kick'].includes(this.state));
+                        if (prevY < GROUND_Y && STAGES[selectedStageIndex].id === 'tsc') {
                             spawnParticles(this.x, GROUND_Y, '#38bdf8', 7);
                         }
                         this.y = GROUND_Y;
-                        this.vy = 0;
-                        if (['jump', 'air_punch', 'air_kick'].includes(this.state)) {
-                            this.state = 'idle';
-                            this.stateTimer = 0;
+                        if (hitGroundFromAir && this.state !== 'prejump') {
+                            const isHard = (this.vy > 9.5 || this.state === 'air_punch' || this.state === 'air_kick');
+                            const w = this.getWeightConfig();
+                            this.state = 'landing';
+                            this.landingTimer = isHard ? w.hardLandF : w.softLandF;
+                            this.isHardLanding = isHard;
+                            this.actionTick = 0;
+                            this.stateTimer = this.landingTimer;
+                            this.vy = 0;
+                            this.vx *= 0.25;
+                            if (isHard) {
+                                // Frame-1 horizontal dust burst along the ground line
+                                for (let d = -1; d <= 1; d += 2) {
+                                    for (let k = 0; k < 6; k++) {
+                                        particles.push({
+                                            x: this.x + d * (k * 4),
+                                            y: GROUND_Y - 2,
+                                            vx: d * (2.2 + Math.random() * 3.5),
+                                            vy: -Math.random() * 1.5,
+                                            size: 3 + Math.random() * 3,
+                                            color: '#cbd5e1',
+                                            alpha: 0.75,
+                                            decay: 0.05
+                                        });
+                                    }
+                                }
+                                sfx.play('block');
+                            }
+                        } else {
+                            this.vy = 0;
                         }
                     }
                 }
 
                 // Prevent players from overlapping each other horizontally
-                if (!isBonusStage) {
+                if (!isBonusStage && this.state !== 'grab_slam' && this.state !== 'grabbed') {
                     const dist = Math.abs(this.x - opponent.x);
                     const minDist = 125;
                     if (dist < minDist && Math.abs(this.y - opponent.y) < 216) {
@@ -4523,85 +4752,119 @@
                     }
                 }
 
-                // Check Active Melee Hitbox (Punch, Kick, Air Attacks, Uppercut Launcher, Low Sweep, Grab, or Melee Directional Specials)
-                const isMeleeAttack = ['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab'].includes(this.state) ||
+                // Check Active Melee Hitbox & Binding Action Timings
+                const isMeleeAttack = ['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'heavy'].includes(this.state) ||
                     (this.state === 'dir_special' && ['kader', 'bagh', 'jamuna', 'rupa', 'jashim', 'borobhai'].includes(this.char.id));
 
                 if (isMeleeAttack && !this.hasDealtHit) {
-                    const activeWindow = this.stateTimer >= 4 && this.stateTimer <= 18;
-                    if (activeWindow) {
-                        const hitBox = this.getAttackHitbox();
-                        if (!hitBox) return;
+                    this.actionTick++;
+                    const w = this.getWeightConfig();
+                    let startupF = 4;
+                    let activeF = 3;
 
-                        // Check Destructible Sadarghat Crates
-                        stageCrates.forEach(crate => {
-                            if (crate.hp > 0 && rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, crate.x - 28, crate.y - 55, 56, 55)) {
-                                crate.hp -= 12;
-                                this.hasDealtHit = true;
-                                this.canCancel = true;
-                                sfx.play('kick');
-                                spawnParticles(crate.x, crate.y - 25, '#d97706', 14);
-                                if (crate.hp <= 0) {
-                                    spawnFloatingText(crate.x, crate.y - 60, '📦 CRATE SMASHED! +15% JOSH', '#fbbf24', 13);
-                                    this.josh = Math.min(this.maxJosh, this.josh + 15);
-                                    if (this.playerNum === 1) addScore(350);
-                                }
-                            }
-                        });
+                    if (this.state === 'punch' || this.state === 'air_punch') {
+                        startupF = 4 + w.startupMod; // 4F baseline (jab, 12-14F total)
+                        activeF = 3;
+                    } else if (this.state === 'kick' || this.state === 'air_kick') {
+                        startupF = 8 + w.startupMod; // 8F baseline (kick, 7-9F startup)
+                        activeF = 4;
+                    } else if (this.state === 'heavy' || this.state === 'launcher' || this.state === 'sweep') {
+                        startupF = 12 + w.startupMod; // 12F baseline (heavy, 11-13F startup)
+                        activeF = 5;
+                    } else if (this.state === 'grab') {
+                        startupF = 5; // 5F startup for grab
+                        activeF = 2;
+                    } else if (this.state === 'dir_special') {
+                        startupF = 6;
+                        activeF = 5;
+                    }
 
-                        // Check Bonus Stage "Bangla Tesla" Easybike Target (with 4-stage part destruction!)
-                        if (isBonusStage && bonusTesla && bonusTesla.hp > 0) {
-                            if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, bonusTesla.x - 95, bonusTesla.y - 118, 190, 118)) {
-                                this.hasDealtHit = true;
-                                this.canCancel = true;
-                                const dmg = (this.state === 'punch' || this.state === 'air_punch') ? 10 : (this.state === 'dir_special' ? 22 : 16);
-                                damageBonusBanglaTesla(dmg, this);
-                                return;
-                            }
+                    const activeWindow = (this.actionTick >= startupF && this.actionTick < startupF + activeF);
+
+                    if (this.state === 'grab' && activeWindow) {
+                        // Grab Proximity Connection Check
+                        const dist = Math.abs(this.x - opponent.x);
+                        if (dist <= 85 && opponent.y >= GROUND_Y - 12 && opponent.invulnTimer <= 0 && opponent.state !== 'knockdown' && opponent.state !== 'ko' && opponent.state !== 'knockdown_arc') {
+                            this.hasDealtHit = true;
+                            this.state = 'grab_slam';
+                            this.actionTick = 0;
+                            this.stateTimer = 24;
+                            opponent.state = 'grabbed';
+                            opponent.actionTick = 0;
+                            opponent.stateTimer = 24;
+                            opponent.vx = 0;
+                            opponent.vy = 0;
+                            sfx.play('grab');
+                            spawnFloatingText(this.x, this.y - 140, '🤼 GOLI GRAB SLAM!', '#fbbf24', 16);
+                            return;
+                        } else {
+                            this.grabWhiff = true;
                         }
-
-                        // Check Opponent Collision (Allows Air Juggles when opponent is airborne in 'hit' state!)
-                        if (!isBonusStage && opponent.state !== 'knockdown' && opponent.state !== 'ko' && opponent.invulnTimer <= 0) {
-                            const oppBox = opponent.getHurtbox();
-                            if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, oppBox.x, oppBox.y, oppBox.w, oppBox.h)) {
-                                this.hasDealtHit = true;
-                                this.canCancel = true; // Unlock Gatling Chain Cancel!
-
-                                const scale = this.getComboScaling(this.comboCount);
-                                let dealtDmg = 0;
-
-                                if (this.state === 'grab' || (this.state === 'dir_special' && this.char.id === 'jashim')) {
-                                    // Unblockable Goli Throw or Jashim's Chattogram Crusher Grab! (v1.0: damage + knockdown restored)
-                                    const base = this.state === 'dir_special' ? 19 : 14;
-                                    dealtDmg = Math.max(4, Math.round(base * this.getDamageMultiplier() * scale));
-                                    opponent.takeDamage(dealtDmg, this.facing, true, 'knockdown', this);
-                                    spawnFloatingText(opponent.x, opponent.y - 150, this.state === 'dir_special' ? '💪 চট্টগ্রাম ক্রাশার! CRUSHER THROW!' : '🤼 গলি থ্রো! GOLI THROW!', '#fb923c', 16);
-                                    screenShake = Math.max(screenShake, 8);
-                                } else if (this.state === 'launcher' || (this.state === 'dir_special' && (this.char.id === 'kader' || this.char.id === 'rupa'))) {
-                                    // Uppercut / Somersault Juggle Launcher!
-                                    const base = this.state === 'dir_special' ? 16 : 11;
-                                    dealtDmg = Math.max(3, Math.round(base * this.getDamageMultiplier() * scale));
-                                    opponent.takeDamage(dealtDmg, this.facing, true, 'launch', this);
-                                    spawnFloatingText(opponent.x, opponent.y - 145, '🚀 শূন্যে ভাসানো! JUGGLE LAUNCH!', '#38bdf8', 16);
-                                } else {
-                                    const isAirOverhead = this.state === 'air_punch' || this.state === 'air_kick' || (this.state === 'dir_special' && (this.char.id === 'bagh' || this.char.id === 'borobhai'));
-                                    const isLowSweep = this.state === 'sweep';
-                                    let baseDmg = (this.state === 'punch' || this.state === 'air_punch') ? 7 : (this.state === 'dir_special' ? 16 : 12);
-                                    // Rupa Bibi Passive: +15% Air Attack Damage!
-                                    if (this.char.id === 'rupa' && (this.state === 'air_punch' || this.state === 'air_kick')) {
-                                        baseDmg = Math.round(baseDmg * 1.15);
+                    } else if (activeWindow) {
+                        const hitBox = this.getAttackHitbox();
+                        if (hitBox) {
+                            // Check Destructible Sadarghat Crates
+                            stageCrates.forEach(crate => {
+                                if (crate.hp > 0 && rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, crate.x - 28, crate.y - 55, 56, 55)) {
+                                    crate.hp -= 12;
+                                    this.hasDealtHit = true;
+                                    this.canCancel = true;
+                                    sfx.play('kick');
+                                    spawnParticles(crate.x, crate.y - 25, '#d97706', 14);
+                                    if (crate.hp <= 0) {
+                                        spawnFloatingText(crate.x, crate.y - 60, '📦 CRATE SMASHED! +15% JOSH', '#fbbf24', 13);
+                                        this.josh = Math.min(this.maxJosh, this.josh + 15);
+                                        if (this.playerNum === 1) addScore(350);
                                     }
-                                    dealtDmg = Math.max(2, Math.round(baseDmg * this.getDamageMultiplier() * scale));
-                                    const hitProperty = isLowSweep ? 'low' : (isAirOverhead ? 'overhead' : 'mid');
-                                    opponent.takeDamage(dealtDmg, this.facing, this.state !== 'punch', hitProperty, this);
                                 }
+                            });
 
-                                this.josh = Math.min(this.maxJosh, this.josh + 11);
-                                this.comboCount++;
-                                this.comboDamage += dealtDmg;
-                                this.comboResetTimer = 95;
-                                if (this.comboCount >= 2) crowdCheerTimer = 90; // Crowd cheers on multi-hit combos!
-                                if (this.playerNum === 1) addScore(dealtDmg * 25 + this.comboCount * 50);
+                            // Check Bonus Stage "Bangla Tesla" Easybike Target
+                            if (isBonusStage && bonusTesla && bonusTesla.hp > 0) {
+                                if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, bonusTesla.x - 95, bonusTesla.y - 118, 190, 118)) {
+                                    this.hasDealtHit = true;
+                                    this.canCancel = true;
+                                    const dmg = (this.state === 'punch' || this.state === 'air_punch') ? 10 : (this.state === 'dir_special' ? 22 : 16);
+                                    damageBonusBanglaTesla(dmg, this);
+                                    return;
+                                }
+                            }
+
+                            // Check Opponent Collision
+                            if (!isBonusStage && opponent.state !== 'knockdown' && opponent.state !== 'ko' && opponent.state !== 'knockdown_arc' && opponent.invulnTimer <= 0) {
+                                const oppBox = opponent.getHurtbox();
+                                if (rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, oppBox.x, oppBox.y, oppBox.w, oppBox.h)) {
+                                    this.hasDealtHit = true;
+                                    this.canCancel = true;
+
+                                    const scale = this.getComboScaling(this.comboCount);
+                                    let dealtDmg = 0;
+
+                                    if (this.state === 'launcher' || (this.state === 'dir_special' && (this.char.id === 'kader' || this.char.id === 'rupa'))) {
+                                        const base = this.state === 'dir_special' ? 16 : 11;
+                                        dealtDmg = Math.max(3, Math.round(base * this.getDamageMultiplier() * scale));
+                                        opponent.takeDamage(dealtDmg, this.facing, true, 'launch', this);
+                                        spawnFloatingText(opponent.x, opponent.y - 145, '🚀 শূন্যে ভাসানো! JUGGLE LAUNCH!', '#38bdf8', 16);
+                                    } else {
+                                        const isAirOverhead = this.state === 'air_punch' || this.state === 'air_kick' || (this.state === 'dir_special' && (this.char.id === 'bagh' || this.char.id === 'borobhai'));
+                                        const isLowSweep = this.state === 'sweep';
+                                        let baseDmg = (this.state === 'punch' || this.state === 'air_punch') ? 7 : (this.state === 'dir_special' ? 16 : 12);
+                                        if (this.state === 'heavy') baseDmg = 15;
+                                        if (this.char.id === 'rupa' && (this.state === 'air_punch' || this.state === 'air_kick')) {
+                                            baseDmg = Math.round(baseDmg * 1.15);
+                                        }
+                                        dealtDmg = Math.max(2, Math.round(baseDmg * this.getDamageMultiplier() * scale));
+                                        const prop = isLowSweep ? 'low' : (isAirOverhead ? 'overhead' : 'mid');
+                                        const isHeavyAttack = (this.state === 'heavy' || this.state === 'kick' || this.state === 'air_kick' || this.state === 'dir_special');
+                                        opponent.takeDamage(dealtDmg, this.facing, isHeavyAttack, prop, this);
+                                    }
+
+                                    this.comboCount++;
+                                    this.comboDamage += dealtDmg;
+                                    this.comboResetTimer = 45;
+                                    if (this.comboCount >= 2) crowdCheerTimer = 90;
+                                    if (this.playerNum === 1) addScore(dealtDmg * 25 + this.comboCount * 50);
+                                }
                             }
                         }
                     }
@@ -4705,10 +4968,11 @@
                 }
 
                 const isKO = (this.hp - amount <= 0);
+                const w = this.getWeightConfig();
                 let tier = 'jab';
                 if (isKO) {
                     tier = 'ko';
-                } else if (hitProperty === 'knockdown' || (attacker && (attacker.state === 'special' || attacker.state === 'dir_special'))) {
+                } else if (hitProperty === 'knockdown' || (attacker && (attacker.state === 'special' || attacker.state === 'dir_special' || attacker.state === 'grab_slam'))) {
                     tier = 'special';
                 } else if (isHeavy || hitProperty === 'launch') {
                     tier = 'heavy';
@@ -4718,37 +4982,49 @@
                     tier = 'jab';
                 }
 
-                // Knockback: decelerating (friction decay), tier-scaled (Item 6)
+                // Dual-Tier Hit Reactions (light flinch 10-12F, heavy stagger 16-20F) + Knockdown Arc
                 if (isKO) {
                     this.hp = 0;
                     this.state = 'ko';
-                    this.vx = attackerDir * 5.0;
+                    this.vx = attackerDir * (5.0 * w.knockbackScalar);
                     this.vy = -3.0;
                     this.stateTimer = 45;
                 } else if (hitProperty === 'launch') {
                     this.state = 'hit';
+                    this.hitTier = 'heavy';
                     this.stateTimer = 28;
-                    this.vx = attackerDir * 3.8;
+                    this.actionTick = 0;
+                    this.vx = attackerDir * (3.8 * w.knockbackScalar);
                     this.vy = -13.2; // Pop high into the air for aerial follow-up!
                 } else if (tier === 'special' || hitProperty === 'knockdown') {
-                    this.state = 'knockdown';
+                    // Knockdown arc -> slam -> held prone -> wakeup
+                    this.state = 'knockdown_arc';
                     this.stateTimer = 36;
-                    this.vx = attackerDir * 11.5; // Special arcing launch into knockdown
-                    this.vy = -6.8;
+                    this.actionTick = 0;
+                    this.vx = attackerDir * (10.5 * w.knockbackScalar);
+                    this.vy = -6.5;
                 } else if (tier === 'heavy') {
+                    // Heavy stagger: 16-20F by weight class (16F nimble, 18F mid, 20F heavy)
                     this.state = 'hit';
-                    this.stateTimer = 20;
-                    this.vx = attackerDir * 9.0; // heavy slide + small hop
-                    this.vy = (this.y >= GROUND_Y) ? -3.2 : -5.0;
+                    this.hitTier = 'heavy';
+                    this.stateTimer = w.heavyStaggerF;
+                    this.actionTick = 0;
+                    this.vx = attackerDir * (8.5 * w.knockbackScalar);
+                    this.vy = (this.y >= GROUND_Y) ? -3.0 : -4.5;
                 } else if (tier === 'kick') {
                     this.state = 'hit';
-                    this.stateTimer = 16;
-                    this.vx = attackerDir * 7.0; // medium slide
+                    this.hitTier = 'heavy';
+                    this.stateTimer = w.heavyStaggerF - 2;
+                    this.actionTick = 0;
+                    this.vx = attackerDir * (6.5 * w.knockbackScalar);
                     this.vy = 0;
                 } else {
+                    // Light flinch: 10-12F by weight class (10F nimble, 11F mid, 12F heavy)
                     this.state = 'hit';
-                    this.stateTimer = 12;
-                    this.vx = attackerDir * 4.5; // small slide
+                    this.hitTier = 'light';
+                    this.stateTimer = w.lightFlinchF;
+                    this.actionTick = 0;
+                    this.vx = attackerDir * (4.0 * w.knockbackScalar);
                     this.vy = 0;
                 }
 
@@ -4845,9 +5121,16 @@
                     
                     // Determine frameKey
                     if (this.state === 'win' || (typeof matchState !== 'undefined' && (matchState === 'VICTORY' || matchState === 'MATCH_OVER' || matchState === 'ROUND_OVER') && (this.hp > 0 && this.state !== 'ko'))) {
-                        frameKey = 'victory';
-                    } else if (this.state === 'ko' || this.state === 'knockdown') {
+                        // Victory sequence: settle (0-15F) -> flourish (16-45F) -> held pose (46F+)
+                        frameKey = (this.victoryTimer < 15) ? 'idle' : 'victory';
+                    } else if (this.state === 'ko' || this.state === 'knockdown' || this.state === 'knockdown_arc') {
                         frameKey = 'knockdown';
+                    } else if (this.state === 'wakeup' || this.state === 'prejump' || this.state === 'landing') {
+                        frameKey = 'idle';
+                    } else if (this.state === 'grab_slam') {
+                        frameKey = 'heavy';
+                    } else if (this.state === 'grabbed') {
+                        frameKey = 'hit';
                     } else if (this.state === 'hit') {
                         frameKey = 'hit';
                     } else if (this.state === 'special' || this.state === 'dir_special' || this.state === 'launcher' || this.state === 'ulti') {
@@ -4871,6 +5154,93 @@
                     const fMeta = spriteEntry.manifest.frames[frameKey] || spriteEntry.manifest.frames['idle'];
                     if (fMeta) {
                         ctx.save();
+
+                        // ---- Phase 5B Timing & Procedural Motion Transforms ----
+                        let squashX = 1.0;
+                        let squashY = 1.0;
+                        if (this.takeoffSquashTimer > 0) {
+                            squashY = 1.15;
+                            squashX = 0.88;
+                        } else if (this.state === 'prejump') {
+                            squashY = 0.88;
+                            squashX = 1.10;
+                        } else if (this.state === 'landing') {
+                            if (this.isHardLanding) {
+                                squashY = 0.85;
+                                squashX = 1.15;
+                            } else {
+                                squashY = 0.92;
+                                squashX = 1.08;
+                            }
+                        }
+
+                        let recoilX = 0;
+                        let recoilRot = 0;
+                        const isAttacking = (this.state === 'punch' || this.state === 'kick' || this.state === 'heavy' || this.state === 'special' || this.state === 'grab');
+                        if (isAttacking && this.actionTick < (this.startupF || 4)) {
+                            const recProgress = this.actionTick / Math.max(1, this.startupF || 4);
+                            const recCurve = Math.sin(recProgress * Math.PI);
+                            recoilX = -recCurve * 6;
+                            recoilRot = -recCurve * 0.035;
+                        }
+
+                        let breathY = 0;
+                        if (frameKey === 'idle' && !isAir && this.state !== 'prejump' && this.state !== 'landing') {
+                            const breathCycle = (this.animTick % 38);
+                            if (breathCycle < 7) {
+                                breathY = (breathCycle / 7) * -2.8;
+                            } else if (breathCycle < 11) {
+                                breathY = -2.8;
+                            } else if (breathCycle < 30) {
+                                breathY = -2.8 * (1 - (breathCycle - 11) / 19);
+                            } else {
+                                breathY = 0;
+                            }
+                        }
+
+                        let hitOffsetX = 0;
+                        let hitOffsetY = 0;
+                        let hitRot = 0;
+                        if (this.state === 'hit') {
+                            if (this.hitTier === 'heavy') {
+                                const prog = Math.min(1, this.actionTick / Math.max(1, this.heavyStaggerF || 18));
+                                const curve = Math.sin(prog * Math.PI);
+                                hitOffsetX = -curve * 10;
+                                hitOffsetY = curve * 4;
+                                hitRot = -curve * 0.07;
+                            } else {
+                                const prog = Math.min(1, this.actionTick / Math.max(1, this.lightFlinchF || 11));
+                                const curve = Math.sin(prog * Math.PI);
+                                hitOffsetX = -curve * 4;
+                                hitRot = -curve * 0.025;
+                            }
+                        }
+
+                        let blockSnapX = 0;
+                        if (this.state === 'block' && this.blockSnapTimer <= 2) {
+                            blockSnapX = (2 - this.blockSnapTimer) * -2.5;
+                        }
+
+                        let walkBobY = 0;
+                        let walkTilt = 0;
+                        if (this.state === 'walk') {
+                            walkBobY = Math.abs(Math.sin(this.strideDistance * 2)) * 3;
+                            walkTilt = Math.sin(this.strideDistance * 2) * (this.isBackWalk ? -0.025 : 0.025);
+                        }
+
+                        let grabRot = 0;
+                        if (this.state === 'grabbed') {
+                            if (this.actionTick >= 8 && this.actionTick < 16) {
+                                const gt = (this.actionTick - 8) / 8;
+                                grabRot = gt * Math.PI;
+                            } else if (this.actionTick >= 16) {
+                                grabRot = -Math.PI / 2;
+                            }
+                        }
+
+                        ctx.translate(recoilX + hitOffsetX + blockSnapX, breathY + hitOffsetY - walkBobY);
+                        ctx.rotate(recoilRot + hitRot + walkTilt + grabRot);
+                        ctx.scale(squashX, squashY);
                         
                         // DEFECT NOTE #11 (D1): Fighter scale derives strictly from height-constrained stage dimension (drawn height = physics height = 300, 55.5% of 540 stage height)
                         const BASE_PHYSICS_HEIGHT = this.height || 300;
