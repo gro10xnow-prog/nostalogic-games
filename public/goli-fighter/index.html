@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.2.2</title>
+    <title>Goli Fighter: Dhaka Showdown v1.2.3</title>
     <link rel="preload" as="image" href="assets/arenas/stage-1-puran-dhaka.jpg">
     <link rel="preload" as="image" href="assets/arenas/stage-2-sadarghat.jpg">
     <link rel="preload" as="image" href="assets/arenas/stage-3-tsc.jpg">
@@ -512,11 +512,12 @@
             color: #111827; background: #fbbf24; border: 1px solid #92400e; border-radius: 4px; padding: 4px 6px;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55); }
         .arena-card.is-selected .arena-selected-tag { display: inline-block; }
-        .arena-name { display: block; margin: 8px 10px 0; padding: 5px 8px; text-align: center;
-            font-family: 'Bungee', cursive; font-size: clamp(9.5px, 2.4vw, 13.5px); line-height: 1.25;
+        .arena-name { display: block; margin: clamp(3px, 1vh, 8px) clamp(3px, 0.8vw, 8px) 0; padding: clamp(3px, 0.8vh, 5px) clamp(3px, 0.8vw, 6px); text-align: center;
+            font-family: 'Bungee', cursive; font-size: clamp(8px, 1.8vw, 12px); line-height: 1.15;
             color: #111827; background: linear-gradient(180deg, #fde047, #f59e0b);
-            border: 1px solid #92400e; border-radius: 6px; white-space: nowrap; overflow: hidden;
-            letter-spacing: -0.01em; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
+            border: 1px solid #92400e; border-radius: 6px; white-space: normal !important; overflow: visible !important;
+            word-break: break-word; overflow-wrap: break-word;
+            letter-spacing: -0.02em; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
         .arena-hazard { display: block; padding: 7px 10px 11px; font-size: 11.5px; line-height: 1.4;
             font-weight: 600; color: #cbd5e1; overflow-wrap: break-word; }
         .arena-actions { display: flex; flex-direction: column; gap: 9px; width: 100%; min-width: 0; }
@@ -1363,7 +1364,7 @@
             .arena-note { margin-top: 0 !important; font-size: clamp(7px, 1.2cqh, 10px) !important; }
             .arena-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: clamp(3px, 0.7cqh, 9px) !important; }
             .arena-thumb { aspect-ratio: 16 / 9; max-height: clamp(20px, 11.5cqh, 96px); }
-            .arena-name { margin: clamp(2px, 0.5cqh, 6px) clamp(3px, 0.6cqw, 8px) clamp(2px, 0.5cqh, 6px) !important; padding: clamp(1.5px, 0.35cqh, 4px) 5px !important; font-size: clamp(6.5px, 1.35cqh, 11px) !important; white-space: nowrap !important; overflow: hidden !important; }
+            .arena-name { margin: clamp(2px, 0.5cqh, 6px) clamp(2px, 0.5cqw, 6px) clamp(2px, 0.5cqh, 6px) !important; padding: clamp(1.5px, 0.35cqh, 4px) 3px !important; font-size: clamp(6.5px, 1.35cqh, 11px) !important; white-space: normal !important; overflow: visible !important; line-height: 1.1 !important; word-break: break-word !important; }
             .arena-hazard { display: none !important; }
             .arena-actions { flex-direction: row !important; gap: clamp(4px, 0.8cqw, 10px) !important; }
             #btnStartFight.arena-start { flex: 2 1 0%; min-height: clamp(22px, 5.4cqh, 54px) !important; padding: clamp(3px, 0.8cqh, 10px) 12px !important; font-size: clamp(9px, 2.3cqh, 22px) !important; border-radius: clamp(6px, 1cqh, 12px) !important; }
@@ -1613,7 +1614,7 @@
             .arena-step { gap: 2px !important; padding-top: 2px !important; }
             .arena-heading { font-size: 9px !important; -webkit-text-stroke: 0.8px #000 !important; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) !important; }
             .arena-thumb { max-height: 12px !important; }
-            .arena-name { font-size: 5.5px !important; margin: 1px 2px !important; padding: 1px 2px !important; }
+            .arena-name { font-size: 5.5px !important; margin: 1px 2px !important; padding: 1px 2px !important; white-space: normal !important; overflow: visible !important; line-height: 1.05 !important; word-break: break-word !important; }
             #btnStartFight.arena-start, #btnStartBonusDirect.arena-bonus { min-height: 18px !important; padding: 2px 6px !important; font-size: 7px !important; }
 
             /* DEFECT NOTE #8: Item 4 - Move List (No clipping, whole panel + footer + toggle fit inside stage) */
@@ -1736,7 +1737,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.2.2</span>
+                    <span class="medal-badge">v1.2.3</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -1943,7 +1944,7 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.2.2 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.2.3 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
@@ -2025,7 +2026,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.2</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.3</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -2033,7 +2034,7 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.2.2 SIGNATURE WEAPONS EDITION
+                        v1.2.3 SIGNATURE WEAPONS EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
@@ -2367,7 +2368,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.2.2</span>
+                            <span class="ml-version">v1.2.3</span>
                         </div>
                         <p class="ml-sub">Command card for all 11 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -3935,7 +3936,30 @@
                 const img = new Image();
                 img.src = entry.sheetSrc;
                 img.onload = () => {
-                    entry.image = img;
+                    // DEFECT NOTE #11 (D4): Cleanly key out raw navy placeholder plate (#0b1328) from Mizan's sprite sheet
+                    if (charId === 'haji') {
+                        try {
+                            const off = document.createElement('canvas');
+                            off.width = img.naturalWidth || 2048;
+                            off.height = img.naturalHeight || 2048;
+                            const octx = off.getContext('2d');
+                            octx.drawImage(img, 0, 0);
+                            const imgData = octx.getImageData(0, 0, off.width, off.height);
+                            const d = imgData.data;
+                            for (let i = 0; i < d.length; i += 4) {
+                                const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+                                if (a > 100 && r < 25 && g < 28 && b >= 30 && b <= 55) {
+                                    d[i + 3] = 0;
+                                }
+                            }
+                            octx.putImageData(imgData, 0, 0);
+                            entry.image = off;
+                        } catch (e) {
+                            entry.image = img;
+                        }
+                    } else {
+                        entry.image = img;
+                    }
                     fetch(entry.manifestSrc)
                         .then(r => r.json())
                         .then(m => {
@@ -4848,20 +4872,21 @@
                     if (fMeta) {
                         ctx.save();
                         
-                        // DEFECT NOTE #10: In-fight fighter scale ≈ 52–58% of stage height (≈2.4× base)
-                        let renderScale = 0.804;
+                        // DEFECT NOTE #11 (D1): Fighter scale derives strictly from height-constrained stage dimension (drawn height = physics height = 300, 55.5% of 540 stage height)
+                        const BASE_PHYSICS_HEIGHT = this.height || 300;
+                        let renderScale = BASE_PHYSICS_HEIGHT / 395;
                         const isSpecialActive = (this.state === 'special' || this.state === 'dir_special' || this.state === 'launcher');
                         const isUltiActive = (this.state === 'ulti');
 
                         if (isUltiActive) {
-                            renderScale = 1.392;
+                            renderScale = (BASE_PHYSICS_HEIGHT / 395) * 1.25;
                             // Cinematic impact aura for Ulti
                             ctx.shadowColor = '#f59e0b';
                             ctx.shadowBlur = 36;
                             ctx.filter = 'drop-shadow(0 0 24px rgba(245, 158, 11, 0.85)) brightness(1.25)';
                             if (typeof screenShake !== 'undefined' && screenShake < 12) screenShake = 14;
                         } else if (isSpecialActive) {
-                            renderScale = 1.056;
+                            renderScale = (BASE_PHYSICS_HEIGHT / 395) * 1.12;
                             // Dynamic special release pop & impact aura
                             ctx.shadowColor = '#00F0FF';
                             ctx.shadowBlur = 22;
@@ -4876,12 +4901,12 @@
                         }
 
                         const GROUND_OFFSETS = {
-                            bagh: -2.68,
-                            rupa: -2.68,
-                            jamuna: 1.34,
-                            borobhai: 2.01,
+                            bagh: 0.00,
+                            rupa: 0.00,
+                            jamuna: 0.00,
+                            borobhai: 0.00,
                             baul: 0.00,
-                            escobar: 10.39
+                            escobar: 0.00
                         };
                         // DEFECT NOTE #6 v1.1.8: Knockdown grounding across all fighters.
                         // Upright frames align at pivot row 480 (feet on the curb).
@@ -4907,11 +4932,17 @@
                             ? ((KNOCKDOWN_BODY_BOTTOM[charId] || 450) * renderScale - 4)
                             : ((480 * renderScale) + groundOffset);
 
+                        let drawW = fMeta.w;
+                        // DEFECT NOTE #11 (D5): Clip out baked-in dark rectangular placeholder smear panels from Chunnu special
+                        if (charId === 'kader' && frameKey === 'special') {
+                            drawW = 344;
+                        }
+
                         ctx.drawImage(
                             spriteEntry.image,
-                            fMeta.x, fMeta.y, fMeta.w, fMeta.h,
+                            fMeta.x, fMeta.y, drawW, fMeta.h,
                             -pivotX, -pivotY,
-                            512 * renderScale, 512 * renderScale
+                            drawW * renderScale, 512 * renderScale
                         );
                         ctx.restore();
 
@@ -4935,7 +4966,7 @@
                 }
                 // ---- END VOIDLESS SPRITE BLIT (Falls through to procedural vector rig if not loaded) ----
 
-                ctx.scale(2.4, 2.4);
+                ctx.scale(1.0, 1.0);
                 // Knockdown / KO / Tech Roll Transformations
                 if (this.state === 'ko' || this.state === 'knockdown') {
                     ctx.translate(0, 0); // v1.1.8: Downed fighter grounded directly on the ground strip
@@ -7058,15 +7089,11 @@
                         ctx.restore();
                     });
                 } else if (stage.id === 'tsc') {
-                    // Coded kettle spot + steam on TSC
+                    // DEFECT NOTE #11 (D4): Coded kettle spot + steam on TSC without raw placeholder debug rectangle
                     ctx.save();
                     ctx.translate(panMid, 0);
-                    ctx.fillStyle = '#451a03';
-                    ctx.fillRect(430, GROUND_Y - 45, 100, 45);
-                    ctx.fillStyle = '#0ea5e9';
-                    ctx.fillRect(425, GROUND_Y - 50, 110, 8);
                     ctx.save();
-                    ctx.translate(480, GROUND_Y - 52);
+                    ctx.translate(480, GROUND_Y - 24);
                     drawPickupShape(ctx, 'kettle', 1.2);
                     ctx.restore();
                     for (let s = 0; s < 6; s++) {
@@ -8166,30 +8193,34 @@
             ctx.fillText(p1.char.passiveName, 38, 79);
             ctx.restore();
 
+            // DEFECT NOTE #11 (D2): In-fight CPU name label right-aligned with safe margin inside stage
             const p2NameText = isBonusStage ? 'ROGUE BANGLA TESLA (VIP)' : p2.char.name.toUpperCase();
             ctx.font = 'bold 15px "Bungee", sans-serif';
+            ctx.textAlign = 'right';
             const p2NameW = ctx.measureText(p2NameText).width;
             ctx.save();
             ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(922 - p2NameW - 6, 50, p2NameW + 12, 19, 4);
-            else ctx.rect(922 - p2NameW - 6, 50, p2NameW + 12, 19);
+            if (ctx.roundRect) ctx.roundRect(922 - p2NameW - 12, 50, p2NameW + 16, 19, 4);
+            else ctx.rect(922 - p2NameW - 12, 50, p2NameW + 16, 19);
             ctx.fill();
+            ctx.textAlign = 'right';
             ctx.strokeStyle = '#020617';
             ctx.lineWidth = 2.5;
-            ctx.strokeText(p2NameText, 922, 65);
+            ctx.strokeText(p2NameText, 920, 65);
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(p2NameText, 922, 65);
+            ctx.fillText(p2NameText, 920, 65);
             ctx.restore();
 
             ctx.font = 'bold 10px Rajdhani';
             ctx.save();
+            ctx.textAlign = 'right';
             ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
             ctx.lineWidth = 2;
             const p2SubText = isBonusStage ? '75% GLASS • 50% ROOF • 25% WHEELS • 0% 4x BATTERIES!' : p2.char.passiveName;
-            ctx.strokeText(p2SubText, 922, 79);
+            ctx.strokeText(p2SubText, 920, 79);
             ctx.fillStyle = '#38bdf8';
-            ctx.fillText(p2SubText, 922, 79);
+            ctx.fillText(p2SubText, 920, 79);
             ctx.restore();
 
             // Best of 3 Round Win Dots
