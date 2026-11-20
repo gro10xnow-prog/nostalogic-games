@@ -9,6 +9,11 @@
       "source": "/superleague",
       "destination": "/superleague/",
       "statusCode": 308
+    },
+    {
+      "source": "/ryze-swap",
+      "destination": "/ryze-swap/",
+      "statusCode": 308
     }
   ],
   "rewrites": [
