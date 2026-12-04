@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Auction Events — Nostalogic Games</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #070B12; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; min-height: 100dvh; }
+    header { max-width: 960px; margin: 0 auto; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .brand { font-weight: 800; letter-spacing: 0.12em; color: #00F0FF; font-size: 13px; text-transform: uppercase; }
+    .back { color: #00DF89; text-decoration: none; font-size: 12px; font-weight: 700; border: 1px solid rgba(0,223,137,0.4); padding: 6px 12px; border-radius: 8px; }
+    main { max-width: 960px; margin: 0 auto; padding: 20px 16px; display: grid; gap: 16px; }
+    .card { background: #0B111C; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 20px; }
+    .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: #00DF89; text-transform: uppercase; }
+    h1 { font-size: 24px; font-weight: 900; margin-top: 4px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    input { background: #070B12; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; text-transform: uppercase; }
+    button { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: 12px; text-transform: uppercase; cursor: pointer; }
+    .btn-primary { background: #00DF89; color: #070B12; }
+    .btn-cyan { background: #00F0FF; color: #070B12; }
+    .lot-panel { margin-top: 16px; padding: 18px; border-radius: 14px; background: #070B12; border: 1px solid rgba(0,240,255,0.35); }
+    .timer { font-size: 28px; font-weight: 900; color: #00F0FF; }
+    .feed { margin-top: 12px; max-height: 180px; overflow-y: auto; font-size: 12px; color: #cbd5e1; display: grid; gap: 6px; }
+    .feed div { padding: 6px 10px; background: rgba(255,255,255,0.04); border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">LIVE AUCTION EVENTS</div>
+    <a class="back" href="/">← HUB</a>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="tag">Synchronized Live Rooms</div>
+      <h1>Host or Join a Live Auction Drop</h1>
+      <p style="margin-top:6px;font-size:13px;color:#94a3b8;">Spin up a 6-character room backed by Supabase Rooms or jump into the scheduled Dhaka Legends drop.</p>
+
+      <div class="row">
+        <button class="btn-primary" id="btnHostRoom">Host Live Room</button>
+        <input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" />
+        <button class="btn-cyan" id="btnJoinRoom">Join Room</button>
+      </div>
+
+      <div class="lot-panel" id="auctionRoom" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="tag" id="roomLabel">ROOM: ------</div>
+            <h2 style="font-size:20px;font-weight:800;margin-top:4px;" id="dropTitle">Golden Rickshaw Trophy Lot #1</h2>
+          </div>
+          <div class="timer" id="timerVal">15s</div>
+        </div>
+        <p style="margin-top:8px;font-size:14px;">Top Bid: <b style="color:#00DF89;" id="topBid">100 Cr</b> by <span id="topBidder">House</span></p>
+        <div class="row">
+          <button class="btn-primary" id="btnPlaceBid">Bid +25 Cr</button>
+        </div>
+        <div class="feed" id="bidFeed"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/nostalogic-bridge.js"></script>
+  <script>
+    let roomCode = null, topBid = 100, topBidder = 'House', timeLeft = 15, timerId = null;
+
+    function logFeed(text) {
+      const el = document.createElement('div');
+      el.textContent = text;
+      const feed = document.getElementById('bidFeed');
+      feed.prepend(el);
+    }
+
+    function startRoom(code) {
+      roomCode = code;
+      topBid = 100;
+      topBidder = 'House';
+      timeLeft = 15;
+      document.getElementById('roomLabel').textContent = `ROOM: ${code}`;
+      document.getElementById('auctionRoom').style.display = 'block';
+      document.getElementById('topBid').textContent = `${topBid} Cr`;
+      document.getElementById('topBidder').textContent = topBidder;
+      document.getElementById('bidFeed').innerHTML = '';
+      logFeed(`Room ${code} opened. Bidding starts at 100 Cr.`);
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(async () => {
+        timeLeft--;
+        document.getElementById('timerVal').textContent = `${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          logFeed(`SOLD! Winner: ${topBidder} for ${topBid} Cr.`);
+          if (topBidder === 'You' && window.NostalogicBridge) {
+            const res = await window.NostalogicBridge.claimReward('live-auction', 15, 'live_auc_' + roomCode + '_' + Date.now(), roomCode, { topBid });
+            if (res.awarded > 0) logFeed(`One Wallet credited: +${res.awarded} Won Credits!`);
+          }
+        }
+      }, 1000);
+    }
+
+    document.getElementById('btnHostRoom').addEventListener('click', async () => {
+      const room = window.NostalogicBridge ? await window.NostalogicBridge.createRoom('live-auction', 20) : { code: 'DHAKA1' };
+      startRoom(room.code);
+    });
+
+    document.getElementById('btnJoinRoom').addEventListener('click', async () => {
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (code.length !== 6) return alert('Enter a 6-character room code.');
+      if (window.NostalogicBridge) await window.NostalogicBridge.joinRoom(code, 'Player').catch(() => {});
+      startRoom(code);
+    });
+
+    document.getElementById('btnPlaceBid').addEventListener('click', () => {
+      if (timeLeft <= 0) return;
+      topBid += 25;
+      topBidder = 'You';
+      timeLeft = Math.min(15, timeLeft + 4);
+      document.getElementById('topBid').textContent = `${topBid} Cr`;
+      document.getElementById('topBidder').textContent = topBidder;
+      logFeed(`You bid ${topBid} Cr!`);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Doura! Baagh Ailo! — Nostalogic Games</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070B12;
+      color: #fff;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      user-select: none;
+    }
+    header {
+      width: 100%;
+      max-width: 960px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand { font-weight: 800; letter-spacing: 0.14em; font-size: 13px; color: #00DF89; text-transform: uppercase; }
+    .back-link {
+      color: #00F0FF;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(0,240,255,0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 920px;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(180deg, #0B111C 0%, #111b2e 65%, #1e293b 100%);
+      border: 1px solid rgba(0,223,137,0.3);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      touch-action: manipulation;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+    .panel {
+      pointer-events: auto;
+      background: rgba(7, 11, 18, 0.92);
+      border: 1px solid rgba(0,240,255,0.35);
+      border-radius: 16px;
+      padding: 24px 28px;
+      max-width: 420px;
+      backdrop-filter: blur(8px);
+    }
+    .panel h1 { font-size: 26px; font-weight: 900; letter-spacing: 0.04em; color: #00DF89; }
+    .panel p { margin-top: 8px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .btn {
+      margin-top: 16px;
+      background: #00DF89;
+      color: #070B12;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn:hover { background: #00F0FF; }
+    footer {
+      width: 100%;
+      max-width: 960px;
+      padding: 10px 16px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .touch-bar { display: flex; gap: 10px; }
+    .touch-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">DOURA! BAAGH AILO!</div>
+    <a class="back-link" href="/">← HUB</a>
+  </header>
+
+  <main class="stage-wrap">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="panel">
+        <h1 id="panelTitle">DOURA! BAAGH AILO!</h1>
+        <p id="panelDesc">The Sundarbans tiger broke loose in Puran Dhaka! Leap over rickshaws, chai stalls, and street cones. Reach 500m to earn One Wallet Won Credits.</p>
+        <button class="btn" id="startBtn">START RUN</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Controls: Space / ↑ Jump · ↓ Duck</span>
+    <div class="touch-bar">
+      <button class="touch-btn" id="btnJump">JUMP</button>
+      <button class="touch-btn" id="btnDuck">DUCK</button>
+    </div>
+  </footer>
+
+  <script src="/js/nostalogic-bridge.js"></script>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const panelTitle = document.getElementById('panelTitle');
+    const panelDesc = document.getElementById('panelDesc');
+    const startBtn = document.getElementById('startBtn');
+
+    const GROUND_Y = 440;
+    let running = false;
+    let score = 0;
+    let best = Number(localStorage.getItem('doura_best') || 0);
+    let speed = 7.5;
+    let tick = 0;
+    let obstacles = [];
+    let spawnTimer = 50;
+
+    const player = { x: 220, y: GROUND_Y, vy: 0, w: 42, h: 68, ducking: false, jumps: 0 };
+
+    function resetGame() {
+      score = 0;
+      speed = 7.5;
+      tick = 0;
+      obstacles = [];
+      spawnTimer = 45;
+      player.y = GROUND_Y;
+      player.vy = 0;
+      player.ducking = false;
+      player.jumps = 0;
+      running = true;
+      overlay.style.display = 'none';
+    }
+
+    function jump() {
+      if (!running) return;
+      if (player.jumps < 2) {
+        player.vy = -14.5;
+        player.jumps++;
+        player.ducking = false;
+      }
+    }
+
+    function setDuck(active) {
+      if (!running) return;
+      player.ducking = active && player.y >= GROUND_Y - 4;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        if (!running) resetGame();
+        else jump();
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        setDuck(true);
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
+    });
+    document.getElementById('btnJump').addEventListener('click', jump);
+    document.getElementById('btnDuck').addEventListener('touchstart', () => setDuck(true));
+    document.getElementById('btnDuck').addEventListener('touchend', () => setDuck(false));
+    document.getElementById('btnDuck').addEventListener('mousedown', () => setDuck(true));
+    document.getElementById('btnDuck').addEventListener('mouseup', () => setDuck(false));
+    canvas.addEventListener('pointerdown', () => { if (running) jump(); });
+    startBtn.addEventListener('click', resetGame);
+
+    async function endGame() {
+      running = false;
+      const meters = Math.floor(score);
+      if (meters > best) {
+        best = meters;
+        localStorage.setItem('doura_best', String(best));
+      }
+      let rewardMsg = '';
+      if (meters >= 300 && window.NostalogicBridge) {
+        const won = Math.min(25, Math.floor(meters / 150) * 5);
+        const res = await window.NostalogicBridge.claimReward('doura-baagh', won, 'doura_' + Date.now(), null, { meters });
+        if (res.awarded > 0) rewardMsg = ` · +${res.awarded} Won Credits!`;
+      }
+      panelTitle.textContent = 'CAUGHT BY THE TIGER!';
+      panelDesc.textContent = `Distance: ${meters}m · Best: ${best}m${rewardMsg}`;
+      startBtn.textContent = 'RUN AGAIN';
+      overlay.style.display = 'flex';
+    }
+
+    function update() {
+      if (!running) return;
+      tick++;
+      score += speed * 0.08;
+      speed = Math.min(15.5, 7.5 + score / 280);
+
+      player.vy += 0.72;
+      player.y += player.vy;
+      if (player.y >= GROUND_Y) {
+        player.y = GROUND_Y;
+        player.vy = 0;
+        player.jumps = 0;
+      }
+
+      spawnTimer--;
+      if (spawnTimer <= 0) {
+        const types = [
+          { label: 'RICKSHAW', w: 58, h: 56, y: GROUND_Y, color: '#f43f5e' },
+          { label: 'CHAI STALL', w: 46, h: 44, y: GROUND_Y, color: '#fbbf24' },
+          { label: 'KITE SWOOP', w: 52, h: 32, y: GROUND_Y - 56, color: '#00F0FF' }
+        ];
+        const t = types[Math.floor(Math.random() * types.length)];
+        obstacles.push({ x: canvas.width + 40, ...t });
+        spawnTimer = Math.max(36, 78 - Math.floor(score / 40) + Math.floor(Math.random() * 26));
+      }
+
+      const ph = player.ducking ? 36 : player.h;
+      const px = player.x + 6;
+      const py = player.y - ph;
+      const pw = player.w - 12;
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= speed;
+        if (o.x + o.w < -40) {
+          obstacles.splice(i, 1);
+          continue;
+        }
+        if (px < o.x + o.w && px + pw > o.x && py < o.y && py + ph > o.y - o.h) {
+          void endGame();
+          return;
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Dhaka skyline silhouettes
+      ctx.fillStyle = '#0f172a';
+      for (let i = 0; i < 12; i++) {
+        const bx = ((i * 110 - (tick * 1.5) % 110) + 1200) % 1200 - 120;
+        const bh = 90 + (i % 4) * 35;
+        ctx.fillRect(bx, GROUND_Y - bh, 80, bh);
+      }
+
+      // Ground
+      ctx.fillStyle = '#0B111C';
+      ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+      ctx.strokeStyle = '#00DF89';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(canvas.width, GROUND_Y);
+      ctx.stroke();
+
+      // Chasing Tiger (left)
+      const tigerBounce = Math.sin(tick * 0.25) * 6;
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(46, GROUND_Y - 56 + tigerBounce, 82, 46);
+      ctx.fillStyle = '#070B12';
+      ctx.fillRect(62, GROUND_Y - 56 + tigerBounce, 8, 28);
+      ctx.fillRect(86, GROUND_Y - 56 + tigerBounce, 8, 28);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 11px system-ui';
+      ctx.fillText('BAAGH!', 58, GROUND_Y - 66 + tigerBounce);
+
+      // Runner
+      const ph = player.ducking ? 36 : player.h;
+      ctx.fillStyle = '#00DF89';
+      ctx.fillRect(player.x, player.y - ph, player.w, ph);
+      ctx.fillStyle = '#00F0FF';
+      ctx.fillRect(player.x + 8, player.y - ph + 8, 24, 12);
+
+      // Obstacles
+      for (const o of obstacles) {
+        ctx.fillStyle = o.color;
+        ctx.fillRect(o.x, o.y - o.h, o.w, o.h);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px system-ui';
+        ctx.fillText(o.label, o.x, o.y - o.h - 6);
+      }
+
+      // HUD
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 18px system-ui';
+      ctx.fillText(`DISTANCE: ${Math.floor(score)}m`, 24, 34);
+      ctx.fillStyle = '#00F0FF';
+      ctx.fillText(`BEST: ${best}m`, canvas.width - 150, 34);
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

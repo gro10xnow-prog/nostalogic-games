@@ -14,6 +14,21 @@
       "source": "/ryze-swap",
       "destination": "/ryze-swap/",
       "statusCode": 308
+    },
+    {
+      "source": "/doura-baagh",
+      "destination": "/doura-baagh/",
+      "statusCode": 308
+    },
+    {
+      "source": "/cricket-auction",
+      "destination": "/cricket-auction/",
+      "statusCode": 308
+    },
+    {
+      "source": "/live-auction",
+      "destination": "/live-auction/",
+      "statusCode": 308
     }
   ],
   "rewrites": [

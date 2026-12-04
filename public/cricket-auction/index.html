@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Auction League — Nostalogic Games</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #070B12; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; min-height: 100dvh; }
+    header { max-width: 980px; margin: 0 auto; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .brand { font-weight: 800; letter-spacing: 0.12em; color: #00DF89; font-size: 13px; text-transform: uppercase; }
+    .back { color: #00F0FF; text-decoration: none; font-size: 12px; font-weight: 700; border: 1px solid rgba(0,240,255,0.4); padding: 6px 12px; border-radius: 8px; }
+    main { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 18px; }
+    .card { background: #0B111C; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 20px; }
+    .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: #00F0FF; text-transform: uppercase; }
+    h1 { font-size: 24px; font-weight: 900; margin-top: 4px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .stat { background: #070B12; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 14px; }
+    .stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+    .stat-val { font-size: 20px; font-weight: 800; color: #00DF89; margin-top: 2px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button { border: none; border-radius: 10px; padding: 10px 18px; font-weight: 800; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary { background: #00DF89; color: #070B12; }
+    .btn-primary:hover { background: #00F0FF; }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+    .lot-box { background: #070B12; border: 1px solid rgba(0,223,137,0.35); border-radius: 14px; padding: 18px; margin-top: 14px; }
+    .lot-name { font-size: 22px; font-weight: 900; }
+    .lot-meta { font-size: 13px; color: #00F0FF; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+    .squad-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { background: rgba(0,223,137,0.12); border: 1px solid rgba(0,223,137,0.35); color: #fff; font-size: 12px; padding: 5px 10px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">CRICKET AUCTION LEAGUE</div>
+    <a class="back" href="/">← HUB</a>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="tag">BPL / T20 Draft Edition</div>
+      <h1>Build Your Champion XI</h1>
+      <p class="sub">Draft 7 legends within your 1,000 Cr purse against 3 rival franchises, then simulate the 3-round T20 championship.</p>
+
+      <div class="grid">
+        <div class="stat"><div class="stat-label">Your Franchise</div><div class="stat-val" style="color:#fff">Dhaka Strikers</div></div>
+        <div class="stat"><div class="stat-label">Purse Remaining</div><div class="stat-val" id="purseVal">1000</div></div>
+        <div class="stat"><div class="stat-label">Squad Slots</div><div class="stat-val" id="slotsVal">0 / 7</div></div>
+      </div>
+
+      <div class="lot-box" id="lotBox">
+        <div class="tag" id="lotRole">ALL-ROUNDER</div>
+        <div class="lot-name" id="lotName">Shakib Al Hasan</div>
+        <div class="lot-meta" id="lotBid">Current Bid: 120 Cr · Rating: 94</div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btnBid20">Bid +20 Cr</button>
+          <button class="btn-primary" id="btnBid50">Bid +50 Cr</button>
+          <button class="btn-secondary" id="btnPass">Pass / Hammer</button>
+          <button class="btn-secondary" id="btnAuto">Auto-Complete Draft</button>
+        </div>
+      </div>
+
+      <div class="squad-list" id="squadList"></div>
+    </section>
+
+    <section class="card" id="seasonCard" style="display:none;">
+      <div class="tag">Championship Standings</div>
+      <h2 style="margin-top:4px;font-size:20px;font-weight:800;" id="seasonHeadline">T20 Season Complete</h2>
+      <table>
+        <thead><tr><th>Club</th><th>P</th><th>W</th><th>L</th><th>PTS</th></tr></thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnNewSeason">New Auction</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/nostalogic-bridge.js"></script>
+  <script>
+    const POOL = [
+      { name: 'Shakib Al Hasan', role: 'ALL-ROUNDER', ovr: 94, base: 120 },
+      { name: 'Tamim Iqbal', role: 'OPENER', ovr: 90, base: 100 },
+      { name: 'Mashrafe Mortaza', role: 'PACER', ovr: 89, base: 95 },
+      { name: 'Mustafizur Rahman', role: 'DEATH BOWLER', ovr: 91, base: 110 },
+      { name: 'Mushfiqur Rahim', role: 'KEEPER', ovr: 89, base: 95 },
+      { name: 'Mahmudullah', role: 'FINISHER', ovr: 87, base: 85 },
+      { name: 'Litton Das', role: 'KEEPER-BAT', ovr: 88, base: 90 },
+      { name: 'Taskin Ahmed', role: 'EXPRESS PACE', ovr: 88, base: 90 },
+      { name: 'Virat Kohli', role: 'BATTER', ovr: 95, base: 140 },
+      { name: 'Jasprit Bumrah', role: 'PACER', ovr: 95, base: 140 },
+      { name: 'Rashid Khan', role: 'LEG-SPINNER', ovr: 93, base: 125 },
+      { name: 'Babar Azam', role: 'BATTER', ovr: 92, base: 120 },
+      { name: 'Ben Stokes', role: 'ALL-ROUNDER', ovr: 91, base: 115 },
+      { name: 'Andre Russell', role: 'POWER-HITTER', ovr: 90, base: 110 },
+      { name: 'Mehidy Hasan Miraz', role: 'ALL-ROUNDER', ovr: 87, base: 80 },
+      { name: 'Towhid Hridoy', role: 'MIDDLE ORDER', ovr: 85, base: 70 }
+    ];
+
+    let idx = 0, purse = 1000, squad = [], curBid = 0;
+
+    function loadLot() {
+      if (squad.length >= 7 || idx >= POOL.length) {
+        finishDraft();
+        return;
+      }
+      const p = POOL[idx];
+      curBid = p.base;
+      document.getElementById('lotRole').textContent = p.role;
+      document.getElementById('lotName').textContent = p.name;
+      document.getElementById('lotBid').textContent = `Current Bid: ${curBid} Cr · Rating: ${p.ovr}`;
+    }
+
+    function updateHUD() {
+      document.getElementById('purseVal').textContent = purse;
+      document.getElementById('slotsVal').textContent = `${squad.length} / 7`;
+      document.getElementById('squadList').innerHTML = squad
+        .map((p) => `<span class="pill">${p.name} (${p.paid} Cr)</span>`)
+        .join('');
+    }
+
+    function buyCurrent(add) {
+      const p = POOL[idx];
+      const next = curBid + add;
+      if (next > purse) return alert('Not enough purse remaining!');
+      purse -= next;
+      squad.push({ ...p, paid: next });
+      idx++;
+      updateHUD();
+      loadLot();
+    }
+
+    function passCurrent() {
+      idx++;
+      loadLot();
+    }
+
+    function autoDraft() {
+      while (squad.length < 7 && idx < POOL.length) {
+        const p = POOL[idx];
+        const price = Math.min(purse, p.base);
+        if (price >= 40) {
+          purse -= price;
+          squad.push({ ...p, paid: price });
+        }
+        idx++;
+      }
+      updateHUD();
+      finishDraft();
+    }
+
+    async function finishDraft() {
+      document.getElementById('lotBox').style.display = 'none';
+      const userPower = squad.reduce((s, p) => s + p.ovr, 0) / Math.max(1, squad.length);
+      const clubs = [
+        { name: 'Dhaka Strikers (You)', power: userPower, w: 0, l: 0 },
+        { name: 'Chattogram Royals', power: 89, w: 0, l: 0 },
+        { name: 'Sylhet Sixers', power: 88, w: 0, l: 0 },
+        { name: 'Rajshahi Kings', power: 87, w: 0, l: 0 }
+      ];
+      for (let i = 0; i < clubs.length; i++) {
+        for (let j = i + 1; j < clubs.length; j++) {
+          const a = clubs[i].power + Math.random() * 6;
+          const b = clubs[j].power + Math.random() * 6;
+          if (a >= b) { clubs[i].w++; clubs[j].l++; } else { clubs[j].w++; clubs[i].l++; }
+        }
+      }
+      clubs.sort((a, b) => b.w - a.w);
+      document.getElementById('standingsBody').innerHTML = clubs
+        .map((c) => `<tr><td>${c.name}</td><td>3</td><td>${c.w}</td><td>${c.l}</td><td><b>${c.w * 2}</b></td></tr>`)
+        .join('');
+
+      let msg = clubs[0].name.includes('(You)') ? 'Champions! Dhaka Strikers win the T20 Cup!' : `${clubs[0].name} win the T20 Cup`;
+      if (clubs[0].name.includes('(You)') && window.NostalogicBridge) {
+        const res = await window.NostalogicBridge.claimReward('cricket-auction', 20, 'cricket_' + Date.now(), null, { purse });
+        if (res.awarded > 0) msg += ` (+${res.awarded} Won Credits!)`;
+      }
+      document.getElementById('seasonHeadline').textContent = msg;
+      document.getElementById('seasonCard').style.display = 'block';
+    }
+
+    document.getElementById('btnBid20').addEventListener('click', () => buyCurrent(20));
+    document.getElementById('btnBid50').addEventListener('click', () => buyCurrent(50));
+    document.getElementById('btnPass').addEventListener('click', passCurrent);
+    document.getElementById('btnAuto').addEventListener('click', autoDraft);
+    document.getElementById('btnNewSeason').addEventListener('click', () => location.reload());
+
+    updateHUD();
+    loadLot();
+  </script>
+</body>
+</html>

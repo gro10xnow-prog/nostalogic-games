@@ -16,6 +16,9 @@ export interface GameEntry {
 
 export const SUPER_LEAGUE_URL = '/superleague/'
 export const GOLI_FIGHTER_URL = '/goli-fighter/'
+export const DOURA_BAAGH_URL = '/doura-baagh/'
+export const CRICKET_AUCTION_URL = '/cricket-auction/'
+export const LIVE_AUCTION_URL = '/live-auction/'
 
 export const GAMES_SLATE: readonly GameEntry[] = [
   {
@@ -44,27 +47,32 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     id: 'doura-baagh-ailo',
     indexLabel: '03',
     title: 'DOURA! BAAGH AILO!',
-    status: 'IN PRODUCTION',
-    statusTone: 'production',
+    status: 'LIVE',
+    statusTone: 'live',
     description:
-      'The chase comedy of the year. The crowd is coming — run.',
+      'The chase comedy of the year. The tiger is loose — leap obstacles and earn Won credits.',
+    playUrl: DOURA_BAAGH_URL,
+    launchTarget: '_self',
   },
   {
     id: 'cricket-auction-league',
     indexLabel: '04',
     title: 'CRICKET AUCTION LEAGUE',
-    status: 'COMING SOON',
-    statusTone: 'soon',
-    description: 'The auction room, rebuilt for cricket.',
-    waitlistGameId: 'cricket-auction-league',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      'The auction room, rebuilt for T20 cricket. Draft legends and win the cup.',
+    playUrl: CRICKET_AUCTION_URL,
+    launchTarget: '_self',
   },
   {
     id: 'live-auction-events',
     indexLabel: '05',
     title: 'LIVE AUCTION EVENTS',
-    status: 'COMING SOON',
-    statusTone: 'soon',
-    description: 'Real leagues, real auctions, run live on Nostalogic.',
-    waitlistGameId: 'live-auction-events',
+    status: 'LIVE',
+    statusTone: 'live',
+    description: 'Real-time rooms and scheduled live auction drops on Nostalogic.',
+    playUrl: LIVE_AUCTION_URL,
+    launchTarget: '_self',
   },
 ] as const

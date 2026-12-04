@@ -720,12 +720,27 @@
     const doorPlay = $('btn-door-play');
     if (doorPlay) doorPlay.addEventListener('click', () => showScreen('lobby'));
     const doorCreate = $('btn-door-create');
-    if (doorCreate) doorCreate.addEventListener('click', () => showScreen('lobby'));
+    if (doorCreate) {
+      doorCreate.addEventListener('click', async () => {
+        if (window.NostalogicBridge) {
+          const room = await window.NostalogicBridge.createRoom('superleague', 10);
+          state.roomCode = room.code;
+          const badge = $('lobby-room-code');
+          if (badge) badge.textContent = room.code;
+        }
+        showScreen('lobby');
+      });
+    }
     const doorJoin = $('btn-door-join');
     if (doorJoin) {
-      doorJoin.addEventListener('click', () => {
+      doorJoin.addEventListener('click', async () => {
         const code = $('join-room-input').value.trim();
-        if (code) state.roomCode = code.toUpperCase();
+        if (code) {
+          state.roomCode = code.toUpperCase();
+          if (window.NostalogicBridge) {
+            await window.NostalogicBridge.joinRoom(state.roomCode, state.userManagerName).catch(() => {});
+          }
+        }
         showScreen('lobby');
       });
     }
