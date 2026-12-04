@@ -145,6 +145,7 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
     <a class="hub-back" href="/">← Hub</a>
     <span class="topbar-title">CORPORATE · Intern to CEO</span>
     <div style="display:flex;align-items:center;gap:8px;">
+      <span id="authStatusPill" style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;border:1.5px solid #241E33;background:#FFFBF2;color:#0E7C7B;">Guest</span>
       <button type="button" id="muteAudioBtn" onclick="toggleAudioMute()" style="cursor:pointer;min-height:32px;border:2px solid #241E33;background:#fff;color:#241E33;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;">🔊 Sound</button>
     </div>
   </div>
@@ -405,6 +406,7 @@ function pick(choice,btn){
   document.getElementById('nextBtn').classList.add('show');
   renderStats();renderLadder();document.getElementById('currentPost').textContent=RANKS[state.rank];
   if(newRank>oldRank){if(window.CorporateAudio)window.CorporateAudio.play('promo');showToast('🎉 Promotion! Ekhon tumi: '+RANKS[newRank])}
+  if(newRank>=5 && oldRank<5){window.CorporateEngine.claimMilestone('manager5',3,{rank:newRank,kaj:state.kaj,tel:state.tel,pop:state.pop});}
   if(state.pat<=15){showToast('⚠️ Dhoirjo pray shesh! Cha break nao.')}
 }
 function nextScenario(){
@@ -421,6 +423,8 @@ function chaBreak(){
 }
 function showEnding(){
   state.rank=8;renderLadder();renderStats();
+  if(window.CorporateAudio)window.CorporateAudio.play('promo');
+  window.CorporateEngine.claimMilestone('ceo8',10,{kaj:state.kaj,tel:state.tel,pop:state.pop,pat:state.pat,streak:state.bestStreak});
   document.getElementById('currentPost').textContent='CEO';
   document.getElementById('progBar').style.width='100%';
   document.getElementById('progLabel').textContent='Journey Complete — CEO!';
@@ -452,5 +456,20 @@ renderScenario();updateName();
 </script>
 <a href="/" style="position:fixed;top:10px;right:12px;z-index:9999;background:#070B12;color:#00F0FF;border:1px solid rgba(0,240,255,0.45);padding:5px 10px;border-radius:8px;font:700 11px system-ui;text-decoration:none;">← HUB</a>
 <script src="/js/nostalogic-bridge.js"></script>
+<script>
+(function(){
+  var pill=document.getElementById('authStatusPill');
+  if(!pill || !window.NostalogicBridge) return;
+  var s=window.NostalogicBridge.getSession();
+  if(s && s.user){
+    var label=(s.user.user_metadata && s.user.user_metadata.display_name) || s.user.email || 'Player';
+    pill.textContent='🪙 '+label;
+    var inp=document.getElementById('playerName');
+    if(inp && inp.value==='Tanvir'){inp.value=label;if(typeof updateName==='function')updateName();}
+  } else {
+    pill.textContent='Sign in on Hub for Won Cr';
+  }
+})();
+</script>
 </body>
 </html>

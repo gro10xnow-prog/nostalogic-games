@@ -67,6 +67,24 @@
     mdTimeoutId: 0,
   };
 
+  var runId = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  var claimedMilestones = {};
+
+  function claimMilestone(milestoneKey, credits, summary) {
+    if (claimedMilestones[milestoneKey]) return Promise.resolve({ awarded: 0, duplicate: true });
+    claimedMilestones[milestoneKey] = true;
+    if (!global.NostalogicBridge || !global.NostalogicBridge.claimReward) {
+      return Promise.resolve({ awarded: 0, signedIn: false });
+    }
+    var matchKey = 'corp_' + runId + '_' + milestoneKey;
+    return global.NostalogicBridge.claimReward('intern-to-ceo', credits, matchKey, null, summary || {}).then(function (res) {
+      if (res && res.awarded > 0 && toastFn) {
+        toastFn('🪙 +' + res.awarded + ' Won Cr added to One Wallet!');
+      }
+      return res;
+    });
+  }
+
   var officeRef = null;
   var toastFn = null;
   var renderFn = null;
@@ -187,6 +205,9 @@
       state.bestStreak = Math.max(state.bestStreak, state.streak);
       saveBestProgress();
       applyDelta(5, 5, 5, 5);
+      if (state.streak >= 2) {
+        claimMilestone('streak2', 2, { streak: state.streak, rank: state.rank });
+      }
       if (global.CorporateAudio) global.CorporateAudio.play('promo');
       if (toastFn) toastFn('🔥 Shift Complete! Streak ' + state.streak + ' — Ebar Boardroom Dilemma!');
     } else {
@@ -243,6 +264,8 @@
     state.badges = [];
     state.rank = 0;
     state.streak = 0;
+    runId = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    claimedMilestones = {};
     lowDhoirjoWarned = false;
     if (officeRef && officeRef.setDifficulty) {
       officeRef.setDifficulty(state.rank);
@@ -264,6 +287,7 @@
     computeEffectiveRank: computeEffectiveRank,
     saveBestProgress: saveBestProgress,
     getBestProgress: getBestProgress,
+    claimMilestone: claimMilestone,
     reset: reset,
   };
 })(window);
