@@ -44,6 +44,17 @@ export function GameCard({ game }: GameCardProps) {
           </span>
         </div>
 
+        {game.imageUrl ? (
+          <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#070B12]">
+            <img
+              src={game.imageUrl}
+              alt={game.title}
+              loading="lazy"
+              className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            />
+          </div>
+        ) : null}
+
         <h3 className="mt-4 font-display text-xl font-bold tracking-tight text-white break-words sm:text-2xl">
           {game.title}
         </h3>

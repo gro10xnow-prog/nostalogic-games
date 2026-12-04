@@ -12,6 +12,7 @@ export interface GameEntry {
   playUrl?: string
   launchTarget?: '_self' | '_blank'
   waitlistGameId?: WaitlistGameId
+  imageUrl?: string
 }
 
 export const SUPER_LEAGUE_URL = '/superleague/'
@@ -34,6 +35,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       'The original football auction league. Create a room, draft your legends, win the season.',
     playUrl: SUPER_LEAGUE_URL,
     launchTarget: '_self',
+    imageUrl: '/cards/super-league.jpg',
   },
   {
     id: 'goli-fighter-dhaka-showdown',
@@ -45,6 +47,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       "Dhaka's own street-fighting championship. Eleven fighters, eight arenas, one city.",
     playUrl: GOLI_FIGHTER_URL,
     launchTarget: '_self',
+    imageUrl: '/cards/goli-fighter.jpg',
   },
   {
     id: 'doura-baagh-ailo',
@@ -56,6 +59,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       'The chase comedy of the year. The tiger is loose — leap obstacles and earn Won credits.',
     playUrl: DOURA_BAAGH_URL,
     launchTarget: '_self',
+    imageUrl: '/cards/doura-baagh-ailo.jpg',
   },
   {
     id: 'cricket-auction-league',
@@ -67,6 +71,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       'The auction room, rebuilt for T20 cricket. Draft legends and win the cup.',
     playUrl: CRICKET_AUCTION_URL,
     launchTarget: '_self',
+    imageUrl: '/cards/cricket-auction.jpg',
   },
   {
     id: 'live-auction-events',
@@ -77,6 +82,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     description: 'Real-time rooms and scheduled live auction drops on Nostalogic.',
     playUrl: LIVE_AUCTION_URL,
     launchTarget: '_self',
+    imageUrl: '/cards/live-auction.jpg',
   },
   {
     id: 'dhaka-cop',
@@ -99,6 +105,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       'Bangladesh Edition branching career sim — climb from Dhaka intern to CEO.',
     playUrl: INTERN_TO_CEO_URL,
     launchTarget: '_self',
+    imageUrl: '/intern-to-ceo/assets/hero.webp',
   },
   {
     id: 'grid-racing',
@@ -110,5 +117,6 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       '3D kart time-trial racer — hit the apex, beat the clock, and chase the lap record.',
     playUrl: GRID_RACING_URL,
     launchTarget: '_self',
+    imageUrl: '/grid-racing/icon.webp',
   },
 ] as const
