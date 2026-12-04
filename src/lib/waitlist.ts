@@ -1,3 +1,5 @@
+import { supabase } from './supabase'
+
 export type WaitlistGameId = 'cricket-auction-league' | 'live-auction-events'
 
 export interface WaitlistPayload {
@@ -8,6 +10,7 @@ export interface WaitlistPayload {
 export interface WaitlistRecord extends WaitlistPayload {
   gameId: WaitlistGameId
   subscribedAt: string
+  persistedRemotely?: boolean
 }
 
 export const WAITLIST_KEY_PREFIX = 'nostalogic_waitlist_'
@@ -38,6 +41,7 @@ export function getWaitlistEntry(gameId: string): WaitlistRecord | null {
           typeof parsed.subscribedAt === 'string'
             ? parsed.subscribedAt
             : new Date().toISOString(),
+        persistedRemotely: Boolean(parsed.persistedRemotely),
       }
     }
     return null
@@ -46,10 +50,10 @@ export function getWaitlistEntry(gameId: string): WaitlistRecord | null {
   }
 }
 
-export function subscribeToWaitlist(
+export async function subscribeToWaitlist(
   gameId: WaitlistGameId,
   payload: WaitlistPayload,
-): WaitlistRecord {
+): Promise<WaitlistRecord> {
   const name = payload.name.trim()
   const contact = payload.contact.trim()
 
@@ -57,11 +61,26 @@ export function subscribeToWaitlist(
     throw new Error('Name and phone or email are required.')
   }
 
+  let persistedRemotely = false
+
+  if (supabase) {
+    const { error } = await supabase
+      .from('waitlist_entries')
+      .insert({ game_id: gameId, name, contact })
+
+    if (!error) {
+      persistedRemotely = true
+    } else {
+      console.warn('[Waitlist] Supabase insert fallback to localStorage:', error.message)
+    }
+  }
+
   const record: WaitlistRecord = {
     gameId,
     name,
     contact,
     subscribedAt: new Date().toISOString(),
+    persistedRemotely,
   }
 
   if (typeof window !== 'undefined' && window.localStorage) {

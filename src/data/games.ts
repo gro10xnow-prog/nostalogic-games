@@ -36,7 +36,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     status: 'LIVE · CERTIFIED 9.2/10',
     statusTone: 'certified',
     description:
-      "Dhaka's own street-fighting championship. Nine fighters, eight arenas, one city.",
+      "Dhaka's own street-fighting championship. Eleven fighters, eight arenas, one city.",
     playUrl: GOLI_FIGHTER_URL,
     launchTarget: '_self',
   },

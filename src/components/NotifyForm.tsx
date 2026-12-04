@@ -18,9 +18,10 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
   )
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmedName = name.trim()
     const trimmedContact = contact.trim()
@@ -30,8 +31,9 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
       return
     }
 
+    setSubmitting(true)
     try {
-      const record = subscribeToWaitlist(gameId, {
+      const record = await subscribeToWaitlist(gameId, {
         name: trimmedName,
         contact: trimmedContact,
       })
@@ -41,6 +43,8 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
       setError(
         err instanceof Error ? err.message : 'Unable to save waitlist entry.',
       )
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -112,10 +116,11 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
 
       <button
         type="submit"
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-4 py-2.5 font-display text-xs font-semibold tracking-wider text-[#00F0FF] uppercase transition hover:border-[#00F0FF] hover:bg-[#00F0FF]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00F0FF]"
+        disabled={submitting}
+        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-4 py-2.5 font-display text-xs font-semibold tracking-wider text-[#00F0FF] uppercase transition hover:border-[#00F0FF] hover:bg-[#00F0FF]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00F0FF] disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Notify me</span>
+        <span>{submitting ? 'Saving...' : 'Notify me'}</span>
       </button>
     </form>
   )
