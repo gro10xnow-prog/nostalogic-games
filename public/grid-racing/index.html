@@ -38,6 +38,18 @@
   .proto-line{ font-size:10.5px; color:var(--muted); letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .live-dot{ flex:0 0 auto; display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--emerald); border:1px solid var(--line); padding:6px 8px; background:#08131a; }
   .live-dot i{ width:8px; height:8px; border-radius:50%; background:var(--emerald); display:block; box-shadow:0 0 8px var(--emerald); }
+  .hdr-btn, .hub-link{
+    flex:0 0 auto; cursor:pointer; background:#08131a; color:var(--cyan);
+    border:1px solid rgba(0,240,255,.4); padding:5px 9px; border-radius:6px;
+    font-size:11px; font-weight:800; letter-spacing:.08em; text-decoration:none;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .hdr-btn:hover, .hub-link:hover{ border-color:var(--cyan); background:#0d1e29; }
+  .reward-pill{
+    margin-top:8px; padding:6px 10px; border-radius:8px; font-size:11.5px; font-weight:800;
+    letter-spacing:.08em; background:rgba(0,223,137,.12); border:1px solid rgba(0,223,137,.45);
+    color:var(--emerald);
+  }
 
   /* ---------- stage ---------- */
   #stage{ position:relative; flex:1 1 auto; min-height:0; background:#04060b; }
@@ -79,7 +91,7 @@
     padding:12px; background:rgba(3,5,10,.45);
   }
   .card{
-    width:min(430px, 100%); max-height:100%; overflow:hidden;
+    width:min(430px, 100%); max-height:100%; overflow-y:auto;
     background:linear-gradient(180deg, rgba(13,21,36,.97), rgba(7,11,20,.97));
     border:1px solid var(--line); border-top:4px solid var(--red);
     padding:16px 16px 14px; text-align:center;
@@ -183,7 +195,9 @@
       <div class="studio">NOSTALOGIC <span>GAMES</span></div>
       <div class="proto-line">Prototype — for GRID · Courtside Go Kart Dhaka 2026</div>
     </div>
-    <div class="live-dot"><i></i>DEMO</div>
+    <div class="live-dot"><i></i>LIVE</div>
+    <button class="hdr-btn" id="btnMute" type="button" aria-label="Toggle Sound">🔊</button>
+    <a href="/" class="hub-link">← HUB</a>
   </header>
 
   <div id="stage">
@@ -233,6 +247,7 @@
           <div class="result-box"><div class="rl">TOTAL TIME</div><div class="rv" id="finalTotal">0:00.000</div></div>
           <div class="result-box"><div class="rl">BEST LAP</div><div class="rv" id="finalBest">0:00.000</div></div>
         </div>
+        <div class="reward-pill" id="rewardPill" style="display:none;"></div>
         <div class="name-row" id="nameRow">
           <input id="nameInput" maxlength="12" placeholder="YOUR NAME" autocomplete="off" />
           <button id="btnAddScore">ADD TO BOARD</button>
@@ -243,7 +258,7 @@
         </div>
         <button class="bigbtn" id="btnAgain">RACE AGAIN</button>
         <div class="sponsor-strip">GRID NIGHT PARTNER · <b>YOUR BRAND HERE</b> · TITLE SLOT</div>
-        <p class="tiny">Prototype board — times live on this device, this session only.</p>
+        <p class="tiny">Leaderboard &amp; personal best saved on this device · One Wallet enabled.</p>
       </div>
     </div>
 
@@ -288,9 +303,51 @@ function angLerp(a,b,t){
 }
 
 /* ================= audio ================= */
-var AC = null;
-function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+var AC = null, muted = false, engineOsc = null, engineGain = null;
+try { muted = localStorage.getItem('grid_racing_muted_v1') === '1'; } catch(_e) {}
+function syncMuteBtn(){ var b = document.getElementById('btnMute'); if(b) b.textContent = muted ? '🔇' : '🔊'; }
+function toggleMute(){
+  muted = !muted;
+  try { localStorage.setItem('grid_racing_muted_v1', muted ? '1' : '0'); } catch(_e) {}
+  syncMuteBtn();
+  if(muted && engineGain && AC){ engineGain.gain.setTargetAtTime(0, AC.currentTime, 0.04); }
+}
+syncMuteBtn();
+var muteBtnEl = document.getElementById('btnMute');
+if(muteBtnEl) muteBtnEl.addEventListener('click', function(){ toggleMute(); if(!muted) audio(); });
+
+function audio(){
+  if(muted) return null;
+  if(!AC){
+    try{
+      AC = new (window.AudioContext||window.webkitAudioContext)();
+      engineOsc = AC.createOscillator();
+      var engFilter = AC.createBiquadFilter();
+      engineGain = AC.createGain();
+      engineOsc.type = 'sawtooth';
+      engineOsc.frequency.value = 55;
+      engFilter.type = 'lowpass';
+      engFilter.frequency.value = 260;
+      engineGain.gain.value = 0;
+      engineOsc.connect(engFilter); engFilter.connect(engineGain); engineGain.connect(AC.destination);
+      engineOsc.start();
+    }catch(e){}
+  }
+  if(AC && AC.state==='suspended') AC.resume();
+  return AC;
+}
+function updateEngineHum(spd, isRacing){
+  if(!AC || !engineOsc || !engineGain) return;
+  if(muted || !isRacing){
+    engineGain.gain.setTargetAtTime(0, AC.currentTime, 0.06);
+    return;
+  }
+  var norm = Math.min(1, Math.abs(spd) / 37);
+  engineOsc.frequency.setTargetAtTime(52 + norm * 118, AC.currentTime, 0.05);
+  engineGain.gain.setTargetAtTime(0.012 + norm * 0.022, AC.currentTime, 0.05);
+}
 function beep(freq, dur, type, vol){
+  if(muted) return;
   var ac = audio(); if(!ac) return;
   var o = ac.createOscillator(), g = ac.createGain();
   o.type = type||'square'; o.frequency.value = freq;
@@ -675,7 +732,15 @@ var raceStart = 0, lapStart = 0, lastLapMs = null, bestLapMs = null;
 var lapTimes = [];
 var countdownEnd = 0, countdownStep = -1;
 var finishedTotal = null;
-var board = []; // {name, total, best} — in-memory, this session only
+var BOARD_KEY = 'grid_racing_board_v1';
+var BEST_LAP_KEY = 'grid_racing_best_lap_v1';
+var board = [];
+try {
+  var savedBoard = localStorage.getItem(BOARD_KEY);
+  if(savedBoard) board = JSON.parse(savedBoard) || [];
+  var savedBest = parseFloat(localStorage.getItem(BEST_LAP_KEY) || '0');
+  if(savedBest > 0 && isFinite(savedBest)) bestLapMs = savedBest;
+} catch(_e) {}
 
 var keys = { left:false, right:false, accel:false, brake:false };
 var touch = { left:false, right:false, accel:false, brake:false };
@@ -685,7 +750,7 @@ function resetKartToGrid(){
   kartPos.set(s.x, 0, s.z);
   heading = Math.atan2(t.x, t.z);
   speed = 0; nearIdx = 0; progressSamples = 0; lap = 1;
-  lapTimes = []; lastLapMs = null; bestLapMs = null; finishedTotal = null;
+  lapTimes = []; lastLapMs = null; finishedTotal = null;
   kart.position.copy(kartPos);
   kart.rotation.set(0, heading, 0);
   snapCamera();
@@ -746,6 +811,7 @@ function startRace(){
 }
 function finishRace(now){
   state = 'finished';
+  updateEngineHum(0, false);
   finishedTotal = now - raceStart;
   el('finalTotal').textContent = fmt(finishedTotal);
   el('finalBest').textContent = fmt(bestLapMs);
@@ -754,14 +820,37 @@ function finishRace(now){
   hideCentre();
   beep(660, 0.15, 'square', 0.06);
   setTimeout(function(){ beep(880, 0.3, 'square', 0.06); }, 160);
+
+  var pill = el('rewardPill');
+  var credits = finishedTotal < 65000 ? 2 : 1;
+  if(window.NostalogicBridge && typeof window.NostalogicBridge.claimReward === 'function'){
+    window.NostalogicBridge.claimReward(
+      'grid-racing',
+      credits,
+      'grid_' + Date.now(),
+      null,
+      { totalMs: Math.round(finishedTotal), bestLapMs: Math.round(bestLapMs || 0), laps: TOTAL_LAPS }
+    ).then(function(res){
+      if(!pill) return;
+      pill.style.display = 'block';
+      if(res && res.signedIn && res.awarded > 0){
+        pill.textContent = '+' + res.awarded + ' WON CREDIT' + (res.awarded === 1 ? '' : 'S') + ' CREDITED TO ONE WALLET!';
+      } else {
+        pill.textContent = 'TIME TRIAL COMPLETE · SIGN IN ON HUB TO EARN +' + credits + ' WON CREDIT' + (credits === 1 ? '' : 'S');
+      }
+    }).catch(function(){});
+  }
 }
 el('btnStart').addEventListener('click', startRace);
 el('btnAgain').addEventListener('click', startRace);
 el('btnAddScore').addEventListener('click', function(){
   var name = (el('nameInput').value || 'PLAYER').trim().toUpperCase().slice(0,12) || 'PLAYER';
-  board.push({ name:name, total: finishedTotal, best: bestLapMs });
-  var idx = board.length - 1;
-  renderBoard(idx);
+  var entry = { name:name, total: finishedTotal, best: bestLapMs };
+  board.push(entry);
+  board = board.slice().sort(function(a,b){ return a.total - b.total; }).slice(0, 10);
+  try { localStorage.setItem(BOARD_KEY, JSON.stringify(board)); } catch(_e) {}
+  var idx = board.indexOf(entry);
+  renderBoard(idx >= 0 ? idx : null);
   el('nameRow').style.display = 'none';
   beep(990, 0.12, 'square', 0.05);
 });
@@ -893,7 +982,10 @@ function frame(){
         progressSamples -= SAMPLES;
         var lapMs = now - lapStart;
         lapTimes.push(lapMs); lastLapMs = lapMs;
-        if(!bestLapMs || lapMs < bestLapMs) bestLapMs = lapMs;
+        if(!bestLapMs || lapMs < bestLapMs){
+          bestLapMs = lapMs;
+          try { localStorage.setItem(BEST_LAP_KEY, String(bestLapMs)); } catch(_e) {}
+        }
         if(lap >= TOTAL_LAPS){
           updateHUD(now);
           finishRace(now);
@@ -921,6 +1013,7 @@ function frame(){
     kartLight.position.set(kartPos.x, 4, kartPos.z);
 
     if(lapFlashTimer && now > lapFlashTimer){ lapFlash.style.display = 'none'; lapFlashTimer = 0; }
+    updateEngineHum(speed, driving);
     updateHUD(now);
     renderer.render(scene, camera);
   }catch(err){
@@ -932,7 +1025,6 @@ setTimeout(resize, 60);
 setTimeout(resize, 350);
 })();
 </script>
-<a href="/" style="position:fixed;top:10px;right:12px;z-index:9999;background:#070B12;color:#00F0FF;border:1px solid rgba(0,240,255,0.45);padding:5px 10px;border-radius:8px;font:700 11px system-ui;text-decoration:none;">← HUB</a>
 <script src="/js/nostalogic-bridge.js"></script>
 </body>
 </html>
