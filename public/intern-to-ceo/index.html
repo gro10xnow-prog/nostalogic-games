@@ -144,7 +144,9 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
   <div class="topbar-in">
     <a class="hub-back" href="/">← Hub</a>
     <span class="topbar-title">CORPORATE · Intern to CEO</span>
-    <span class="pill" style="padding:4px 10px;font-size:11px">Phase 3</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="muteAudioBtn" onclick="toggleAudioMute()" style="cursor:pointer;min-height:32px;border:2px solid #241E33;background:#fff;color:#241E33;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;">🔊 Sound</button>
+    </div>
   </div>
 </div>
 <header class="hero">
@@ -333,6 +335,16 @@ if(office3d){
   var btnInit = document.getElementById('toggleLiteBtn');
   if(btnInit) btnInit.textContent = office3d.isLiteMode() ? 'Mode: Lite (2D)' : 'Mode: 3D';
 }
+function toggleAudioMute(){
+  if(!window.CorporateAudio) return;
+  var m = window.CorporateAudio.toggleMute();
+  var b = document.getElementById('muteAudioBtn');
+  if(b) b.textContent = m ? '🔇 Muted' : '🔊 Sound';
+}
+if(window.CorporateAudio){
+  var mb = document.getElementById('muteAudioBtn');
+  if(mb) mb.textContent = window.CorporateAudio.isMuted() ? '🔇 Muted' : '🔊 Sound';
+}
 var state = window.CorporateEngine.state;
 function clamp(v){return window.CorporateEngine.clamp(v);}
 if(office3d && office3d.setOnStationTrigger){
@@ -392,7 +404,7 @@ function pick(choice,btn){
   document.getElementById('outcome').classList.add('show');
   document.getElementById('nextBtn').classList.add('show');
   renderStats();renderLadder();document.getElementById('currentPost').textContent=RANKS[state.rank];
-  if(newRank>oldRank){showToast('🎉 Promotion! Ekhon tumi: '+RANKS[newRank])}
+  if(newRank>oldRank){if(window.CorporateAudio)window.CorporateAudio.play('promo');showToast('🎉 Promotion! Ekhon tumi: '+RANKS[newRank])}
   if(state.pat<=15){showToast('⚠️ Dhoirjo pray shesh! Cha break nao.')}
 }
 function nextScenario(){
