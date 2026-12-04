@@ -14,8 +14,10 @@
     var ctx2d = canvas2d.getContext('2d');
 
     var scene, camera, renderer;
-    var playerGroup, bossGroup, ceilingFanGroup;
+    var playerGroup, bossGroup, ceilingFanGroup, sweatGroup;
+    var currentDhoirjo = 70;
     var playerPos = { x: 0, z: 2.2 };
+    var targetPos = { x: 0, z: 2.2 };
     var bossPos = { x: -2.8, z: -1.8 };
     var stations = [
       { id: 'kaj', label: 'KAJ', x: 0, z: -2.4, color: '#0E7C7B' },
@@ -231,6 +233,17 @@
         // Player & Boss Avatars
         playerGroup = buildAvatar('#E93A7D', '#241E33');
         playerGroup.position.set(playerPos.x, 0, playerPos.z);
+        sweatGroup = new THREE.Group();
+        [-0.32, 0.32].forEach(function (sx) {
+          var drop = new THREE.Mesh(
+            new THREE.SphereGeometry(0.08, 8, 8),
+            new THREE.MeshLambertMaterial({ color: '#38BDF8' }),
+          );
+          drop.position.set(sx, 1.72, 0.12);
+          sweatGroup.add(drop);
+        });
+        sweatGroup.visible = currentDhoirjo < 30;
+        playerGroup.add(sweatGroup);
         scene.add(playerGroup);
 
         bossGroup = buildAvatar('#241E33', '#0E7C7B');
@@ -342,12 +355,21 @@
       ctx2d.fill();
       ctx2d.strokeStyle = '#241E33';
       ctx2d.stroke();
+      if (currentDhoirjo < 30) {
+        ctx2d.fillStyle = '#38BDF8';
+        ctx2d.beginPath();
+        ctx2d.arc(px + 14, py - 10, 4, 0, Math.PI * 2);
+        ctx2d.fill();
+      }
     }
 
     function tick(now) {
       if (!running) return;
       rafId = global.requestAnimationFrame(tick);
       var t = (now || 0) * 0.001;
+
+      playerPos.x += (targetPos.x - playerPos.x) * 0.14;
+      playerPos.z += (targetPos.z - playerPos.z) * 0.14;
 
       if (!liteMode && renderer && scene && camera) {
         if (ceilingFanGroup) {
@@ -357,7 +379,15 @@
           bossGroup.position.x = bossPos.x + Math.sin(t * 0.9) * 1.4;
         }
         if (playerGroup) {
+          playerGroup.position.x = playerPos.x;
+          playerGroup.position.z = playerPos.z;
           playerGroup.position.y = Math.abs(Math.sin(t * 2.2)) * 0.05;
+        }
+        if (sweatGroup) {
+          sweatGroup.visible = currentDhoirjo < 30;
+          if (sweatGroup.visible) {
+            sweatGroup.position.y = Math.sin(t * 8) * 0.06;
+          }
         }
         renderer.render(scene, camera);
       } else {
@@ -385,9 +415,24 @@
     running = true;
     rafId = global.requestAnimationFrame(tick);
 
+    function setDhoirjo(val) {
+      currentDhoirjo = Number(val) || 0;
+      if (sweatGroup) sweatGroup.visible = currentDhoirjo < 30;
+    }
+
+    function focusStation(stationId) {
+      var st = stations.find(function (s) { return s.id === stationId; });
+      if (st) {
+        targetPos.x = st.x;
+        targetPos.z = st.z + 1.35;
+      }
+    }
+
     return {
       setLiteMode: setLiteMode,
       isLiteMode: function () { return liteMode; },
+      setDhoirjo: setDhoirjo,
+      focusStation: focusStation,
       resize: resize,
       destroy: function () {
         running = false;

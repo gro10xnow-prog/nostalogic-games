@@ -222,6 +222,11 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
           <button type="button" id="toggleLiteBtn" onclick="toggleOfficeLite()" style="cursor:pointer;border:1.5px solid #241E33;background:#FF9F1C;color:#241E33;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;">Mode: 3D</button>
         </div>
         <div id="office3d-canvas" style="width:100%;height:260px;position:relative;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;border-top:2px solid #241E33;background:#FFFBF2;">
+          <button type="button" onclick="CorporateEngine.performStationAction('kaj')" style="cursor:pointer;flex:1 1 90px;min-height:36px;border:1.5px solid #241E33;background:#0E7C7B;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">💻 Do KAJ</button>
+          <button type="button" onclick="CorporateEngine.performStationAction('cha')" style="cursor:pointer;flex:1 1 90px;min-height:36px;border:1.5px solid #241E33;background:#2FA84F;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">☕ Cha Corner</button>
+          <button type="button" onclick="CorporateEngine.performStationAction('tel')" style="cursor:pointer;flex:1 1 90px;min-height:36px;border:1.5px solid #241E33;background:#E93A7D;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">🛢️ HR Tel</button>
+        </div>
       </div>
       <div id="playArea">
         <div class="chapter" id="chapter">Chapter 1 • Prothom Din</div>
@@ -298,6 +303,7 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
 <script src="scenarios.js"></script>
 <script src="audio.js"></script>
 <script src="office3d.js"></script>
+<script src="engine.js"></script>
 <script>
 var RANKS=window.INTERN_DATA.RANKS;
 var RANK_AFTER=window.INTERN_DATA.RANK_AFTER;
@@ -313,8 +319,13 @@ if(office3d){
   var btnInit = document.getElementById('toggleLiteBtn');
   if(btnInit) btnInit.textContent = office3d.isLiteMode() ? 'Mode: Lite (2D)' : 'Mode: 3D';
 }
-var state={idx:0,kaj:20,tel:10,pop:15,pat:70,cha:2,badges:[],rank:0};
-function clamp(v){return Math.max(0,Math.min(100,v))}
+var state = window.CorporateEngine.state;
+function clamp(v){return window.CorporateEngine.clamp(v);}
+window.CorporateEngine.bind({
+  office3d: office3d,
+  showToast: showToast,
+  onRender: function(){ renderStats(); }
+});
 function updateName(){var n=document.getElementById('playerName').value.trim()||'Tanvir';document.getElementById('avatar').textContent=n.charAt(0).toUpperCase();document.getElementById('certName').textContent=n}
 function renderLadder(){var el=document.getElementById('ladder');el.innerHTML='';RANKS.forEach(function(r,i){var li=document.createElement('li');if(i<state.rank)li.className='done';if(i===state.rank)li.className='now';li.innerHTML='<span class="dot">'+(i+1)+'</span>'+r+(i===8?' 👑':'');el.appendChild(li)})}
 function renderStats(){[['kaj',state.kaj],['tel',state.tel],['pop',state.pop],['pat',state.pat]].forEach(function(p){document.getElementById('v-'+p[0]).textContent=p[1];document.getElementById('f-'+p[0]).style.width=p[1]+'%'})}
@@ -342,7 +353,7 @@ function renderScenario(){
 }
 function pick(choice,btn){
   var all=document.querySelectorAll('.choice');all.forEach(function(x){x.disabled=true;x.style.opacity=.55});btn.style.opacity=1;btn.style.borderColor='var(--green)';
-  state.kaj=clamp(state.kaj+choice.k);state.tel=clamp(state.tel+choice.tl);state.pop=clamp(state.pop+choice.pp);state.pat=clamp(state.pat+choice.pt);
+  window.CorporateEngine.applyDelta(choice.k, choice.tl, choice.pp, choice.pt);
   if(choice.b && state.badges.indexOf(choice.b)===-1) state.badges.push(choice.b);
   var oldRank=state.rank;var newRank=RANK_AFTER[state.idx];state.rank=newRank;
   document.getElementById('oTitle').textContent='Ki Holo Tarpor…';
@@ -363,7 +374,7 @@ function nextScenario(){
 }
 function chaBreak(){
   if(state.cha<=0){showToast('☕ Ajker cha quota shesh! Kal abar.');return}
-  state.cha--;state.pat=clamp(state.pat+18);state.kaj=clamp(state.kaj-3);
+  state.cha--;window.CorporateEngine.applyDelta(-3, 0, 0, 18);
   document.getElementById('chaCount').textContent='Cha remaining today: '+state.cha;
   renderStats();showToast('☕ Ahh! Ek cup ghono cha. Dhoirjo +18, Kaj -3 (adda ektu lomba hoye gelo)');
 }
