@@ -22,6 +22,10 @@
     var mdAlertActive = false;
     var bossCooldownUntil = 0;
     var onBossHitCb = null;
+    var onStationTriggerCb = null;
+    var joyVec = { x: 0, z: 0 };
+    var keyState = { up: false, down: false, left: false, right: false };
+    var floorMesh = null;
     var playerPos = { x: 0, z: 2.2 };
     var targetPos = { x: 0, z: 2.2 };
     var bossPos = { x: -2.8, z: -1.8 };
@@ -64,12 +68,12 @@
         scene.add(dir);
 
         // Floor + subtle grid (no foreground wall)
-        var floor = new THREE.Mesh(
+        floorMesh = new THREE.Mesh(
           new THREE.PlaneGeometry(16, 12),
           new THREE.MeshLambertMaterial({ color: '#F3E5C8' }),
         );
-        floor.rotation.x = -Math.PI / 2;
-        scene.add(floor);
+        floorMesh.rotation.x = -Math.PI / 2;
+        scene.add(floorMesh);
 
         var grid = new THREE.GridHelper(14, 14, '#241E33', '#D6C4A3');
         grid.position.y = 0.01;
@@ -375,8 +379,16 @@
       rafId = global.requestAnimationFrame(tick);
       var t = (now || 0) * 0.001;
 
-      playerPos.x += (targetPos.x - playerPos.x) * 0.14;
-      playerPos.z += (targetPos.z - playerPos.z) * 0.14;
+      var mvX = joyVec.x + (keyState.right ? 1 : 0) - (keyState.left ? 1 : 0);
+      var mvZ = joyVec.z + (keyState.down ? 1 : 0) - (keyState.up ? 1 : 0);
+      if (mvX !== 0 || mvZ !== 0) {
+        var len = Math.hypot(mvX, mvZ) || 1;
+        targetPos.x = Math.max(-6.6, Math.min(6.6, targetPos.x + (mvX / len) * 0.14));
+        targetPos.z = Math.max(-4.2, Math.min(4.5, targetPos.z + (mvZ / len) * 0.14));
+      }
+
+      playerPos.x += (targetPos.x - playerPos.x) * 0.16;
+      playerPos.z += (targetPos.z - playerPos.z) * 0.16;
 
       var bxNow = bossPos.x + Math.sin(t * bossSpeed) * bossAmp;
       var distBoss = Math.hypot(playerPos.x - bxNow, playerPos.z - bossPos.z);
@@ -461,6 +473,83 @@
       onBossHitCb = typeof fn === 'function' ? fn : null;
     }
 
+    function setOnStationTrigger(fn) {
+      onStationTriggerCb = typeof fn === 'function' ? fn : null;
+    }
+
+    function setJoystickVector(vx, vz) {
+      joyVec.x = Number(vx) || 0;
+      joyVec.z = Number(vz) || 0;
+    }
+
+    function getNearestStation() {
+      var best = stations[0];
+      var bestD = Infinity;
+      stations.forEach(function (st) {
+        if (st.id === 'md') return;
+        var d = Math.hypot(playerPos.x - st.x, playerPos.z - st.z);
+        if (d < bestD) { bestD = d; best = st; }
+      });
+      return best;
+    }
+
+    function triggerNearest() {
+      var st = getNearestStation();
+      if (onStationTriggerCb && st) onStationTriggerCb(st.id);
+    }
+
+    function handlePointerTap(clientX, clientY) {
+      var rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      if (!liteMode && camera && floorMesh && typeof global.THREE !== 'undefined') {
+        var ndc = new global.THREE.Vector2(
+          ((clientX - rect.left) / rect.width) * 2 - 1,
+          -((clientY - rect.top) / rect.height) * 2 + 1,
+        );
+        var raycaster = new global.THREE.Raycaster();
+        raycaster.setFromCamera(ndc, camera);
+        var hits = raycaster.intersectObject(floorMesh);
+        if (hits && hits.length > 0) {
+          targetPos.x = Math.max(-6.6, Math.min(6.6, hits[0].point.x));
+          targetPos.z = Math.max(-4.2, Math.min(4.5, hits[0].point.z));
+        }
+      } else {
+        var nx = ((clientX - rect.left) / rect.width) * 16 - 8;
+        var nz = ((clientY - rect.top) / rect.height) * 12 - 6;
+        targetPos.x = Math.max(-6.6, Math.min(6.6, nx));
+        targetPos.z = Math.max(-4.2, Math.min(4.5, nz));
+      }
+    }
+
+    function onKeyDown(e) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      var k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keyState.up = true;
+      if (k === 's' || e.key === 'ArrowDown') keyState.down = true;
+      if (k === 'a' || e.key === 'ArrowLeft') keyState.left = true;
+      if (k === 'd' || e.key === 'ArrowRight') keyState.right = true;
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        triggerNearest();
+      }
+    }
+
+    function onKeyUp(e) {
+      var k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keyState.up = false;
+      if (k === 's' || e.key === 'ArrowDown') keyState.down = false;
+      if (k === 'a' || e.key === 'ArrowLeft') keyState.left = false;
+      if (k === 'd' || e.key === 'ArrowRight') keyState.right = false;
+    }
+
+    function onContainerPointer(e) {
+      handlePointerTap(e.clientX, e.clientY);
+    }
+
+    global.addEventListener('keydown', onKeyDown);
+    global.addEventListener('keyup', onKeyUp);
+    container.addEventListener('pointerdown', onContainerPointer);
+
     return {
       setLiteMode: setLiteMode,
       isLiteMode: function () { return liteMode; },
@@ -468,12 +557,18 @@
       focusStation: focusStation,
       setMdAlert: setMdAlert,
       setOnBossHit: setOnBossHit,
+      setOnStationTrigger: setOnStationTrigger,
+      setJoystickVector: setJoystickVector,
+      triggerNearest: triggerNearest,
       setDifficulty: setDifficulty,
       resize: resize,
       destroy: function () {
         running = false;
         if (rafId) global.cancelAnimationFrame(rafId);
         global.removeEventListener('resize', resize);
+        global.removeEventListener('keydown', onKeyDown);
+        global.removeEventListener('keyup', onKeyUp);
+        container.removeEventListener('pointerdown', onContainerPointer);
       },
     };
   }

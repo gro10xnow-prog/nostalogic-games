@@ -227,11 +227,19 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
           </div>
         </div>
         <div id="md-event-banner" style="display:none;background:#E93A7D;color:#fff;padding:6px 12px;font-size:12px;font-weight:800;text-align:center;border-bottom:2px solid #241E33;">🚨 MD Sir lift e asche! Shobai serious — KAJ ba TEL koro! 🚨</div>
-        <div id="office3d-canvas" style="width:100%;height:260px;position:relative;"></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;border-top:2px solid #241E33;background:#FFFBF2;">
-          <button type="button" onclick="CorporateEngine.performStationAction('kaj')" style="cursor:pointer;flex:1 1 90px;min-height:36px;border:1.5px solid #241E33;background:#0E7C7B;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">💻 Do KAJ</button>
-          <button type="button" onclick="CorporateEngine.performStationAction('cha')" style="cursor:pointer;flex:1 1 90px;min-height:36px;border:1.5px solid #241E33;background:#2FA84F;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">☕ Cha Corner</button>
-          <button type="button" onclick="CorporateEngine.performStationAction('tel')" style="cursor:pointer;flex:1 1 90px;min-height:36px;border:1.5px solid #241E33;background:#E93A7D;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">🛢️ HR Tel</button>
+        <div id="office3d-canvas" style="width:100%;height:260px;position:relative;cursor:pointer;touch-action:none;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 12px;border-top:2px solid #241E33;background:#FFFBF2;">
+          <div style="display:flex;align-items:center;gap:4px;" aria-label="Movement controls">
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(-1,0)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">◀</button>
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(0,-1)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▲</button>
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(0,1)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▼</button>
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(1,0)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▶</button>
+          </div>
+          <div style="display:flex;flex:1 1 200px;gap:6px;">
+            <button type="button" onclick="CorporateEngine.performStationAction('kaj')" style="cursor:pointer;flex:1;min-height:36px;border:1.5px solid #241E33;background:#0E7C7B;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">💻 KAJ</button>
+            <button type="button" onclick="CorporateEngine.performStationAction('cha')" style="cursor:pointer;flex:1;min-height:36px;border:1.5px solid #241E33;background:#2FA84F;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">☕ CHA</button>
+            <button type="button" onclick="CorporateEngine.performStationAction('tel')" style="cursor:pointer;flex:1;min-height:36px;border:1.5px solid #241E33;background:#E93A7D;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">🛢️ TEL</button>
+          </div>
         </div>
       </div>
       <div id="playArea">
@@ -327,6 +335,9 @@ if(office3d){
 }
 var state = window.CorporateEngine.state;
 function clamp(v){return window.CorporateEngine.clamp(v);}
+if(office3d && office3d.setOnStationTrigger){
+  office3d.setOnStationTrigger(function(stationId){ CorporateEngine.performStationAction(stationId); });
+}
 window.CorporateEngine.bind({
   office3d: office3d,
   showToast: showToast,
