@@ -196,14 +196,24 @@ export function OneWalletSection({ onOpenAuth }: OneWalletSectionProps) {
                   ≈ ৳{balances.total_credits * 2} value
                 </p>
               ) : (
-                <button
-                  type="button"
-                  onClick={onOpenAuth}
-                  className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00DF89] px-3.5 py-2 font-display text-xs font-bold tracking-wider text-[#070B12] uppercase transition hover:bg-[#00F0FF]"
-                >
-                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Sign in · Claim 50 Cr</span>
-                </button>
+                <div className="mt-3 space-y-2">
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#00DF89] px-3.5 py-2 font-display text-xs font-bold tracking-wider text-[#070B12] uppercase transition hover:bg-[#00F0FF]"
+                  >
+                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Sign in · Claim 50 Cr</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#00F0FF]/45 bg-[#00F0FF]/10 px-3.5 py-2 font-display text-xs font-semibold tracking-wider text-[#00F0FF] uppercase transition hover:bg-[#00F0FF]/20"
+                  >
+                    <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Top Up Credits (bKash)</span>
+                  </button>
+                </div>
               )}
             </div>
           </div>

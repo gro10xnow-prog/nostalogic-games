@@ -121,11 +121,10 @@
   function renderCoachAvatar(club, size = 20) {
     if (!club) return '';
     const src = club.coach || COACH_RENDERS[club.id] || COACH_RENDERS[club.name] || COACH_RENDERS[club.manager];
-    const fallback = renderClubCrest(club, size) || club.icon || '👔';
     if (src) {
-      return `<img src="${src}" alt="${club.manager || club.name}" class="coach-avatar-img" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;object-position:top center;vertical-align:middle;display:inline-block;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);" onerror="this.outerHTML='${fallback}';" />`;
+      return `<img src="${src}" alt="" class="coach-avatar-img" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;object-position:top center;vertical-align:middle;display:inline-block;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);" onerror="this.style.display='none';" />`;
     }
-    return fallback;
+    return '';
   }
 
   // Preloaded Crest Images Cache for 60fps Canvas Render
@@ -718,28 +717,44 @@
 
     // Doors Screen
     const doorPlay = $('btn-door-play');
-    if (doorPlay) doorPlay.addEventListener('click', () => showScreen('lobby'));
+    if (doorPlay) {
+      doorPlay.addEventListener('click', () => {
+        state.roomCode = 'SOLO';
+        const badge = $('lobby-room-code');
+        if (badge) badge.textContent = 'SOLO';
+        showScreen('lobby');
+      });
+    }
     const doorCreate = $('btn-door-create');
     if (doorCreate) {
       doorCreate.addEventListener('click', async () => {
-        if (window.NostalogicBridge) {
-          const room = await window.NostalogicBridge.createRoom('superleague', 10);
-          state.roomCode = room.code;
-          const badge = $('lobby-room-code');
-          if (badge) badge.textContent = room.code;
-        }
+        const code = window.NostalogicBridge
+          ? (await window.NostalogicBridge.createRoom('superleague', 10)).code
+          : 'SL' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        state.roomCode = code;
+        const badge = $('lobby-room-code');
+        if (badge) badge.textContent = code;
         showScreen('lobby');
       });
     }
     const doorJoin = $('btn-door-join');
     if (doorJoin) {
       doorJoin.addEventListener('click', async () => {
-        const code = $('join-room-input').value.trim();
-        if (code) {
-          state.roomCode = code.toUpperCase();
-          if (window.NostalogicBridge) {
-            await window.NostalogicBridge.joinRoom(state.roomCode, state.userManagerName).catch(() => {});
+        const raw = $('join-room-input').value.trim().toUpperCase();
+        if (raw.length !== 6) {
+          const toast = $('superleague-toast');
+          if (toast) {
+            toast.textContent = 'Enter a valid 6-character room code';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
           }
+          return;
+        }
+        state.roomCode = raw;
+        const badge = $('lobby-room-code');
+        if (badge) badge.textContent = state.roomCode;
+        if (window.NostalogicBridge) {
+          await window.NostalogicBridge.joinRoom(state.roomCode, state.userManagerName).catch(() => {});
         }
         showScreen('lobby');
       });

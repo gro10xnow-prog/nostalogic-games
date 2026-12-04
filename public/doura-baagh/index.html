@@ -104,16 +104,26 @@
       font-size: 12px;
       color: #94a3b8;
     }
-    .touch-bar { display: flex; gap: 10px; }
+    .touch-bar {
+      position: absolute;
+      bottom: 18px;
+      right: 22px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
     .touch-btn {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.18);
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 12px;
+      background: rgba(7, 11, 18, 0.85);
+      border: 1.5px solid rgba(0, 223, 137, 0.55);
+      color: #00DF89;
+      min-width: 68px;
+      min-height: 56px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
       cursor: pointer;
+      touch-action: manipulation;
     }
   </style>
 </head>
@@ -125,10 +135,14 @@
 
   <main class="stage-wrap">
     <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <div class="touch-bar">
+      <button class="touch-btn" id="btnDuck">DUCK</button>
+      <button class="touch-btn" id="btnJump">JUMP</button>
+    </div>
     <div class="overlay" id="overlay">
       <div class="panel">
         <h1 id="panelTitle">DOURA! BAAGH AILO!</h1>
-        <p id="panelDesc">The Sundarbans tiger broke loose in Puran Dhaka! Leap over rickshaws, chai stalls, and street cones. Reach 500m to earn One Wallet Won Credits.</p>
+        <p id="panelDesc">The Sundarbans tiger broke loose in Puran Dhaka! Leap over rickshaws and chai stalls, and duck under swooping kites. Reach 500m to earn One Wallet Won Credits.</p>
         <button class="btn" id="startBtn">START RUN</button>
       </div>
     </div>
@@ -136,10 +150,7 @@
 
   <footer>
     <span>Controls: Space / ↑ Jump · ↓ Duck</span>
-    <div class="touch-bar">
-      <button class="touch-btn" id="btnJump">JUMP</button>
-      <button class="touch-btn" id="btnDuck">DUCK</button>
-    </div>
+    <span>Reach 500m for One Wallet Won Credits</span>
   </footer>
 
   <script src="/js/nostalogic-bridge.js"></script>
@@ -167,7 +178,7 @@
       speed = 7.5;
       tick = 0;
       obstacles = [];
-      spawnTimer = 45;
+      spawnTimer = 115;
       player.y = GROUND_Y;
       player.vy = 0;
       player.ducking = false;
@@ -187,7 +198,10 @@
 
     function setDuck(active) {
       if (!running) return;
-      player.ducking = active && player.y >= GROUND_Y - 4;
+      player.ducking = active;
+      if (active && player.y < GROUND_Y) {
+        player.vy = Math.max(player.vy, 11);
+      }
     }
 
     document.addEventListener('keydown', (e) => {
@@ -218,8 +232,8 @@
         localStorage.setItem('doura_best', String(best));
       }
       let rewardMsg = '';
-      if (meters >= 300 && window.NostalogicBridge) {
-        const won = Math.min(25, Math.floor(meters / 150) * 5);
+      if (meters >= 500 && window.NostalogicBridge) {
+        const won = Math.min(25, Math.floor(meters / 250) * 5);
         const res = await window.NostalogicBridge.claimReward('doura-baagh', won, 'doura_' + Date.now(), null, { meters });
         if (res.awarded > 0) rewardMsg = ` · +${res.awarded} Won Credits!`;
       }

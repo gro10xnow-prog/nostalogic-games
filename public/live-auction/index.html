@@ -36,7 +36,15 @@
     <section class="card">
       <div class="tag">Synchronized Live Rooms</div>
       <h1>Host or Join a Live Auction Drop</h1>
-      <p style="margin-top:6px;font-size:13px;color:#94a3b8;">Spin up a 6-character room backed by Supabase Rooms or jump into the scheduled Dhaka Legends drop.</p>
+      <p style="margin-top:6px;font-size:13px;color:#94a3b8;">Spin up a 6-character room backed by Supabase Rooms or join the scheduled Dhaka Legends drop below.</p>
+
+      <div style="margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,223,137,0.35);background:rgba(0,223,137,0.08);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#00DF89;letter-spacing:0.08em;">NEXT SCHEDULED DROP · DAILY 9:00 PM BST</div>
+          <div style="font-size:13px;color:#fff;font-weight:700;">Dhaka Legends — Golden Rickshaw Trophy (Code: DHAKA1)</div>
+        </div>
+        <button class="btn-primary" id="btnJoinScheduled" style="padding:8px 14px;">Enter Drop</button>
+      </div>
 
       <div class="row">
         <button class="btn-primary" id="btnHostRoom">Host Live Room</button>
@@ -102,6 +110,10 @@
     document.getElementById('btnHostRoom').addEventListener('click', async () => {
       const room = window.NostalogicBridge ? await window.NostalogicBridge.createRoom('live-auction', 20) : { code: 'DHAKA1' };
       startRoom(room.code);
+    });
+
+    document.getElementById('btnJoinScheduled').addEventListener('click', () => {
+      startRoom('DHAKA1');
     });
 
     document.getElementById('btnJoinRoom').addEventListener('click', async () => {
