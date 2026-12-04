@@ -371,7 +371,9 @@ function pick(choice,btn){
   var all=document.querySelectorAll('.choice');all.forEach(function(x){x.disabled=true;x.style.opacity=.55});btn.style.opacity=1;btn.style.borderColor='var(--green)';
   window.CorporateEngine.applyDelta(choice.k, choice.tl, choice.pp, choice.pt);
   if(choice.b && state.badges.indexOf(choice.b)===-1) state.badges.push(choice.b);
-  var oldRank=state.rank;var newRank=RANK_AFTER[state.idx];state.rank=newRank;
+  var oldRank=state.rank;var newRank=window.CorporateEngine.computeEffectiveRank(state.idx, RANK_AFTER);state.rank=newRank;
+  window.CorporateEngine.saveBestProgress();
+  if(office3d && office3d.setDifficulty) office3d.setDifficulty(newRank);
   document.getElementById('oTitle').textContent='Ki Holo Tarpor…';
   document.getElementById('oText').textContent=choice.o;
   var d=[];if(choice.k)d.push('💼 Kaj '+fmt(choice.k));if(choice.tl)d.push('🛢️ Tel '+fmt(choice.tl));if(choice.pp)d.push('❤️ Janapriyata '+fmt(choice.pp));if(choice.pt)d.push('🔋 Dhoirjo '+fmt(choice.pt));

@@ -10,6 +10,39 @@
     { id: 'cha_kaj', text: '1 CHA + 2 KAJ', check: function (s) { return s.cha >= 1 && s.kaj >= 2; } },
   ];
 
+  var BEST_KEY = 'nostalogic_corporate_best';
+
+  function getBestProgress() {
+    try {
+      var raw = global.localStorage && global.localStorage.getItem(BEST_KEY);
+      return raw ? JSON.parse(raw) : { bestRank: 0, bestStreak: 0 };
+    } catch {
+      return { bestRank: 0, bestStreak: 0 };
+    }
+  }
+
+  function saveBestProgress() {
+    try {
+      if (!global.localStorage) return;
+      var prev = getBestProgress();
+      var next = {
+        bestRank: Math.max(prev.bestRank || 0, state.rank || 0),
+        bestStreak: Math.max(prev.bestStreak || 0, state.bestStreak || 0),
+      };
+      global.localStorage.setItem(BEST_KEY, JSON.stringify(next));
+    } catch {
+      /* storage optional */
+    }
+  }
+
+  function computeEffectiveRank(chapterIdx, rankAfterArr) {
+    var baseRank = (rankAfterArr && rankAfterArr[chapterIdx]) || 0;
+    if (state.pat <= 0) return baseRank;
+    var power = state.kaj + state.tel + state.pop;
+    var bonus = power >= 120 + baseRank * 18 ? 1 : 0;
+    return Math.min(7, Math.max(state.rank, baseRank + bonus));
+  }
+
   var state = {
     idx: 0,
     kaj: 20,
@@ -53,6 +86,9 @@
         if (toastFn) toastFn('🚨 Boss Barricade! -10 Dhoirjo!');
         if (global.CorporateAudio) global.CorporateAudio.play('alert');
       });
+    }
+    if (officeRef && officeRef.setDifficulty) {
+      officeRef.setDifficulty(state.rank);
     }
     syncDhoirjo();
     emitShiftUi();
@@ -149,6 +185,7 @@
     if (goalMet) {
       state.streak += 1;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
+      saveBestProgress();
       applyDelta(5, 5, 5, 5);
       if (global.CorporateAudio) global.CorporateAudio.play('promo');
       if (toastFn) toastFn('🔥 Shift Complete! Streak ' + state.streak + ' — Ebar Boardroom Dilemma!');
@@ -207,6 +244,9 @@
     state.rank = 0;
     state.streak = 0;
     lowDhoirjoWarned = false;
+    if (officeRef && officeRef.setDifficulty) {
+      officeRef.setDifficulty(state.rank);
+    }
     syncDhoirjo();
     emitShiftUi();
     if (renderFn) renderFn();
@@ -221,6 +261,9 @@
     applyDelta: applyDelta,
     performStationAction: performStationAction,
     syncDhoirjo: syncDhoirjo,
+    computeEffectiveRank: computeEffectiveRank,
+    saveBestProgress: saveBestProgress,
+    getBestProgress: getBestProgress,
     reset: reset,
   };
 })(window);

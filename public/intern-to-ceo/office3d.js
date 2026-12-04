@@ -17,6 +17,8 @@
     var playerGroup, bossGroup, ceilingFanGroup, sweatGroup;
     var mdDoorMeshes = [];
     var currentDhoirjo = 70;
+    var bossSpeed = 0.9;
+    var bossAmp = 1.4;
     var mdAlertActive = false;
     var bossCooldownUntil = 0;
     var onBossHitCb = null;
@@ -376,7 +378,7 @@
       playerPos.x += (targetPos.x - playerPos.x) * 0.14;
       playerPos.z += (targetPos.z - playerPos.z) * 0.14;
 
-      var bxNow = bossPos.x + Math.sin(t * 0.9) * 1.4;
+      var bxNow = bossPos.x + Math.sin(t * bossSpeed) * bossAmp;
       var distBoss = Math.hypot(playerPos.x - bxNow, playerPos.z - bossPos.z);
       if (onBossHitCb && distBoss < 1.15 && (now || 0) > bossCooldownUntil) {
         bossCooldownUntil = (now || 0) + 2000;
@@ -445,6 +447,12 @@
       }
     }
 
+    function setDifficulty(rank) {
+      var r = Math.max(0, Number(rank) || 0);
+      bossSpeed = 0.9 + r * 0.14;
+      bossAmp = 1.4 + Math.min(1.2, r * 0.12);
+    }
+
     function setMdAlert(active) {
       mdAlertActive = Boolean(active);
     }
@@ -460,6 +468,7 @@
       focusStation: focusStation,
       setMdAlert: setMdAlert,
       setOnBossHit: setOnBossHit,
+      setDifficulty: setDifficulty,
       resize: resize,
       destroy: function () {
         running = false;
