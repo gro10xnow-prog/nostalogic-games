@@ -16,14 +16,17 @@
     .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: #00DF89; text-transform: uppercase; }
     h1 { font-size: 24px; font-weight: 900; margin-top: 4px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
-    input { background: #070B12; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; text-transform: uppercase; }
-    button { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: 12px; text-transform: uppercase; cursor: pointer; }
+    input { background: #070B12; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 11px 12px; border-radius: 10px; font-size: 13px; text-transform: uppercase; }
+    button { border: none; border-radius: 10px; padding: 11px 16px; font-weight: 800; font-size: 12px; text-transform: uppercase; cursor: pointer; }
     .btn-primary { background: #00DF89; color: #070B12; }
     .btn-cyan { background: #00F0FF; color: #070B12; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
     .lot-panel { margin-top: 16px; padding: 18px; border-radius: 14px; background: #070B12; border: 1px solid rgba(0,240,255,0.35); }
     .timer { font-size: 28px; font-weight: 900; color: #00F0FF; }
+    .timer.urgent { color: #fda4af; }
     .feed { margin-top: 12px; max-height: 180px; overflow-y: auto; font-size: 12px; color: #cbd5e1; display: grid; gap: 6px; }
     .feed div { padding: 6px 10px; background: rgba(255,255,255,0.04); border-radius: 8px; }
+    .notice { margin-top: 8px; font-size: 12px; color: #fda4af; min-height: 16px; }
   </style>
 </head>
 <body>
@@ -41,28 +44,31 @@
       <div style="margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,223,137,0.35);background:rgba(0,223,137,0.08);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
         <div>
           <div style="font-size:11px;font-weight:800;color:#00DF89;letter-spacing:0.08em;">NEXT SCHEDULED DROP · DAILY 9:00 PM BST</div>
-          <div style="font-size:13px;color:#fff;font-weight:700;">Dhaka Legends — Golden Rickshaw Trophy (Code: DHAKA1)</div>
+          <div style="font-size:13px;color:#fff;font-weight:700;">Dhaka Legends — 5 Collectible Lots (Code: DHAKA1)</div>
         </div>
         <button class="btn-primary" id="btnJoinScheduled" style="padding:8px 14px;">Enter Drop</button>
       </div>
 
       <div class="row">
         <button class="btn-primary" id="btnHostRoom">Host Live Room</button>
-        <input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" />
+        <input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" autocapitalize="characters" />
         <button class="btn-cyan" id="btnJoinRoom">Join Room</button>
       </div>
+      <div class="notice" id="roomNotice"></div>
 
       <div class="lot-panel" id="auctionRoom" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
           <div>
             <div class="tag" id="roomLabel">ROOM: ------</div>
-            <h2 style="font-size:20px;font-weight:800;margin-top:4px;" id="dropTitle">Golden Rickshaw Trophy Lot #1</h2>
+            <h2 style="font-size:20px;font-weight:800;margin-top:4px;" id="dropTitle">Golden Rickshaw Trophy · Lot 1/5</h2>
           </div>
           <div class="timer" id="timerVal">15s</div>
         </div>
         <p style="margin-top:8px;font-size:14px;">Top Bid: <b style="color:#00DF89;" id="topBid">100 Cr</b> by <span id="topBidder">House</span></p>
         <div class="row">
           <button class="btn-primary" id="btnPlaceBid">Bid +25 Cr</button>
+          <button class="btn-cyan" id="btnPlaceBid50">Bid +50 Cr</button>
+          <button class="btn-ghost" id="btnNextLot" style="display:none;">Next Lot →</button>
         </div>
         <div class="feed" id="bidFeed"></div>
       </div>
@@ -71,40 +77,87 @@
 
   <script src="/js/nostalogic-bridge.js"></script>
   <script>
-    let roomCode = null, topBid = 100, topBidder = 'House', timeLeft = 15, timerId = null;
+    const LOTS = [
+      { title: 'Golden Rickshaw Trophy (Legendary)', base: 100 },
+      { title: 'Chunnu Mama Neon Belt (Epic)', base: 150 },
+      { title: '1997 Mirpur Match Ball (Mythic)', base: 200 },
+      { title: 'Sundarbans Baagh Emblem (Epic)', base: 120 },
+      { title: 'Dhaka Showdown VIP Crown (Legendary)', base: 250 }
+    ];
+    const RIVAL_BOTS = ['DhakaShark', 'ChaiBidder', 'GoliKing'];
+
+    let roomCode = null, lotIdx = 0, topBid = 100, topBidder = 'House', timeLeft = 15, timerId = null;
+
+    function beep(freq, dur) {
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.06, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+      } catch {}
+    }
 
     function logFeed(text) {
       const el = document.createElement('div');
       el.textContent = text;
-      const feed = document.getElementById('bidFeed');
-      feed.prepend(el);
+      document.getElementById('bidFeed').prepend(el);
     }
 
-    function startRoom(code) {
-      roomCode = code;
-      topBid = 100;
+    function loadLot() {
+      const lot = LOTS[lotIdx % LOTS.length];
+      topBid = lot.base;
       topBidder = 'House';
       timeLeft = 15;
-      document.getElementById('roomLabel').textContent = `ROOM: ${code}`;
-      document.getElementById('auctionRoom').style.display = 'block';
+      document.getElementById('dropTitle').textContent = `${lot.title} · Lot ${(lotIdx % LOTS.length) + 1}/${LOTS.length}`;
       document.getElementById('topBid').textContent = `${topBid} Cr`;
       document.getElementById('topBidder').textContent = topBidder;
-      document.getElementById('bidFeed').innerHTML = '';
-      logFeed(`Room ${code} opened. Bidding starts at 100 Cr.`);
+      document.getElementById('btnNextLot').style.display = 'none';
+      const tv = document.getElementById('timerVal');
+      tv.textContent = `${timeLeft}s`;
+      tv.className = 'timer';
+      logFeed(`Lot #${(lotIdx % LOTS.length) + 1} opened at ${lot.base} Cr.`);
 
       if (timerId) clearInterval(timerId);
       timerId = setInterval(async () => {
         timeLeft--;
-        document.getElementById('timerVal').textContent = `${timeLeft}s`;
+        tv.textContent = `${timeLeft}s`;
+        tv.className = 'timer' + (timeLeft <= 5 ? ' urgent' : '');
+        if (timeLeft <= 5 && timeLeft > 0) beep(540, 0.07);
+
+        // Smart rival counter-bid so solo or small rooms stay exciting
+        if (topBidder === 'You' && timeLeft === 7 && topBid < lot.base + 150 && Math.random() < 0.65) {
+          topBid += 25;
+          topBidder = RIVAL_BOTS[Math.floor(Math.random() * RIVAL_BOTS.length)];
+          timeLeft = Math.min(15, timeLeft + 4);
+          document.getElementById('topBid').textContent = `${topBid} Cr`;
+          document.getElementById('topBidder').textContent = topBidder;
+          logFeed(`${topBidder} counter-bids ${topBid} Cr!`);
+          beep(660, 0.08);
+        }
+
         if (timeLeft <= 0) {
           clearInterval(timerId);
+          beep(880, 0.18);
           logFeed(`SOLD! Winner: ${topBidder} for ${topBid} Cr.`);
+          document.getElementById('btnNextLot').style.display = 'inline-block';
           if (topBidder === 'You' && window.NostalogicBridge) {
-            const res = await window.NostalogicBridge.claimReward('live-auction', 15, 'live_auc_' + roomCode + '_' + Date.now(), roomCode, { topBid });
+            const res = await window.NostalogicBridge.claimReward('live-auction', 15, 'live_auc_' + roomCode + '_' + lotIdx + '_' + Date.now(), roomCode, { topBid });
             if (res.awarded > 0) logFeed(`One Wallet credited: +${res.awarded} Won Credits!`);
           }
         }
       }, 1000);
+    }
+
+    function startRoom(code) {
+      roomCode = code;
+      lotIdx = 0;
+      document.getElementById('roomNotice').textContent = '';
+      document.getElementById('roomLabel').textContent = `ROOM: ${code}`;
+      document.getElementById('auctionRoom').style.display = 'block';
+      document.getElementById('bidFeed').innerHTML = '';
+      loadLot();
     }
 
     document.getElementById('btnHostRoom').addEventListener('click', async () => {
@@ -112,25 +165,34 @@
       startRoom(room.code);
     });
 
-    document.getElementById('btnJoinScheduled').addEventListener('click', () => {
-      startRoom('DHAKA1');
-    });
+    document.getElementById('btnJoinScheduled').addEventListener('click', () => startRoom('DHAKA1'));
 
     document.getElementById('btnJoinRoom').addEventListener('click', async () => {
       const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
-      if (code.length !== 6) return alert('Enter a 6-character room code.');
+      if (code.length !== 6) {
+        document.getElementById('roomNotice').textContent = 'Enter a valid 6-character room code.';
+        return;
+      }
       if (window.NostalogicBridge) await window.NostalogicBridge.joinRoom(code, 'Player').catch(() => {});
       startRoom(code);
     });
 
-    document.getElementById('btnPlaceBid').addEventListener('click', () => {
+    function bid(inc) {
       if (timeLeft <= 0) return;
-      topBid += 25;
+      topBid += inc;
       topBidder = 'You';
       timeLeft = Math.min(15, timeLeft + 4);
       document.getElementById('topBid').textContent = `${topBid} Cr`;
       document.getElementById('topBidder').textContent = topBidder;
+      beep(740, 0.08);
       logFeed(`You bid ${topBid} Cr!`);
+    }
+
+    document.getElementById('btnPlaceBid').addEventListener('click', () => bid(25));
+    document.getElementById('btnPlaceBid50').addEventListener('click', () => bid(50));
+    document.getElementById('btnNextLot').addEventListener('click', () => {
+      lotIdx++;
+      loadLot();
     });
   </script>
 </body>

@@ -122,7 +122,7 @@
     if (!club) return '';
     const src = club.coach || COACH_RENDERS[club.id] || COACH_RENDERS[club.name] || COACH_RENDERS[club.manager];
     if (src) {
-      return `<img src="${src}" alt="" class="coach-avatar-img" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;object-position:top center;vertical-align:middle;display:inline-block;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);" onerror="this.style.display='none';" />`;
+      return `<img src="${src}" alt="" loading="lazy" decoding="async" class="coach-avatar-img" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;object-position:top center;vertical-align:middle;display:inline-block;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);" onerror="this.style.display='none';" />`;
     }
     return '';
   }
@@ -143,7 +143,7 @@
     if (!club) return '';
     const crestPath = club.crest || (INITIAL_CLUBS.find(c => c.id === club.id) || {}).crest || '';
     if (crestPath) {
-      return `<img src="${crestPath}" alt="${club.name}" class="club-crest-img" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;display:inline-block;" onerror="this.outerHTML='${club.icon || '⚽'}';" />`;
+      return `<img src="${crestPath}" alt="${club.name}" loading="lazy" decoding="async" class="club-crest-img" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;display:inline-block;" onerror="this.outerHTML='${club.icon || '⚽'}';" />`;
     }
     return club.icon || '⚽';
   }
@@ -348,7 +348,7 @@
     if (filename) {
       return `
         <div class="player-avatar-container" style="width:${size}px;height:${size}px;display:inline-flex;position:relative;overflow:hidden;border-radius:8px;flex-shrink:0;background:var(--bg-surface-elevated);border:1px solid var(--border-subtle);">
-          <img src="/superleague/images/player-renders/${filename}" alt="${player.name}" class="player-render-img" style="object-fit:cover;object-position:top center;border-radius:8px;width:100%;height:100%;display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <img src="/superleague/images/player-renders/${filename}" alt="${player.name}" loading="lazy" decoding="async" class="player-render-img" style="object-fit:cover;object-position:top center;border-radius:8px;width:100%;height:100%;display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
           <div class="player-avatar-fallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:${Math.round(size * 0.5)}px;border-radius:8px;background:var(--bg-surface-elevated);">⚽</div>
         </div>
       `;
