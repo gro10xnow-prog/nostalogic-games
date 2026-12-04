@@ -10,7 +10,7 @@ import {
   GOLI_FIGHTER_URL,
   SUPER_LEAGUE_URL,
 } from './data/games'
-import { useAuth } from './lib/auth'
+import { useAuth } from './lib/useAuth'
 
 export function App() {
   const { user, profile, balances, signOut } = useAuth()

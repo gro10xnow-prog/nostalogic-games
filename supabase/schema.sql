@@ -68,7 +68,8 @@ create policy "Players can read own wallet ledger"
   using (auth.uid() = player_id);
 
 -- Aggregate view for current balances per bucket
-create or replace view public.player_wallet_balances as
+create or replace view public.player_wallet_balances
+with (security_invoker = true) as
 select
   player_id,
   coalesce(sum(case when bucket = 'purchased' then delta else 0 end), 0)::integer as purchased_credits,

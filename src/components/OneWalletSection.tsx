@@ -12,7 +12,7 @@ import {
   Sparkles,
   Wallet,
 } from 'lucide-react'
-import { useAuth } from '../lib/auth'
+import { useAuth } from '../lib/useAuth'
 import {
   CREDIT_PACKS,
   PAYMENT_CHANNELS,
@@ -72,8 +72,26 @@ export function OneWalletSection({ onOpenAuth }: OneWalletSectionProps) {
   }, [profile?.role, user])
 
   useEffect(() => {
-    void loadWalletDetails()
-  }, [loadWalletDetails])
+    if (!user) return
+    let active = true
+    const uid = user.id
+    const isAdmin = profile?.role === 'admin'
+
+    Promise.all([
+      fetchMyTopupRequests(uid),
+      fetchMyLedger(uid),
+      isAdmin ? fetchPendingTopupsAdmin() : Promise.resolve([]),
+    ]).then(([reqs, entries, pending]) => {
+      if (!active) return
+      setMyRequests(reqs)
+      setLedger(entries)
+      setAdminQueue(pending)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [profile?.role, user])
 
   const handleCreateTopup = async (e: FormEvent) => {
     e.preventDefault()

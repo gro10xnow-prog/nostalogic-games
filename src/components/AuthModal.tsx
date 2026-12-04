@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Loader2, LogIn, UserPlus, X } from 'lucide-react'
-import { useAuth } from '../lib/auth'
+import { useAuth } from '../lib/useAuth'
 
 interface AuthModalProps {
   open: boolean

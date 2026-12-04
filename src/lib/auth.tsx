@@ -1,56 +1,12 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react'
-import type { Session, User } from '@supabase/supabase-js'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-
-export interface PlayerProfile {
-  id: string
-  display_name: string
-  email: string | null
-  phone_number: string | null
-  phone_verified: boolean
-  role: 'player' | 'admin'
-}
-
-export interface WalletBalances {
-  purchased_credits: number
-  won_credits: number
-  bonus_credits: number
-  total_credits: number
-}
-
-const EMPTY_BALANCES: WalletBalances = {
-  purchased_credits: 0,
-  won_credits: 0,
-  bonus_credits: 0,
-  total_credits: 0,
-}
-
-interface AuthContextValue {
-  user: User | null
-  session: Session | null
-  profile: PlayerProfile | null
-  balances: WalletBalances
-  loading: boolean
-  signInWithEmail: (email: string, password: string) => Promise<void>
-  signUpWithEmail: (params: {
-    email: string
-    password: string
-    displayName: string
-    phoneNumber?: string
-  }) => Promise<{ needsEmailConfirm: boolean }>
-  signInWithGoogle: () => Promise<void>
-  signOut: () => Promise<void>
-  refreshAccount: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
+import {
+  AuthContext,
+  EMPTY_BALANCES,
+  type PlayerProfile,
+  type WalletBalances,
+} from './useAuth'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -87,10 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
+    if (!supabase) return
 
     let active = true
 
@@ -195,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (session?.user) {
       await loadAccountData(session.user.id)
     }
-  }, [loadAccountData, session?.user])
+  }, [loadAccountData, session])
 
   return (
     <AuthContext.Provider
@@ -215,12 +168,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider')
-  }
-  return ctx
 }
