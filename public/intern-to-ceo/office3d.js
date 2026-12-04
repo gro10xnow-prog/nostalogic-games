@@ -1,4 +1,4 @@
-/* 3D Office Scene Module (Three.js + 2D Lite Fallback) — Phase 2 */
+/* 3D Office Scene Module (Three.js + 2D Lite Fallback) — Phase 3 Dhaka Office Props */
 (function (global) {
   function createOffice3D(container) {
     if (!container) return null;
@@ -8,40 +8,39 @@
     var rafId = 0;
     var running = false;
 
-    // 2D fallback canvas (always available for Lite mode or no-WebGL devices)
     var canvas2d = document.createElement('canvas');
     canvas2d.style.cssText = 'width:100%;height:100%;display:none;border-radius:inherit;';
     container.appendChild(canvas2d);
     var ctx2d = canvas2d.getContext('2d');
 
     var scene, camera, renderer;
-    var playerGroup, bossGroup;
+    var playerGroup, bossGroup, ceilingFanGroup;
     var playerPos = { x: 0, z: 2.2 };
-    var bossPos = { x: -3.2, z: -2.0 };
+    var bossPos = { x: -2.8, z: -1.8 };
     var stations = [
-      { id: 'kaj', label: 'KAJ', x: 0, z: -2.4, color: '#3b82f6' },
+      { id: 'kaj', label: 'KAJ', x: 0, z: -2.4, color: '#0E7C7B' },
       { id: 'cha', label: 'CHA', x: -4.8, z: 1.6, color: '#2FA84F' },
       { id: 'tel', label: 'TEL / HR', x: 4.8, z: 1.4, color: '#E93A7D' },
-      { id: 'md', label: 'MD LIFT', x: 4.5, z: -4.2, color: '#FF9F1C' },
+      { id: 'md', label: 'MD LIFT', x: 4.5, z: -4.6, color: '#FF9F1C' },
     ];
 
     function initWebGL() {
       if (!hasWebGL) return false;
       try {
-        scene = new global.THREE.Scene();
-        scene.background = new global.THREE.Color('#FFF3DC');
+        var THREE = global.THREE;
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color('#FFF3DC');
 
         var w = Math.max(container.clientWidth || 640, 300);
         var h = Math.max(container.clientHeight || 360, 220);
         var aspect = w / h;
-        // Widen FOV slightly on narrow portrait screens so the full office floor stays visible
         var fov = aspect < 1 ? 56 : 44;
 
-        camera = new global.THREE.PerspectiveCamera(fov, aspect, 0.5, 60);
+        camera = new THREE.PerspectiveCamera(fov, aspect, 0.5, 60);
         camera.position.set(0, 9.2, 11.2);
         camera.lookAt(0, 0.3, -0.6);
 
-        renderer = new global.THREE.WebGLRenderer({
+        renderer = new THREE.WebGLRenderer({
           antialias: true,
           powerPreference: 'high-performance',
         });
@@ -50,47 +49,186 @@
         renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;border-radius:inherit;';
         container.appendChild(renderer.domElement);
 
-        // Lighting
-        var hemi = new global.THREE.HemisphereLight('#FFFBF2', '#D8C7A8', 0.95);
+        var hemi = new THREE.HemisphereLight('#FFFBF2', '#D8C7A8', 0.95);
         scene.add(hemi);
-        var dir = new global.THREE.DirectionalLight('#FFFFFF', 0.75);
+        var dir = new THREE.DirectionalLight('#FFFFFF', 0.78);
         dir.position.set(6, 12, 8);
         scene.add(dir);
 
-        // Pooled geometries & materials (no foreground partition wall -> zero lower-screen black band)
-        var floorGeo = new global.THREE.PlaneGeometry(16, 12);
-        var floorMat = new global.THREE.MeshLambertMaterial({ color: '#F3E5C8' });
-        var floor = new global.THREE.Mesh(floorGeo, floorMat);
+        // Floor + subtle grid (no foreground wall)
+        var floor = new THREE.Mesh(
+          new THREE.PlaneGeometry(16, 12),
+          new THREE.MeshLambertMaterial({ color: '#F3E5C8' }),
+        );
         floor.rotation.x = -Math.PI / 2;
         scene.add(floor);
 
-        var grid = new global.THREE.GridHelper(14, 14, '#241E33', '#D6C4A3');
+        var grid = new THREE.GridHelper(14, 14, '#241E33', '#D6C4A3');
         grid.position.y = 0.01;
         scene.add(grid);
 
-        var wallMat = new global.THREE.MeshLambertMaterial({ color: '#FFFBF2' });
-        var backWall = new global.THREE.Mesh(new global.THREE.BoxGeometry(16, 2.8, 0.3), wallMat);
-        backWall.position.set(0, 1.4, -6);
+        var wallMat = new THREE.MeshLambertMaterial({ color: '#FFFBF2' });
+        var trimMat = new THREE.MeshLambertMaterial({ color: '#241E33' });
+
+        var backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 3.0, 0.3), wallMat);
+        backWall.position.set(0, 1.5, -6);
         scene.add(backWall);
 
-        var leftWall = new global.THREE.Mesh(new global.THREE.BoxGeometry(0.3, 2.8, 12), wallMat);
-        leftWall.position.set(-8, 1.4, 0);
+        var leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.0, 12), wallMat);
+        leftWall.position.set(-8, 1.5, 0);
         scene.add(leftWall);
 
-        var rightWall = new global.THREE.Mesh(new global.THREE.BoxGeometry(0.3, 2.8, 12), wallMat);
-        rightWall.position.set(8, 1.4, 0);
+        var rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.0, 12), wallMat);
+        rightWall.position.set(8, 1.5, 0);
         scene.add(rightWall);
 
-        // Station props
-        var boxGeo = new global.THREE.BoxGeometry(1.6, 0.85, 1.1);
-        stations.forEach(function (st) {
-          var mat = new global.THREE.MeshLambertMaterial({ color: st.color });
-          var mesh = new global.THREE.Mesh(boxGeo, mat);
-          mesh.position.set(st.x, 0.425, st.z);
-          scene.add(mesh);
+        // Rickshaw-inspired wall art on back wall
+        var artFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 0.08), trimMat);
+        artFrame.position.set(-2.6, 1.8, -5.82);
+        scene.add(artFrame);
+        var artInner = new THREE.Mesh(
+          new THREE.BoxGeometry(2.3, 0.95, 0.1),
+          new THREE.MeshLambertMaterial({ color: '#E93A7D' }),
+        );
+        artInner.position.set(-2.6, 1.8, -5.8);
+        scene.add(artInner);
+
+        // 1. KAJ Workstation (desk + monitor + file stack)
+        var kajGroup = new THREE.Group();
+        kajGroup.position.set(0, 0, -2.4);
+        var deskTop = new THREE.Mesh(
+          new THREE.BoxGeometry(2.1, 0.14, 1.15),
+          new THREE.MeshLambertMaterial({ color: '#0E7C7B' }),
+        );
+        deskTop.position.y = 0.78;
+        kajGroup.add(deskTop);
+        var deskBase = new THREE.Mesh(
+          new THREE.BoxGeometry(1.9, 0.74, 0.95),
+          new THREE.MeshLambertMaterial({ color: '#241E33' }),
+        );
+        deskBase.position.y = 0.37;
+        kajGroup.add(deskBase);
+        var monitor = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 0.52, 0.08),
+          new THREE.MeshLambertMaterial({ color: '#111827' }),
+        );
+        monitor.position.set(0, 1.18, -0.2);
+        kajGroup.add(monitor);
+        var screen = new THREE.Mesh(
+          new THREE.BoxGeometry(0.75, 0.42, 0.09),
+          new THREE.MeshLambertMaterial({ color: '#60A5FA' }),
+        );
+        screen.position.set(0, 1.18, -0.19);
+        kajGroup.add(screen);
+        // Stack of files
+        var fileColors = ['#FF9F1C', '#E93A7D', '#FFFBF2'];
+        fileColors.forEach(function (col, idx) {
+          var f = new THREE.Mesh(
+            new THREE.BoxGeometry(0.36, 0.08, 0.28),
+            new THREE.MeshLambertMaterial({ color: col }),
+          );
+          f.position.set(0.65, 0.89 + idx * 0.085, 0.1);
+          kajGroup.add(f);
+        });
+        scene.add(kajGroup);
+
+        // 2. CHA Corner (counter + kettle + 2 cups)
+        var chaGroup = new THREE.Group();
+        chaGroup.position.set(-4.8, 0, 1.6);
+        var counter = new THREE.Mesh(
+          new THREE.BoxGeometry(1.7, 0.85, 1.0),
+          new THREE.MeshLambertMaterial({ color: '#2FA84F' }),
+        );
+        counter.position.y = 0.425;
+        chaGroup.add(counter);
+        var kettle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.22, 0.36, 12),
+          new THREE.MeshLambertMaterial({ color: '#E2E8F0' }),
+        );
+        kettle.position.set(-0.35, 1.03, 0);
+        chaGroup.add(kettle);
+        [-0.05, 0.35].forEach(function (cx) {
+          var cup = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.09, 0.07, 0.16, 10),
+            new THREE.MeshLambertMaterial({ color: '#FFFBF2' }),
+          );
+          cup.position.set(cx, 0.93, 0.15);
+          chaGroup.add(cup);
+        });
+        scene.add(chaGroup);
+
+        // 3. TEL / HR Desk (desk + marigold nameplate)
+        var telGroup = new THREE.Group();
+        telGroup.position.set(4.8, 0, 1.4);
+        var hrDesk = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 0.82, 1.0),
+          new THREE.MeshLambertMaterial({ color: '#E93A7D' }),
+        );
+        hrDesk.position.y = 0.41;
+        telGroup.add(hrDesk);
+        var nameplate = new THREE.Mesh(
+          new THREE.BoxGeometry(0.7, 0.2, 0.14),
+          new THREE.MeshLambertMaterial({ color: '#FF9F1C' }),
+        );
+        nameplate.position.set(0, 0.92, 0.32);
+        telGroup.add(nameplate);
+        scene.add(telGroup);
+
+        // 4. MD Sir's Glass Cabin & Elevator Doors
+        var mdGroup = new THREE.Group();
+        mdGroup.position.set(4.5, 0, -5.4);
+        var liftFrame = new THREE.Mesh(
+          new THREE.BoxGeometry(2.4, 2.5, 0.35),
+          new THREE.MeshLambertMaterial({ color: '#241E33' }),
+        );
+        liftFrame.position.y = 1.25;
+        mdGroup.add(liftFrame);
+        [-0.52, 0.52].forEach(function (dx) {
+          var door = new THREE.Mesh(
+            new THREE.BoxGeometry(0.96, 2.2, 0.38),
+            new THREE.MeshLambertMaterial({ color: '#F5B301' }),
+          );
+          door.position.set(dx, 1.15, 0.04);
+          mdGroup.add(door);
+        });
+        scene.add(mdGroup);
+
+        // Potted Monstera Plants in back corners
+        [-6.6, 6.6].forEach(function (px) {
+          var pot = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.28, 0.2, 0.45, 10),
+            new THREE.MeshLambertMaterial({ color: '#C2410C' }),
+          );
+          pot.position.set(px, 0.225, -4.9);
+          scene.add(pot);
+          var foliage = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(0.48, 0),
+            new THREE.MeshLambertMaterial({ color: '#2FA84F' }),
+          );
+          foliage.position.set(px, 0.72, -4.9);
+          scene.add(foliage);
         });
 
-        // Player & Boss avatars
+        // Overhead Ceiling Fan
+        ceilingFanGroup = new THREE.Group();
+        ceilingFanGroup.position.set(0, 4.3, -0.5);
+        var hub = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.22, 0.18, 12),
+          trimMat,
+        );
+        ceilingFanGroup.add(hub);
+        for (var b = 0; b < 3; b++) {
+          var blade = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 0.04, 0.22),
+            new THREE.MeshLambertMaterial({ color: '#FFFBF2' }),
+          );
+          blade.rotation.y = (b * Math.PI * 2) / 3;
+          blade.position.set(Math.cos(blade.rotation.y) * 0.75, 0, -Math.sin(blade.rotation.y) * 0.75);
+          ceilingFanGroup.add(blade);
+        }
+        scene.add(ceilingFanGroup);
+
+        // Player & Boss Avatars
         playerGroup = buildAvatar('#E93A7D', '#241E33');
         playerGroup.position.set(playerPos.x, 0, playerPos.z);
         scene.add(playerGroup);
@@ -107,24 +245,25 @@
     }
 
     function buildAvatar(shirtHex, pantsHex) {
-      var g = new global.THREE.Group();
-      var body = new global.THREE.Mesh(
-        new global.THREE.BoxGeometry(0.65, 0.85, 0.4),
-        new global.THREE.MeshLambertMaterial({ color: shirtHex }),
+      var THREE = global.THREE;
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.85, 0.4),
+        new THREE.MeshLambertMaterial({ color: shirtHex }),
       );
       body.position.y = 0.9;
       g.add(body);
 
-      var head = new global.THREE.Mesh(
-        new global.THREE.BoxGeometry(0.46, 0.46, 0.46),
-        new global.THREE.MeshLambertMaterial({ color: '#F4C7A1' }),
+      var head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.46, 0.46),
+        new THREE.MeshLambertMaterial({ color: '#F4C7A1' }),
       );
       head.position.y = 1.62;
       g.add(head);
 
-      var legs = new global.THREE.Mesh(
-        new global.THREE.BoxGeometry(0.55, 0.48, 0.36),
-        new global.THREE.MeshLambertMaterial({ color: pantsHex }),
+      var legs = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.48, 0.36),
+        new THREE.MeshLambertMaterial({ color: pantsHex }),
       );
       legs.position.y = 0.24;
       g.add(legs);
@@ -159,7 +298,6 @@
       var toX = function (x) { return ((x + 8) / 16) * w; };
       var toY = function (z) { return ((z + 6) / 12) * h; };
 
-      // Subtle floor grid
       ctx2d.strokeStyle = 'rgba(36, 30, 51, 0.1)';
       ctx2d.lineWidth = 1;
       for (var gx = -6; gx <= 6; gx += 2) {
@@ -181,27 +319,26 @@
         ctx2d.fillStyle = st.color;
         ctx2d.strokeStyle = '#241E33';
         ctx2d.lineWidth = 2;
-        ctx2d.fillRect(sx - 28, sy - 16, 56, 32);
-        ctx2d.strokeRect(sx - 28, sy - 16, 56, 32);
-        ctx2d.fillStyle = '#FFFFFF';
+        ctx2d.fillRect(sx - 34, sy - 16, 68, 32);
+        ctx2d.strokeRect(sx - 34, sy - 16, 68, 32);
+        ctx2d.fillStyle = st.id === 'md' ? '#241E33' : '#FFFFFF';
         ctx2d.font = 'bold 11px sans-serif';
         ctx2d.textAlign = 'center';
         ctx2d.fillText(st.label, sx, sy + 4);
       });
 
-      // Boss & Player dots
       var bx = toX(bossPos.x + Math.sin(t * 0.9) * 1.4);
       var by = toY(bossPos.z);
       ctx2d.fillStyle = '#241E33';
       ctx2d.beginPath();
-      ctx2d.arc(bx, by, 12, 0, Math.PI * 2);
+      ctx2d.arc(bx, by, 13, 0, Math.PI * 2);
       ctx2d.fill();
 
       var px = toX(playerPos.x);
       var py = toY(playerPos.z);
       ctx2d.fillStyle = '#E93A7D';
       ctx2d.beginPath();
-      ctx2d.arc(px, py, 12, 0, Math.PI * 2);
+      ctx2d.arc(px, py, 13, 0, Math.PI * 2);
       ctx2d.fill();
       ctx2d.strokeStyle = '#241E33';
       ctx2d.stroke();
@@ -213,6 +350,9 @@
       var t = (now || 0) * 0.001;
 
       if (!liteMode && renderer && scene && camera) {
+        if (ceilingFanGroup) {
+          ceilingFanGroup.rotation.y = t * 2.4;
+        }
         if (bossGroup) {
           bossGroup.position.x = bossPos.x + Math.sin(t * 0.9) * 1.4;
         }
@@ -258,7 +398,7 @@
   }
 
   global.CorporateOffice3D = {
-    version: 2,
+    version: 3,
     ready: typeof global.THREE !== 'undefined',
     create: createOffice3D,
   };
