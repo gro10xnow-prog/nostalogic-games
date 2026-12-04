@@ -217,10 +217,16 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
     <!-- RIGHT -->
     <section class="panel scenario" id="scenarioPanel">
       <div id="office3d-stage" style="margin-bottom:16px;border:2px solid #241E33;border-radius:14px;overflow:hidden;background:#FFF3DC;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid #241E33;background:#FFFBF2;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 12px;border-bottom:2px solid #241E33;background:#FFFBF2;">
           <span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#241E33;">🏢 Dhaka Office Floor</span>
-          <button type="button" id="toggleLiteBtn" onclick="toggleOfficeLite()" style="cursor:pointer;border:1.5px solid #241E33;background:#FF9F1C;color:#241E33;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;">Mode: 3D</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="shift-goal-pill" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid #241E33;background:#fff;">Goal: Do 2 KAJ</span>
+            <span id="shift-timer-pill" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1.5px solid #241E33;background:#E7F6EC;color:#0E7C7B;">30s</span>
+            <button type="button" id="startShiftBtn" onclick="CorporateEngine.startShift()" style="cursor:pointer;min-height:30px;border:1.5px solid #241E33;background:#E93A7D;color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;">▶ Start Shift</button>
+            <button type="button" id="toggleLiteBtn" onclick="toggleOfficeLite()" style="cursor:pointer;min-height:30px;border:1.5px solid #241E33;background:#FF9F1C;color:#241E33;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;">Mode: 3D</button>
+          </div>
         </div>
+        <div id="md-event-banner" style="display:none;background:#E93A7D;color:#fff;padding:6px 12px;font-size:12px;font-weight:800;text-align:center;border-bottom:2px solid #241E33;">🚨 MD Sir lift e asche! Shobai serious — KAJ ba TEL koro! 🚨</div>
         <div id="office3d-canvas" style="width:100%;height:260px;position:relative;"></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;border-top:2px solid #241E33;background:#FFFBF2;">
           <button type="button" onclick="CorporateEngine.performStationAction('kaj')" style="cursor:pointer;flex:1 1 90px;min-height:36px;border:1.5px solid #241E33;background:#0E7C7B;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">💻 Do KAJ</button>
@@ -324,7 +330,17 @@ function clamp(v){return window.CorporateEngine.clamp(v);}
 window.CorporateEngine.bind({
   office3d: office3d,
   showToast: showToast,
-  onRender: function(){ renderStats(); }
+  onRender: function(){ renderStats(); },
+  onShiftUpdate: function(info){
+    var g = document.getElementById('shift-goal-pill');
+    var t = document.getElementById('shift-timer-pill');
+    var b = document.getElementById('startShiftBtn');
+    var md = document.getElementById('md-event-banner');
+    if(g) g.textContent = (info.streak > 0 ? '🔥'+info.streak+' · ' : '') + 'Goal: ' + info.goal.text;
+    if(t) t.textContent = info.timeLeft + 's';
+    if(b) { b.disabled = info.active; b.textContent = info.active ? 'Shift Live…' : '▶ Start Shift'; b.style.opacity = info.active ? '.65' : '1'; }
+    if(md) md.style.display = info.mdActive ? 'block' : 'none';
+  }
 });
 function updateName(){var n=document.getElementById('playerName').value.trim()||'Tanvir';document.getElementById('avatar').textContent=n.charAt(0).toUpperCase();document.getElementById('certName').textContent=n}
 function renderLadder(){var el=document.getElementById('ladder');el.innerHTML='';RANKS.forEach(function(r,i){var li=document.createElement('li');if(i<state.rank)li.className='done';if(i===state.rank)li.className='now';li.innerHTML='<span class="dot">'+(i+1)+'</span>'+r+(i===8?' 👑':'');el.appendChild(li)})}

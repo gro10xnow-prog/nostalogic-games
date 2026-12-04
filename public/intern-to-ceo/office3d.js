@@ -15,7 +15,11 @@
 
     var scene, camera, renderer;
     var playerGroup, bossGroup, ceilingFanGroup, sweatGroup;
+    var mdDoorMeshes = [];
     var currentDhoirjo = 70;
+    var mdAlertActive = false;
+    var bossCooldownUntil = 0;
+    var onBossHitCb = null;
     var playerPos = { x: 0, z: 2.2 };
     var targetPos = { x: 0, z: 2.2 };
     var bossPos = { x: -2.8, z: -1.8 };
@@ -191,6 +195,7 @@
             new THREE.MeshLambertMaterial({ color: '#F5B301' }),
           );
           door.position.set(dx, 1.15, 0.04);
+          mdDoorMeshes.push(door);
           mdGroup.add(door);
         });
         scene.add(mdGroup);
@@ -371,12 +376,24 @@
       playerPos.x += (targetPos.x - playerPos.x) * 0.14;
       playerPos.z += (targetPos.z - playerPos.z) * 0.14;
 
+      var bxNow = bossPos.x + Math.sin(t * 0.9) * 1.4;
+      var distBoss = Math.hypot(playerPos.x - bxNow, playerPos.z - bossPos.z);
+      if (onBossHitCb && distBoss < 1.15 && (now || 0) > bossCooldownUntil) {
+        bossCooldownUntil = (now || 0) + 2000;
+        targetPos.z = Math.min(4.2, playerPos.z + 1.5);
+        onBossHitCb();
+      }
+
       if (!liteMode && renderer && scene && camera) {
         if (ceilingFanGroup) {
           ceilingFanGroup.rotation.y = t * 2.4;
         }
         if (bossGroup) {
-          bossGroup.position.x = bossPos.x + Math.sin(t * 0.9) * 1.4;
+          bossGroup.position.x = bxNow;
+        }
+        if (mdDoorMeshes.length) {
+          var doorHex = mdAlertActive && Math.floor(t * 6) % 2 === 0 ? '#E93A7D' : '#F5B301';
+          mdDoorMeshes.forEach(function (m) { m.material.color.set(doorHex); });
         }
         if (playerGroup) {
           playerGroup.position.x = playerPos.x;
@@ -428,11 +445,21 @@
       }
     }
 
+    function setMdAlert(active) {
+      mdAlertActive = Boolean(active);
+    }
+
+    function setOnBossHit(fn) {
+      onBossHitCb = typeof fn === 'function' ? fn : null;
+    }
+
     return {
       setLiteMode: setLiteMode,
       isLiteMode: function () { return liteMode; },
       setDhoirjo: setDhoirjo,
       focusStation: focusStation,
+      setMdAlert: setMdAlert,
+      setOnBossHit: setOnBossHit,
       resize: resize,
       destroy: function () {
         running = false;

@@ -1,15 +1,21 @@
-/* Unified 4-Stat Economy & Station Hooks — Phase 4 */
+/* Unified 4-Stat Economy & 30s Hybrid Shift Loop — Phase 5 */
 (function (global) {
   function clamp(v) {
     return Math.max(0, Math.min(100, v));
   }
+
+  var SHIFT_GOALS = [
+    { id: 'kaj2', text: 'Do 2 KAJ', check: function (s) { return s.kaj >= 2; } },
+    { id: 'kaj_tel', text: '2 KAJ + 1 TEL', check: function (s) { return s.kaj >= 2 && s.tel >= 1; } },
+    { id: 'cha_kaj', text: '1 CHA + 2 KAJ', check: function (s) { return s.cha >= 1 && s.kaj >= 2; } },
+  ];
 
   var state = {
     idx: 0,
     kaj: 20,
     tel: 10,
     pop: 15,
-    pat: 70, // Dhoirjo (0-100)
+    pat: 70,
     cha: 2,
     badges: [],
     rank: 0,
@@ -17,16 +23,52 @@
     bestStreak: 0,
   };
 
+  var shift = {
+    active: false,
+    timeLeft: 30,
+    goalIdx: 0,
+    counts: { kaj: 0, cha: 0, tel: 0 },
+    mdActive: false,
+    mdResolved: false,
+    timerId: 0,
+    mdTimeoutId: 0,
+  };
+
   var officeRef = null;
   var toastFn = null;
   var renderFn = null;
+  var shiftUiFn = null;
   var lowDhoirjoWarned = false;
 
   function bind(opts) {
     officeRef = opts.office3d || null;
     toastFn = opts.showToast || null;
     renderFn = opts.onRender || null;
+    shiftUiFn = opts.onShiftUpdate || null;
+
+    if (officeRef && officeRef.setOnBossHit) {
+      officeRef.setOnBossHit(function () {
+        if (!shift.active) return;
+        applyDelta(0, 0, -3, -10);
+        if (toastFn) toastFn('🚨 Boss Barricade! -10 Dhoirjo!');
+        if (global.CorporateAudio) global.CorporateAudio.play('alert');
+      });
+    }
     syncDhoirjo();
+    emitShiftUi();
+  }
+
+  function emitShiftUi() {
+    if (shiftUiFn) {
+      shiftUiFn({
+        active: shift.active,
+        timeLeft: shift.timeLeft,
+        goal: SHIFT_GOALS[shift.goalIdx],
+        counts: shift.counts,
+        mdActive: shift.mdActive,
+        streak: state.streak,
+      });
+    }
   }
 
   function syncDhoirjo() {
@@ -51,14 +93,92 @@
     if (renderFn) renderFn();
   }
 
+  function triggerMdSirEvent() {
+    if (!shift.active || shift.mdActive) return;
+    shift.mdActive = true;
+    shift.mdResolved = false;
+    if (officeRef && officeRef.setMdAlert) officeRef.setMdAlert(true);
+    if (global.CorporateAudio) global.CorporateAudio.play('alert');
+    emitShiftUi();
+
+    shift.mdTimeoutId = global.setTimeout(function () {
+      if (shift.mdActive && !shift.mdResolved) {
+        shift.mdActive = false;
+        if (officeRef && officeRef.setMdAlert) officeRef.setMdAlert(false);
+        applyDelta(0, -4, 0, -12);
+        if (toastFn) toastFn('😤 MD Sir caught you idle! -12 Dhoirjo');
+        emitShiftUi();
+      }
+    }, 4500);
+  }
+
+  function startShift() {
+    if (shift.active) return;
+    shift.active = true;
+    shift.timeLeft = 30;
+    shift.counts = { kaj: 0, cha: 0, tel: 0 };
+    shift.mdActive = false;
+    shift.mdResolved = false;
+    shift.goalIdx = state.idx % SHIFT_GOALS.length;
+    if (toastFn) toastFn('⏱️ 30s Shift Started: ' + SHIFT_GOALS[shift.goalIdx].text);
+    emitShiftUi();
+
+    shift.timerId = global.setInterval(function () {
+      shift.timeLeft -= 1;
+      if (shift.timeLeft === 16) {
+        triggerMdSirEvent();
+      }
+      if (shift.timeLeft <= 0) {
+        endShift();
+      } else {
+        emitShiftUi();
+      }
+    }, 1000);
+  }
+
+  function endShift() {
+    if (!shift.active) return;
+    shift.active = false;
+    shift.mdActive = false;
+    if (shift.timerId) global.clearInterval(shift.timerId);
+    if (shift.mdTimeoutId) global.clearTimeout(shift.mdTimeoutId);
+    if (officeRef && officeRef.setMdAlert) officeRef.setMdAlert(false);
+
+    var goal = SHIFT_GOALS[shift.goalIdx];
+    var goalMet = goal.check(shift.counts);
+    if (goalMet) {
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      applyDelta(5, 5, 5, 5);
+      if (global.CorporateAudio) global.CorporateAudio.play('promo');
+      if (toastFn) toastFn('🔥 Shift Complete! Streak ' + state.streak + ' — Ebar Boardroom Dilemma!');
+    } else {
+      state.streak = 0;
+      if (toastFn) toastFn('⏱️ Shift Ended! Ebar nicher Situation solve koro.');
+    }
+    emitShiftUi();
+  }
+
   function performStationAction(stationId) {
     if (officeRef && officeRef.focusStation) {
       officeRef.focusStation(stationId);
     }
+    if (shift.active) {
+      shift.counts[stationId] = (shift.counts[stationId] || 0) + 1;
+      if (shift.mdActive && !shift.mdResolved && (stationId === 'kaj' || stationId === 'tel')) {
+        shift.mdResolved = true;
+        shift.mdActive = false;
+        if (shift.mdTimeoutId) global.clearTimeout(shift.mdTimeoutId);
+        if (officeRef && officeRef.setMdAlert) officeRef.setMdAlert(false);
+        applyDelta(0, 12, 0, 0);
+        if (toastFn) toastFn('⭐ Double TEL Bonus! MD Sir impressed! +12 Tel');
+      }
+    }
+
     if (stationId === 'kaj') {
       applyDelta(8, 0, 0, -6);
       if (global.CorporateAudio) global.CorporateAudio.play('kaj');
-      if (toastFn) toastFn('💻 +8 KAJ · -6 Dhoirjo');
+      if (toastFn && !shift.mdResolved) toastFn('💻 +8 KAJ · -6 Dhoirjo');
     } else if (stationId === 'cha') {
       applyDelta(-2, 0, 6, 15);
       if (global.CorporateAudio) global.CorporateAudio.play('cha');
@@ -66,11 +186,17 @@
     } else if (stationId === 'tel') {
       applyDelta(0, 8, 2, -4);
       if (global.CorporateAudio) global.CorporateAudio.play('tel');
-      if (toastFn) toastFn('🛢️ HR TEL! +8 Tel · -4 Dhoirjo');
+      if (toastFn && !shift.mdResolved) toastFn('🛢️ HR TEL! +8 Tel · -4 Dhoirjo');
     }
+    emitShiftUi();
   }
 
   function reset() {
+    if (shift.timerId) global.clearInterval(shift.timerId);
+    if (shift.mdTimeoutId) global.clearTimeout(shift.mdTimeoutId);
+    shift.active = false;
+    shift.timeLeft = 30;
+    shift.mdActive = false;
     state.idx = 0;
     state.kaj = 20;
     state.tel = 10;
@@ -82,6 +208,7 @@
     state.streak = 0;
     lowDhoirjoWarned = false;
     syncDhoirjo();
+    emitShiftUi();
     if (renderFn) renderFn();
   }
 
@@ -89,6 +216,8 @@
     state: state,
     clamp: clamp,
     bind: bind,
+    startShift: startShift,
+    endShift: endShift,
     applyDelta: applyDelta,
     performStationAction: performStationAction,
     syncDhoirjo: syncDhoirjo,
