@@ -25,6 +25,7 @@ export const JAM_SPACE_URL = '/jam-space/'
 export const DHAKA_COP_URL = '/dhaka-cop/'
 export const INTERN_TO_CEO_URL = '/intern-to-ceo/'
 export const GRID_RACING_URL = '/grid-racing/'
+export const MAYOR_OF_DHAKA_URL = '/mayor-of-dhaka/'
 
 export const GAMES_SLATE: readonly GameEntry[] = [
   {
@@ -143,5 +144,16 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     playUrl: GRID_RACING_URL,
     launchTarget: '_self',
     imageUrl: '/grid-racing/icon.webp',
+  },
+  {
+    id: 'mayor-of-dhaka',
+    indexLabel: '11',
+    title: 'MAYOR OF DHAKA',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      'You run Dhaka North. Balance power, monsoon drains, MRT & traffic before Election Night.',
+    playUrl: MAYOR_OF_DHAKA_URL,
+    launchTarget: '_self',
   },
 ] as const
