@@ -16,13 +16,13 @@ export const CREDIT_PACKS: readonly CreditPack[] = [
 export const PAYMENT_CHANNELS = {
   whatsappDigits:
     (import.meta.env.VITE_STUDIO_WHATSAPP as string | undefined) ??
-    '8801700000000',
+    '8801708459008',
   bkashNumber:
     (import.meta.env.VITE_STUDIO_BKASH as string | undefined) ??
-    '017XX-XXXXXX (bKash Send Money)',
+    '01708-459008 (bKash Send Money)',
   nagadNumber:
     (import.meta.env.VITE_STUDIO_NAGAD as string | undefined) ??
-    '017XX-XXXXXX (Nagad Send Money)',
+    '01708-459008 (Nagad Send Money)',
 }
 
 export type TopupMethod = 'bkash' | 'nagad' | 'whatsapp'
