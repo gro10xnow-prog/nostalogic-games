@@ -12,6 +12,7 @@ export interface GameEntry {
   playUrl?: string
   launchTarget?: '_self' | '_blank'
   waitlistGameId?: WaitlistGameId
+  waitlistModalGameId?: WaitlistGameId
   imageUrl?: string
 }
 
@@ -20,6 +21,7 @@ export const GOLI_FIGHTER_URL = '/goli-fighter/'
 export const DOURA_BAAGH_URL = '/doura-baagh/'
 export const CRICKET_AUCTION_URL = '/cricket-auction/'
 export const LIVE_AUCTION_URL = '/live-auction/'
+export const JAM_SPACE_URL = 'https://gro10x-ai.vercel.app/prototypes/jam-space/'
 export const DHAKA_COP_URL = '/dhaka-cop/'
 export const INTERN_TO_CEO_URL = '/intern-to-ceo/'
 export const GRID_RACING_URL = '/grid-racing/'
@@ -85,8 +87,31 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     imageUrl: '/cards/live-auction.jpg',
   },
   {
-    id: 'dhaka-cop',
+    id: 'jam-space',
     indexLabel: '06',
+    title: 'JAM SPACE',
+    status: 'LIVE ON PORTAL',
+    statusTone: 'live',
+    description:
+      'The 3D dream-room decorator. Style a room, price it, and get your Reality Receipt.',
+    playUrl: JAM_SPACE_URL,
+    launchTarget: '_blank',
+    imageUrl: '/cards/jam-space.jpg',
+  },
+  {
+    id: 'ryze-face-swap',
+    indexLabel: '07',
+    title: 'RYZE FACE SWAP',
+    status: 'COMING SOON',
+    statusTone: 'soon',
+    description:
+      'Step into a 90-second TVC and swap in your own face. Partners wanted — join the waitlist.',
+    waitlistModalGameId: 'ryze-face-swap',
+    imageUrl: '/cards/ryze-coming-soon.jpg',
+  },
+  {
+    id: 'dhaka-cop',
+    indexLabel: '08',
     title: 'DHAKA COP',
     status: 'LIVE',
     statusTone: 'live',
@@ -97,7 +122,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
   },
   {
     id: 'intern-to-ceo',
-    indexLabel: '07',
+    indexLabel: '09',
     title: 'INTERN TO CEO',
     status: 'LIVE',
     statusTone: 'live',
@@ -109,7 +134,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
   },
   {
     id: 'grid-racing',
-    indexLabel: '08',
+    indexLabel: '10',
     title: 'GRID RACING',
     status: 'LIVE',
     statusTone: 'live',

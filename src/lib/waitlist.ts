@@ -1,6 +1,9 @@
 import { supabase } from './supabase'
 
-export type WaitlistGameId = 'cricket-auction-league' | 'live-auction-events'
+export type WaitlistGameId =
+  | 'cricket-auction-league'
+  | 'live-auction-events'
+  | 'ryze-face-swap'
 
 export interface WaitlistPayload {
   name: string

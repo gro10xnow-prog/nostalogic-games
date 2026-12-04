@@ -9,16 +9,19 @@ import {
 import { GameCard } from './components/GameCard'
 import { OneWalletSection } from './components/OneWalletSection'
 import { StudioSection } from './components/StudioSection'
+import { WaitlistModal } from './components/WaitlistModal'
 import {
   GAMES_SLATE,
   GOLI_FIGHTER_URL,
   SUPER_LEAGUE_URL,
+  type GameEntry,
 } from './data/games'
 import { useAuth } from './lib/useAuth'
 
 export function App() {
   const { user, profile, balances, signOut } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
+  const [waitlistGame, setWaitlistGame] = useState<GameEntry | null>(null)
 
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-[#FFF3DC] text-[#241E33]">
@@ -183,7 +186,11 @@ export function App() {
 
             <div className="mt-7 grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
               {GAMES_SLATE.map((game) => (
-                <GameCard key={game.id} game={game} />
+                <GameCard
+                  key={game.id}
+                  game={game}
+                  onOpenWaitlist={setWaitlistGame}
+                />
               ))}
             </div>
           </div>
@@ -194,6 +201,13 @@ export function App() {
       </main>
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      {waitlistGame && (
+        <WaitlistModal
+          key={waitlistGame.id}
+          game={waitlistGame}
+          onClose={() => setWaitlistGame(null)}
+        />
+      )}
 
       <BuntingStrip />
       <footer className="border-t-2 border-[#241E33] bg-[#FFF3DC] py-7 text-center">

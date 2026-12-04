@@ -1,23 +1,24 @@
-import { ArrowUpRight, Play } from 'lucide-react'
+import { ArrowUpRight, Mail, Play } from 'lucide-react'
 import type { GameEntry, GameStatusTone } from '../data/games'
 import { NotifyForm } from './NotifyForm'
 
 interface GameCardProps {
   game: GameEntry
+  onOpenWaitlist?: (game: GameEntry) => void
 }
 
 const STATUS_BADGE_STYLES: Record<GameStatusTone, string> = {
   live: 'border-[#2FA84F] bg-[#E7F6EC] text-[#2FA84F]',
   certified: 'border-[#6C2BD9] bg-[#F0E9FD] text-[#6C2BD9]',
   production: 'border-[#241E33]/40 bg-[#FFF3DC] text-[#241E33]',
-  soon: 'border-[#FF9F1C] bg-[#FFF3DC] text-[#241E33]',
+  soon: 'border-[#F5B301] bg-[#FDF3D3] text-[#241E33]',
 }
 
 const STATUS_DOT_STYLES: Record<GameStatusTone, string> = {
   live: 'bg-[#2FA84F]',
   certified: 'bg-[#6C2BD9]',
   production: 'bg-[#241E33]',
-  soon: 'bg-[#FF9F1C]',
+  soon: 'bg-[#F5B301]',
 }
 
 const PLAY_BUTTON_STYLES: Record<string, string> = {
@@ -26,12 +27,14 @@ const PLAY_BUTTON_STYLES: Record<string, string> = {
   '03': 'bg-[#FF9F1C] text-[#241E33]',
   '04': 'bg-[#0E7C7B] text-white',
   '05': 'bg-[#E93A7D] text-white',
-  '06': 'bg-[#2FA84F] text-white',
-  '07': 'bg-[#6C2BD9] text-white',
-  '08': 'bg-[#0E7C7B] text-white',
+  '06': 'bg-[#F5B301] text-[#241E33]',
+  '07': 'bg-[#241E33] text-white',
+  '08': 'bg-[#2FA84F] text-white',
+  '09': 'bg-[#6C2BD9] text-white',
+  '10': 'bg-[#0E7C7B] text-white',
 }
 
-export function GameCard({ game }: GameCardProps) {
+export function GameCard({ game, onOpenWaitlist }: GameCardProps) {
   const playBtnStyle =
     PLAY_BUTTON_STYLES[game.indexLabel] ?? 'bg-[#2FA84F] text-white'
 
@@ -97,6 +100,17 @@ export function GameCard({ game }: GameCardProps) {
             <span>Play</span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </a>
+        ) : null}
+
+        {game.waitlistModalGameId ? (
+          <button
+            type="button"
+            onClick={() => onOpenWaitlist?.(game)}
+            className={`festival-play-btn mt-1 w-full cursor-pointer uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#241E33] ${playBtnStyle}`}
+          >
+            <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Join Waitlist</span>
+          </button>
         ) : null}
 
         {game.waitlistGameId ? (
