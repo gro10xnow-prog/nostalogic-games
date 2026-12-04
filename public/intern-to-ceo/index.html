@@ -211,6 +211,13 @@ footer{padding:28px 0 36px;border-top:2px solid var(--line);color:var(--muted);f
 
     <!-- RIGHT -->
     <section class="panel scenario" id="scenarioPanel">
+      <div id="office3d-stage" style="margin-bottom:16px;border:2px solid #241E33;border-radius:14px;overflow:hidden;background:#FFF3DC;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid #241E33;background:#FFFBF2;">
+          <span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#241E33;">🏢 Dhaka Office Floor</span>
+          <button type="button" id="toggleLiteBtn" onclick="toggleOfficeLite()" style="cursor:pointer;border:1.5px solid #241E33;background:#FF9F1C;color:#241E33;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;">Mode: 3D</button>
+        </div>
+        <div id="office3d-canvas" style="width:100%;height:260px;position:relative;"></div>
+      </div>
       <div id="playArea">
         <div class="chapter" id="chapter">Chapter 1 • Prothom Din</div>
         <h3 id="qTitle"></h3>
@@ -290,6 +297,17 @@ footer{padding:28px 0 36px;border-top:2px solid var(--line);color:var(--muted);f
 var RANKS=window.INTERN_DATA.RANKS;
 var RANK_AFTER=window.INTERN_DATA.RANK_AFTER;
 var SCENARIOS=window.INTERN_DATA.SCENARIOS;
+var office3d = window.CorporateOffice3D ? window.CorporateOffice3D.create(document.getElementById('office3d-canvas')) : null;
+function toggleOfficeLite(){
+  if(!office3d) return;
+  var isLite = office3d.setLiteMode(!office3d.isLiteMode());
+  var btn = document.getElementById('toggleLiteBtn');
+  if(btn) btn.textContent = isLite ? 'Mode: Lite (2D)' : 'Mode: 3D';
+}
+if(office3d){
+  var btnInit = document.getElementById('toggleLiteBtn');
+  if(btnInit) btnInit.textContent = office3d.isLiteMode() ? 'Mode: Lite (2D)' : 'Mode: 3D';
+}
 var state={idx:0,kaj:20,tel:10,pop:15,pat:70,cha:2,badges:[],rank:0};
 function clamp(v){return Math.max(0,Math.min(100,v))}
 function updateName(){var n=document.getElementById('playerName').value.trim()||'Tanvir';document.getElementById('avatar').textContent=n.charAt(0).toUpperCase();document.getElementById('certName').textContent=n}
