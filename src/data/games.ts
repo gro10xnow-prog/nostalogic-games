@@ -155,5 +155,6 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       'You run Dhaka North. Balance power, monsoon drains, MRT & traffic before Election Night.',
     playUrl: MAYOR_OF_DHAKA_URL,
     launchTarget: '_self',
+    imageUrl: '/cards/mayor-of-dhaka.jpg',
   },
 ] as const

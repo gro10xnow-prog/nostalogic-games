@@ -9,24 +9,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper-cream: #FDF6E7;
-      --festival-ink: #1E162B;
+      --paper-cream: #F2F5F9;
+      --festival-ink: #070B12;
       --rickshaw-pink: #E82975;
-      --marigold: #F7A600;
-      --leaf-green: #2E9E5B;
-      --peacock-teal: #0E8A96;
-      --goli-violet: #6A3EA1;
+      --marigold: #F5C518;
+      --leaf-green: #00DF89;
+      --peacock-teal: #00F0FF;
+      --goli-violet: #8B5CF6;
       --champion-gold: #F5C518;
-      --panel-bg: rgba(253, 246, 231, 0.95);
+      --panel-bg: rgba(10, 15, 28, 0.92);
+      --panel-border: rgba(0, 240, 255, 0.35);
+      --muted-ink: #9FB0C3;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
 
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #140E1D;
+      background: #05070D;
       font-family: 'Hind Siliguri', sans-serif;
-      color: var(--festival-ink);
+      color: var(--paper-cream);
       display: grid; place-items: center;
       touch-action: none;
     }
@@ -37,10 +39,10 @@
       width: min(100vw, calc(100vh * 16 / 9));
       height: min(100vh, calc(100vw * 9 / 16));
       aspect-ratio: 16 / 9;
-      background: #5DA96A;
+      background: #080D18;
       overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(245, 197, 24, 0.35);
-      border-radius: 6px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 0 1.5px rgba(0, 240, 255, 0.35);
+      border-radius: 8px;
     }
     @media (max-width: 960px) {
       #stage { border-radius: 0; box-shadow: none; }
@@ -88,8 +90,9 @@
       position: absolute; top: 0; left: 0; right: 0;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       padding: 6px 10px;
-      background: linear-gradient(180deg, rgba(30, 22, 43, 0.96) 0%, rgba(30, 22, 43, 0.88) 100%);
-      border-bottom: 2.5px solid var(--champion-gold);
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.96) 0%, rgba(10, 15, 28, 0.88) 100%);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid rgba(0, 240, 255, 0.45);
       pointer-events: auto;
       z-index: 30;
     }
@@ -97,22 +100,22 @@
 
     .city-pill {
       display: flex; align-items: center; gap: 5px;
-      background: linear-gradient(135deg, var(--rickshaw-pink), #B81A58);
-      color: #fff; border: 2px solid var(--champion-gold);
+      background: linear-gradient(135deg, var(--rickshaw-pink), #9D174D);
+      color: #fff; border: 1.5px solid var(--champion-gold);
       border-radius: 999px; padding: 3px 10px;
       font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12.5px;
-      white-space: nowrap; cursor: pointer;
+      white-space: nowrap; cursor: pointer; box-shadow: 0 0 12px rgba(232, 41, 117, 0.35);
     }
 
     .stat-pill {
       display: flex; align-items: center; gap: 5px;
-      background: var(--paper-cream); color: var(--festival-ink);
-      border: 2px solid var(--festival-ink); border-radius: 999px;
+      background: rgba(13, 21, 36, 0.92); color: #F2F5F9;
+      border: 1.5px solid rgba(0, 240, 255, 0.28); border-radius: 999px;
       padding: 2.5px 9px; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px;
-      white-space: nowrap; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     }
-    .stat-pill.clickable { cursor: pointer; transition: transform 0.12s; }
-    .stat-pill.clickable:hover { transform: translateY(-1px); background: #FFFDF7; }
+    .stat-pill.clickable { cursor: pointer; transition: transform 0.12s, border-color 0.15s; }
+    .stat-pill.clickable:hover { transform: translateY(-1px); border-color: var(--peacock-teal); background: #132038; }
     .cashflow { font-size: 10.5px; font-weight: 700; margin-left: 2px; }
     .cashflow.pos { color: var(--leaf-green); }
     .cashflow.neg { color: var(--rickshaw-pink); }
@@ -120,34 +123,34 @@
     .wallet-pill {
       display: flex; align-items: center; gap: 4px;
       background: linear-gradient(135deg, #F5C518, #F7A600);
-      color: var(--festival-ink); border: 2px solid var(--festival-ink);
+      color: #070B12; border: 1.5px solid #FEF08A;
       border-radius: 999px; padding: 2.5px 9px;
       font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px;
-      white-space: nowrap; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,0.4);
+      white-space: nowrap; cursor: pointer; box-shadow: 0 0 12px rgba(245, 197, 24, 0.3);
     }
     .wallet-pill:hover { filter: brightness(1.06); }
 
     .speed-group {
       display: flex; align-items: center;
-      background: rgba(253, 246, 231, 0.15); border: 1.5px solid rgba(253, 246, 231, 0.35);
+      background: rgba(13, 21, 36, 0.9); border: 1.5px solid rgba(0, 240, 255, 0.28);
       border-radius: 999px; padding: 2px; gap: 2px;
     }
     .speed-btn {
-      background: transparent; border: none; color: var(--paper-cream);
+      background: transparent; border: none; color: #CBD5E1;
       font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 11px;
       padding: 2px 6px; border-radius: 999px; cursor: pointer;
     }
-    .speed-btn.active { background: var(--champion-gold); color: var(--festival-ink); }
+    .speed-btn.active { background: var(--peacock-teal); color: #070B12; }
 
     .icon-btn {
       display: flex; align-items: center; gap: 4px;
-      background: rgba(253, 246, 231, 0.14); color: var(--paper-cream);
-      border: 1.5px solid rgba(253, 246, 231, 0.35); border-radius: 999px;
+      background: rgba(13, 21, 36, 0.9); color: #E2E8F0;
+      border: 1.5px solid rgba(255, 255, 255, 0.2); border-radius: 999px;
       padding: 3px 8px; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 11px;
       cursor: pointer; white-space: nowrap;
     }
-    .icon-btn:hover { background: rgba(253, 246, 231, 0.25); }
-    .icon-btn.active { background: var(--peacock-teal); border-color: var(--champion-gold); color: #fff; }
+    .icon-btn:hover { background: rgba(0, 240, 255, 0.14); border-color: var(--peacock-teal); }
+    .icon-btn.active { background: var(--peacock-teal); border-color: #fff; color: #070B12; }
 
     /* Festive Bunting Strip */
     #bunting-strip {
@@ -199,37 +202,38 @@
 
     /* First-Time Mayor Onboarding */
     #onboarding-card {
-      position: absolute; top: 54px; left: 12px; width: 246px;
-      background: var(--panel-bg); border: 2.5px solid var(--festival-ink);
-      border-radius: 14px; box-shadow: 0 10px 26px rgba(0,0,0,0.38), inset 0 0 0 2px rgba(245,197,24,0.4);
+      position: absolute; top: 54px; left: 12px; width: 252px;
+      background: var(--panel-bg); backdrop-filter: blur(8px);
+      border: 1.5px solid var(--panel-border); color: #F2F5F9;
+      border-radius: 14px; box-shadow: 0 12px 28px rgba(0,0,0,0.55);
       padding: 9px 11px; display: none; flex-direction: column; gap: 6px;
       pointer-events: auto; z-index: 54;
     }
     #onboarding-card.open { display: flex; }
     .ob-head {
       display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1.5px dashed rgba(30,22,43,0.22); padding-bottom: 5px;
+      border-bottom: 1px dashed rgba(0, 240, 255, 0.28); padding-bottom: 5px;
     }
-    .ob-title { font-family: 'Baloo 2', cursive; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+    .ob-title { font-family: 'Baloo 2', cursive; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; color: var(--peacock-teal); }
     .ob-skip {
-      background: transparent; border: 1.5px solid rgba(30,22,43,0.28); border-radius: 999px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
       padding: 1px 7px; font-family: 'Baloo 2', cursive; font-size: 10px; font-weight: 800;
-      color: #5C4D72; cursor: pointer;
+      color: #9FB0C3; cursor: pointer;
     }
-    .ob-skip:hover { background: rgba(232,41,117,0.12); color: var(--rickshaw-pink); }
+    .ob-skip:hover { background: rgba(232,41,117,0.2); color: #fff; border-color: var(--rickshaw-pink); }
     .ob-step {
       display: flex; align-items: center; gap: 7px; font-size: 11px; line-height: 1.25;
-      padding: 4px 6px; border-radius: 8px; background: rgba(30,22,43,0.05);
+      padding: 4px 6px; border-radius: 8px; background: rgba(255,255,255,0.05); color: #E2E8F0;
     }
-    .ob-step.done { background: rgba(46,158,91,0.16); color: #1A6A3B; text-decoration: line-through; opacity: 0.85; }
+    .ob-step.done { background: rgba(0,223,137,0.14); color: var(--leaf-green); text-decoration: line-through; opacity: 0.85; }
     .ob-check {
-      width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--festival-ink);
-      display: grid; place-items: center; font-size: 10px; font-weight: 800; flex-shrink: 0; background: #fff;
+      width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--peacock-teal);
+      display: grid; place-items: center; font-size: 10px; font-weight: 800; flex-shrink: 0; background: #070B12; color: var(--peacock-teal);
     }
-    .ob-step.done .ob-check { background: var(--leaf-green); color: #fff; }
+    .ob-step.done .ob-check { background: var(--leaf-green); color: #070B12; border-color: var(--leaf-green); }
     .ob-foot {
-      font-family: 'Baloo 2', cursive; font-size: 10.5px; font-weight: 700; color: #7A5200;
-      background: rgba(245,197,24,0.22); border-radius: 8px; padding: 3px 7px; text-align: center;
+      font-family: 'Baloo 2', cursive; font-size: 10.5px; font-weight: 700; color: var(--champion-gold);
+      background: rgba(245,197,24,0.14); border: 1px solid rgba(245,197,24,0.3); border-radius: 8px; padding: 3px 7px; text-align: center;
     }
 
     /* Landmark Placement Banner */
@@ -254,12 +258,13 @@
     }
     .cam-btn {
       width: 34px; height: 34px; border-radius: 10px;
-      background: var(--panel-bg); color: var(--festival-ink);
-      border: 2px solid var(--festival-ink); font-family: 'Baloo 2', cursive;
+      background: var(--panel-bg); color: var(--peacock-teal);
+      border: 1.5px solid var(--panel-border); font-family: 'Baloo 2', cursive;
       font-weight: 800; font-size: 16px; cursor: pointer;
-      display: grid; place-items: center; box-shadow: 0 3px 0 rgba(30,22,43,0.45);
+      display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
-    .cam-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(30,22,43,0.45); }
+    .cam-btn:hover { background: #132038; border-color: var(--peacock-teal); }
+    .cam-btn:active { transform: translateY(1px); }
 
     /* Bottom Controls Row */
     #bottom-hud {
@@ -271,25 +276,26 @@
     /* RCI Demand Bars */
     #rci-widget {
       pointer-events: auto;
-      background: var(--panel-bg); border: 2px solid var(--festival-ink);
+      background: var(--panel-bg); backdrop-filter: blur(8px);
+      border: 1.5px solid var(--panel-border);
       border-radius: 12px; padding: 6px 8px;
       display: flex; align-items: flex-end; gap: 6px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
     }
     .rci-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .rci-track {
-      width: 11px; height: 42px; background: rgba(30,22,43,0.14);
+      width: 11px; height: 42px; background: rgba(255,255,255,0.08);
       border-radius: 5px; position: relative; overflow: hidden;
-      border: 1px solid rgba(30,22,43,0.25);
+      border: 1px solid rgba(255,255,255,0.16);
     }
     .rci-fill {
       position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
       transition: height 0.35s ease;
     }
-    .rci-fill.r { background: var(--leaf-green); }
-    .rci-fill.c { background: var(--rickshaw-pink); }
-    .rci-fill.i { background: var(--marigold); }
-    .rci-lbl { font-family: 'Baloo 2', cursive; font-size: 10px; font-weight: 800; line-height: 1; }
+    .rci-fill.r { background: var(--leaf-green); box-shadow: 0 0 8px var(--leaf-green); }
+    .rci-fill.c { background: var(--rickshaw-pink); box-shadow: 0 0 8px var(--rickshaw-pink); }
+    .rci-fill.i { background: var(--marigold); box-shadow: 0 0 8px var(--marigold); }
+    .rci-lbl { font-family: 'Baloo 2', cursive; font-size: 10px; font-weight: 800; line-height: 1; color: #CBD5E1; }
 
     /* Build Dock & Sub-Tool Tray */
     #dock-wrap {
@@ -298,63 +304,67 @@
     }
     #subtool-tray {
       display: none; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;
-      background: var(--panel-bg); border: 2.5px solid var(--festival-ink);
+      background: var(--panel-bg); backdrop-filter: blur(8px);
+      border: 1.5px solid var(--panel-border);
       border-radius: 14px; padding: 5px 8px; pointer-events: auto;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(245,197,24,0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
       max-width: 720px;
     }
     #subtool-tray.open { display: flex; }
     .subtool-btn {
       display: flex; flex-direction: column; align-items: center; gap: 1px;
-      background: #fff; color: var(--festival-ink);
-      border: 2px solid rgba(30,22,43,0.28); border-radius: 10px;
+      background: #111A2E; color: #F2F5F9;
+      border: 1.5px solid rgba(255,255,255,0.15); border-radius: 10px;
       padding: 4px 8px; cursor: pointer; min-width: 66px;
       transition: transform 0.1s, border-color 0.15s, background 0.15s;
     }
-    .subtool-btn:hover { transform: translateY(-1px); border-color: var(--festival-ink); }
+    .subtool-btn:hover { transform: translateY(-1px); border-color: var(--peacock-teal); }
     .subtool-btn.active {
-      background: var(--champion-gold); border-color: var(--festival-ink);
-      box-shadow: 0 2px 0 var(--festival-ink);
+      background: var(--peacock-teal); border-color: #fff; color: #070B12;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
     }
     .subtool-ico { font-size: 15px; line-height: 1.1; }
     .subtool-name { font-family: 'Baloo 2', cursive; font-size: 10px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
-    .subtool-cost { font-size: 9.5px; font-weight: 700; color: #5C4D72; line-height: 1.1; }
-    .subtool-btn.active .subtool-cost { color: var(--festival-ink); }
+    .subtool-cost { font-size: 9.5px; font-weight: 700; color: var(--champion-gold); line-height: 1.1; }
+    .subtool-btn.active .subtool-cost { color: #070B12; }
 
     #build-dock {
       display: flex; align-items: center; gap: 6px;
-      background: rgba(30, 22, 43, 0.94); border: 2.5px solid var(--champion-gold);
+      background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
       border-radius: 16px; padding: 5px 8px; pointer-events: auto;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
     }
     .dock-btn {
       display: flex; align-items: center; gap: 5px;
-      background: var(--paper-cream); color: var(--festival-ink);
-      border: 2px solid var(--festival-ink); border-radius: 11px;
+      background: #111A2E; color: #E2E8F0;
+      border: 1.5px solid rgba(255,255,255,0.18); border-radius: 11px;
       padding: 6px 11px; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px;
-      cursor: pointer; transition: transform 0.1s, background 0.15s;
+      cursor: pointer; transition: transform 0.1s, background 0.15s, border-color 0.15s;
     }
-    .dock-btn:hover { transform: translateY(-1px); }
+    .dock-btn:hover { transform: translateY(-1px); border-color: var(--peacock-teal); }
     .dock-btn.active {
-      background: var(--rickshaw-pink); color: #fff; border-color: var(--champion-gold);
+      background: linear-gradient(135deg, var(--rickshaw-pink), #BE185D); color: #fff; border-color: var(--champion-gold);
+      box-shadow: 0 0 14px rgba(232, 41, 117, 0.45);
     }
 
     /* Tile Inspector Card */
     #tile-inspector {
-      pointer-events: auto; width: 215px; min-height: 62px;
-      background: var(--panel-bg); border: 2px solid var(--festival-ink);
+      pointer-events: auto; width: 220px; min-height: 62px;
+      background: var(--panel-bg); backdrop-filter: blur(8px);
+      border: 1.5px solid var(--panel-border);
       border-radius: 12px; padding: 7px 10px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.32);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
       display: flex; flex-direction: column; gap: 3px;
     }
     .insp-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .insp-title { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12.5px; line-height: 1.15; }
+    .insp-title { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12.5px; line-height: 1.15; color: #F2F5F9; }
     .insp-ward {
       font-family: 'Baloo 2', cursive; font-size: 10px; font-weight: 800;
-      background: var(--peacock-teal); color: #fff; padding: 1px 6px; border-radius: 999px;
-      white-space: nowrap;
+      background: rgba(0, 240, 255, 0.16); color: var(--peacock-teal); border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 1px 6px; border-radius: 999px; white-space: nowrap;
     }
-    .insp-sub { font-size: 10.5px; color: #4A3E5C; line-height: 1.25; }
+    .insp-sub { font-size: 10.5px; color: var(--muted-ink); line-height: 1.25; }
     .insp-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
     .chip {
       font-family: 'Baloo 2', cursive; font-size: 9.5px; font-weight: 800;
@@ -392,8 +402,8 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: min(560px, 95%); max-height: 92%; overflow-y: auto;
-      background: var(--paper-cream); border: 3px solid var(--festival-ink);
-      border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 0 3px rgba(245,197,24,0.45);
+      background: #0B1120; color: #F2F5F9; border: 1.5px solid rgba(0, 240, 255, 0.45);
+      border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.8);
       display: flex; flex-direction: column;
       animation: cardPop 0.2s ease-out;
     }
@@ -403,155 +413,158 @@
       to { transform: scale(1); opacity: 1; }
     }
     .modal-header {
-      background: linear-gradient(135deg, var(--festival-ink), #34234E);
-      color: var(--paper-cream); padding: 10px 14px;
-      border-bottom: 3px solid var(--champion-gold);
+      background: linear-gradient(135deg, #070B12, #141E36);
+      color: #F2F5F9; padding: 10px 14px;
+      border-bottom: 1.5px solid var(--champion-gold);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .modal-header h3 { font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .modal-header h3 { font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; color: var(--peacock-teal); }
     .modal-close {
-      background: var(--rickshaw-pink); color: #fff; border: 2px solid #fff;
+      background: var(--rickshaw-pink); color: #fff; border: 1.5px solid #fff;
       border-radius: 999px; width: 26px; height: 26px; font-weight: 800; cursor: pointer;
       display: grid; place-items: center;
     }
-    .modal-body { padding: 12px 15px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; }
+    .modal-body { padding: 12px 15px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; color: #E2E8F0; }
 
     .btn-primary {
-      background: linear-gradient(180deg, var(--rickshaw-pink), #C51B5E);
-      color: #fff; border: 2px solid var(--festival-ink); border-radius: 11px;
+      background: linear-gradient(180deg, var(--rickshaw-pink), #BE185D);
+      color: #fff; border: 1.5px solid #FBCFE8; border-radius: 11px;
       padding: 7px 14px; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 13px;
-      cursor: pointer; box-shadow: 0 3px 0 var(--festival-ink);
+      cursor: pointer; box-shadow: 0 4px 12px rgba(232, 41, 117, 0.35);
     }
-    .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--festival-ink); }
+    .btn-primary:active { transform: translateY(1px); }
     .btn-sec {
-      background: #fff; color: var(--festival-ink); border: 2px solid var(--festival-ink);
+      background: #111A2E; color: #F2F5F9; border: 1.5px solid rgba(255,255,255,0.22);
       border-radius: 11px; padding: 6px 12px; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px;
-      cursor: pointer; box-shadow: 0 2px 0 var(--festival-ink);
+      cursor: pointer;
     }
     .btn-gold {
-      background: linear-gradient(180deg, var(--champion-gold), var(--marigold));
-      color: var(--festival-ink); border: 2px solid var(--festival-ink); border-radius: 11px;
+      background: linear-gradient(180deg, var(--champion-gold), #D97706);
+      color: #070B12; border: 1.5px solid #FEF08A; border-radius: 11px;
       padding: 6px 12px; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px;
-      cursor: pointer; box-shadow: 0 2px 0 var(--festival-ink);
+      cursor: pointer;
     }
 
     /* Ledger & Poll Tables */
     .ledger-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ledger-box {
-      background: #fff; border: 1.5px solid rgba(30,22,43,0.2); border-radius: 12px;
+      background: #111A2E; border: 1px solid rgba(0,240,255,0.2); border-radius: 12px;
       padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
     }
-    .ledger-box h4 { font-family: 'Baloo 2', cursive; font-size: 12.5px; color: var(--goli-violet); }
+    .ledger-box h4 { font-family: 'Baloo 2', cursive; font-size: 12.5px; color: var(--peacock-teal); }
     .ledger-row { display: flex; justify-content: space-between; font-size: 12px; }
     .tax-box {
-      background: rgba(245,197,24,0.18); border: 1.5px solid var(--marigold);
+      background: rgba(245,197,24,0.1); border: 1px solid rgba(245,197,24,0.35);
       border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px;
     }
 
     /* Decision Cards */
     .choice-list { display: flex; flex-direction: column; gap: 7px; }
     .choice-btn {
-      text-align: left; background: #fff; border: 2px solid var(--festival-ink);
+      text-align: left; background: #111A2E; border: 1.5px solid rgba(0,240,255,0.28);
       border-radius: 12px; padding: 8px 12px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      transition: background 0.15s, transform 0.1s;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
     }
-    .choice-btn:hover { background: #FFF8E1; transform: translateX(2px); }
-    .choice-title { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 13px; color: var(--festival-ink); }
-    .choice-desc { font-size: 11.5px; color: #55486A; }
-    .choice-cost { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px; white-space: nowrap; color: var(--rickshaw-pink); }
+    .choice-btn:hover { background: #172440; border-color: var(--peacock-teal); transform: translateX(2px); }
+    .choice-title { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 13px; color: #F2F5F9; }
+    .choice-desc { font-size: 11.5px; color: #9FB0C3; }
+    .choice-cost { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px; white-space: nowrap; color: var(--champion-gold); }
 
     /* Election Night */
     .ward-bar-row { display: flex; flex-direction: column; gap: 2px; }
     .ward-bar-head { display: flex; justify-content: space-between; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 12px; }
-    .ward-track { height: 12px; background: rgba(30,22,43,0.12); border-radius: 999px; overflow: hidden; border: 1px solid rgba(30,22,43,0.22); }
+    .ward-track { height: 12px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.16); }
     .ward-fill { height: 100%; width: 0%; transition: width 0.55s ease; border-radius: 999px; }
     .grade-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .grade-card {
-      background: #fff; border: 1.5px solid rgba(30,22,43,0.2); border-radius: 10px;
+      background: #111A2E; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px;
       padding: 6px; text-align: center;
     }
     .grade-ltr { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; line-height: 1; }
-    .grade-lbl { font-size: 10px; font-weight: 700; color: #55486A; }
+    .grade-lbl { font-size: 10px; font-weight: 700; color: #9FB0C3; }
     .voter-quote {
-      background: rgba(14,138,150,0.12); border-left: 4px solid var(--peacock-teal);
-      padding: 7px 10px; border-radius: 8px; font-style: italic; font-weight: 600; font-size: 12px;
+      background: rgba(0,240,255,0.08); border-left: 4px solid var(--peacock-teal);
+      padding: 7px 10px; border-radius: 8px; font-style: italic; font-weight: 600; font-size: 12px; color: #E2E8F0;
     }
 
     /* Wallet, Cosmetics & 13-City Roster */
     .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .shop-item {
-      background: #fff; border: 2px solid rgba(30,22,43,0.22); border-radius: 12px;
+      background: #111A2E; border: 1.5px solid rgba(0,240,255,0.22); border-radius: 12px;
       padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
     }
-    .shop-item h4 { font-family: 'Baloo 2', cursive; font-size: 13px; font-weight: 800; }
-    .shop-item p { font-size: 11px; color: #55486A; line-height: 1.3; }
+    .shop-item h4 { font-family: 'Baloo 2', cursive; font-size: 13px; font-weight: 800; color: #F2F5F9; }
+    .shop-item p { font-size: 11px; color: #9FB0C3; line-height: 1.3; }
     .milestone-row {
       display: flex; align-items: center; justify-content: space-between;
-      background: #fff; border: 1.5px solid rgba(30,22,43,0.16); border-radius: 10px;
+      background: #111A2E; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
       padding: 6px 10px; font-size: 11.5px;
     }
-    .milestone-row.done { background: #DCFCE7; border-color: var(--leaf-green); }
+    .milestone-row.done { background: rgba(0,223,137,0.12); border-color: var(--leaf-green); }
 
     .roster-launch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .roster-card {
-      background: #fff; border: 2px solid var(--festival-ink); border-radius: 12px;
+      background: #111A2E; border: 1.5px solid rgba(255,255,255,0.18); border-radius: 12px;
       padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
     }
-    .roster-card.active-city { border-color: var(--leaf-green); background: #F0FDF4; }
+    .roster-card.active-city { border-color: var(--leaf-green); background: rgba(0,223,137,0.08); }
     .roster-grid-11 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .mini-city {
-      background: rgba(255,255,255,0.8); border: 1.5px solid rgba(30,22,43,0.2);
+      background: rgba(17,26,46,0.8); border: 1px solid rgba(255,255,255,0.12);
       border-radius: 9px; padding: 6px 8px; font-size: 11px;
     }
-    .mini-city strong { font-family: 'Baloo 2', cursive; font-size: 12px; display: block; }
+    .mini-city strong { font-family: 'Baloo 2', cursive; font-size: 12px; display: block; color: #E2E8F0; }
 
     /* Save Textarea */
     #save-json-area {
       width: 100%; height: 84px; font-family: monospace; font-size: 10.5px;
-      padding: 6px; border: 2px solid rgba(30,22,43,0.3); border-radius: 10px; resize: none;
+      padding: 6px; border: 1.5px solid rgba(0,240,255,0.3); border-radius: 10px; resize: none;
+      background: #070B12; color: #00F0FF;
     }
 
     /* Title Overlay */
     #title-overlay {
       position: absolute; inset: 0; z-index: 80;
-      background: radial-gradient(circle at center, rgba(30, 22, 43, 0.55) 0%, rgba(20, 14, 29, 0.85) 100%);
+      background: radial-gradient(circle at center, rgba(7, 11, 20, 0.55) 0%, rgba(5, 7, 13, 0.88) 100%);
+      backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center;
       transition: opacity 0.35s ease;
     }
     #title-overlay.hidden { opacity: 0; pointer-events: none; }
     .title-card {
-      width: min(460px, 90%);
-      background: var(--paper-cream); border: 4px solid var(--festival-ink);
-      border-radius: 22px; padding: 20px 24px; text-align: center;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65), inset 0 0 0 4px rgba(245,197,24,0.55);
+      width: min(470px, 90%);
+      background: linear-gradient(180deg, rgba(13, 21, 36, 0.96), rgba(7, 11, 20, 0.98));
+      border: 2px solid var(--peacock-teal);
+      border-radius: 22px; padding: 22px 26px; text-align: center;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.85), 0 0 36px rgba(0, 240, 255, 0.18);
       display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
     .brand-tag {
-      background: var(--goli-violet); color: var(--champion-gold);
+      background: rgba(232, 41, 117, 0.18); color: #FBCFE8;
       font-family: 'Baloo 2', cursive; font-size: 11px; font-weight: 800;
-      letter-spacing: 1px; padding: 2px 12px; border-radius: 999px;
-      border: 1.5px solid var(--festival-ink);
+      letter-spacing: 1.2px; padding: 3px 13px; border-radius: 999px;
+      border: 1.5px solid var(--rickshaw-pink);
     }
     .title-card h1 {
-      font-family: 'Baloo 2', cursive; font-size: 34px; font-weight: 800; line-height: 1;
-      color: var(--festival-ink); text-shadow: 2px 2px 0 var(--champion-gold);
+      font-family: 'Baloo 2', cursive; font-size: 36px; font-weight: 800; line-height: 1;
+      color: #F2F5F9; text-shadow: 0 0 22px rgba(0, 240, 255, 0.55), 0 4px 0 #070B12;
     }
-    .title-tagline { font-size: 14px; font-weight: 600; color: #4A3E5C; }
-    .title-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+    .title-tagline { font-size: 14px; font-weight: 600; color: var(--peacock-teal); }
+    .title-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
     .btn-title-main {
-      background: linear-gradient(180deg, var(--rickshaw-pink), #B81A58);
-      color: #fff; border: 2.5px solid var(--festival-ink); border-radius: 14px;
-      padding: 9px 20px; font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 800;
-      cursor: pointer; box-shadow: 0 4px 0 var(--festival-ink);
+      background: linear-gradient(180deg, var(--leaf-green), #059669);
+      color: #070B12; border: 1.5px solid #A7F3D0; border-radius: 14px;
+      padding: 10px 22px; font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 0 20px rgba(0, 223, 137, 0.35);
     }
-    .btn-title-main:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--festival-ink); }
+    .btn-title-main:active { transform: translateY(1px); }
     .btn-title-sec {
-      background: #fff; color: var(--festival-ink); border: 2px solid var(--festival-ink);
-      border-radius: 12px; padding: 8px 13px; font-family: 'Baloo 2', cursive; font-size: 12.5px; font-weight: 800;
-      cursor: pointer; box-shadow: 0 3px 0 var(--festival-ink);
+      background: #111A2E; color: #F2F5F9; border: 1.5px solid rgba(0,240,255,0.4);
+      border-radius: 12px; padding: 9px 14px; font-family: 'Baloo 2', cursive; font-size: 12.5px; font-weight: 800;
+      cursor: pointer;
     }
-    .title-footnote { font-size: 10.5px; color: #6B5D80; font-weight: 600; margin-top: 2px; }
+    .title-footnote { font-size: 10.5px; color: #9FB0C3; font-weight: 600; margin-top: 2px; }
 
     /* Mobile Landscape & Short-Viewport QA Polish */
     @media (max-width: 980px), (max-height: 500px) {
@@ -2536,22 +2549,22 @@
       drawTile(ctx, t, now, dusk) {
         const p = Iso.gridToWorld(t.x, t.y);
         const w = Config.TILE_W, h = Config.TILE_H;
-        const lit = dusk > 0.45 && t.powered;
+        const lit = t.powered && (dusk > 0.25 || true);
 
         this.traceDiamond(ctx, p.x, p.y, w, h);
         if (t.type === TILE.WATER) {
-          const sh = Math.sin(now * 0.003 + t.x * 0.7 + t.y) * 8;
-          ctx.fillStyle = `rgb(${24 + sh}, ${142 + sh}, ${166 + sh})`;
+          const sh = Math.sin(now * 0.003 + t.x * 0.7 + t.y) * 10;
+          ctx.fillStyle = `rgb(${8 + Math.max(0, sh * 0.4)}, ${68 + sh}, ${102 + sh})`;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.32)'; ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.ellipse(p.x + Math.sin(now * 0.002 + t.x) * 4, p.y, 7, 3, 0, 0, Math.PI * 2);
+          ctx.ellipse(p.x + Math.sin(now * 0.002 + t.x) * 4, p.y, 8, 3.2, 0, 0, Math.PI * 2);
           ctx.stroke();
           return;
         } else {
-          ctx.fillStyle = (t.x + t.y) % 2 === 0 ? '#7AC16A' : '#72B962';
+          ctx.fillStyle = (t.x + t.y) % 2 === 0 ? '#111A2C' : '#0E1626';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(30,22,43,0.08)'; ctx.lineWidth = 0.7; ctx.stroke();
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)'; ctx.lineWidth = 0.8; ctx.stroke();
         }
 
         if (State.overlays.wards) {
@@ -2562,58 +2575,62 @@
 
         if (ROAD_TYPES.has(t.type)) {
           this.traceDiamond(ctx, p.x, p.y, w, h);
-          if (t.type === TILE.RICKSHAW) ctx.fillStyle = '#C96F53';
-          else if (t.type === TILE.AVENUE) ctx.fillStyle = '#374151';
-          else if (t.type === TILE.BRIDGE) ctx.fillStyle = '#6B7280';
-          else ctx.fillStyle = '#4B5563';
+          if (t.type === TILE.RICKSHAW) ctx.fillStyle = '#3B1D36';
+          else if (t.type === TILE.AVENUE) ctx.fillStyle = '#1E293B';
+          else if (t.type === TILE.BRIDGE) ctx.fillStyle = '#263449';
+          else ctx.fillStyle = '#192234';
           ctx.fill();
 
-          ctx.strokeStyle = t.type === TILE.AVENUE ? '#F5C518' : (t.type === TILE.RICKSHAW ? '#FDF6E7' : 'rgba(255,255,255,0.45)');
-          ctx.lineWidth = t.type === TILE.AVENUE ? 2 : 1;
+          ctx.strokeStyle = t.type === TILE.AVENUE ? '#F5C518' : (t.type === TILE.RICKSHAW ? '#E82975' : (t.type === TILE.BRIDGE ? '#00F0FF' : 'rgba(0, 240, 255, 0.45)'));
+          ctx.lineWidth = t.type === TILE.AVENUE ? 2 : 1.2;
           ctx.beginPath(); ctx.moveTo(p.x - 10, p.y - 5); ctx.lineTo(p.x + 10, p.y + 5); ctx.stroke();
 
           if (t.type === TILE.FLYOVER) {
-            this.drawBox(ctx, p.x, p.y - 4, w * 0.78, h * 0.78, 8, '#9CA3AF', '#6B7280', '#4B5563');
+            this.drawBox(ctx, p.x, p.y - 4, w * 0.78, h * 0.78, 8, '#334155', '#1E293B', '#0F172A');
+            ctx.strokeStyle = '#00F0FF'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(p.x - 14, p.y - 11); ctx.lineTo(p.x + 14, p.y + 3); ctx.stroke();
           }
 
           if (State.overlays.traffic) {
             this.traceDiamond(ctx, p.x, p.y, w - 4, h - 2);
-            ctx.fillStyle = t.traffic > 95 ? 'rgba(232,41,117,0.72)' : (t.traffic > 65 ? 'rgba(247,166,0,0.65)' : 'rgba(46,158,91,0.55)');
+            ctx.fillStyle = t.traffic > 95 ? 'rgba(232,41,117,0.72)' : (t.traffic > 65 ? 'rgba(247,166,0,0.65)' : 'rgba(0,223,137,0.55)');
             ctx.fill();
           }
         }
         else if (t.type === TILE.TREES) {
-          ctx.fillStyle = '#4E342E'; ctx.fillRect(p.x - 2, p.y - 10, 4, 10);
-          ctx.fillStyle = '#2E7D32'; ctx.beginPath(); ctx.arc(p.x, p.y - 14, 9, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#43A047'; ctx.beginPath(); ctx.arc(p.x - 4, p.y - 11, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#3E2723'; ctx.fillRect(p.x - 1.5, p.y - 10, 3, 10);
+          ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(p.x, p.y - 14, 8.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#00DF89'; ctx.beginPath(); ctx.arc(p.x - 3.5, p.y - 11, 5.5, 0, Math.PI * 2); ctx.fill();
         }
         else if (t.type === TILE.TOWNHALL) {
           const rick = State.platform.townHallSkin === 'rickshaw_hall';
-          this.drawBox(ctx, p.x, p.y, w * 0.85, h * 0.85, 22,
-            rick ? '#E82975' : '#FDF6E7', rick ? '#0E8A96' : '#E5D9C3', rick ? '#F7A600' : '#CFC0A6', lit);
-          ctx.fillStyle = rick ? '#F5C518' : '#0E8A96';
-          ctx.beginPath(); ctx.arc(p.x, p.y - 24, 7, Math.PI, 0); ctx.fill();
-          if (dusk > 0.45) {
-            ctx.fillStyle = '#F5C518'; ctx.beginPath(); ctx.arc(p.x, p.y - 31, 2.5, 0, Math.PI * 2); ctx.fill();
-          }
+          this.drawBox(ctx, p.x, p.y, w * 0.85, h * 0.85, 24,
+            rick ? '#E82975' : '#1E293B', rick ? '#00F0FF' : '#334155', rick ? '#F5C518' : '#0F172A', lit);
+          ctx.fillStyle = rick ? '#F5C518' : '#00F0FF';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 26, 7.5, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#F5C518'; ctx.beginPath(); ctx.arc(p.x, p.y - 34, 2.5, 0, Math.PI * 2); ctx.fill();
         }
         else if (ZONE_TYPES.has(t.type)) {
-          const baseCol = t.type === TILE.RES ? '#2E9E5B' : (t.type === TILE.COM ? '#E82975' : '#F7A600');
+          const baseCol = t.type === TILE.RES ? '#00DF89' : (t.type === TILE.COM ? '#E82975' : '#F5C518');
           this.traceDiamond(ctx, p.x, p.y, w - 4, h - 2);
-          ctx.fillStyle = baseCol + '40'; ctx.fill();
-          ctx.strokeStyle = baseCol; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = baseCol + '22'; ctx.fill();
+          ctx.strokeStyle = baseCol + 'AA'; ctx.lineWidth = 1.2; ctx.stroke();
 
           if (t.level > 0) {
-            const ht = [0, 12, 22, 34][t.level];
+            const ht = [0, 14, 24, 38][t.level];
             const pals = t.type === TILE.RES
-              ? [['#FDF6E7','#E8DCC6','#D4C3A3'], ['#FCE7F3','#F9A8D4','#F472B6'], ['#FEF3C7','#FCD34D','#F59E0B']]
+              ? [['#1E293B','#0F172A','#090E1A'], ['#164E63','#0E7490','#083344'], ['#065F46','#047857','#064E3B']]
               : (t.type === TILE.COM
-                ? [['#E0F2FE','#7DD3FC','#38BDF8'], ['#FCE7F3','#F472B6','#DB2777'], ['#EDE9FE','#A78BFA','#7C3AED']]
-                : [['#E5E7EB','#9CA3AF','#6B7280'], ['#FEF3C7','#F59E0B','#B45309'], ['#CBD5E1','#64748B','#475569']]);
+                ? [['#312E81','#1E1B4B','#131036'], ['#831843','#500724','#3B071C'], ['#581C87','#3B0764','#240442']]
+                : [['#374151','#1F2937','#111827'], ['#78350F','#451A03','#290F02'], ['#334155','#1E293B','#0F172A']]);
             const pal = pals[Math.min(2, t.level - 1)];
             this.drawBox(ctx, p.x, p.y, w * 0.72, h * 0.72, ht, pal[0], pal[1], pal[2], lit);
+            // Glowing neon rooftop trim
+            ctx.strokeStyle = baseCol; ctx.lineWidth = 1.2;
+            this.traceDiamond(ctx, p.x, p.y - ht, w * 0.72, h * 0.72);
+            ctx.stroke();
             if (t.type === TILE.RES && t.level >= 2) {
-              ctx.fillStyle = '#1E162B'; ctx.fillRect(p.x - 3, p.y - ht - 5, 6, 4);
+              ctx.fillStyle = '#00F0FF'; ctx.fillRect(p.x - 3, p.y - ht - 4, 6, 3);
             }
           }
         }
@@ -2714,7 +2731,12 @@
         ctx.save();
         ctx.scale(this.dpr, this.dpr);
 
-        ctx.fillStyle = dusk > 0.5 ? '#1D1833' : (season === 'monsoon' ? '#4C6B73' : '#5DA96A');
+        ctx.fillStyle = dusk > 0.5 ? '#050811' : (season === 'monsoon' ? '#08131E' : '#070B14');
+        ctx.fillRect(0, 0, this.w, this.h);
+        const bgGlow = ctx.createRadialGradient(this.w * 0.5, this.h * 0.5, 40, this.w * 0.5, this.h * 0.5, this.w * 0.65);
+        bgGlow.addColorStop(0, 'rgba(0, 240, 255, 0.08)');
+        bgGlow.addColorStop(1, 'rgba(5, 7, 13, 0)');
+        ctx.fillStyle = bgGlow;
         ctx.fillRect(0, 0, this.w, this.h);
 
         ctx.save();
@@ -2734,13 +2756,19 @@
           const gx = v.x + (v.tx - v.x) * v.t;
           const gy = v.y + (v.ty - v.y) * v.t;
           const p = Iso.gridToWorld(gx, gy);
+          const sz = v.kind === 'bus' ? 7 : 4.5;
+          // Headlight glow
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.25)';
+          ctx.beginPath(); ctx.arc(p.x + 2, p.y - 2, sz * 1.1, 0, Math.PI * 2); ctx.fill();
+          // Vehicle body + roof
           ctx.fillStyle = v.color;
-          const sz = v.kind === 'bus' ? 5.5 : 3.5;
-          ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5 - 2, sz, sz * 0.8);
-          if (dusk > 0.45) {
-            ctx.fillStyle = '#FEF08A';
-            ctx.beginPath(); ctx.arc(p.x + 2, p.y - 2, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(p.x - sz * 0.55, p.y - sz * 0.55 - 2, sz * 1.1, sz * 0.75);
+          if (v.kind === 'rickshaw') {
+            ctx.fillStyle = '#E82975';
+            ctx.fillRect(p.x - 2, p.y - 5, 4, 2.5);
           }
+          ctx.fillStyle = '#FEF08A';
+          ctx.beginPath(); ctx.arc(p.x + sz * 0.45, p.y - 2, 1.4, 0, Math.PI * 2); ctx.fill();
         }
 
         if (State.mrtActive && TrafficSim.mrtPath.length >= 2) {
