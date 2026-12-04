@@ -1,0 +1,19 @@
+{
+  "name": "Nostalogic Games",
+  "short_name": "Nostalogic",
+  "description": "The games you grew up playing. A GRO10X studio.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070B12",
+  "theme_color": "#070B12",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

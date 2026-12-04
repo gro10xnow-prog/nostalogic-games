@@ -14,17 +14,17 @@
 
     <!-- Top Sticky Brand Navigation (Hidden on Splash) -->
     <header class="app-header" id="app-header">
-      <div class="app-brand-lockup" id="app-brand-btn">
+      <div class="app-brand-lockup" id="app-brand-btn" style="cursor:pointer;" title="Back to Nostalogic Games Hub">
         <img src="./images/nostalogic-logo.png" alt="Nostalogic Games Logo">
         <div class="app-brand-text">NOSTA<span>LOGIC</span></div>
       </div>
-      <div class="badge-live">LIVE NOW</div>
+      <a href="/" class="badge-live" style="text-decoration:none;">← HUB</a>
     </header>
 
     <!-- ============================================================== -->
     <!-- SCREEN 0: NOSTALOGIC STUDIO SPLASH RITUAL (1.5s Auto-Advance) -->
     <!-- ============================================================== -->
-    <section class="screen active" id="screen-splash">
+    <section class="screen" id="screen-splash">
       <div class="splash-motif-wrap">
         <!-- Thin white line-circle with 45° diagonal slash motif -->
         <svg class="splash-motif-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -129,7 +129,7 @@
     <!-- ============================================================== -->
     <!-- SCREEN 2: THREE DOORS INGRESS                                 -->
     <!-- ============================================================== -->
-    <section class="screen" id="screen-doors">
+    <section class="screen active" id="screen-doors">
       <div class="doors-wrap">
         <div class="doors-hero-box">
           <h2 class="doors-hero-title">HOW DO YOU WANT TO PLAY?</h2>

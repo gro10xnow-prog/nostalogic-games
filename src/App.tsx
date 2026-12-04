@@ -1,4 +1,6 @@
-import { ArrowUpRight, Gamepad2, Play } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowUpRight, Coins, Gamepad2, LogIn, LogOut, Play } from 'lucide-react'
+import { AuthModal } from './components/AuthModal'
 import { GameCard } from './components/GameCard'
 import { OneWalletSection } from './components/OneWalletSection'
 import { PrismMark, PrismXBackdrop } from './components/PrismMark'
@@ -8,8 +10,12 @@ import {
   GOLI_FIGHTER_URL,
   SUPER_LEAGUE_URL,
 } from './data/games'
+import { useAuth } from './lib/auth'
 
 export function App() {
+  const { user, profile, balances, signOut } = useAuth()
+  const [authOpen, setAuthOpen] = useState(false)
+
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-[#070B12] text-white">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070B12]/90 backdrop-blur-md">
@@ -29,20 +35,53 @@ export function App() {
             </div>
           </a>
 
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-6 font-display text-xs font-semibold tracking-wider text-white/75 uppercase sm:flex"
-          >
-            <a href="#the-games" className="transition hover:text-[#00DF89]">
-              The Games
-            </a>
-            <a href="#one-wallet" className="transition hover:text-[#00DF89]">
-              One Wallet
-            </a>
-            <a href="#the-studio" className="transition hover:text-[#00DF89]">
-              The Studio
-            </a>
-          </nav>
+          <div className="flex items-center gap-4">
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-6 font-display text-xs font-semibold tracking-wider text-white/75 uppercase sm:flex"
+            >
+              <a href="#the-games" className="transition hover:text-[#00DF89]">
+                The Games
+              </a>
+              <a href="#one-wallet" className="transition hover:text-[#00DF89]">
+                One Wallet
+              </a>
+              <a href="#the-studio" className="transition hover:text-[#00DF89]">
+                The Studio
+              </a>
+            </nav>
+
+            {user ? (
+              <div className="flex items-center gap-2">
+                <a
+                  href="#one-wallet"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#00DF89]/40 bg-[#00DF89]/10 px-2.5 py-1.5 font-display text-xs font-semibold text-[#00DF89] transition hover:bg-[#00DF89]/20"
+                >
+                  <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {profile?.display_name ?? 'Player'} · {balances.total_credits} Cr
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  aria-label="Sign out"
+                  className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 p-1.5 text-white/75 transition hover:border-white/30 hover:text-white"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-3 py-1.5 font-display text-xs font-semibold tracking-wider text-[#00F0FF] uppercase transition hover:bg-[#00F0FF]/20"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sign In</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -138,9 +177,11 @@ export function App() {
           </div>
         </section>
 
-        <OneWalletSection />
+        <OneWalletSection onOpenAuth={() => setAuthOpen(true)} />
         <StudioSection />
       </main>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
 
       <footer className="border-t border-white/10 bg-[#05080E] py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">

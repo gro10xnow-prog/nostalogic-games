@@ -698,27 +698,15 @@
     renderClubSelection();
     renderStadiumSelection();
     
-    // Auto-advance splash after 1.5s
-    const splashTimer = setTimeout(() => {
-      if (state.screen === 'splash') {
-        showScreen('shelf');
-      }
-    }, 1500);
-
-    const splashScreen = $('screen-splash');
-    if (splashScreen) {
-      splashScreen.addEventListener('click', () => {
-        clearTimeout(splashTimer);
-        showScreen('shelf');
-      });
-    }
+    // Skip duplicate studio splash & game shelf when launched from Nostalogic Hub
+    showScreen('doors');
   }
 
   // --- 7. EVENT LISTENERS ---
   function setupEventListeners() {
-    // Brand header tap
+    // Brand header tap -> back to Nostalogic Games Hub
     const brandBtn = $('app-brand-btn');
-    if (brandBtn) brandBtn.addEventListener('click', () => showScreen('shelf'));
+    if (brandBtn) brandBtn.addEventListener('click', () => { window.location.href = '/'; });
 
     // Shelf Screen
     const playSuperLeague = $('btn-play-superleague');
