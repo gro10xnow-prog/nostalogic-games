@@ -41,7 +41,7 @@ interface OneWalletSectionProps {
 export function OneWalletSection({ onOpenAuth }: OneWalletSectionProps) {
   const { user, profile, balances, refreshAccount } = useAuth()
   const [selectedPack, setSelectedPack] = useState<CreditPack>(CREDIT_PACKS[0])
-  const [method, setMethod] = useState<TopupMethod>('bkash')
+  const method: TopupMethod = 'bkash'
   const [trxId, setTrxId] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -239,17 +239,15 @@ export function OneWalletSection({ onOpenAuth }: OneWalletSectionProps) {
               {/* Manual Top-Up + WhatsApp Verification */}
               <div className="rounded-xl border border-white/12 bg-[#070B12]/90 p-5">
                 <p className="font-display text-xs font-semibold tracking-widest text-[#00F0FF] uppercase">
-                  Manual Top-Up · bKash / Nagad / WhatsApp
+                  Manual Top-Up · bKash + WhatsApp Proof
                 </p>
                 <h3 className="mt-1 font-display text-lg font-bold text-white">
                   Add Purchased Credits
                 </h3>
                 <p className="mt-1 text-xs text-white/65">
-                  Send Money to{' '}
+                  Send Money via bKash to{' '}
                   <span className="text-white/90">
-                    {method === 'nagad'
-                      ? PAYMENT_CHANNELS.nagadNumber
-                      : PAYMENT_CHANNELS.bkashNumber}
+                    {PAYMENT_CHANNELS.bkashNumber}
                   </span>
                   , then enter your TrxID or send proof on WhatsApp.
                 </p>
@@ -280,21 +278,8 @@ export function OneWalletSection({ onOpenAuth }: OneWalletSectionProps) {
                     })}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
-                    {(['bkash', 'nagad', 'whatsapp'] as const).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => setMethod(m)}
-                        className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-display text-xs font-semibold uppercase transition ${
-                          method === m
-                            ? 'border-[#00F0FF] bg-[#00F0FF]/15 text-[#00F0FF]'
-                            : 'border-white/12 bg-white/5 text-white/70 hover:border-white/25'
-                        }`}
-                      >
-                        {m}
-                      </button>
-                    ))}
+                  <div className="rounded-lg border border-[#00F0FF]/40 bg-[#00F0FF]/10 px-3 py-1.5 text-center font-display text-xs font-semibold text-[#00F0FF] uppercase">
+                    bKash Send Money · 01708-459008
                   </div>
 
                   <div>
