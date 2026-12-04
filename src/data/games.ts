@@ -19,6 +19,9 @@ export const GOLI_FIGHTER_URL = '/goli-fighter/'
 export const DOURA_BAAGH_URL = '/doura-baagh/'
 export const CRICKET_AUCTION_URL = '/cricket-auction/'
 export const LIVE_AUCTION_URL = '/live-auction/'
+export const DHAKA_COP_URL = '/dhaka-cop/'
+export const INTERN_TO_CEO_URL = '/intern-to-ceo/'
+export const GRID_RACING_URL = '/grid-racing/'
 
 export const GAMES_SLATE: readonly GameEntry[] = [
   {
@@ -73,6 +76,39 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     statusTone: 'live',
     description: 'Real-time rooms and scheduled live auction drops on Nostalogic.',
     playUrl: LIVE_AUCTION_URL,
+    launchTarget: '_self',
+  },
+  {
+    id: 'dhaka-cop',
+    indexLabel: '06',
+    title: 'DHAKA COP',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      'On-rails Dhaka street shooter — bust brick-throwing goons, build combos, and KO the boss.',
+    playUrl: DHAKA_COP_URL,
+    launchTarget: '_self',
+  },
+  {
+    id: 'intern-to-ceo',
+    indexLabel: '07',
+    title: 'INTERN TO CEO',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      'Bangladesh Edition branching career sim — climb from Dhaka intern to CEO.',
+    playUrl: INTERN_TO_CEO_URL,
+    launchTarget: '_self',
+  },
+  {
+    id: 'grid-racing',
+    indexLabel: '08',
+    title: 'GRID RACING',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      '3D kart time-trial racer — hit the apex, beat the clock, and chase the lap record.',
+    playUrl: GRID_RACING_URL,
     launchTarget: '_self',
   },
 ] as const

@@ -1,355 +1,1799 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Doura! Baagh Ailo! — Nostalogic Games</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #070B12;
-      color: #fff;
-      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      overflow: hidden;
-      user-select: none;
-    }
-    header {
-      width: 100%;
-      max-width: 960px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .brand { font-weight: 800; letter-spacing: 0.14em; font-size: 13px; color: #00DF89; text-transform: uppercase; }
-    .back-link {
-      color: #00F0FF;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid rgba(0,240,255,0.4);
-      padding: 6px 12px;
-      border-radius: 8px;
-    }
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 960px;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-    }
-    canvas {
-      width: 100%;
-      max-width: 920px;
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(180deg, #0B111C 0%, #111b2e 65%, #1e293b 100%);
-      border: 1px solid rgba(0,223,137,0.3);
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-      touch-action: manipulation;
-    }
-    .overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      pointer-events: none;
-    }
-    .panel {
-      pointer-events: auto;
-      background: rgba(7, 11, 18, 0.92);
-      border: 1px solid rgba(0,240,255,0.35);
-      border-radius: 16px;
-      padding: 24px 28px;
-      max-width: 420px;
-      backdrop-filter: blur(8px);
-    }
-    .panel h1 { font-size: 26px; font-weight: 900; letter-spacing: 0.04em; color: #00DF89; }
-    .panel p { margin-top: 8px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
-    .btn {
-      margin-top: 16px;
-      background: #00DF89;
-      color: #070B12;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn:hover { background: #00F0FF; }
-    footer {
-      width: 100%;
-      max-width: 960px;
-      padding: 10px 16px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: #94a3b8;
-    }
-    .touch-bar {
-      position: absolute;
-      bottom: 18px;
-      right: 22px;
-      display: flex;
-      gap: 10px;
-      z-index: 10;
-    }
-    .touch-btn {
-      background: rgba(7, 11, 18, 0.85);
-      border: 1.5px solid rgba(0, 223, 137, 0.55);
-      color: #00DF89;
-      min-width: 68px;
-      min-height: 56px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Doura! Baagh Ailo! (দৌড়া! বাঘ আইলো!) — v1.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Hind+Siliguri:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070d1a; --panel:#0f172a; --panel2:#1e293b; --ink:#e2e8f0; --dim:#94a3b8;
+    --amber:#fbbf24; --rose:#f42a41; --green:#006a4e; --emerald:#10b981; --sky:#38bdf8;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;min-width:0;min-height:0}
+  /* v1.2 ONE-SCREEN RULE — root lock: the document can never scroll */
+  html,body{height:100%;height:100dvh;margin:0;padding:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Rajdhani,system-ui,sans-serif}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+    padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
+  }
+  .font-arcade{font-family:Bungee,cursive}
+  .font-bangla{font-family:"Hind Siliguri",sans-serif}
+  /* v1.2: the whole surface lives in one 16:9 stage sized by the smaller
+     constraint — width min(100vw, 100dvh*16/9), centred, never scrolling */
+  #app{
+    width:min(100%, calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 16 / 9));
+    max-height:100%;
+    aspect-ratio:16/9;
+    container-type:inline-size;
+    display:flex;flex-direction:column;gap:0.7cqw;
+    padding:0.8cqw;
+    overflow:hidden;
+    background:var(--bg);
+    border:1px solid #1e293b;border-radius:1cqw;
+  }
+  body.playing #topbar, body.playing #bottombar{display:none}
+  body.playing #app{padding:0;border:none;border-radius:0}
+  /* header */
+  #topbar{flex:none;display:flex;flex-wrap:wrap;gap:0.7cqw;align-items:center;justify-content:space-between;padding:0.2cqw 0.3cqw;overflow:hidden}
+  .logo-badge{width:3.4cqw;height:3.4cqw;border-radius:50%;background:var(--green);border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+  .logo-dot{width:1.7cqw;height:1.7cqw;border-radius:50%;background:var(--rose)}
+  .logo-ver{position:absolute;bottom:-0.5cqw;font-size:0.75cqw;font-weight:700;background:var(--amber);color:#0f172a;padding:0 0.4cqw;border-radius:0.3cqw;line-height:1.5}
+  h1.title{font-family:Bungee,cursive;font-size:1.9cqw;margin:0;color:var(--amber);letter-spacing:.5px;line-height:1.1;white-space:nowrap}
+  .btn{cursor:pointer;border-radius:0.8cqw;font-weight:700;font-size:1.05cqw;padding:0.55cqw 1.1cqw;border:1px solid transparent;font-family:Rajdhani,sans-serif;line-height:1.25;white-space:nowrap}
+  .btn-amber{background:var(--amber);color:#0f172a;border-color:#fde68a;box-shadow:0 3px 0 #78350f}
+  .btn-green{background:#059669;color:#fff;border-color:#6ee7b7;box-shadow:0 3px 0 #064e3b}
+  .btn-ghost{background:var(--panel2);color:var(--ink);border-color:#475569}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .badge{font-size:0.95cqw;font-weight:700;background:#052e16;border:1px solid #10b981;color:#6ee7b7;padding:0.4cqw 0.8cqw;border-radius:0.6cqw;white-space:nowrap}
+  /* screens — every screen is a flex column that fills the stage and clips, never scrolls */
+  .screen{display:none}
+  .screen.active{display:flex;flex-direction:column;flex:1 1 auto;overflow:hidden}
+  .panel{background:var(--panel);border:1px solid #334155;border-radius:1.1cqw;padding:1.3cqw;display:flex;flex-direction:column;flex:1 1 auto;overflow:hidden}
+  .screen h2{font-family:Bungee,cursive;color:var(--amber);font-size:1.7cqw;margin:0 0 0.4cqw;line-height:1.15}
+  .sub{color:var(--dim);font-size:1.15cqw;margin:0 0 0.9cqw;line-height:1.3}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8cqw;flex:1 1 auto;overflow:hidden}
+  .card{cursor:pointer;text-align:left;background:var(--panel2);border:2px solid #475569;border-radius:0.9cqw;padding:1.1cqw;color:var(--ink);width:100%;overflow:hidden;display:flex;flex-direction:column}
+  .card:hover{border-color:var(--amber)}
+  .card.sel{border-color:var(--amber);background:#292524;box-shadow:0 0 0 2px var(--amber) inset}
+  .card .ct{font-family:Bungee,cursive;font-size:1.25cqw;color:#fde68a;margin-bottom:0.3cqw;line-height:1.2}
+  .card .cb{font-family:"Hind Siliguri",sans-serif;font-weight:700;color:#fda4af;font-size:1.1cqw;line-height:1.25}
+  .card p{margin:0.45cqw 0 0;font-size:1.08cqw;color:var(--ink);line-height:1.32}
+  .card .stat{font-size:0.95cqw;color:var(--sky);font-weight:700;margin-top:auto;padding-top:0.45cqw;line-height:1.3}
+  .vipgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:0.8cqw;flex:1 1 auto;overflow:hidden}
+  .vipgrid .card .ct{font-size:1.05cqw}
+  .vipgrid .card p{font-size:0.95cqw}
+  .vipgrid .card .stat{font-size:0.88cqw}
+  .swatch{width:100%;height:1.2cqw;flex:none;border-radius:0.5cqw;margin-bottom:0.55cqw;border:2px solid rgba(255,255,255,.25)}
+  #vipQuote{flex:none;margin-top:0.8cqw;padding:0.8cqw 1.1cqw;font-size:1.05cqw;line-height:1.35}
+  #vipQuote .note{margin-top:0.2cqw}
+  .row{flex:none;display:flex;flex-wrap:nowrap;gap:0.8cqw;align-items:center;justify-content:space-between;margin-top:0.9cqw}
+  .big-cta{font-family:Bungee,cursive;font-size:1.35cqw;padding:0.9cqw 1.8cqw;background:var(--rose);color:#fff;border:2px solid #fda4af;border-radius:0.9cqw;box-shadow:0 4px 0 #7f1d1d;cursor:pointer;line-height:1.2;white-space:nowrap}
+  .big-cta:disabled{opacity:.45;cursor:not-allowed}
+  /* title screen */
+  .hero{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:0.5cqw 1cqw;overflow:hidden;gap:0.45cqw}
+  .hero .big{font-family:Bungee,cursive;font-size:4.4cqw;line-height:1.02;color:var(--amber);margin:0}
+  .hero .bn{font-family:"Hind Siliguri",sans-serif;font-weight:700;font-size:2.1cqw;color:#fda4af;line-height:1.2}
+  .hero p{max-width:72cqw;margin:0 auto;color:var(--ink);font-size:1.1cqw;line-height:1.38}
+  .hero .big-cta{font-size:1.5cqw;padding:1cqw 2.2cqw}
+  .rules{display:grid;grid-template-columns:repeat(4,1fr);gap:0.8cqw;text-align:left;width:100%}
+  .rule{background:var(--panel);border:1px solid #334155;border-radius:0.9cqw;padding:0.7cqw;font-size:0.92cqw;line-height:1.32;overflow:hidden}
+  .rule b{color:var(--amber)}
+  /* VS screen */
+  .vs-wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:0.9cqw;align-items:stretch;flex:1 1 auto;overflow:hidden}
+  .vs-side{background:var(--panel2);border-radius:0.9cqw;padding:1.2cqw;border:2px solid #475569;overflow:hidden;font-size:1.15cqw;line-height:1.45}
+  .vs-mid{display:flex;align-items:center;justify-content:center;font-family:Bungee,cursive;font-size:2.8cqw;color:var(--rose)}
+  /* arena */
+  #scr-arena{gap:0}
+  #arenaWrap{position:relative;flex:1 1 auto;width:100%;background:#020617;overflow:hidden}
+  #gameCanvas{display:block;width:100%;height:100%;background:#0b1220}
+  #hud{position:absolute;top:0;left:0;right:0;display:none;padding:0.6cqw;gap:0.5cqw;flex-wrap:wrap;align-items:center;justify-content:space-between;pointer-events:none}
+  #hud.on{display:flex}
+  .hud-chip{pointer-events:auto;background:rgba(2,6,23,.82);border:1px solid #475569;border-radius:0.6cqw;padding:0.3cqw 0.7cqw;font-size:1cqw;font-weight:700;white-space:nowrap}
+  .hud-chip .btn{font-size:0.95cqw;padding:0.25cqw 0.7cqw}
+  .joshbar{width:8cqw;height:0.8cqw;background:#1e293b;border-radius:0.5cqw;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:0.4cqw}
+  .joshfill{height:100%;background:linear-gradient(90deg,#f97316,#fbbf24);width:40%}
+  #touchbar{display:none;gap:0.6cqw;padding:0.6cqw;background:var(--panel);flex:none}
+  body.playing #touchbar.on{display:flex}
+  .tbtn{flex:1 1 0;height:4.2cqw;font-size:1.15cqw;font-weight:700;border-radius:0.8cqw;background:var(--panel2);color:var(--ink);border:1px solid #475569;cursor:pointer}
+  .tbtn:active{background:var(--amber);color:#0f172a}
+  /* receipt — side-by-side inside the stage so the full table fits one screen */
+  .receipt-layout{flex:1 1 auto;display:flex;gap:1cqw;overflow:hidden}
+  .receipt{background:#fefce8;color:#0f172a;border:0.35cqw solid var(--amber);border-radius:1.1cqw;padding:1.2cqw;flex:1.25 1 0;font-family:"Courier New",monospace;overflow:hidden;display:flex;flex-direction:column}
+  .receipt h3{font-family:Bungee,cursive;text-align:center;margin:0.3cqw 0;font-size:1.9cqw;line-height:1.15}
+  .receipt .rc-bn{font-family:"Hind Siliguri",sans-serif;text-align:center;font-weight:700;color:#065f46;font-size:1.15cqw}
+  .receipt table{width:100%;border-collapse:collapse;margin-top:0.6cqw;font-size:1.08cqw}
+  .receipt td{padding:0.32cqw 0.2cqw;border-bottom:1px dashed #a8a29e;line-height:1.25}
+  .receipt td:last-child{text-align:right;font-weight:700}
+  .receipt-side{flex:1 1 0;display:flex;flex-direction:column;gap:0.8cqw;overflow:hidden}
+  .receipt-side .row{flex-wrap:wrap;justify-content:flex-start;margin-top:0}
+  /* bottom bar */
+  #bottombar{flex:none;background:var(--panel);border:1px solid #334155;border-radius:0.9cqw;padding:0.55cqw 0.9cqw;font-size:0.92cqw;color:var(--dim);line-height:1.4;overflow:hidden}
+  kbd{background:#1e293b;border:1px solid #475569;border-bottom-width:2px;border-radius:0.3cqw;padding:0 0.4cqw;font-size:0.9cqw;color:#e2e8f0}
+  .mute-wrap{display:flex;gap:0.5cqw;align-items:center}
+  .note{font-size:0.98cqw;color:var(--dim);line-height:1.35}
+  /* gap meter, title records, share line */
+  .gapbar{width:6.5cqw;height:0.8cqw;background:#1e293b;border-radius:0.5cqw;overflow:hidden;display:inline-block;vertical-align:middle;margin:0 0.3cqw}
+  #hudGapFill{height:100%;background:#10b981;width:100%;transition:width .12s linear}
+  #gapChip.danger{animation:gapPulse .45s ease-in-out infinite;border-color:#f43f5e}
+  #gapChip.danger #hudGapFill{background:#f43f5e}
+  #gapChip.close #hudGapFill{background:#fbbf24}
+  @keyframes gapPulse{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,.0)}50%{box-shadow:0 0 0 5px rgba(244,63,94,.45)}}
+  @media (prefers-reduced-motion: reduce){ #gapChip.danger{animation:none} }
+  .records{display:grid;grid-template-columns:repeat(6,1fr);gap:0.8cqw;width:100%;text-align:left}
+  .record{background:var(--panel);border:1px solid #334155;border-radius:0.9cqw;padding:0.6cqw 0.8cqw;overflow:hidden}
+  .record .rk{font-size:0.75cqw;font-weight:700;letter-spacing:.4px;color:var(--dim);line-height:1.3}
+  .record .rv{font-family:Bungee,cursive;font-size:1.3cqw;color:var(--amber);margin-top:0.25cqw;line-height:1.2;white-space:nowrap}
+  .share-line{background:#fffbeb;color:#0f172a;border:2px dashed #b45309;border-radius:0.8cqw;padding:0.9cqw 1.1cqw;font-size:1.12cqw;line-height:1.45;text-align:center;overflow:hidden}
+  .share-line b{color:#be123c}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">DOURA! BAAGH AILO!</div>
-    <a class="back-link" href="/">← HUB</a>
-  </header>
-
-  <main class="stage-wrap">
-    <canvas id="gameCanvas" width="960" height="540"></canvas>
-    <div class="touch-bar">
-      <button class="touch-btn" id="btnDuck">DUCK</button>
-      <button class="touch-btn" id="btnJump">JUMP</button>
-    </div>
-    <div class="overlay" id="overlay">
-      <div class="panel">
-        <h1 id="panelTitle">DOURA! BAAGH AILO!</h1>
-        <p id="panelDesc">The Sundarbans tiger broke loose in Puran Dhaka! Leap over rickshaws and chai stalls, and duck under swooping kites. Reach 500m to earn One Wallet Won Credits.</p>
-        <button class="btn" id="startBtn">START RUN</button>
+<div id="app">
+  <!-- Top bar (menus only; hidden during a run) -->
+  <header id="topbar">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="logo-badge"><div class="logo-dot"></div><span class="logo-ver">v1.2</span></div>
+      <div>
+        <h1 class="title">DOURA! BAAGH AILO!</h1>
+        <div class="font-bangla" style="font-size:1.05cqw;color:#fda4af;font-weight:700">দৌড়া! বাঘ আইলো! • The 36th July Escape • v1.2</div>
       </div>
     </div>
-  </main>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="badge">🏛️ BEST: <span id="bestScoreBadge">৳ 0 CR</span></span>
+      <div class="mute-wrap">
+        <button class="btn btn-ghost" id="btnMuteMusic" aria-label="Toggle music">🎵 Music: ON</button>
+        <button class="btn btn-ghost" id="btnMuteSfx" aria-label="Toggle sound effects">🔊 SFX: ON</button>
+      </div>
+    </div>
+  </header>
 
-  <footer>
-    <span>Controls: Space / ↑ Jump · ↓ Duck</span>
-    <span>Reach 500m for One Wallet Won Credits</span>
+  <!-- SCREEN 1: TITLE -->
+  <section class="screen active" id="scr-title">
+    <div class="hero">
+      <div class="font-bangla bn">দৌড়া! বাঘ আইলো!</div>
+      <div class="big">DOURA!<br>BAAGH AILO!</div>
+      <p>The Janata crowd is chasing a fleeing fictional VIP across <b>1,000 metres</b> to the helipad.
+      Catch him before he flies — or, if you're the VIP, drop the loot, dodge the chappals, and reach the chopper
+      carrying <b>7 suitcases or fewer</b>, or it overloads and you're caught anyway.</p>
+      <button class="big-cta" id="btnStart">▶ START — ধর! ধর!</button>
+      <div class="records" aria-label="Your records">
+        <div class="record"><div class="rk">🏛️ LIFETIME TREASURY</div><div class="rv" id="tsLifetime">৳ 0 CR</div></div>
+        <div class="record"><div class="rk">💼 BEST RECOVERY (ONE RUN)</div><div class="rv" id="tsBest">৳ 0 CR</div></div>
+        <div class="record"><div class="rk">🎯 CATCHES</div><div class="rv" id="tsCatches">0</div></div>
+        <div class="record"><div class="rk">🚁 ESCAPES</div><div class="rv" id="tsEscapes">0</div></div>
+        <div class="record"><div class="rk">⚡ FASTEST CATCH</div><div class="rv" id="tsBestCatch">—</div></div>
+        <div class="record"><div class="rk">🧳 HEAVIEST ESCAPE</div><div class="rv" id="tsBestEscape">—</div></div>
+      </div>
+      <div class="rules">
+        <div class="rule"><b>🏃 The Chase</b><br>Switch lanes, jump hazards, and close the gap. If the Janata touches the VIP before 1,000m — caught!</div>
+        <div class="rule"><b>💼 100-Crore Suitcases</b><br>Every suitcase the VIP drops is loot. Janata runners who scoop it up deposit it into the State Treasury.</div>
+        <div class="rule"><b>👟 Chappal &amp; Megaphone</b><br>Chappal hits knock suitcases loose. Ricochet bank-shots off cars and the Boss Van knock loose two. Fill the Josh meter for ultimates.</div>
+        <div class="rule"><b>🚧 Chaos Route</b><br>Checkposts at 200/400/700m • Pond bridge collapse at 300m • Syndicate Boss Van at 600m • Rope-ladder panic at 850m.</div>
+      </div>
+      <p class="note" style="margin:0">All VIPs are fictional, party-neutral archetypes. No real people. Version v1.2.</p>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: MODE SELECT -->
+  <section class="screen" id="scr-mode">
+    <div class="panel">
+      <h2>1 · CHOOSE YOUR MODE</h2>
+      <p class="sub">Three ways to run the 36th July chase. In 2P mode both players share one keyboard.</p>
+      <div class="cards" id="modeCards">
+        <button class="card sel" data-mode="chaser">
+          <div class="ct">DHOR! DHOR!</div><div class="cb">ধর! ধর! — Play as the Janata</div>
+          <p>You are the crowd. Throw chappals, shout through the megaphone, scoop up dropped crores and catch the VIP before the helipad.</p>
+          <div class="stat">P1: W/S lane • Space jump • F chappal • G megaphone • E ultimate</div>
+        </button>
+        <button class="card" data-mode="palao">
+          <div class="ct">PALAO!</div><div class="cb">পালাও! — Play as the VIP</div>
+          <p>You are the fleeing VIP. Dodge hazards, drop suitcases to slow the crowd — but arrive with 7 or fewer bags or the chopper overloads.</p>
+          <div class="stat">P1: W/S lane • Space jump • F drop bag • G siren dash • E ultimate</div>
+        </button>
+        <button class="card" data-mode="versus">
+          <div class="ct">JANATA vs VIP</div><div class="cb">জনতা বনাম ভিআইপি — 2P Local</div>
+          <p>Two players, one keyboard. P1 runs the Janata, P2 runs the VIP. Bragging rights go on the Viral Receipt.</p>
+          <div class="stat">P2 (VIP): ↑/↓ lane • K jump • L drop • ; dash • O ultimate</div>
+        </button>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" data-nav="scr-title">← Back</button>
+        <button class="big-cta" id="btnModeNext">NEXT: PICK THE VIP →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: VIP SELECT -->
+  <section class="screen" id="scr-vip">
+    <div class="panel">
+      <h2>2 · SELECT THE VIP</h2>
+      <p class="sub">Six fictional, party-neutral archetypes. Heavier suitcase loads run slower — and every bag is 100 crore of loot.</p>
+      <div class="vipgrid" id="vipGrid"></div>
+      <div class="panel" style="margin-top:12px;background:var(--panel2)" id="vipQuote"></div>
+      <div class="row">
+        <button class="btn btn-ghost" data-nav="scr-mode">← Back</button>
+        <button class="big-cta" id="btnVipNext">NEXT: PICK THE STAGE →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: STAGE SELECT -->
+  <section class="screen" id="scr-stage">
+    <div class="panel">
+      <h2>3 · SELECT THE STAGE</h2>
+      <p class="sub">All routes are 1,000m to the helipad. Each one has its own hazards.</p>
+      <div class="cards" id="stageCards"></div>
+      <div class="row">
+        <button class="btn btn-ghost" data-nav="scr-vip">← Back</button>
+        <button class="big-cta" id="btnStageNext">TO THE FACE-OFF →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: VS -->
+  <section class="screen" id="scr-vs">
+    <div class="panel">
+      <h2>THE FACE-OFF</h2>
+      <p class="sub" id="vsModeLine"></p>
+      <div class="vs-wrap">
+        <div class="vs-side">
+          <div class="font-arcade" style="color:var(--emerald);font-size:18px">JANATA CROWD</div>
+          <p id="vsChaserDesc"></p>
+        </div>
+        <div class="vs-mid">VS</div>
+        <div class="vs-side">
+          <div class="font-arcade" style="color:#fda4af;font-size:18px" id="vsVipName"></div>
+          <p id="vsVipDesc"></p>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" data-nav="scr-stage">← Back</button>
+        <button class="big-cta" id="btnLaunch">🏃 START THE CHASE!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: ARENA -->
+  <section class="screen" id="scr-arena">
+    <div id="arenaWrap">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+      <div id="hud">
+        <span class="hud-chip">📍 <span id="hudDist">0</span>m / 1000m</span>
+        <span class="hud-chip">💼 VIP bags: <span id="hudBags">0</span> <span id="hudBagWarn"></span></span>
+        <span class="hud-chip">🏛️ Treasury: ৳<span id="hudTreasury">0</span> CR</span>
+        <span class="hud-chip">JOSH <span class="joshbar"><span class="joshfill" id="hudJosh"></span></span></span>
+        <span class="hud-chip" id="gapChip">GAP<span class="gapbar"><span id="hudGapFill"></span></span><span id="hudGapVal">45m</span></span>
+        <span class="hud-chip" style="pointer-events:auto">
+          <button class="btn btn-ghost" id="btnHudMuteMusic" aria-label="Toggle music during run">🎵</button>
+          <button class="btn btn-ghost" id="btnHudMuteSfx" aria-label="Toggle sound effects during run">🔊</button>
+          <button class="btn btn-ghost" id="btnPause">⏸ Pause</button>
+          <button class="btn btn-ghost" id="btnQuitRun">✕ Quit</button>
+        </span>
+      </div>
+    </div>
+    <div id="touchbar">
+      <button class="tbtn" data-t="up">▲ Lane</button>
+      <button class="tbtn" data-t="down">▼ Lane</button>
+      <button class="tbtn" data-t="jump">⤒ Jump</button>
+      <button class="tbtn" data-t="act1">👟/💼 Act</button>
+      <button class="tbtn" data-t="act2">📢/🚨 Act 2</button>
+      <button class="tbtn" data-t="ult">🔥 Ult</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: RECEIPT -->
+  <section class="screen" id="scr-receipt">
+    <div class="panel">
+      <h2 style="text-align:center">THE VIRAL RECEIPT</h2>
+      <p class="sub" style="text-align:center">Screenshot it, share it, frame it. Or download the official PNG.</p>
+      <div class="receipt-layout">
+      <div class="receipt">
+        <div style="text-align:center;font-size:0.95cqw;font-weight:700;letter-spacing:1px;color:#be123c">★ STATE TREASURY &amp; HELIPAD RECEIPT · v1.2 ★</div>
+        <h3 id="receiptHeadline">CAUGHT!</h3>
+        <div class="rc-bn" id="receiptSubBangla"></div>
+        <table>
+          <tr><td>VIP</td><td id="rcptVip">—</td></tr>
+          <tr><td>Mode</td><td id="rcptMode">—</td></tr>
+          <tr><td>Stage</td><td id="rcptStage">—</td></tr>
+          <tr><td>Distance reached</td><td id="rcptDist">—</td></tr>
+          <tr><td>Date</td><td id="rcptDate">—</td></tr>
+          <tr><td>Bags recovered</td><td id="rcptBagsRecovered">—</td></tr>
+          <tr><td>Recovered for Treasury</td><td id="rcptRecovered">—</td></tr>
+          <tr><td>Lifetime Treasury total</td><td id="rcptTreasuryTotal">—</td></tr>
+          <tr><td>Loot left on road</td><td id="rcptUnclaimed">—</td></tr>
+          <tr><td>Loot flown away</td><td id="rcptLooted">—</td></tr>
+          <tr><td>Chappal hits</td><td id="rcptChappals">—</td></tr>
+          <tr><td>Best recovery (all time)</td><td id="rcptBest">—</td></tr>
+        </table>
+        <p class="font-bangla" id="rcptQuote" style="text-align:center;font-weight:700;font-size:1.1cqw;margin:0.7cqw 0 0"></p>
+      </div>
+        <div class="receipt-side">
+      <div class="share-line" id="shareLine">Your share line appears here after a run.</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn btn-green" id="btnDownloadReceipt">⬇ Download Viral Receipt PNG</button>
+        <button class="btn btn-amber" id="btnCopyShare">📋 Copy Share Line</button>
+        <button class="btn btn-amber" id="btnPlayAgain">↻ Play Again</button>
+        <button class="btn btn-ghost" id="btnReceiptMenu">✕ Quit to Mode Select</button>
+      </div>
+    </div>
+        </div>
+      </div>
+  </section>
+
+  <!-- Bottom bar (menus only) -->
+  <footer id="bottombar">
+    <b style="color:var(--amber)">CONTROLS</b> — Janata (P1): <kbd>W</kbd>/<kbd>S</kbd> lane · <kbd>Space</kbd> jump · <kbd>F</kbd> chappal / drop · <kbd>G</kbd> megaphone / dash · <kbd>E</kbd> ultimate at 100% Josh · <kbd>R</kbd> restart · <kbd>P</kbd> pause.
+    VIP (P2, 2P mode): <kbd>↑</kbd>/<kbd>↓</kbd> lane · <kbd>K</kbd> jump · <kbd>L</kbd> drop · <kbd>;</kbd> dash · <kbd>O</kbd> ultimate.
+    On touch screens, on-screen buttons appear during the run and control the side you picked — or swipe up / down on the arena to change lanes.
+    <div class="note" style="margin-top:4px">Catch the VIP before 1,000m to win as Janata. The VIP escapes only by reaching the helipad with 7 suitcases or fewer — more than 7 and the helicopter overloads.</div>
   </footer>
+</div>
 
-  <script src="/js/nostalogic-bridge.js"></script>
-  <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const overlay = document.getElementById('overlay');
-    const panelTitle = document.getElementById('panelTitle');
-    const panelDesc = document.getElementById('panelDesc');
-    const startBtn = document.getElementById('startBtn');
+<script>
+"use strict";
+/* ============================================================
+   DOURA! BAAGH AILO! v1.2 — complete rebuild + v1.2 juice/balance/records round
+   Lane-switching chase: Janata vs a fictional VIP over 1000m.
+   Win logic (exact): catch if gap closes before 1000m; at 1000m
+   the VIP escapes only with <= 7 suitcases, else OVERLOADED.
+   ============================================================ */
+var GOAL_DISTANCE = 1000;
+var LANES = [392, 452, 512];
+var canvas = document.getElementById('gameCanvas');
+var ctx = canvas.getContext('2d');
 
-    const GROUND_Y = 440;
-    let running = false;
-    let score = 0;
-    let best = Number(localStorage.getItem('doura_best') || 0);
-    let speed = 7.5;
-    let tick = 0;
-    let obstacles = [];
-    let spawnTimer = 50;
-
-    const player = { x: 220, y: GROUND_Y, vy: 0, w: 42, h: 68, ducking: false, jumps: 0 };
-
-    function resetGame() {
-      score = 0;
-      speed = 7.5;
-      tick = 0;
-      obstacles = [];
-      spawnTimer = 115;
-      player.y = GROUND_Y;
-      player.vy = 0;
-      player.ducking = false;
-      player.jumps = 0;
-      running = true;
-      overlay.style.display = 'none';
+/* ---------------- v1.2 OLDER-BROWSER SAFETY: roundRect fallback ----------------
+   ctx.roundRect is called throughout the render path; on older browsers and
+   WebViews it does not exist and the call throws, killing the frame loop.
+   This polyfill installs an equivalent path builder before anything renders,
+   so rendering never depends on the native method existing. */
+if (typeof CanvasRenderingContext2D !== 'undefined' && typeof CanvasRenderingContext2D.prototype.roundRect !== 'function'){
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii){
+    var r = (typeof radii === 'number') ? radii : 0;
+    if (radii && typeof radii === 'object'){
+      r = (typeof radii[0] === 'number') ? radii[0] : (radii.topLeft || 0);
     }
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    this.moveTo(x + r, y);
+    this.lineTo(x + w - r, y);
+    this.arcTo(x + w, y, x + w, y + r, r);
+    this.lineTo(x + w, y + h - r);
+    this.arcTo(x + w, y + h, x + w - r, y + h, r);
+    this.lineTo(x + r, y + h);
+    this.arcTo(x, y + h, x, y + h - r, r);
+    this.lineTo(x, y + r);
+    this.arcTo(x, y, x + r, y, r);
+    this.closePath();
+    return this;
+  };
+}
 
-    function jump() {
-      if (!running) return;
-      if (player.jumps < 2) {
-        player.vy = -14.5;
-        player.jumps++;
-        player.ducking = false;
-      }
+/* ---------------- DATA: 6 fictional VIPs ---------------- */
+var VIPS = [
+  { id:'helmet', name:'Helmet Bhai', bangla:'হেলমেট ভাই', title:'Scooter Syndicate Uncle',
+    baseSpeed:6.3, startBags:10, bagWeightPenalty:0.17, sirenCooldown:150,
+    coatColor:'#0ea5e9', pantsColor:'#1e293b', accentColor:'#fbbf24', dropSpecial:'fish',
+    callouts:['Helmet Sara Chalao!','Scooter Side Dao!','Bag Halka Koro!'],
+    panicQuote:'"হেলমেট তো পরছি, এখন স্যুটকেসগুলা বাঁচাই কেমনে!"',
+    caughtQuote:'"হেলমেট ভাইয়ের স্কুটার আর স্যুটকেস — দুইটাই জনতা ধরে ফেললো!"',
+    escapedQuote:'"হেলমেট মাথায়, ব্যাগ হাতে — হেলিকপ্টারে উড়ে গেলাম!"' },
+  { id:'shona', name:'Shona Chacha', bangla:'সোনা চাচা', title:'Gold-Chain Godfather',
+    baseSpeed:6.05, startBags:11, bagWeightPenalty:0.18, sirenCooldown:170,
+    coatColor:'#a16207', pantsColor:'#292524', accentColor:'#fde047', dropSpecial:'none',
+    callouts:['Shona Chain Bachao!','Gold Rate Barse!','Chopper Koi!'],
+    panicQuote:'"সোনার চেইন ছিঁড়ে গেলেও স্যুটকেস ছাড়ুম না!"',
+    caughtQuote:'"সোনা চাচার চেইন আর স্যুটকেস সব জনতার ট্রেজারিতে জমা!"',
+    escapedQuote:'"চেইন ঝলমল, ব্যাগ গোছানো — চাচা আকাশে!"' },
+  { id:'chopper', name:'Chopper Pasha', bangla:'চপার পাশা', title:'Helipad Hustler',
+    baseSpeed:6.55, startBags:8, bagWeightPenalty:0.14, sirenCooldown:140,
+    coatColor:'#065f46', pantsColor:'#0f172a', accentColor:'#38bdf8', dropSpecial:'none',
+    callouts:['Chopper Ready Koro!','Rotor Ghurche!','Helipad Clear!'],
+    panicQuote:'"পাইলটরে ক, রোটর ঘুরাইতে থাক — আমি আইতাছি!"',
+    caughtQuote:'"চপার পাশার চপার ছাড়াই ধরা — জনতার হাতে কুপোকাত!"',
+    escapedQuote:'"রোটর ঘুরলো, পাশা উড়লো — জনতা তাকায়া রইলো!"' },
+  { id:'rui', name:'Rui-Katla Baron', bangla:'রুই-কাতলা ব্যারন', title:'Pond & Fisheries Baron',
+    baseSpeed:6.15, startBags:10, bagWeightPenalty:0.16, sirenCooldown:155,
+    coatColor:'#0369a1', pantsColor:'#164e63', accentColor:'#fb923c', dropSpecial:'fish',
+    callouts:['Rui Mach Bachao!','Pond Er Rajotto!','Jaal Fele Dao!'],
+    panicQuote:'"পুকুরের রুই ফেললাম, এখন নিজেই জালে আটকা!"',
+    caughtQuote:'"রুই-কাতলা ব্যারনের জালেই ব্যারন নিজে ধরা!"',
+    escapedQuote:'"মাছ পালালো, ব্যারনও পালালো — হেলিকপ্টারে!"' },
+  { id:'mimi', name:'PD Mimi (Pillow Boss)', bangla:'পিডি মিমি (বালিশ প্রজেক্ট)', title:'50K-Taka Pillow Boss',
+    baseSpeed:6.35, startBags:9, bagWeightPenalty:0.16, sirenCooldown:160,
+    coatColor:'#7e22ce', pantsColor:'#3b0764', accentColor:'#fde047', dropSpecial:'pillow',
+    callouts:['50 Hajar Takar Balish!','Foreign Visa Ready!','Bouncing Balish!'],
+    panicQuote:'"একেকটা বালিশের বিল ৫০ হাজার টাকা! বালিশ ফিক্কা জনতা থামা!"',
+    caughtQuote:'"বালিশ কেলেঙ্কারির ফাইল জনতার হাতে পইড়া গেলো রে!"',
+    escapedQuote:'"বালিশ উড়লো, মিমিও উড়লো — প্রজেক্ট কমপ্লিট!"' },
+  { id:'tola28', name:'28-Tola Chacha', bangla:'২৮ তলা চাচা', title:'Overseas Condo Baron',
+    baseSpeed:6.1, startBags:12, bagWeightPenalty:0.15, sirenCooldown:165,
+    coatColor:'#b45309', pantsColor:'#1e293b', accentColor:'#10b981', dropSpecial:'pillar',
+    callouts:['28-Tola Bhaban!','Bideshe Condo Kinlam!','Rajuk Pillar Felo!'],
+    panicQuote:'"বিদেশে ২৮টা অ্যাপার্টমেন্ট আর পিলার — সব ফিক্কা পালা!"',
+    caughtQuote:'"২৮ তলার নকশা আর বিদেশের দলিল সব জনতা বাজেয়াপ্ত করলো রে!"',
+    escapedQuote:'"২৮ তলা থেকে সোজা আকাশে — চাচা হেলিকপ্টারে!"' }
+];
+var STAGES = [
+  { id:'palace', name:'Palace Road', bangla:'প্রাসাদ সড়ক', desc:'Ponds, mud and flopping rui fish on the old palace road.', sky:'#0ea5e9', ground:'#14532d' },
+  { id:'flyover', name:'Flyover Dash', bangla:'ফ্লাইওভার', desc:'Swerving cars and tong stalls under the flyover. Cars are bank-shot gold.', sky:'#7c3aed', ground:'#334155' },
+  { id:'runway', name:'Runway Sprint', bangla:'রানওয়ে', desc:'Baggage carts, jet wash gusts and the helipad in sight from the start.', sky:'#be185d', ground:'#44403c' }
+];
+var MODES = {
+  chaser:{ name:'Dhor! Dhor!', desc:'You play the Janata. The VIP is AI-controlled.' },
+  palao:{ name:'Palao!', desc:'You play the VIP. The Janata is AI-controlled.' },
+  versus:{ name:'Janata vs VIP (2P)', desc:'P1 = Janata (W/S, Space, F, G, E). P2 = VIP (arrows, K, L, ;, O).' }
+};
+
+/* ---------------- STATE ---------------- */
+var selectedMode = 'chaser';
+var selectedVipIdx = 0;
+var selectedStageIdx = 0;
+var gameState = 'MENU'; // MENU | PLAYING | PAUSED | FINISHED
+var runSeq = 0; /* increments per run; guards the delayed receipt jump in finishChaseRun */
+var tick = 0, worldScroll = 0, screenShake = 0, hitStopFrames = 0;
+var slowMoFrames = 0, frameCount = 0; /* v1.2 juice: slow-mo beat on suitcase drops */
+var zoomFrames = 0, zoomFocusX = 480, zoomFocusY = 300; /* v1.2 juice: 1s zoom beat on the catch */
+function triggerSlowMo(n){ slowMoFrames = Math.max(slowMoFrames, n); }
+var blackoutTimer = 0, jetWashTimer = 0, eventBannerTimer = 0;
+var eventBannerText = '', eventBannerColor = '#fbbf24';
+var bossVan = null, spawnedMilestones = {};
+var lastResultType = 'CAUGHT';
+var vip = null, chaser = null;
+var obstacles = [], projectiles = [], pickups = [], floatingTexts = [], comicBadges = [], particles = [], takaBills = [];
+var stats = null;
+function resetStats(){ stats = { distanceReached:0, takaRecovered:0, takaUnclaimed:0, takaLooted:0, chappalsLanded:0, maxStreak:0 }; }
+resetStats();
+/* ---- Persistence (localStorage): best recovery, lifetime treasury, catch/escape records ---- */
+function lsGet(key, fallback){
+  try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch(e){ return fallback; }
+}
+function lsSet(key, val){ try { localStorage.setItem(key, String(val)); } catch(e){} }
+var bestRecoveredCrore = parseInt(lsGet('doura_best_crore', '0'), 10) || 0;
+var lifetimeTreasuryCrore = parseInt(lsGet('doura_lifetime_crore', '0'), 10) || 0;
+var totalCatches = parseInt(lsGet('doura_catches', '0'), 10) || 0;
+var totalEscapes = parseInt(lsGet('doura_escapes', '0'), 10) || 0;
+var bestCatchDist = parseInt(lsGet('doura_best_catch_m', '0'), 10) || 0; /* 0 = none yet; smaller = faster catch */
+var bestEscapeBags = parseInt(lsGet('doura_best_escape_bags', '-1'), 10); /* -1 = none yet; bigger = heavier escape */
+if (isNaN(bestEscapeBags)) bestEscapeBags = -1;
+function refreshTitleStats(){
+  document.getElementById('bestScoreBadge').textContent = '৳ ' + bestRecoveredCrore + ' CR';
+  document.getElementById('tsLifetime').textContent = '৳ ' + lifetimeTreasuryCrore + ' CR';
+  document.getElementById('tsBest').textContent = '৳ ' + bestRecoveredCrore + ' CR';
+  document.getElementById('tsCatches').textContent = totalCatches;
+  document.getElementById('tsEscapes').textContent = totalEscapes;
+  document.getElementById('tsBestCatch').textContent = bestCatchDist > 0 ? bestCatchDist + 'm' : '—';
+  document.getElementById('tsBestEscape').textContent = bestEscapeBags >= 0 ? bestEscapeBags + ' bags' : '—';
+}
+refreshTitleStats();
+
+/* ---------------- SOUNDSCAPE (Web Audio) ---------------- */
+var AudioSys = {
+  ctx:null, musicGain:null, sfxMuted:false, musicMuted:false, musicTimer:null, step:0,
+  ensure:function(){
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = 0.05;
+      this.musicGain.connect(this.ctx.destination);
+      this.startMusic();
+    } catch(e) { this.ctx = null; }
+  },
+  tone:function(freq, dur, type, vol, slideTo, dest){
+    if (!this.ctx) return;
+    var t = this.ctx.currentTime;
+    var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    g.gain.setValueAtTime(vol || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(dest || this.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  noise:function(dur, vol, freq){
+    if (!this.ctx) return;
+    var t = this.ctx.currentTime;
+    var len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+    var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var src = this.ctx.createBufferSource(); src.buffer = buf;
+    var f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq || 800;
+    var g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol || 0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(this.ctx.destination);
+    src.start(t);
+  },
+  play:function(name){
+    if (this.sfxMuted) return;
+    this.ensure();
+    if (!this.ctx) return;
+    switch(name){
+      case 'click': this.tone(660, 0.07, 'square', 0.07); break;
+      case 'throw': this.noise(0.12, 0.10, 1800); this.tone(900, 0.12, 'sine', 0.06, 300); break;
+      case 'slap': this.noise(0.09, 0.22, 1200); this.tone(180, 0.1, 'triangle', 0.18, 60); break;
+      case 'mega': this.tone(220, 0.28, 'sawtooth', 0.10, 440); this.noise(0.2, 0.05, 600); break;
+      case 'drop': this.tone(320, 0.16, 'triangle', 0.14, 90); this.noise(0.08, 0.1, 500); break;
+      case 'cash': this.tone(880, 0.09, 'square', 0.09); var self=this; setTimeout(function(){ self.tone(1320, 0.14, 'square', 0.09); }, 70); break;
+      case 'jump': this.tone(300, 0.16, 'sine', 0.10, 640); break;
+      case 'spray': this.noise(0.3, 0.10, 3000); break;
+      case 'siren': for (var i = 0; i < 3; i++){ (function(k, s){ setTimeout(function(){ s.tone(700, 0.16, 'square', 0.07, 1050); }, k * 180); })(i, this); } break;
+      case 'ulti': this.tone(196, 0.4, 'sawtooth', 0.12, 784); this.noise(0.4, 0.08, 900); break;
+      case 'heli': this.noise(0.7, 0.12, 220); this.tone(90, 0.7, 'sawtooth', 0.08, 70); break;
+      case 'crowd': this.noise(0.5, 0.07, 1000); this.tone(392, 0.3, 'triangle', 0.05); break;
+      case 'win': [523,659,784,1046].forEach(function(f,i){ (function(k,s){ setTimeout(function(){ s.tone(f, 0.22, 'square', 0.09); }, k * 130); })(i, this); }.bind(this)); break;
+      case 'lose': [392,330,262,196].forEach(function(f,i){ (function(k,s){ setTimeout(function(){ s.tone(f, 0.22, 'square', 0.09); }, k * 130); })(i, this); }.bind(this)); break;
     }
+  },
+  startMusic:function(){
+    if (!this.ctx || this.musicTimer) return;
+    var notes = [262, 262, 330, 392, 330, 262, 220, 262, 294, 294, 370, 440, 370, 294, 247, 294];
+    var self = this;
+    this.musicTimer = setInterval(function(){
+      if (self.musicMuted || !self.ctx) return;
+      if (gameState !== 'PLAYING' && gameState !== 'PAUSED' && Math.random() < 0.5) return;
+      var f = notes[self.step % notes.length];
+      self.step++;
+      self.tone(f, 0.22, 'triangle', 0.5, null, self.musicGain);
+      if (self.step % 2 === 0) self.tone(f / 2, 0.3, 'sine', 0.35, null, self.musicGain);
+      if (gameState === 'PLAYING' && self.step % 8 === 0) self.noise(0.05, 0.004, 4000);
+    }, 235);
+  }
+};
+var sfx = AudioSys;
+function syncMuteLabels(){
+  document.getElementById('btnMuteMusic').textContent = AudioSys.musicMuted ? '🎵 Music: OFF' : '🎵 Music: ON';
+  document.getElementById('btnMuteSfx').textContent = AudioSys.sfxMuted ? '🔇 SFX: OFF' : '🔊 SFX: ON';
+  document.getElementById('btnHudMuteMusic').textContent = AudioSys.musicMuted ? '🔇' : '🎵';
+  document.getElementById('btnHudMuteSfx').textContent = AudioSys.sfxMuted ? '🔇' : '🔊';
+}
+function toggleMusicMute(){ AudioSys.ensure(); AudioSys.musicMuted = !AudioSys.musicMuted; syncMuteLabels(); }
+function toggleSfxMute(){
+  AudioSys.sfxMuted = !AudioSys.sfxMuted; syncMuteLabels();
+  if (!AudioSys.sfxMuted) AudioSys.play('click');
+}
+document.getElementById('btnMuteMusic').addEventListener('click', toggleMusicMute);
+document.getElementById('btnMuteSfx').addEventListener('click', toggleSfxMute);
+document.getElementById('btnHudMuteMusic').addEventListener('click', toggleMusicMute);
+document.getElementById('btnHudMuteSfx').addEventListener('click', toggleSfxMute);
+/* ---------------- SCREEN FLOW ---------------- */
+var SCREENS = ['scr-title','scr-mode','scr-vip','scr-stage','scr-vs','scr-arena','scr-receipt'];
+function showScreen(id){
+  SCREENS.forEach(function(s){ document.getElementById(s).classList.toggle('active', s === id); });
+  var inGame = (id === 'scr-arena');
+  document.body.classList.toggle('playing', inGame);
+  document.getElementById('hud').classList.toggle('on', inGame);
+  document.getElementById('touchbar').classList.toggle('on', inGame);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-nav]').forEach(function(b){
+  b.addEventListener('click', function(){ AudioSys.play('click'); showScreen(b.getAttribute('data-nav')); });
+});
+document.getElementById('btnStart').addEventListener('click', function(){ AudioSys.ensure(); AudioSys.play('crowd'); showScreen('scr-mode'); });
 
-    function setDuck(active) {
-      if (!running) return;
-      player.ducking = active;
-      if (active && player.y < GROUND_Y) {
-        player.vy = Math.max(player.vy, 11);
-      }
+/* Mode cards */
+document.querySelectorAll('#modeCards .card').forEach(function(c){
+  c.addEventListener('click', function(){
+    selectedMode = c.getAttribute('data-mode'); AudioSys.play('click');
+    document.querySelectorAll('#modeCards .card').forEach(function(x){ x.classList.toggle('sel', x === c); });
+  });
+});
+document.getElementById('btnModeNext').addEventListener('click', function(){ AudioSys.play('click'); showScreen('scr-vip'); });
+
+/* VIP grid */
+var vipGrid = document.getElementById('vipGrid');
+VIPS.forEach(function(v, i){
+  var b = document.createElement('button');
+  b.className = 'card' + (i === 0 ? ' sel' : '');
+  b.innerHTML = '<div class="swatch" style="background:' + v.coatColor + '"></div>' +
+    '<div class="ct" style="font-size:13px">' + v.name + '</div>' +
+    '<div class="cb">' + v.bangla + '</div>' +
+    '<p>' + v.title + '</p>' +
+    '<div class="stat">Speed ' + v.baseSpeed.toFixed(2) + ' · Starts with ' + v.startBags + ' bags (৳' + (v.startBags * 100) + ' CR)</div>';
+  b.addEventListener('click', function(){
+    selectedVipIdx = i; AudioSys.play('click');
+    vipGrid.querySelectorAll('.card').forEach(function(x, xi){ x.classList.toggle('sel', xi === i); });
+    renderVipQuote();
+  });
+  vipGrid.appendChild(b);
+});
+function renderVipQuote(){
+  var v = VIPS[selectedVipIdx];
+  document.getElementById('vipQuote').innerHTML =
+    '<div class="font-bangla" style="font-weight:700;color:#fda4af">' + v.bangla + ' — ' + v.title + '</div>' +
+    '<div style="margin-top:4px">😱 Panic line: <span class="font-bangla">' + v.panicQuote + '</span></div>' +
+    '<div class="note">Special drop: ' + ({fish:'Slippery rui fish', pillow:'Bouncing 50K pillows', pillar:'Blocking brick pillars', none:'Plain 100-crore suitcases'})[v.dropSpecial] + '</div>';
+}
+renderVipQuote();
+document.getElementById('btnVipNext').addEventListener('click', function(){ AudioSys.play('click'); showScreen('scr-stage'); });
+
+/* Stage cards */
+var stageCards = document.getElementById('stageCards');
+STAGES.forEach(function(s, i){
+  var b = document.createElement('button');
+  b.className = 'card' + (i === 0 ? ' sel' : '');
+  b.innerHTML = '<div class="swatch" style="background:' + s.sky + '"></div>' +
+    '<div class="ct">' + s.name + '</div><div class="cb">' + s.bangla + ' · 1000m</div><p>' + s.desc + '</p>';
+  b.addEventListener('click', function(){
+    selectedStageIdx = i; AudioSys.play('click');
+    stageCards.querySelectorAll('.card').forEach(function(x, xi){ x.classList.toggle('sel', xi === i); });
+  });
+  stageCards.appendChild(b);
+});
+document.getElementById('btnStageNext').addEventListener('click', function(){
+  AudioSys.play('click');
+  var v = VIPS[selectedVipIdx], s = STAGES[selectedStageIdx];
+  document.getElementById('vsModeLine').textContent = MODES[selectedMode].name + ' — ' + MODES[selectedMode].desc + ' Stage: ' + s.name + '.';
+  document.getElementById('vsChaserDesc').textContent = 'The crowd starts 45m behind, Josh meter at 40%. Chappal hits knock suitcases loose; scooped loot goes to the State Treasury.';
+  document.getElementById('vsVipName').textContent = v.name.toUpperCase();
+  document.getElementById('vsVipDesc').textContent = v.title + ' — starts with ' + v.startBags + ' suitcases (৳' + (v.startBags * 100) + ' crore). Must reach the helipad with 7 or fewer, or the helicopter overloads.';
+  showScreen('scr-vs');
+});
+document.getElementById('btnLaunch').addEventListener('click', function(){ startChaseMatch(); });
+
+/* ---------------- RUNNERS & HELPERS ---------------- */
+function getScreenX(dist){ return 170 + (dist - (chaser ? chaser.dist : 0)) * 7; }
+function spawnFloatingText(x, y, text, color, size){
+  if (floatingTexts.length >= CAPS.floatingTexts) floatingTexts.shift();
+  floatingTexts.push({ x:x, y:y, text:text, color:color, size:size || 14, life:80 });
+}
+function spawnComicBadge(x, y, text, bg, fg){
+  if (comicBadges.length >= CAPS.comicBadges) comicBadges.shift();
+  comicBadges.push({ x:x, y:y, text:text, bg:bg, fg:fg, scale:0.4, life:65 });
+}
+/* v1.2 performance caps: long runs stay smooth on a phone.
+   v1.2 completes the set: projectiles and pickups are capped too, so every
+   live FX collection now has a hard ceiling (oldest entry is dropped). */
+var CAPS = { particles:220, takaBills:110, floatingTexts:24, comicBadges:12, obstacles:70, projectiles:24, pickups:12 };
+function pushProjectile(p){
+  if (projectiles.length >= CAPS.projectiles) projectiles.shift();
+  projectiles.push(p);
+}
+function pushPickup(p){
+  if (pickups.length >= CAPS.pickups) pickups.shift();
+  pickups.push(p);
+}
+function spawnParticles(x, y, color, n){
+  for (var i = 0; i < n; i++){
+    if (particles.length >= CAPS.particles) particles.shift();
+    particles.push({ x:x, y:y, vx:(Math.random()-0.5)*5, vy:-Math.random()*4, color:color, size:2+Math.random()*3, alpha:1 });
+  }
+}
+function spawnTakaFlutter(x, y, n){
+  for (var i = 0; i < n; i++){
+    if (takaBills.length >= CAPS.takaBills) takaBills.shift();
+    takaBills.push({ x:x+(Math.random()-0.5)*30, y:y+(Math.random()-0.5)*16, vx:(Math.random()-0.5)*2.4, vy:-1-Math.random()*2, rot:Math.random()*6, vRot:(Math.random()-0.5)*0.3, life:55 });
+  }
+}
+function jumpActor(a){ if (a.z <= 0){ a.vz = 11.5; a.z = 0.1; sfx.play('jump'); } }
+function setLane(a, dir){ a.lane = Math.max(0, Math.min(2, a.lane + dir)); }
+
+function createRunners(){
+  var vData = VIPS[selectedVipIdx];
+  vip = {
+    data:vData, lane:1, y:LANES[1], z:0, vz:0, dist:45,
+    bags:vData.startBags, josh:30, dropCd:0, sirenCd:0, sirenBoostTimer:0,
+    stunTimer:0, invertTimer:0, takaBlindTimer:0, autoClearCount:0, bodyguards:0,
+    microbusTimer:0, mudTimer:0, speechText:vData.callouts[0], speechTimer:90, anim:0
+  };
+  /* v1.2 BALANCE — final tuned values:
+     chaser base speed 6.34 · chappal cooldown 24f · chappal stun 20f (bank-shot 30f, megaphone 27f)
+     bag weight penalty at full value. Palao! AI chaser runs at 0.70x (retuned from 0.82 after a
+     live playtest in which every Palao! run ended in a catch by ~140m and OVERLOAD was never
+     reached). Headless batches of the real sim code with a greedy VIP policy (never drops,
+     dodges hazards/projectiles, dashes on cooldown): OVERLOAD reached by every VIP in at least
+     some runs, most often 28-Tola Chacha (12 start bags); a zero-input VIP is still caught
+     inside ~100m, so the ending rewards greedy, skilful hoarding rather than idling.
+     AI VIP drops a bag only when gap < 20m (p=0.04/frame), late-game shed at 850m+ p=0.035/frame
+     AI chaser (Palao!) chappal fire p=0.09/frame, ultimate only when gap > 55m
+     ambient hazards every 52 ticks · pickups every 84 ticks */
+  chaser = {
+    lane:1, y:LANES[1], z:0, vz:0, dist:0, speed:6.34, josh:40,
+    chappalCd:0, megaCd:0, boostTimer:0, ganoJowarTimer:0, hasGraffitiCan:false,
+    streak:0, mudTimer:0, stunTimer:0, speechText:'ধর! ধর! পালাতে দিবি না!', speechTimer:90, anim:0
+  };
+}
+
+function startChaseMatch(){
+  AudioSys.ensure();
+  createRunners();
+  obstacles = []; projectiles = []; pickups = []; floatingTexts = []; comicBadges = []; particles = []; takaBills = [];
+  worldScroll = 0; tick = 0; hitStopFrames = 0; slowMoFrames = 0; zoomFrames = 0; blackoutTimer = 0; jetWashTimer = 0;
+  eventBannerTimer = 0; bossVan = null; spawnedMilestones = {};
+  resetStats();
+  runSeq++;
+  gameState = 'PLAYING';
+  document.getElementById('btnPause').textContent = '⏸ Pause'; /* edge: restarting with R while paused left a stale Resume label */
+  showScreen('scr-arena');
+  sfx.play('siren'); sfx.play('crowd');
+  spawnFloatingText(480, 175, 'দৌড়া! বাঘ আইলো! v1.2 CHASE ON!', '#fbbf24', 22);
+}
+
+/* ---------------- ACTIONS ---------------- */
+function fireChappal(){
+  if (chaser.chappalCd > 0) return;
+  chaser.chappalCd = 24;
+  var type = chaser.hasGraffitiCan ? 'graffiti' : 'chappal';
+  chaser.hasGraffitiCan = false;
+  pushProjectile({ type:type, lane:chaser.lane, x:getScreenX(chaser.dist) + 26, y:chaser.y - chaser.z - 34, vx:13, vy:0, rot:0, ricocheted:false });
+  sfx.play(type === 'graffiti' ? 'spray' : 'throw');
+}
+function fireMegaphoneWave(){
+  if (chaser.megaCd > 0) return;
+  chaser.megaCd = 70;
+  pushProjectile({ type:'megaphone', lane:chaser.lane, x:getScreenX(chaser.dist) + 30, y:chaser.y - chaser.z - 34, vx:11, vy:0, rot:0, ricocheted:false });
+  sfx.play('mega');
+  chaser.speechText = 'জনতার আওয়াজ!'; chaser.speechTimer = 60;
+}
+function triggerChaserUltimate(){
+  if (chaser.josh < 100) return;
+  chaser.josh = 0; chaser.ganoJowarTimer = 260;
+  sfx.play('ulti'); sfx.play('crowd');
+  spawnComicBadge(getScreenX(chaser.dist), chaser.y - 130, 'GONO JOWAR! জনতার জোয়ার!', '#059669', '#fef08a');
+}
+function dropVipBag(manual){
+  if (vip.bags <= 0) { if (manual) spawnFloatingText(getScreenX(vip.dist), vip.y - 90, 'NO BAGS LEFT!', '#fbbf24', 13); return; }
+  vip.bags--;
+  stats.takaUnclaimed += 100;
+  var vx = getScreenX(vip.dist);
+  if (vip.data.dropSpecial === 'fish'){
+    obstacles.push({ type:'slippery_fish', lane:vip.lane, dist:vip.dist - 7, w:44, h:30, low:true });
+    vip.speechText = 'Rui Mach Felo!'; vip.speechTimer = 70;
+  } else if (vip.data.dropSpecial === 'pillow'){
+    obstacles.push({ type:'bouncing_pillow', lane:vip.lane, yOffset:0, laneDir:1, dist:vip.dist - 7, w:44, h:32, low:true });
+    vip.speechText = '50 Hajar Takar Balish!'; vip.speechTimer = 75;
+  } else if (vip.data.dropSpecial === 'pillar'){
+    obstacles.push({ type:'rajuk_pillar', lane:vip.lane, dist:vip.dist - 7, w:46, h:48, low:true });
+    vip.speechText = 'Rajuk Pillar Felo!'; vip.speechTimer = 75;
+  } else {
+    vip.speechText = 'Suitcase Felo! Chopper Ready Kor!'; vip.speechTimer = 70;
+  }
+  obstacles.push({ type:'dropped_bag', lane:vip.lane, dist:vip.dist - 9, w:42, h:30, low:true });
+  vip.dropCd = 30;
+  triggerSlowMo(14); /* v1.2: slow-motion beat as the suitcase falls */
+  sfx.play('drop');
+  spawnTakaFlutter(vx, vip.y - 45, 7);
+  spawnFloatingText(vx, vip.y - 95, '💼 100-CRORE BAG DROPPED ON ROAD!', '#fbbf24', 14);
+}
+function vipSirenDash(){
+  if (vip.sirenCd > 0) return;
+  vip.sirenCd = vip.data.sirenCooldown; vip.sirenBoostTimer = 55;
+  sfx.play('siren');
+  spawnFloatingText(getScreenX(vip.dist), vip.y - 92, '🚨 SIREN DASH!', '#38bdf8', 14);
+}
+function triggerVipUltimate(){
+  if (vip.josh < 100) return;
+  vip.josh = 0; vip.microbusTimer = 300; blackoutTimer = 40;
+  sfx.play('ulti');
+  spawnComicBadge(getScreenX(vip.dist), vip.y - 130, 'MICROBUS PROTOCOL!', '#a855f7', '#fef08a');
+}
+function triggerEventBanner(text, color, duration){
+  eventBannerText = text; eventBannerColor = color || '#fbbf24'; eventBannerTimer = duration || 135;
+}
+
+/* ---------------- INPUT ---------------- */
+var keysDown = {};
+function playerSide(){
+  if (selectedMode === 'palao') return 'vip';
+  return 'chaser';
+}
+function doAction(side, act){
+  if (gameState !== 'PLAYING') return;
+  if (side === 'chaser'){
+    if (act === 'up') setLane(chaser, -1);
+    else if (act === 'down') setLane(chaser, 1);
+    else if (act === 'jump') jumpActor(chaser);
+    else if (act === 'act1') fireChappal();
+    else if (act === 'act2') fireMegaphoneWave();
+    else if (act === 'ult') triggerChaserUltimate();
+  } else {
+    var inv = vip.invertTimer > 0;
+    if (act === 'up') setLane(vip, inv ? 1 : -1);
+    else if (act === 'down') setLane(vip, inv ? -1 : 1);
+    else if (act === 'jump') jumpActor(vip);
+    else if (act === 'act1') { if (vip.dropCd <= 0) dropVipBag(true); }
+    else if (act === 'act2') vipSirenDash();
+    else if (act === 'ult') triggerVipUltimate();
+  }
+}
+document.addEventListener('keydown', function(e){
+  var k = e.key;
+  if ([' ', 'ArrowUp', 'ArrowDown'].indexOf(k) !== -1) e.preventDefault();
+  if (keysDown[k]) return; keysDown[k] = true;
+  if (k === 'p' || k === 'P'){ togglePause(); return; }
+  if ((k === 'r' || k === 'R') && (gameState === 'PLAYING' || gameState === 'PAUSED' || gameState === 'FINISHED')){ startChaseMatch(); return; }
+  if (gameState !== 'PLAYING') return;
+  var kl = k.toLowerCase();
+  /* P1 keys always drive the P1 side: chaser in chaser/versus, VIP in palao */
+  if (kl === 'w') doAction(playerSide(), 'up');
+  else if (kl === 's') doAction(playerSide(), 'down');
+  else if (k === ' ' && selectedMode !== 'versus') doAction(playerSide(), 'jump');
+  else if (k === ' ' && selectedMode === 'versus') doAction('chaser', 'jump');
+  else if (kl === 'f') doAction(playerSide(), 'act1');
+  else if (kl === 'g') doAction(playerSide(), 'act2');
+  else if (kl === 'e') doAction(playerSide(), 'ult');
+  /* P2 keys in versus */
+  if (selectedMode === 'versus'){
+    if (k === 'ArrowUp') doAction('vip', 'up');
+    else if (k === 'ArrowDown') doAction('vip', 'down');
+    else if (kl === 'k') doAction('vip', 'jump');
+    else if (kl === 'l') doAction('vip', 'act1');
+    else if (k === ';') doAction('vip', 'act2');
+    else if (kl === 'o') doAction('vip', 'ult');
+  } else if (selectedMode === 'chaser'){
+    if (k === 'ArrowUp') doAction('chaser', 'up');
+    else if (k === 'ArrowDown') doAction('chaser', 'down');
+  } else if (selectedMode === 'palao'){
+    if (k === 'ArrowUp') doAction('vip', 'up');
+    else if (k === 'ArrowDown') doAction('vip', 'down');
+  }
+});
+document.addEventListener('keyup', function(e){ keysDown[e.key] = false; });
+document.querySelectorAll('#touchbar .tbtn').forEach(function(b){
+  b.addEventListener('click', function(){ doAction(playerSide(), b.getAttribute('data-t')); });
+});
+function togglePause(){
+  if (gameState === 'PLAYING'){ gameState = 'PAUSED'; document.getElementById('btnPause').textContent = '▶ Resume'; }
+  else if (gameState === 'PAUSED'){ gameState = 'PLAYING'; document.getElementById('btnPause').textContent = '⏸ Pause'; }
+}
+document.getElementById('btnPause').addEventListener('click', togglePause);
+document.getElementById('btnQuitRun').addEventListener('click', function(){
+  gameState = 'MENU'; document.getElementById('btnPause').textContent = '⏸ Pause'; showScreen('scr-mode');
+});
+
+/* ---------------- AI ---------------- */
+function updateAI(){
+  /* AI VIP (in chaser mode) */
+  if (selectedMode === 'chaser'){
+    var hazard = obstacles.find(function(o){ return o.type !== 'dropped_bag' && o.lane === vip.lane && o.dist > vip.dist && o.dist - vip.dist < 16; });
+    if (hazard){
+      if (hazard.low && vip.z <= 0 && Math.random() < 0.75) jumpActor(vip);
+      else if (Math.random() < 0.5) setLane(vip, Math.random() < 0.5 ? -1 : 1);
     }
+    var gap = vip.dist - chaser.dist;
+    /* v1.2: greedier AI VIP — holds bags longer, so a heavy VIP can plausibly reach 1000m with 8+ bags and OVERLOAD */
+    if (gap < 20 && vip.dropCd <= 0 && vip.bags > 0 && Math.random() < 0.04) dropVipBag(false);
+    if (vip.dist >= 850 && vip.bags > 7 && vip.dropCd <= 0 && Math.random() < 0.035) dropVipBag(false);
+    if (vip.josh >= 100 && gap < 34) triggerVipUltimate();
+    else if (vip.sirenCd <= 0 && gap < 22 && Math.random() < 0.05) vipSirenDash();
+    if (tick % 90 === 0 && Math.random() < 0.3) setLane(vip, Math.random() < 0.5 ? -1 : 1);
+  }
+  /* AI chaser (in palao mode) */
+  if (selectedMode === 'palao'){
+    var bag = obstacles.find(function(o){ return o.type === 'dropped_bag' && Math.abs(o.dist - chaser.dist) < 30 && o.dist > chaser.dist - 4; });
+    if (bag && bag.lane !== chaser.lane && tick % 12 === 0) setLane(chaser, bag.lane > chaser.lane ? 1 : -1);
+    else if (tick % 55 === 0 && Math.random() < 0.45) setLane(chaser, vip.lane > chaser.lane ? 1 : -1);
+    var hz = obstacles.find(function(o){ return o.type !== 'dropped_bag' && o.lane === chaser.lane && o.dist > chaser.dist && o.dist - chaser.dist < 18; });
+    if (hz && hz.low && chaser.z <= 0) jumpActor(chaser);
+    if (chaser.josh >= 100 && vip.dist - chaser.dist > 55) triggerChaserUltimate();
+    else if (chaser.chappalCd <= 0 && (chaser.lane === vip.lane || (bossVan && chaser.lane === bossVan.lane)) && Math.random() < 0.09) fireChappal();
+    else if (chaser.megaCd <= 0 && vip.dist - chaser.dist > 32 && Math.random() < 0.06) fireMegaphoneWave();
+  }
+}
 
-    document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        e.preventDefault();
-        if (!running) resetGame();
-        else jump();
-      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-        setDuck(true);
-      }
+/* ---------------- SIMULATION (full mechanics) ---------------- */
+function updateSimulation(){
+  if (gameState !== 'PLAYING') return;
+  if (hitStopFrames > 0){ hitStopFrames--; return; }
+  if (slowMoFrames > 0){ /* v1.2 slow-mo: run the world at ~1/3 speed */
+    slowMoFrames--;
+    frameCount++;
+    if (frameCount % 3 !== 0) return;
+  }
+  tick++;
+  updateAI();
+
+  if (blackoutTimer > 0) blackoutTimer--;
+  if (jetWashTimer > 0) jetWashTimer--;
+  if (eventBannerTimer > 0) eventBannerTimer--;
+  if (vip.sirenCd > 0) vip.sirenCd--;
+  if (vip.dropCd > 0) vip.dropCd--;
+  if (vip.sirenBoostTimer > 0) vip.sirenBoostTimer--;
+  if (vip.stunTimer > 0) vip.stunTimer--;
+  if (vip.invertTimer > 0) vip.invertTimer--;
+  if (vip.takaBlindTimer > 0) vip.takaBlindTimer--;
+  if (vip.microbusTimer > 0) vip.microbusTimer--;
+  if (vip.mudTimer > 0) vip.mudTimer--;
+  if (vip.speechTimer > 0) vip.speechTimer--;
+  if (chaser.chappalCd > 0) chaser.chappalCd--;
+  if (chaser.megaCd > 0) chaser.megaCd--;
+  if (chaser.boostTimer > 0) chaser.boostTimer--;
+  if (chaser.ganoJowarTimer > 0) chaser.ganoJowarTimer--;
+  if (chaser.mudTimer > 0) chaser.mudTimer--;
+  if (chaser.stunTimer > 0) chaser.stunTimer--;
+  if (chaser.speechTimer > 0) chaser.speechTimer--;
+
+  vip.josh = Math.min(100, vip.josh + 0.09);
+  chaser.josh = Math.min(100, chaser.josh + 0.11);
+
+  if (tick % 160 === 0){
+    vip.speechText = vip.data.callouts[Math.floor(Math.random() * vip.data.callouts.length)];
+    vip.speechTimer = 85;
+  }
+
+  var stageId = STAGES[selectedStageIdx].id;
+  if ((stageId === 'runway' && tick % 320 === 180) || (vip.dist >= 850 && tick % 110 === 0)){
+    jetWashTimer = 70;
+    if (vip.dist >= 850) spawnTakaFlutter(880, 360 + Math.random() * 100, 6);
+    if (vip.dist >= 850 && tick % 330 === 0) sfx.play('heli');
+  }
+
+  /* Checkposts 200/400/700 */
+  [200, 400, 700].forEach(function(cpDist){
+    if (vip.dist >= cpDist - 55 && !spawnedMilestones['cp_' + cpDist]){
+      spawnedMilestones['cp_' + cpDist] = true;
+      var greenLane = Math.floor(Math.random() * 3);
+      [0, 1, 2].forEach(function(ln){
+        obstacles.push({ type: ln === greenLane ? 'checkpost_green' : 'checkpost_red', lane:ln, dist:cpDist, w:44, h:42, low:true });
+      });
+      spawnFloatingText(480, 145, '🚧 ' + cpDist + 'm CHECKPOST AHEAD! GREEN = BOOST | RED = JUMP!', '#10b981', 15);
+      sfx.play('siren');
+    }
+  });
+
+  /* 300m pond collapse */
+  if (vip.dist >= 245 && !spawnedMilestones.pond300){
+    spawnedMilestones.pond300 = true;
+    sfx.play('siren');
+    triggerEventBanner('🌊 300m EVENT: PALACE POND BRIDGE COLLAPSE! JUMP OVER THE TRENCH!', '#38bdf8', 155);
+    [0, 1, 2].forEach(function(ln){
+      obstacles.push({ type:'pond_trench', lane:ln, dist:300, w:75, h:26, low:true });
     });
-    document.addEventListener('keyup', (e) => {
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
-    });
-    document.getElementById('btnJump').addEventListener('click', jump);
-    document.getElementById('btnDuck').addEventListener('touchstart', () => setDuck(true));
-    document.getElementById('btnDuck').addEventListener('touchend', () => setDuck(false));
-    document.getElementById('btnDuck').addEventListener('mousedown', () => setDuck(true));
-    document.getElementById('btnDuck').addEventListener('mouseup', () => setDuck(false));
-    canvas.addEventListener('pointerdown', () => { if (running) jump(); });
-    startBtn.addEventListener('click', resetGame);
+  }
 
-    async function endGame() {
-      running = false;
-      const meters = Math.floor(score);
-      if (meters > best) {
-        best = meters;
-        localStorage.setItem('doura_best', String(best));
-      }
-      let rewardMsg = '';
-      if (meters >= 500 && window.NostalogicBridge) {
-        const won = Math.min(25, Math.floor(meters / 250) * 5);
-        const res = await window.NostalogicBridge.claimReward('doura-baagh', won, 'doura_' + Date.now(), null, { meters });
-        if (res.awarded > 0) rewardMsg = ` · +${res.awarded} Won Credits!`;
-      }
-      panelTitle.textContent = 'CAUGHT BY THE TIGER!';
-      panelDesc.textContent = `Distance: ${meters}m · Best: ${best}m${rewardMsg}`;
-      startBtn.textContent = 'RUN AGAIN';
-      overlay.style.display = 'flex';
+  /* 600m Boss Van */
+  if (vip.dist >= 545 && !spawnedMilestones.boss600){
+    spawnedMilestones.boss600 = true;
+    sfx.play('siren');
+    triggerEventBanner('🚐 600m BOSS WAVE: SYNDICATE ARMORED VAN! 3 CHAPPALS OR 1 MEGAPHONE!', '#a855f7', 165);
+    bossVan = { lane:1, y:LANES[1], dist:(vip.dist + chaser.dist) * 0.5, hp:3, maxHp:3, hitFlash:0, laneTimer:0 };
+  }
+
+  /* 850m rotor panic */
+  if (vip.dist >= 850 && !spawnedMilestones.rotor850){
+    spawnedMilestones.rotor850 = true;
+    sfx.play('heli');
+    var msg = vip.bags > 7
+      ? '⚠️ 850m OVERWEIGHT ALARM! (>7 BAGS) DROP BAGS OR THE CHOPPER FAILS!'
+      : '🚁 850m ROTOR-WASH CLIMAX! ROPE LADDER DESCENDING!';
+    triggerEventBanner(msg, vip.bags > 7 ? '#f43f5e' : '#fbbf24', 180);
+  }
+
+  if (bossVan){
+    bossVan.laneTimer++;
+    if (bossVan.hitFlash > 0) bossVan.hitFlash--;
+    if (bossVan.laneTimer % 65 === 0) bossVan.lane = Math.floor(Math.random() * 3);
+    bossVan.y += (LANES[bossVan.lane] - bossVan.y) * 0.2;
+    var targetDist = chaser.dist + (vip.dist - chaser.dist) * 0.52;
+    bossVan.dist += (targetDist - bossVan.dist) * 0.15;
+    if (bossVan.laneTimer % 95 === 0){
+      obstacles.push({ type:'barricade', lane:bossVan.lane, dist:bossVan.dist - 6, w:46, h:34, low:true });
     }
+    if (vip.dist >= 835) bossVan = null;
+  }
 
-    function update() {
-      if (!running) return;
-      tick++;
-      score += speed * 0.08;
-      speed = Math.min(15.5, 7.5 + score / 280);
+  [vip, chaser].forEach(function(act){
+    act.y += (LANES[act.lane] - act.y) * 0.25;
+    if (act.z > 0 || act.vz > 0){
+      act.z += act.vz; act.vz -= 0.72;
+      if (act.z <= 0){ act.z = 0; act.vz = 0; }
+    }
+    act.anim += 0.26;
+  });
 
-      player.vy += 0.72;
-      player.y += player.vy;
-      if (player.y >= GROUND_Y) {
-        player.y = GROUND_Y;
-        player.vy = 0;
-        player.jumps = 0;
-      }
+  var weightSlowdown = vip.bags * vip.data.bagWeightPenalty;
+  var curVipSpeed = Math.max(3.6, vip.data.baseSpeed - weightSlowdown);
+  if (vip.sirenBoostTimer > 0) curVipSpeed += 2.2;
+  if (vip.microbusTimer > 0) curVipSpeed += 1.6;
+  if (bossVan && vip.lane === bossVan.lane) curVipSpeed += 0.95;
+  if (vip.takaBlindTimer > 0) curVipSpeed *= 0.68;
+  if (vip.mudTimer > 0) curVipSpeed *= 0.62;
+  if ((jetWashTimer > 0 || vip.dist >= 850) && vip.z <= 5) curVipSpeed -= Math.min(2.1, vip.bags * 0.16);
+  if (vip.stunTimer > 0) curVipSpeed *= 0.42;
 
-      spawnTimer--;
-      if (spawnTimer <= 0) {
-        const types = [
-          { label: 'RICKSHAW', w: 58, h: 56, y: GROUND_Y, color: '#f43f5e' },
-          { label: 'CHAI STALL', w: 46, h: 44, y: GROUND_Y, color: '#fbbf24' },
-          { label: 'KITE SWOOP', w: 52, h: 32, y: GROUND_Y - 56, color: '#00F0FF' }
-        ];
-        const t = types[Math.floor(Math.random() * types.length)];
-        obstacles.push({ x: canvas.width + 40, ...t });
-        spawnTimer = Math.max(36, 78 - Math.floor(score / 40) + Math.floor(Math.random() * 26));
-      }
+  var curChaserSpeed = chaser.speed;
+  if (selectedMode === 'palao') curChaserSpeed *= 0.70; /* v1.2 fix: AI chaser difficulty in Palao! — retuned from 0.82 after a live playtest caught every VIP by ~140m; at 0.70 a greedy, well-dodging heavy VIP can plausibly reach 1000m with 8+ bags and OVERLOAD, while a passive VIP is still caught early */
+  if (chaser.boostTimer > 0) curChaserSpeed += 1.9;
+  if (chaser.ganoJowarTimer > 0) curChaserSpeed += 1.15;
+  if (chaser.mudTimer > 0) curChaserSpeed *= 0.65;
+  if (chaser.stunTimer > 0) curChaserSpeed *= 0.5;
 
-      const ph = player.ducking ? 36 : player.h;
-      const px = player.x + 6;
-      const py = player.y - ph;
-      const pw = player.w - 12;
+  vip.dist += curVipSpeed * 0.085;
+  chaser.dist += curChaserSpeed * 0.085;
+  worldScroll += curChaserSpeed * 1.65;
+  stats.distanceReached = Math.min(GOAL_DISTANCE, Math.floor(vip.dist));
 
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        const o = obstacles[i];
-        o.x -= speed;
-        if (o.x + o.w < -40) {
-          obstacles.splice(i, 1);
-          continue;
+  /* Ambient hazards */
+  if (tick % 52 === 0 && obstacles.length < CAPS.obstacles && vip.dist < GOAL_DISTANCE - 40 && Math.abs(vip.dist - 300) > 22){
+    var lane = Math.floor(Math.random() * 3);
+    var pool = ['barricade', 'tong_chair'];
+    if (stageId === 'palace') pool = ['pond_fish', 'pond_mud', 'barricade'];
+    else if (stageId === 'flyover') pool = ['swerving_tesla', 'barricade', 'tong_chair'];
+    else if (stageId === 'runway') pool = ['baggage_cart', 'swerving_tesla', 'barricade'];
+    var type = pool[Math.floor(Math.random() * pool.length)];
+    obstacles.push({ type:type, lane:lane, yOffset:0, laneDir:Math.random() < 0.5 ? 1 : -1,
+      dist:vip.dist + 75 + Math.random() * 20, w:type === 'swerving_tesla' ? 76 : 50, h:type === 'swerving_tesla' ? 52 : 36, low:type !== 'swerving_tesla' });
+  }
+
+  /* Pickups */
+  if (tick % 84 === 0 && vip.dist < GOAL_DISTANCE - 45){
+    var pl = Math.floor(Math.random() * 3);
+    var pTypes = ['rong_cha', 'graffiti_can', 'police_siren', 'bodyguard'];
+    pushPickup({ type:pTypes[Math.floor(Math.random() * pTypes.length)], lane:pl, dist:vip.dist + 58 });
+  }
+
+  /* Obstacle collisions */
+  for (var i = obstacles.length - 1; i >= 0; i--){
+    var ob = obstacles[i];
+    if ((ob.type === 'swerving_tesla' || ob.type === 'bouncing_pillow') && tick % 38 === 0){
+      ob.lane = Math.max(0, Math.min(2, ob.lane + (ob.laneDir || 1)));
+      if (ob.lane === 0 || ob.lane === 2) ob.laneDir = -(ob.laneDir || 1);
+    }
+    var isVipOwnDrop = ['dropped_bag', 'slippery_fish', 'bouncing_pillow', 'rajuk_pillar'].indexOf(ob.type) !== -1;
+    if (!isVipOwnDrop && ob.lane === vip.lane && Math.abs(ob.dist - vip.dist) < 4.6){
+      if (!(ob.low && vip.z > 18)){
+        if (ob.type === 'checkpost_green'){
+          if (vip.bags > 0){
+            vip.bags--; stats.takaUnclaimed += 100;
+            obstacles.push({ type:'dropped_bag', lane:vip.lane, dist:vip.dist - 6, w:42, h:30, low:true });
+            spawnComicBadge(getScreenX(vip.dist), vip.y - 118, 'JANATA TOLL TAX!', '#10b981', '#fef08a');
+            spawnFloatingText(getScreenX(vip.dist), vip.y - 95, '🟢 CHECKPOST STRIPPED 1 SUITCASE!', '#10b981', 15);
+          }
+          obstacles.splice(i, 1); continue;
         }
-        if (px < o.x + o.w && px + pw > o.x && py < o.y && py + ph > o.y - o.h) {
-          void endGame();
-          return;
+        if (vip.microbusTimer > 0){ sfx.play('slap'); spawnParticles(getScreenX(vip.dist) + 25, vip.y - 30, '#eab308', 14); obstacles.splice(i, 1); continue; }
+        if (vip.autoClearCount > 0 && ob.type !== 'pond_trench'){
+          vip.autoClearCount--; sfx.play('siren');
+          spawnParticles(getScreenX(vip.dist) + 25, vip.y - 30, '#38bdf8', 14);
+          spawnFloatingText(getScreenX(vip.dist), vip.y - 95, '🚨 SIREN CLEARED OBSTACLE!', '#38bdf8', 14);
+          obstacles.splice(i, 1); continue;
         }
+        vip.stunTimer = 24;
+        if (ob.type === 'pond_trench'){ vip.mudTimer = 180; spawnComicBadge(getScreenX(vip.dist), vip.y - 122, 'POND SPLASH!', '#0284c7', '#fef08a'); }
+        screenShake = 8; sfx.play('slap');
+        if (vip.bags > 0){
+          vip.bags--; stats.takaUnclaimed += 100;
+          obstacles.push({ type:'dropped_bag', lane:vip.lane, dist:vip.dist - 6, w:42, h:30, low:true });
+          hitStopFrames = 3; triggerSlowMo(12);
+          if (ob.type !== 'pond_trench') spawnComicBadge(getScreenX(vip.dist), vip.y - 115, 'SUITCASE DROPPED!', '#f43f5e', '#fef08a');
+          spawnTakaFlutter(getScreenX(vip.dist), vip.y - 45, 9);
+          spawnFloatingText(getScreenX(vip.dist), vip.y - 95, ob.type === 'pond_trench' ? '🌊 SPLASHED IN POND! MUDDY + LOST 100-CR BAG!' : '💥 CRASH! 100-CRORE BAG SPILLED!', '#f43f5e', 15);
+        }
+        obstacles.splice(i, 1); continue;
       }
     }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Dhaka skyline silhouettes
-      ctx.fillStyle = '#0f172a';
-      for (let i = 0; i < 12; i++) {
-        const bx = ((i * 110 - (tick * 1.5) % 110) + 1200) % 1200 - 120;
-        const bh = 90 + (i % 4) * 35;
-        ctx.fillRect(bx, GROUND_Y - bh, 80, bh);
+    if (ob.lane === chaser.lane && Math.abs(ob.dist - chaser.dist) < 4.8){
+      if (ob.type === 'dropped_bag'){
+        stats.takaUnclaimed = Math.max(0, stats.takaUnclaimed - 100);
+        stats.takaRecovered += 100;
+        chaser.josh = Math.min(100, chaser.josh + 25);
+        chaser.boostTimer = Math.max(chaser.boostTimer, 28);
+        hitStopFrames = 3; screenShake = 6; sfx.play('cash');
+        spawnComicBadge(getScreenX(chaser.dist), chaser.y - 118, 'TREASURY RECOVERED!', '#059669', '#fef08a');
+        spawnParticles(getScreenX(chaser.dist), chaser.y - 35, '#10b981', 16);
+        spawnFloatingText(getScreenX(chaser.dist), chaser.y - 92, '🏛️ +100 CRORE FOR TREASURY! (+25% JOSH)', '#10b981', 15);
+        obstacles.splice(i, 1); continue;
+      } else if (ob.type === 'checkpost_green'){
+        chaser.boostTimer = Math.max(chaser.boostTimer, 55);
+        chaser.josh = Math.min(100, chaser.josh + 15);
+        sfx.play('cash');
+        spawnFloatingText(getScreenX(chaser.dist), chaser.y - 88, '🟢 JANATA EXPRESS BOOST! (+15% JOSH)', '#10b981', 15);
+        obstacles.splice(i, 1); continue;
+      } else if (!(ob.low && chaser.z > 18)){
+        chaser.stunTimer = (ob.type === 'slippery_fish' || ob.type === 'pond_mud') ? 24 : 18;
+        if (ob.type === 'pond_trench'){ chaser.mudTimer = 180; spawnComicBadge(getScreenX(chaser.dist), chaser.y - 118, 'POND SPLASH!', '#0284c7', '#fef08a'); }
+        screenShake = 5; sfx.play('slap');
+        spawnFloatingText(getScreenX(chaser.dist), chaser.y - 82,
+          ob.type === 'pond_trench' ? '🌊 SPLASHED IN 300m POND! MUDDY SLOWDOWN!' : (ob.type === 'rajuk_pillar' ? '🧱 BLOCKED BY RAJUK PILLAR!' : '⚠️ ROAD HAZARD! JUMP!'), '#fbbf24', 14);
+        obstacles.splice(i, 1); continue;
       }
+    }
+    if (getScreenX(ob.dist) < -120) obstacles.splice(i, 1);
+  }
 
-      // Ground
-      ctx.fillStyle = '#0B111C';
-      ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
-      ctx.strokeStyle = '#00DF89';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, GROUND_Y);
-      ctx.lineTo(canvas.width, GROUND_Y);
-      ctx.stroke();
+  /* Pickups */
+  for (var pi = pickups.length - 1; pi >= 0; pi--){
+    var pk = pickups[pi];
+    if (pk.lane === vip.lane && Math.abs(pk.dist - vip.dist) < 4.8){
+      sfx.play('cash');
+      if (pk.type === 'police_siren'){ vip.autoClearCount += 2; spawnFloatingText(getScreenX(vip.dist), vip.y - 88, '🚨 VIP SIREN: AUTO-CLEARS NEXT 2 HAZARDS!', '#38bdf8', 14); }
+      else if (pk.type === 'bodyguard'){ vip.bodyguards = Math.min(2, vip.bodyguards + 1); spawnFloatingText(getScreenX(vip.dist), vip.y - 88, '🛵 HELMET BAHINI BODYGUARD! (BLOCKS CHAPPAL)', '#fbbf24', 14); }
+      else { vip.sirenBoostTimer = 45; vip.josh = Math.min(100, vip.josh + 18); spawnFloatingText(getScreenX(vip.dist), vip.y - 88, '⚡ VIP SPEED & +18% JOSH!', '#fde047', 14); }
+      pickups.splice(pi, 1); continue;
+    }
+    if (pk.lane === chaser.lane && Math.abs(pk.dist - chaser.dist) < 4.8){
+      sfx.play('cash');
+      if (pk.type === 'rong_cha'){ chaser.boostTimer = 180; chaser.chappalCd = 0; chaser.megaCd = 0; chaser.josh = Math.min(100, chaser.josh + 15); spawnFloatingText(getScreenX(chaser.dist), chaser.y - 88, '☕ রং চা! CAFFEINE SPRINT!', '#f97316', 15); }
+      else if (pk.type === 'graffiti_can'){ chaser.hasGraffitiCan = true; chaser.chappalCd = 0; spawnFloatingText(getScreenX(chaser.dist), chaser.y - 88, '🎨 GRAFFITI CAN READY! PRESS ACT!', '#ec4899', 15); }
+      else { chaser.boostTimer = 55; chaser.josh = Math.min(100, chaser.josh + 20); spawnFloatingText(getScreenX(chaser.dist), chaser.y - 88, '🔥 JANATA JOSH SURGE! +20%', '#10b981', 14); }
+      pickups.splice(pi, 1); continue;
+    }
+    if (getScreenX(pk.dist) < -100) pickups.splice(pi, 1);
+  }
 
-      // Chasing Tiger (left)
-      const tigerBounce = Math.sin(tick * 0.25) * 6;
-      ctx.fillStyle = '#f97316';
-      ctx.fillRect(46, GROUND_Y - 56 + tigerBounce, 82, 46);
-      ctx.fillStyle = '#070B12';
-      ctx.fillRect(62, GROUND_Y - 56 + tigerBounce, 8, 28);
-      ctx.fillRect(86, GROUND_Y - 56 + tigerBounce, 8, 28);
-      ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 11px system-ui';
-      ctx.fillText('BAAGH!', 58, GROUND_Y - 66 + tigerBounce);
-
-      // Runner
-      const ph = player.ducking ? 36 : player.h;
-      ctx.fillStyle = '#00DF89';
-      ctx.fillRect(player.x, player.y - ph, player.w, ph);
-      ctx.fillStyle = '#00F0FF';
-      ctx.fillRect(player.x + 8, player.y - ph + 8, 24, 12);
-
-      // Obstacles
-      for (const o of obstacles) {
-        ctx.fillStyle = o.color;
-        ctx.fillRect(o.x, o.y - o.h, o.w, o.h);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 10px system-ui';
-        ctx.fillText(o.label, o.x, o.y - o.h - 6);
+  /* Projectiles: bank-shots, boss van, VIP hits */
+  var vipScreenX = getScreenX(vip.dist);
+  for (var qi = projectiles.length - 1; qi >= 0; qi--){
+    var p = projectiles[qi];
+    p.x += p.vx;
+    if (p.vy){
+      p.y += p.vy;
+      var bestLane = 0, bestDiff = 999;
+      LANES.forEach(function(ly, idx){ var d = Math.abs(p.y - (ly - 34)); if (d < bestDiff){ bestDiff = d; bestLane = idx; } });
+      p.lane = bestLane;
+    }
+    p.rot += 0.35;
+    if ((chaser.streak >= 2 || p.ricocheted) && tick % 2 === 0 && particles.length < CAPS.particles){
+      particles.push({ x:p.x - 8, y:p.y + (Math.random() - 0.5) * 8, vx:-2, vy:(Math.random() - 0.5) * 1.5, color:p.ricocheted ? '#38bdf8' : '#f97316', size:4, alpha:0.85 });
+    }
+    if (p.type === 'megaphone'){
+      var hitBagIdx = obstacles.findIndex(function(ob){ return ob.type === 'dropped_bag' && ob.lane === p.lane && Math.abs(getScreenX(ob.dist) - p.x) < 38; });
+      if (hitBagIdx !== -1){
+        var bag = obstacles[hitBagIdx]; var bx = getScreenX(bag.dist);
+        stats.takaUnclaimed = Math.max(0, stats.takaUnclaimed - 100);
+        stats.takaRecovered += 100;
+        chaser.josh = Math.min(100, chaser.josh + 25);
+        vip.takaBlindTimer = 95; hitStopFrames = 3; sfx.play('cash');
+        spawnComicBadge(bx, LANES[bag.lane] - 105, 'TREASURY RECOVERED!', '#0284c7', '#fde047');
+        spawnTakaFlutter(bx, LANES[bag.lane] - 30, 22);
+        spawnTakaFlutter(vipScreenX, vip.y - 50, 16);
+        spawnFloatingText(bx, LANES[bag.lane] - 85, '💸 SUITCASE BURST! +100 CR & VIP BLINDED!', '#10b981', 15);
+        obstacles.splice(hitBagIdx, 1);
       }
-
-      // HUD
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 18px system-ui';
-      ctx.fillText(`DISTANCE: ${Math.floor(score)}m`, 24, 34);
-      ctx.fillStyle = '#00F0FF';
-      ctx.fillText(`BEST: ${best}m`, canvas.width - 150, 34);
+      var smashIdx = obstacles.findIndex(function(ob){ return ['checkpost_red', 'rajuk_pillar'].indexOf(ob.type) !== -1 && ob.lane === p.lane && Math.abs(getScreenX(ob.dist) - p.x) < 38; });
+      if (smashIdx !== -1){
+        var sm = obstacles[smashIdx];
+        spawnParticles(getScreenX(sm.dist), LANES[sm.lane] - 25, '#f97316', 14);
+        spawnFloatingText(getScreenX(sm.dist), LANES[sm.lane] - 80, '📢 BARRIER SMASHED!', '#38bdf8', 14);
+        obstacles.splice(smashIdx, 1);
+      }
     }
-
-    function loop() {
-      update();
-      draw();
-      requestAnimationFrame(loop);
+    if (bossVan && p.lane === bossVan.lane && Math.abs(p.x - getScreenX(bossVan.dist)) < 44){
+      var dmg = p.type === 'megaphone' ? 3 : 1;
+      bossVan.hp -= dmg; bossVan.hitFlash = 10; hitStopFrames = 3; screenShake = 9; sfx.play('slap');
+      spawnParticles(p.x, p.y, '#a855f7', 16);
+      if (bossVan.hp <= 0){
+        var bDist = bossVan.dist; var bxx = getScreenX(bDist);
+        bossVan = null; stats.takaUnclaimed += 300;
+        [0, 1, 2].forEach(function(ln){ obstacles.push({ type:'dropped_bag', lane:ln, dist:bDist + (ln - 1) * 2.5, w:42, h:30, low:true }); });
+        sfx.play('ulti');
+        spawnComicBadge(bxx, 220, 'SYNDICATE VAN WRECKED! +300 CR!', '#10b981', '#fef08a');
+        spawnTakaFlutter(bxx, 340, 28);
+        spawnFloatingText(bxx, 175, '💥 BOSS VAN WRECKED! +300 CRORE LOOT SPILLED!', '#10b981', 18);
+        projectiles.splice(qi, 1); continue;
+      } else if (p.type === 'chappal' && !p.ricocheted){
+        p.ricocheted = true;
+        var tl = vip.lane !== p.lane ? vip.lane : (p.lane === 1 ? 0 : 1);
+        p.vy = (LANES[tl] - LANES[p.lane]) / 12; p.vx = 14.5;
+        spawnComicBadge(p.x, p.y - 45, 'BANK-SHOT RICOCHET!', '#0284c7', '#fde047');
+      } else { projectiles.splice(qi, 1); continue; }
     }
-    loop();
-  </script>
+    if (p.type === 'chappal' && !p.ricocheted){
+      var teslaHit = obstacles.find(function(ob){ return ob.type === 'swerving_tesla' && ob.lane === p.lane && Math.abs(getScreenX(ob.dist) - p.x) < 38; });
+      if (teslaHit){
+        p.ricocheted = true;
+        var tl2 = vip.lane !== p.lane ? vip.lane : (p.lane + 1) % 3;
+        p.vy = (LANES[tl2] - LANES[p.lane]) / 11; p.vx = 15;
+        sfx.play('jump');
+        spawnParticles(p.x, p.y, '#38bdf8', 12);
+        spawnComicBadge(p.x, p.y - 45, 'RICOCHET!', '#0284c7', '#fde047');
+      }
+    }
+    if (p.lane === vip.lane && Math.abs(p.x - vipScreenX) < 38 && vip.z < 32){
+      stats.chappalsLanded++; chaser.streak++;
+      if (chaser.streak > stats.maxStreak) stats.maxStreak = chaser.streak;
+      var streakBonus = Math.min(16, chaser.streak * 4);
+      chaser.josh = Math.min(100, chaser.josh + 12 + streakBonus);
+      hitStopFrames = 6; /* v1.2: hit-stop freeze on a chappal hit (screen shake below) */
+      if (p.type === 'chappal' && vip.bodyguards > 0 && !p.ricocheted){
+        vip.bodyguards--; sfx.play('slap');
+        spawnComicBadge(vipScreenX - 30, vip.y - 120, "GUARD KO'D!", '#eab308', '#0f172a');
+        spawnParticles(vipScreenX - 35, vip.y - 40, '#fbbf24', 18);
+        spawnFloatingText(vipScreenX - 30, vip.y - 100, "🛵 BODYGUARD KO'D! BLOCKED CHAPPAL!", '#fbbf24', 15);
+        projectiles.splice(qi, 1); continue;
+      }
+      if (p.type === 'graffiti'){
+        vip.invertTimer = 150; vip.stunTimer = 16; sfx.play('spray');
+        spawnComicBadge(vipScreenX, vip.y - 125, 'GRAFFITI TAGGED!', '#ec4899', '#ffffff');
+        spawnParticles(vipScreenX, vip.y - 50, '#ec4899', 22);
+        spawnFloatingText(vipScreenX, vip.y - 108, '🎨 GRAFFITI TAGGED! VIP CONTROLS INVERTED!', '#ec4899', 16);
+        projectiles.splice(qi, 1); continue;
+      }
+      var isBankShot = !!p.ricocheted;
+      var bagsToKnock = isBankShot ? Math.min(2, vip.bags) : Math.min(1, vip.bags);
+      vip.stunTimer = isBankShot ? 30 : (p.type === 'megaphone' ? 27 : 20); /* v1.2 balance values */
+      if (bagsToKnock > 0) triggerSlowMo(12);
+      screenShake = isBankShot ? 15 : 11;
+      sfx.play('slap');
+      var badgeLabel = isBankShot ? '🎯 2x BANK SHOT CRIT!' : (chaser.streak >= 3 ? '🔥 ' + chaser.streak + 'x DESHI SNIPER!' : 'CHAPPAL HEADSHOT!');
+      spawnComicBadge(vipScreenX, vip.y - 125, badgeLabel, isBankShot ? '#0284c7' : '#f42a41', '#fde047');
+      spawnParticles(vipScreenX, vip.y - 45, isBankShot ? '#38bdf8' : '#fbbf24', 18);
+      if (bagsToKnock > 0){
+        vip.bags -= bagsToKnock; stats.takaUnclaimed += bagsToKnock * 100;
+        for (var bb = 0; bb < bagsToKnock; bb++){
+          obstacles.push({ type:'dropped_bag', lane:(vip.lane + bb) % 3, dist:vip.dist - 6 - bb * 3, w:42, h:30, low:true });
+        }
+        spawnTakaFlutter(vipScreenX, vip.y - 50, 12 * bagsToKnock);
+        spawnFloatingText(vipScreenX, vip.y - 105, isBankShot ? '🎯 2x BANK SHOT! KNOCKED ' + (bagsToKnock * 100) + ' CR LOOSE!' : '👟 ঠাস! ' + chaser.streak + 'x STREAK! 100-CR BAG LOOSE!', '#f43f5e', 16);
+      } else {
+        spawnFloatingText(vipScreenX, vip.y - 105, '👟 ঠাস! ' + chaser.streak + 'x CHAPPAL HIT!', '#fbbf24', 16);
+      }
+      projectiles.splice(qi, 1); continue;
+    }
+    if (p.x > canvas.width + 80){
+      if (p.type === 'chappal') chaser.streak = 0;
+      projectiles.splice(qi, 1);
+    }
+  }
+
+  /* FX updates */
+  for (var ti = takaBills.length - 1; ti >= 0; ti--){
+    var tb = takaBills[ti];
+    tb.x += tb.vx - (vip.dist >= 850 ? 2.2 : 0);
+    tb.y += tb.vy + Math.sin(tick * 0.2 + ti) * 1.2;
+    tb.rot += tb.vRot;
+    if (--tb.life <= 0) takaBills.splice(ti, 1);
+  }
+  for (var pai = particles.length - 1; pai >= 0; pai--){
+    var pt = particles[pai];
+    pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.18; pt.alpha -= 0.03;
+    if (pt.alpha <= 0) particles.splice(pai, 1);
+  }
+  for (var fi = floatingTexts.length - 1; fi >= 0; fi--){
+    floatingTexts[fi].y -= 1.4;
+    if (--floatingTexts[fi].life <= 0) floatingTexts.splice(fi, 1);
+  }
+  for (var ci = comicBadges.length - 1; ci >= 0; ci--){
+    var cb = comicBadges[ci];
+    cb.scale = Math.min(1.08, cb.scale + 0.18); cb.y -= 0.65;
+    if (--cb.life <= 0) comicBadges.splice(ci, 1);
+  }
+  if (screenShake > 0) screenShake = Math.max(0, screenShake - 1.4);
+
+  updateHUD();
+
+  /* WIN / LOSS — exact spec rules (unchanged in v1.2) */
+  var catchGap = chaser.ganoJowarTimer > 0 ? 7.5 : 4.4;
+  if (vip.dist - chaser.dist <= catchGap){
+    stats.takaRecovered += vip.bags * 100 + stats.takaUnclaimed;
+    stats.takaUnclaimed = 0; vip.bags = 0; stats.takaLooted = 0;
+    finishChaseRun('CAUGHT'); return;
+  }
+  if (vip.dist >= GOAL_DISTANCE){
+    if (vip.bags > 7){
+      stats.takaRecovered += vip.bags * 100 + stats.takaUnclaimed;
+      stats.takaUnclaimed = 0; vip.bags = 0; stats.takaLooted = 0;
+      finishChaseRun('OVERLOADED');
+    } else {
+      stats.takaLooted = vip.bags * 100;
+      finishChaseRun('ESCAPED');
+    }
+  }
+}
+function updateHUD(){
+  if (!vip || !chaser) return;
+  document.getElementById('hudDist').textContent = Math.min(1000, Math.floor(vip.dist));
+  document.getElementById('hudBags').textContent = vip.bags;
+  document.getElementById('hudBagWarn').textContent = vip.bags > 7 ? '⚠️ OVERLOAD!' : '✅ OK';
+  document.getElementById('hudTreasury').textContent = stats.takaRecovered;
+  var side = playerSide();
+  document.getElementById('hudJosh').style.width = ((side === 'vip' ? vip.josh : chaser.josh)) + '%';
+  /* v1.2 gap meter: fills down and pulses red as the chaser closes in */
+  var gapNow = Math.max(0, vip.dist - chaser.dist);
+  var gapPct = Math.max(0, Math.min(100, gapNow / 60 * 100));
+  document.getElementById('hudGapFill').style.width = gapPct + '%';
+  document.getElementById('hudGapVal').textContent = Math.floor(gapNow) + 'm';
+  var chip = document.getElementById('gapChip');
+  chip.classList.toggle('danger', gapNow < 16);
+  chip.classList.toggle('close', gapNow >= 16 && gapNow < 30);
+}
+
+/* ---------------- FINISH & RECEIPT ---------------- */
+var lastShareLine = '';
+function finishChaseRun(type){
+  lastResultType = type;
+  gameState = 'FINISHED';
+  if (type === 'CAUGHT'){ /* v1.2: one-second zoom beat on the catch */
+    zoomFrames = 60;
+    zoomFocusX = (getScreenX(chaser.dist) + getScreenX(vip.dist)) / 2;
+    zoomFocusY = vip.y - 30;
+  }
+  var v = vip.data;
+  var headline, sub, quote;
+  if (type === 'CAUGHT'){
+    headline = 'CAUGHT!'; sub = 'জনতার হাতে কুপোকাত! হেলিকপ্টার মিস!'; quote = v.caughtQuote;
+    sfx.play('win'); sfx.play('crowd');
+  } else if (type === 'OVERLOADED'){
+    headline = 'HELICOPTER OVERLOADED!'; sub = 'বেশি স্যুটকেস! হেলিকপ্টার উড়তে পারলো না!'; quote = v.caughtQuote;
+    sfx.play('lose'); sfx.play('heli');
+  } else {
+    headline = 'ESCAPED BY HELICOPTER!'; sub = 'হেলিকপ্টারে পালিয়ে গেলো!'; quote = v.escapedQuote;
+    sfx.play('heli'); sfx.play('lose');
+  }
+  /* v1.2 records: lifetime treasury + catch/escape records, same localStorage store */
+  lifetimeTreasuryCrore += stats.takaRecovered;
+  lsSet('doura_lifetime_crore', lifetimeTreasuryCrore);
+  if (type === 'CAUGHT' || type === 'OVERLOADED'){
+    totalCatches++; lsSet('doura_catches', totalCatches);
+    if (type === 'CAUGHT' && (bestCatchDist === 0 || stats.distanceReached < bestCatchDist)){
+      bestCatchDist = stats.distanceReached; lsSet('doura_best_catch_m', bestCatchDist);
+    }
+  }
+  if (type === 'ESCAPED'){
+    totalEscapes++; lsSet('doura_escapes', totalEscapes);
+    var escapedBags = Math.round(stats.takaLooted / 100);
+    if (escapedBags > bestEscapeBags){ bestEscapeBags = escapedBags; lsSet('doura_best_escape_bags', bestEscapeBags); }
+  }
+  if (stats.takaRecovered > bestRecoveredCrore){
+    bestRecoveredCrore = stats.takaRecovered;
+    lsSet('doura_best_crore', bestRecoveredCrore);
+  }
+  refreshTitleStats();
+  document.getElementById('receiptHeadline').textContent = headline;
+  document.getElementById('receiptSubBangla').textContent = sub;
+  document.getElementById('rcptVip').textContent = v.name;
+  document.getElementById('rcptMode').textContent = MODES[selectedMode].name;
+  document.getElementById('rcptStage').textContent = STAGES[selectedStageIdx].name;
+  document.getElementById('rcptDist').textContent = stats.distanceReached + 'm';
+  var runDate = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+  document.getElementById('rcptDate').textContent = runDate;
+  document.getElementById('rcptBagsRecovered').textContent = Math.round(stats.takaRecovered / 100) + ' BAGS';
+  document.getElementById('rcptRecovered').textContent = '৳ ' + stats.takaRecovered + ' CRORE';
+  document.getElementById('rcptTreasuryTotal').textContent = '৳ ' + lifetimeTreasuryCrore + ' CRORE';
+  document.getElementById('rcptUnclaimed').textContent = '৳ ' + stats.takaUnclaimed + ' CRORE';
+  document.getElementById('rcptLooted').textContent = '৳ ' + stats.takaLooted + ' CRORE';
+  document.getElementById('rcptChappals').textContent = stats.chappalsLanded + ' HITS (MAX ' + stats.maxStreak + 'x STREAK)';
+  document.getElementById('rcptBest').textContent = '৳ ' + bestRecoveredCrore + ' CRORE';
+  document.getElementById('rcptQuote').textContent = quote;
+  /* v1.2: ready-to-share line under the receipt */
+  lastShareLine = '🏃 Doura! Baagh Ailo! — ' + headline + ' ' + v.name + ' in ' + MODES[selectedMode].name +
+    ' stopped at ' + stats.distanceReached + 'm · ' + Math.round(stats.takaRecovered / 100) + ' bags (৳' + stats.takaRecovered +
+    ' CR) recovered for the State Treasury · lifetime treasury ৳' + lifetimeTreasuryCrore + ' CR · ' + runDate + ' — can you beat it?';
+  if (type === 'ESCAPED'){
+    lastShareLine = '🚁 Doura! Baagh Ailo! — ' + v.name + ' ESCAPED by helicopter in ' + MODES[selectedMode].name +
+      ' with ' + Math.round(stats.takaLooted / 100) + ' bags (৳' + stats.takaLooted + ' CR) · the Janata still banked ৳' + stats.takaRecovered +
+      ' CR for the State Treasury · lifetime treasury ৳' + lifetimeTreasuryCrore + ' CR · ' + runDate + ' — catch him next time?';
+  }
+  document.getElementById('shareLine').innerHTML = '<b>📣 Share it:</b> ' + lastShareLine;
+  /* edge case: if the player restarts (R) or quits during the catch-zoom beat, this
+     delayed jump to the receipt must not fire over the new state — runSeq guards it */
+  var seqAtFinish = runSeq;
+  setTimeout(function(){
+    if (seqAtFinish === runSeq && gameState === 'FINISHED') showScreen('scr-receipt');
+  }, type === 'CAUGHT' ? 1150 : 550);
+}
+document.getElementById('btnCopyShare').addEventListener('click', function(){
+  var btn = this;
+  function done(){ btn.textContent = '✅ Copied!'; setTimeout(function(){ btn.textContent = '📋 Copy Share Line'; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastShareLine).then(done, function(){ fallbackCopy(); done(); });
+  } else { fallbackCopy(); done(); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = lastShareLine; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+document.getElementById('btnPlayAgain').addEventListener('click', function(){ AudioSys.play('click'); startChaseMatch(); });
+document.getElementById('btnReceiptMenu').addEventListener('click', function(){ AudioSys.play('click'); gameState = 'MENU'; showScreen('scr-mode'); });
+document.getElementById('btnDownloadReceipt').addEventListener('click', function(){
+  AudioSys.play('cash');
+  var rc = document.createElement('canvas'); rc.width = 800; rc.height = 1130;
+  var r = rc.getContext('2d');
+  r.fillStyle = '#fefce8'; r.fillRect(0, 0, 800, 1130);
+  r.strokeStyle = '#f59e0b'; r.lineWidth = 10; r.strokeRect(14, 14, 772, 1102);
+  r.fillStyle = '#0f172a'; r.fillRect(28, 28, 744, 96);
+  r.fillStyle = '#fbbf24'; r.font = 'bold 25px Bungee, sans-serif'; r.textAlign = 'center';
+  r.fillText('DOURA! BAAGH AILO! • v1.2 VIRAL RECEIPT', 400, 66);
+  r.fillStyle = '#38bdf8'; r.font = 'bold 16px "Hind Siliguri", sans-serif';
+  r.fillText(document.getElementById('receiptSubBangla').textContent, 400, 98);
+  r.fillStyle = '#be123c'; r.font = 'bold 15px monospace';
+  r.fillText('★ STATE TREASURY & HELIPAD RECEIPT ★', 400, 160);
+  r.fillStyle = '#0f172a'; r.font = 'bold 40px Bungee, sans-serif';
+  r.fillText(document.getElementById('receiptHeadline').textContent, 400, 215);
+  r.font = '20px monospace'; r.textAlign = 'left';
+  var rows = [
+    ['VIP', document.getElementById('rcptVip').textContent],
+    ['Mode', document.getElementById('rcptMode').textContent],
+    ['Stage', document.getElementById('rcptStage').textContent],
+    ['Distance reached', document.getElementById('rcptDist').textContent],
+    ['Date', document.getElementById('rcptDate').textContent],
+    ['Bags recovered', document.getElementById('rcptBagsRecovered').textContent],
+    ['Recovered for Treasury', document.getElementById('rcptRecovered').textContent],
+    ['Lifetime Treasury total', document.getElementById('rcptTreasuryTotal').textContent],
+    ['Loot left on road', document.getElementById('rcptUnclaimed').textContent],
+    ['Loot flown away', document.getElementById('rcptLooted').textContent],
+    ['Chappal hits', document.getElementById('rcptChappals').textContent],
+    ['Best recovery (all time)', document.getElementById('rcptBest').textContent]
+  ];
+  var y = 285;
+  rows.forEach(function(row){
+    r.fillStyle = '#44403c'; r.fillText(row[0], 60, y);
+    r.fillStyle = '#0f172a'; r.textAlign = 'right'; r.fillText(row[1], 740, y); r.textAlign = 'left';
+    r.strokeStyle = '#d6d3d1'; r.lineWidth = 1;
+    r.beginPath(); r.moveTo(60, y + 12); r.lineTo(740, y + 12); r.stroke();
+    y += 52;
+  });
+  r.font = 'bold 19px "Hind Siliguri", sans-serif'; r.fillStyle = '#065f46'; r.textAlign = 'center';
+  r.fillText(document.getElementById('rcptQuote').textContent, 400, y + 30);
+  r.font = '14px monospace'; r.fillStyle = '#78716c';
+  r.fillText('All characters fictional & party-neutral • Doura! Baagh Ailo! v1.2', 400, 1080);
+  var a = document.createElement('a');
+  a.download = 'doura-baagh-ailo-v1.2-viral-receipt.png';
+  a.href = rc.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+
+/* ---------------- RENDERING ---------------- */
+function drawSpeechBubble(x, y, text, color){
+  ctx.save();
+  ctx.font = 'bold 12px "Hind Siliguri", sans-serif';
+  var w = Math.min(260, ctx.measureText(text).width + 20);
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 26, w, 24, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
+  ctx.fillText(text, x, y - 9);
+  ctx.restore();
+}
+function drawRunnerFigure(x, y, z, opts){
+  /* opts: coat, pants, accent, skin, label, labelColor, anim, muddy, fish */
+  ctx.save(); ctx.translate(x, y - z);
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(0, 4 + z * 0.4, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+  var swing = Math.sin(opts.anim * 6) * 9;
+  ctx.strokeStyle = opts.pants; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(swing, -2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(-swing, -2); ctx.stroke();
+  ctx.fillStyle = opts.coat;
+  ctx.beginPath(); ctx.roundRect(-13, -62, 26, 38, 7); ctx.fill();
+  ctx.strokeStyle = opts.coat; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(-8, -54); ctx.lineTo(-14 - swing * 0.6, -34); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, -54); ctx.lineTo(14 + swing * 0.6, -34); ctx.stroke();
+  ctx.fillStyle = opts.accent; ctx.fillRect(-13, -40, 26, 5);
+  ctx.fillStyle = '#fcd9b8';
+  ctx.beginPath(); ctx.arc(2, -74, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.arc(6, -76, 1.8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6, -68, 3, 0.2, Math.PI - 0.6); ctx.stroke();
+  if (opts.fish){
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath(); ctx.ellipse(2, -90, 12, 5.5, Math.sin(tick * 0.4) * 0.3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = opts.labelColor; ctx.font = 'bold 10px Bungee, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(opts.label, 0, -100);
+  ctx.restore();
+}
+function drawBackground(){
+  var st = STAGES[selectedStageIdx];
+  var skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
+  skyGrad.addColorStop(0, st.sky); skyGrad.addColorStop(1, '#0f172a');
+  ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, 960, 360);
+  /* distant skyline / trees parallax */
+  ctx.fillStyle = 'rgba(15,23,42,0.55)';
+  var off1 = -(worldScroll * 0.25) % 160;
+  for (var i = -1; i < 8; i++){
+    var bx = off1 + i * 160;
+    ctx.fillRect(bx, 250, 60, 110); ctx.fillRect(bx + 75, 275, 45, 85);
+    ctx.beginPath(); ctx.arc(bx + 130, 300, 26, 0, Math.PI * 2); ctx.fill();
+  }
+  /* road */
+  ctx.fillStyle = st.ground; ctx.fillRect(0, 360, 960, 180);
+  ctx.fillStyle = '#1f2937'; ctx.fillRect(0, 368, 960, 168);
+  LANES.forEach(function(ly){
+    ctx.strokeStyle = 'rgba(253,224,71,0.5)'; ctx.lineWidth = 3; ctx.setLineDash([26, 30]);
+    ctx.lineDashOffset = worldScroll * 2;
+    ctx.beginPath(); ctx.moveTo(0, ly + 8); ctx.lineTo(960, ly + 8); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  /* distance markers every 100m */
+  ctx.font = 'bold 11px Bungee'; ctx.textAlign = 'center';
+  for (var m = 0; m <= 1000; m += 100){
+    var mx = getScreenX(m);
+    if (mx < -40 || mx > 1000) continue;
+    ctx.fillStyle = 'rgba(251,191,36,0.85)'; ctx.fillRect(mx - 1, 366, 2, 168);
+    ctx.fillStyle = '#fde68a'; ctx.fillText(m + 'm', mx, 356);
+  }
+  /* helipad at 1000m */
+  var hx = getScreenX(1000);
+  if (hx > -160 && hx < 1150){
+    ctx.fillStyle = '#111827'; ctx.fillRect(hx, 368, 150, 168);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(hx + 75, 452, 44, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 34px Bungee'; ctx.fillText('H', hx + 75, 464);
+    var bob = Math.sin(tick * 0.08) * 5;
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(hx + 28, 120 + bob, 94, 22);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(hx + 96, 126 + bob, 22, 10);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
+    var ra = tick * 0.6;
+    ctx.beginPath(); ctx.moveTo(hx + 75 - 44 * Math.cos(ra) * 0.3 - 40, 114 + bob); ctx.lineTo(hx + 75 + 44, 114 + bob); ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px Bungee'; ctx.fillText('🚁 HELIPAD', hx + 75, 100 + bob);
+    ctx.strokeStyle = 'rgba(226,232,240,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(hx + 75, 142 + bob); ctx.lineTo(hx + 75, 330 + Math.sin(tick * 0.05) * 8); ctx.stroke();
+  }
+}
+function drawObstaclesAndProjectiles(){
+  obstacles.forEach(function(ob){
+    var x = getScreenX(ob.dist); var y = LANES[ob.lane];
+    ctx.save(); ctx.translate(x, y);
+    if (ob.type === 'swerving_tesla'){
+      ctx.fillStyle = 'rgba(254,240,138,0.25)';
+      ctx.beginPath(); ctx.moveTo(-36, -28); ctx.lineTo(-125, -52); ctx.lineTo(-125, -2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-36, -48, 72, 38, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(-32, -52, 64, 7);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('RICOCHET CAR', 0, -26);
+    } else if (ob.type === 'pond_trench'){
+      ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, -8, 42, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(-28, -22); ctx.lineTo(-28, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('🌊 JUMP POND!', 4, -6);
+    } else if (ob.type === 'checkpost_green'){
+      ctx.fillStyle = 'rgba(16,185,129,0.35)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.fillRect(-24, -36, 48, 34); ctx.strokeRect(-24, -36, 48, 34);
+      ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('🟢 BOOST', 0, -18);
+    } else if (ob.type === 'checkpost_red'){
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.5;
+      ctx.fillRect(-24, -32, 48, 12); ctx.strokeRect(-24, -32, 48, 12);
+      ctx.fillStyle = '#475569'; ctx.fillRect(-22, -32, 6, 32); ctx.fillRect(16, -32, 6, 32);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('🚧 TOLL GATE', 0, -36);
+    } else if (ob.type === 'rajuk_pillar'){
+      ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+      ctx.fillRect(-18, -46, 36, 44); ctx.strokeRect(-18, -46, 36, 44);
+      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('🧱 PILLAR', 0, -22);
+    } else if (ob.type === 'pond_fish' || ob.type === 'slippery_fish'){
+      var hop = ob.type === 'pond_fish' ? Math.abs(Math.sin(tick * 0.16 + ob.dist)) * 16 : 0;
+      ctx.fillStyle = '#fb923c'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, -14 - hop, 20, 9, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('🐟 RUI FISH', 0, -26 - hop);
+    } else if (ob.type === 'bouncing_pillow'){
+      var bounce = Math.abs(Math.sin(tick * 0.22 + ob.dist)) * 18;
+      ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-22, -28 - bounce, 44, 24, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('🛏️ 50K BALISH', 0, -13 - bounce);
+    } else if (ob.type === 'dropped_bag'){
+      ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+      ctx.fillRect(-19, -24, 38, 22); ctx.strokeRect(-19, -24, 38, 22);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center'; ctx.fillText('৳100CR', 0, -10);
+    } else if (ob.type === 'pond_mud'){
+      ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#fbbf24';
+      ctx.beginPath(); ctx.ellipse(0, -6, 30, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = ob.type === 'tong_chair' ? '#ef4444' : '#f97316';
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+      ctx.fillRect(-22, -32, 44, 28); ctx.strokeRect(-22, -32, 44, 28);
+      ctx.fillStyle = '#fff7ed'; ctx.font = 'bold 8px Bungee'; ctx.textAlign = 'center';
+      ctx.fillText(ob.type === 'tong_chair' ? '🪑 TONG' : (ob.type === 'baggage_cart' ? '🧳 CART' : '🚧 BLOCK'), 0, -14);
+    }
+    ctx.restore();
+  });
+  pickups.forEach(function(pk){
+    var x = getScreenX(pk.dist); var y = LANES[pk.lane] - 18 + Math.sin(tick * 0.15 + pk.dist) * 4;
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(251,191,36,0.25)';
+    ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '17px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(pk.type === 'rong_cha' ? '☕' : (pk.type === 'graffiti_can' ? '🎨' : (pk.type === 'police_siren' ? '🚨' : '🛵')), 0, 6);
+    ctx.restore();
+  });
+  drawBossVan();
+  projectiles.forEach(function(p){
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    if (p.type === 'megaphone'){
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath();
+      ctx.moveTo(-12, -6); ctx.lineTo(12, -13); ctx.lineTo(12, 13); ctx.lineTo(-12, 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 9px Bungee'; ctx.textAlign = 'center'; ctx.fillText('📢', 0, 3);
+    } else if (p.type === 'graffiti'){
+      ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 9px Bungee'; ctx.textAlign = 'center'; ctx.fillText('🎨', 0, 3);
+    } else {
+      ctx.fillStyle = p.ricocheted ? '#38bdf8' : '#f97316';
+      ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7c2d12'; ctx.fillRect(-3, -7, 7, 14);
+    }
+    ctx.restore();
+  });
+}
+function drawBossVan(){
+  if (!bossVan) return;
+  var x = getScreenX(bossVan.dist); var y = bossVan.y;
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath(); ctx.ellipse(0, 4, 52, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = bossVan.hitFlash > 0 ? '#f43f5e' : '#0f172a';
+  ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.roundRect(-52, -64, 104, 54, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(-42, -54, 34, 18); ctx.fillRect(2, -54, 38, 18);
+  if (bossVan.hp < 3){
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-25, -54); ctx.lineTo(-15, -36); ctx.moveTo(18, -54); ctx.lineTo(28, -36); ctx.stroke();
+  }
+  [-32, 32].forEach(function(wx){
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(wx, -8, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(-44, -84, 88, 10);
+  ctx.fillStyle = '#a855f7'; ctx.fillRect(-44, -84, (88 * bossVan.hp) / bossVan.maxHp, 10);
+  ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5; ctx.strokeRect(-44, -84, 88, 10);
+  ctx.fillStyle = '#fde047'; ctx.font = 'bold 9px Bungee'; ctx.textAlign = 'center';
+  ctx.fillText('🚐 BOSS VAN (' + bossVan.hp + ' HP)', 0, -90);
+  ctx.restore();
+}
+function drawActors(){
+  if (!vip || !chaser) return;
+  /* Janata crowd ghosts behind chaser */
+  if (chaser.ganoJowarTimer > 0 || true){
+    for (var g = 0; g < 3; g++){
+      var gx = getScreenX(chaser.dist) - 34 - g * 20;
+      var gy = LANES[(chaser.lane + g) % 3] + Math.sin(tick * 0.3 + g) * 2;
+      ctx.save(); ctx.globalAlpha = chaser.ganoJowarTimer > 0 ? 0.85 : 0.4;
+      drawRunnerFigure(gx, gy, 0, { coat:'#059669', pants:'#064e3b', accent:'#fbbf24', label:'', labelColor:'#10b981', anim:chaser.anim + g, muddy:false, fish:false });
+      ctx.restore();
+    }
+  }
+  var cx = getScreenX(chaser.dist);
+  drawRunnerFigure(cx, chaser.y, chaser.z, { coat:'#059669', pants:'#065f46', accent:'#fde047',
+    label: chaser.streak >= 2 ? '🔥 ' + chaser.streak + 'x STREAK!' : (chaser.hasGraffitiCan ? '🎨 GRAFFITI READY' : '▼ JANATA'),
+    labelColor:'#10b981', anim:chaser.anim, muddy:chaser.mudTimer > 0, fish:chaser.mudTimer > 0 });
+  if (chaser.speechTimer > 0) drawSpeechBubble(cx, chaser.y - chaser.z - 116, chaser.speechText, '#10b981');
+
+  var vx = getScreenX(vip.dist);
+  var panicTier = vip.bags > 7 ? 2 : (vip.dist - chaser.dist < 28 ? 1 : 0);
+  drawRunnerFigure(vx, vip.y, vip.z, { coat:vip.data.coatColor, pants:vip.data.pantsColor, accent:vip.data.accentColor,
+    label: '💼 ' + (vip.bags * 100) + ' CR • ' + (vip.mudTimer > 0 ? '🐟 MUDDY!' : (panicTier === 2 ? '😱 PANIC!' : (panicTier === 1 ? '😰 SWEATING!' : '😎 SMUG'))),
+    labelColor: vip.bags > 7 ? '#f43f5e' : '#fbbf24', anim:vip.anim, muddy:vip.mudTimer > 0, fish:vip.mudTimer > 0 });
+  /* carried suitcases */
+  ctx.save(); ctx.translate(vx, vip.y - vip.z);
+  var shown = Math.min(vip.bags, 4);
+  for (var sIdx = 0; sIdx < shown; sIdx++){
+    ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+    ctx.fillRect(14, -46 + sIdx * 11, 17, 10); ctx.strokeRect(14, -46 + sIdx * 11, 17, 10);
+  }
+  if (vip.bodyguards > 0){
+    ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🛵', -30, -30);
+  }
+  ctx.restore();
+  if (vip.speechTimer > 0) drawSpeechBubble(vx, vip.y - vip.z - 122, vip.speechText, '#f43f5e');
+}
+function drawFX(){
+  particles.forEach(function(pt){
+    ctx.save(); ctx.globalAlpha = Math.max(0, pt.alpha);
+    ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); ctx.restore();
+  });
+  takaBills.forEach(function(tb){
+    ctx.save(); ctx.translate(tb.x, tb.y); ctx.rotate(tb.rot);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(-9, -4, 18, 8);
+    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('৳', 0, 2);
+    ctx.restore();
+  });
+  floatingTexts.forEach(function(ft){
+    ctx.save(); ctx.font = 'bold ' + ft.size + 'px Rajdhani, sans-serif'; ctx.textAlign = 'center';
+    ctx.globalAlpha = Math.min(1, ft.life / 30);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2,6,23,0.85)';
+    ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  });
+  comicBadges.forEach(function(cb){
+    ctx.save(); ctx.translate(cb.x, cb.y); ctx.scale(cb.scale, cb.scale);
+    ctx.globalAlpha = Math.min(1, cb.life / 25);
+    ctx.font = 'bold 13px Bungee, sans-serif';
+    var w = ctx.measureText(cb.text).width + 22;
+    ctx.fillStyle = cb.bg; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-w / 2, -16, w, 26, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = cb.fg; ctx.textAlign = 'center'; ctx.fillText(cb.text, 0, 3);
+    ctx.restore();
+  });
+}
+function render(){
+  ctx.save();
+  ctx.clearRect(0, 0, 960, 540);
+  if (screenShake > 0) ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+  if (zoomFrames > 0){ /* v1.2 catch zoom: ease in over ~1s, hold on the catch point */
+    var zp = 1 - zoomFrames / 60;
+    var zs = 1 + zp * zp * 0.85;
+    ctx.translate(zoomFocusX, zoomFocusY); ctx.scale(zs, zs); ctx.translate(-zoomFocusX, -zoomFocusY);
+    zoomFrames--;
+  }
+  drawBackground();
+  if (vip && chaser){
+    drawObstaclesAndProjectiles();
+    drawActors();
+    drawFX();
+    /* top-left readout */
+    ctx.textAlign = 'left'; ctx.font = 'bold 12px Bungee';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText('📍 ' + Math.min(1000, Math.floor(vip.dist)) + 'm / 1000m', 14, 28);
+    ctx.font = 'bold 11px Rajdhani'; ctx.fillStyle = '#a7f3d0';
+    ctx.fillText('GAP: ' + Math.max(0, Math.floor(vip.dist - chaser.dist)) + 'm • JOSH CHASER ' + Math.floor(chaser.josh) + '% • VIP ' + Math.floor(vip.josh) + '%', 14, 46);
+    ctx.textAlign = 'right'; ctx.font = 'bold 11px Bungee'; ctx.fillStyle = '#fbbf24';
+    ctx.fillText(vip.data.name.toUpperCase(), 946, 28);
+    ctx.font = 'bold 11px Rajdhani'; ctx.fillStyle = '#38bdf8';
+    ctx.fillText('🎯 STREAK: ' + chaser.streak + 'x | 🛵 GUARDS: ' + vip.bodyguards, 946, 46);
+    var overloadFlash = vip.bags > 7 && vip.dist >= 850 && Math.floor(tick / 8) % 2 === 0;
+    ctx.fillStyle = overloadFlash ? '#ffffff' : (vip.bags > 7 ? '#fb7185' : '#a7f3d0');
+    ctx.fillText(vip.bags > 7 ? '⚠️ OVERLOAD (>7 BAGS)! DROP BAGS!' : '🚁 CHOPPER WEIGHT OK (<=7)', 946, 63);
+    if (eventBannerTimer > 0){
+      ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = eventBannerColor; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(120, 92, 720, 32, 8); ctx.fill(); ctx.stroke();
+      ctx.font = 'bold 12px Bungee, sans-serif'; ctx.fillStyle = eventBannerColor; ctx.textAlign = 'center';
+      ctx.fillText(eventBannerText, 480, 113);
+    }
+    if (blackoutTimer > 0){
+      ctx.fillStyle = 'rgba(2,6,23,' + Math.min(0.55, blackoutTimer / 70) + ')'; ctx.fillRect(0, 0, 960, 540);
+    }
+    if (gameState === 'PAUSED'){
+      ctx.fillStyle = 'rgba(2,6,23,0.7)'; ctx.fillRect(0, 0, 960, 540);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 34px Bungee'; ctx.textAlign = 'center';
+      ctx.fillText('⏸ PAUSED', 480, 260);
+      ctx.font = 'bold 15px Rajdhani'; ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('Press P or the Resume button to keep running.', 480, 292);
+    }
+  } else {
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 22px Bungee'; ctx.textAlign = 'center';
+    ctx.fillText('DOURA! BAAGH AILO! v1.2', 480, 270);
+  }
+  ctx.restore();
+}
+
+/* ---------------- MAIN LOOP ---------------- */
+function gameLoop(){
+  if (!document.hidden && document.visibilityState !== 'hidden'){ /* v1.2 performance: the loop idles while the tab is hidden */
+    updateSimulation();
+    if (document.getElementById('scr-arena').classList.contains('active') || gameState === 'FINISHED') render();
+  }
+  requestAnimationFrame(gameLoop);
+}
+/* v1.2 edge cases: tab hidden mid-run auto-pauses (timers/banners freeze with the sim).
+   v1.2 fix: a live playtest showed a hidden tab did NOT pause on visibilitychange alone
+   in every browser shell, so window blur and pagehide pause too — any one of the three
+   firing stops the run, and the sim also refuses to advance while PAUSED.
+   Resizing mid-run never resets state — canvas is fixed-resolution and CSS-fitted. */
+function autoPauseForHidden(){
+  if (gameState === 'PLAYING'){
+    gameState = 'PAUSED';
+    document.getElementById('btnPause').textContent = '▶ Resume';
+  }
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden || document.visibilityState === 'hidden') autoPauseForHidden();
+});
+window.addEventListener('blur', autoPauseForHidden);
+window.addEventListener('pagehide', autoPauseForHidden);
+window.addEventListener('resize', function(){
+  if (document.getElementById('scr-arena').classList.contains('active') && vip && chaser) render();
+});
+/* v1.2 mobile: swipe up / down on the arena changes lanes, alongside the touch buttons.
+   v1.2 fix: Pointer Events instead of touch-only events, so the swipe works for touch,
+   pen and mouse drags alike (a pointer-drag playtest previously saw no lane change). */
+(function(){
+  var startY = null;
+  var wrap = document.getElementById('arenaWrap');
+  wrap.addEventListener('pointerdown', function(e){ startY = e.clientY; });
+  wrap.addEventListener('pointerup', function(e){
+    if (startY === null) return;
+    var dy = e.clientY - startY;
+    startY = null;
+    if (Math.abs(dy) < 28 || gameState !== 'PLAYING') return;
+    doAction(playerSide(), dy < 0 ? 'up' : 'down');
+  });
+  wrap.addEventListener('pointercancel', function(){ startY = null; });
+})();
+createRunners();
+requestAnimationFrame(gameLoop);
+</script>
+<script src="/js/nostalogic-bridge.js"></script>
 </body>
 </html>

@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>GRID Racing Prototype — Nostalogic Games</title>
+<style>
+  :root{
+    --bg:#05070d; --panel:#0a0f1a; --panel2:#0d1524;
+    --red:#ff2a3c; --red-dim:#b3121f;
+    --emerald:#00df89; --cyan:#00f0ff;
+    --ink:#f2f5f9; --muted:#9fb0c3; --line:#1c2a3f;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    overflow:hidden; overscroll-behavior:none; touch-action:none;
+    user-select:none; -webkit-user-select:none;
+  }
+  #app{ height:100dvh; display:flex; flex-direction:column; }
+
+  /* ---------- top bar ---------- */
+  header{
+    flex:0 0 auto; display:flex; align-items:center; gap:10px;
+    padding:8px 12px; background:linear-gradient(180deg,#0a0f1c,#070b14);
+    border-bottom:2px solid var(--red);
+  }
+  .wordmark{ font-weight:900; letter-spacing:.14em; font-size:24px; line-height:1; font-style:italic; }
+  .wordmark .g{ color:#fff; } .wordmark .rid{ color:var(--red); }
+  .wordmark small{ display:block; font-style:normal; letter-spacing:.28em; font-size:8.5px; color:var(--cyan); font-weight:700; margin-top:3px; }
+  .head-mid{ flex:1 1 auto; min-width:0; text-align:right; }
+  .studio{ font-weight:800; letter-spacing:.08em; font-size:13px; color:#fff; white-space:nowrap; }
+  .studio span{ color:var(--emerald); }
+  .proto-line{ font-size:10.5px; color:var(--muted); letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .live-dot{ flex:0 0 auto; display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--emerald); border:1px solid var(--line); padding:6px 8px; background:#08131a; }
+  .live-dot i{ width:8px; height:8px; border-radius:50%; background:var(--emerald); display:block; box-shadow:0 0 8px var(--emerald); }
+
+  /* ---------- stage ---------- */
+  #stage{ position:relative; flex:1 1 auto; min-height:0; background:#04060b; }
+  #stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+
+  /* HUD */
+  #hud{
+    position:absolute; top:0; left:0; right:0; pointer-events:none;
+    display:flex; justify-content:space-between; align-items:flex-start; padding:8px 10px; gap:8px;
+  }
+  .hud-plate{
+    background:rgba(5,9,16,.78); border:1px solid var(--line); border-top:3px solid var(--red);
+    padding:6px 10px 7px; min-width:86px;
+  }
+  .hud-plate.c{ border-top-color:var(--cyan); text-align:center; }
+  .hud-plate.r{ border-top-color:var(--emerald); text-align:right; }
+  .hud-label{ font-size:9px; font-weight:800; letter-spacing:.18em; color:var(--muted); }
+  .hud-value{ font-size:19px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.15; letter-spacing:.02em; }
+  .hud-value.small{ font-size:13px; font-weight:700; color:#dbe6f2; }
+  #speedVal{ color:var(--cyan); }
+  .hud-sub{ font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+  /* centre message (countdown / GO / lap flash) */
+  #centreMsg{
+    position:absolute; left:0; right:0; top:26%; text-align:center; pointer-events:none;
+    font-size:84px; font-weight:900; font-style:italic; letter-spacing:.02em; color:#fff;
+    text-shadow:0 0 26px rgba(255,42,60,.85), 0 4px 0 rgba(0,0,0,.5); display:none;
+  }
+  #centreMsg.go{ color:var(--emerald); text-shadow:0 0 26px rgba(0,223,137,.9), 0 4px 0 rgba(0,0,0,.5); }
+  #lapFlash{
+    position:absolute; left:0; right:0; top:15%; text-align:center; pointer-events:none; display:none;
+    font-size:17px; font-weight:900; letter-spacing:.22em; color:var(--cyan);
+    text-shadow:0 2px 10px rgba(0,0,0,.9);
+  }
+
+  /* ---------- overlays (start / finish) ---------- */
+  .overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:12px; background:rgba(3,5,10,.45);
+  }
+  .card{
+    width:min(430px, 100%); max-height:100%; overflow:hidden;
+    background:linear-gradient(180deg, rgba(13,21,36,.97), rgba(7,11,20,.97));
+    border:1px solid var(--line); border-top:4px solid var(--red);
+    padding:16px 16px 14px; text-align:center;
+  }
+  .card h1{ margin:0; font-size:30px; font-weight:900; font-style:italic; letter-spacing:.06em; line-height:1; }
+  .card h1 em{ color:var(--red); font-style:italic; }
+  .card h2{ margin:0 0 4px; font-size:21px; font-weight:900; letter-spacing:.05em; }
+  .card p{ margin:6px 0; font-size:13px; color:var(--muted); line-height:1.45; }
+  .card p b{ color:var(--ink); }
+  .howto{ display:flex; gap:6px; justify-content:center; margin:10px 0 4px; flex-wrap:wrap; }
+  .howto span{ font-size:10.5px; font-weight:700; letter-spacing:.06em; border:1px solid var(--line); background:#0a1220; padding:6px 8px; color:#cfe0f0; }
+  .howto span b{ color:var(--cyan); }
+  .bigbtn{
+    pointer-events:auto; cursor:pointer; border:0; width:100%; margin-top:10px;
+    background:var(--red); color:#fff; font-weight:900; letter-spacing:.14em; font-size:16px;
+    padding:14px 12px; min-height:52px;
+  }
+  .bigbtn:active{ background:var(--red-dim); }
+  .ghostbtn{
+    pointer-events:auto; cursor:pointer; width:100%; margin-top:8px;
+    background:transparent; color:var(--cyan); border:1px solid var(--cyan);
+    font-weight:800; letter-spacing:.12em; font-size:13px; padding:11px 12px; min-height:44px;
+  }
+  .results{ display:flex; gap:8px; margin:10px 0 2px; }
+  .result-box{ flex:1; background:#0a1220; border:1px solid var(--line); padding:8px 4px; }
+  .result-box .rl{ font-size:9px; font-weight:800; letter-spacing:.16em; color:var(--muted); }
+  .result-box .rv{ font-size:17px; font-weight:900; font-variant-numeric:tabular-nums; }
+  .board{ text-align:left; margin-top:10px; }
+  .board h3{ margin:0 0 6px; font-size:11px; letter-spacing:.2em; color:var(--emerald); font-weight:900; text-align:center; }
+  .board table{ width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  .board td{ padding:5px 6px; border-top:1px solid var(--line); }
+  .board td.pos{ color:var(--muted); width:26px; font-weight:800; }
+  .board td.tm{ text-align:right; font-weight:800; }
+  .board tr.me td{ color:var(--cyan); font-weight:800; }
+  .board .empty{ text-align:center; color:var(--muted); font-size:12.5px; padding:8px 0 2px; }
+  .name-row{ display:flex; gap:8px; margin-top:10px; }
+  .name-row input{
+    flex:1 1 auto; min-width:0; background:#0a1220; border:1px solid var(--line); color:#fff;
+    font-size:15px; font-weight:700; padding:10px; min-height:46px; outline:none; text-transform:uppercase;
+  }
+  .name-row input:focus{ border-color:var(--cyan); }
+  .name-row button{
+    flex:0 0 auto; cursor:pointer; border:0; background:var(--emerald); color:#03130b;
+    font-weight:900; letter-spacing:.08em; font-size:12.5px; padding:0 14px; min-height:46px;
+  }
+  .sponsor-strip{
+    margin-top:12px; border:1px dashed #3a4d68; background:#081020; color:#cfe0f0;
+    font-size:10.5px; font-weight:800; letter-spacing:.14em; padding:8px 6px; text-align:center;
+  }
+  .sponsor-strip b{ color:#ffd23e; }
+  .tiny{ font-size:10px; color:var(--muted); margin-top:8px; letter-spacing:.03em; }
+
+  /* ---------- controls ---------- */
+  #controls{
+    flex:0 0 auto; display:flex; justify-content:space-between; align-items:stretch; gap:10px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#070b14,#05070d); border-top:1px solid var(--line);
+  }
+  .cluster{ display:flex; gap:10px; }
+  .cbtn{
+    pointer-events:auto; cursor:pointer; border:1px solid var(--line); color:#fff;
+    background:#101a2c; font-weight:900; letter-spacing:.08em;
+    min-width:74px; min-height:64px; padding:8px 10px; font-size:13px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    touch-action:none;
+  }
+  .cbtn .arrow{ font-size:21px; line-height:1; }
+  .cbtn.pressed, .cbtn:active{ background:#1d2f4d; border-color:var(--cyan); }
+  #btnAccel{ background:#0d2b1e; border-color:#14532d; min-width:92px; }
+  #btnAccel.pressed, #btnAccel:active{ background:#14532d; border-color:var(--emerald); }
+  #btnBrake{ background:#2b0d12; border-color:#5b1620; }
+  #btnBrake.pressed, #btnBrake:active{ background:#5b1620; border-color:var(--red); }
+  .mid-note{ align-self:center; text-align:center; font-size:9.5px; color:var(--muted); letter-spacing:.1em; line-height:1.5; display:none; }
+  @media (max-width:560px){
+    header{ gap:7px; padding:7px 9px; }
+    .wordmark{ font-size:19px; }
+    .wordmark small{ font-size:7.5px; letter-spacing:.22em; }
+    .studio{ font-size:11px; }
+    .proto-line{ font-size:9px; letter-spacing:0; white-space:normal; line-height:1.3; }
+    .live-dot{ padding:5px 6px; font-size:9px; }
+    .hud-plate{ min-width:74px; padding:5px 7px 6px; }
+    .hud-value{ font-size:16px; }
+  }
+  @media (min-width:760px){
+    .mid-note{ display:block; }
+    .cbtn{ min-width:86px; min-height:60px; }
+    #centreMsg{ font-size:110px; }
+  }
+  #errBox{
+    position:absolute; left:8px; right:8px; bottom:8px; z-index:50; display:none;
+    background:#3b0a10; color:#ffd7db; border:1px solid var(--red); font-size:12px; padding:8px 10px;
+    white-space:pre-wrap; word-break:break-word;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="wordmark"><span class="g">G</span><span class="rid">RID</span><small>NIGHT CIRCUIT</small></div>
+    <div class="head-mid">
+      <div class="studio">NOSTALOGIC <span>GAMES</span></div>
+      <div class="proto-line">Prototype — for GRID · Courtside Go Kart Dhaka 2026</div>
+    </div>
+    <div class="live-dot"><i></i>DEMO</div>
+  </header>
+
+  <div id="stage">
+    <div id="hud">
+      <div class="hud-plate">
+        <div class="hud-label">LAP</div>
+        <div class="hud-value" id="lapVal">– / 3</div>
+        <div class="hud-sub" id="lapTimeVal">LAP 0:00.000</div>
+      </div>
+      <div class="hud-plate c">
+        <div class="hud-label">RACE TIME</div>
+        <div class="hud-value" id="raceTimeVal">0:00.000</div>
+        <div class="hud-sub" id="lastVal">LAST — · BEST —</div>
+      </div>
+      <div class="hud-plate r">
+        <div class="hud-label">SPEED</div>
+        <div class="hud-value" id="speedVal">0</div>
+        <div class="hud-sub">KM/H</div>
+      </div>
+    </div>
+
+    <div id="lapFlash"></div>
+    <div id="centreMsg"></div>
+
+    <!-- START -->
+    <div class="overlay" id="startCard">
+      <div class="card">
+        <h1>G<em>RID</em> TIME TRIAL</h1>
+        <p><b>3 laps. One kart. The night is yours.</b><br/>
+        Beat the clock on the GRID night circuit — the fastest time tonight takes the board.</p>
+        <div class="howto">
+          <span><b>◀ ▶</b> STEER</span>
+          <span><b>ACCEL</b> GO</span>
+          <span><b>BRAKE</b> SLOW</span>
+          <span><b>⌨</b> WASD / ARROWS</span>
+        </div>
+        <button class="bigbtn" id="btnStart">START RACE</button>
+        <p class="tiny">Scan · play · top the board — a Nostalogic Games prototype for GRID at Courtside. Grass and walls slow you down.</p>
+      </div>
+    </div>
+
+    <!-- FINISH -->
+    <div class="overlay" id="finishCard" style="display:none;">
+      <div class="card">
+        <h2>🏁 &nbsp;FINISH</h2>
+        <div class="results">
+          <div class="result-box"><div class="rl">TOTAL TIME</div><div class="rv" id="finalTotal">0:00.000</div></div>
+          <div class="result-box"><div class="rl">BEST LAP</div><div class="rv" id="finalBest">0:00.000</div></div>
+        </div>
+        <div class="name-row" id="nameRow">
+          <input id="nameInput" maxlength="12" placeholder="YOUR NAME" autocomplete="off" />
+          <button id="btnAddScore">ADD TO BOARD</button>
+        </div>
+        <div class="board">
+          <h3>BEST TIMES TONIGHT</h3>
+          <div id="boardBody"></div>
+        </div>
+        <button class="bigbtn" id="btnAgain">RACE AGAIN</button>
+        <div class="sponsor-strip">GRID NIGHT PARTNER · <b>YOUR BRAND HERE</b> · TITLE SLOT</div>
+        <p class="tiny">Prototype board — times live on this device, this session only.</p>
+      </div>
+    </div>
+
+    <div id="errBox"></div>
+  </div>
+
+  <div id="controls">
+    <div class="cluster">
+      <button class="cbtn" id="btnLeft"><span class="arrow">◀</span>LEFT</button>
+      <button class="cbtn" id="btnRight"><span class="arrow">▶</span>RIGHT</button>
+    </div>
+    <div class="mid-note">GRID · COURTSIDE<br/>GO KART DHAKA 2026</div>
+    <div class="cluster">
+      <button class="cbtn" id="btnBrake"><span class="arrow">▼</span>BRAKE</button>
+      <button class="cbtn" id="btnAccel"><span class="arrow">▲</span>ACCEL</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var errBox = document.getElementById('errBox');
+function showErr(m){ errBox.style.display='block'; errBox.textContent = 'Error: ' + m; }
+window.onerror = function(msg){ showErr(msg); };
+window.addEventListener('unhandledrejection', function(e){ showErr(e.reason && e.reason.message || e.reason); });
+
+/* ================= helpers ================= */
+function fmt(ms){
+  if(ms == null || !isFinite(ms)) return '—';
+  var m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000), t = Math.floor(ms%1000);
+  return m + ':' + (s<10?'0':'') + s + '.' + (t<100?'0':'') + (t<10?'0':'') + t;
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function angLerp(a,b,t){
+  var d = (b-a) % (Math.PI*2);
+  if(d > Math.PI) d -= Math.PI*2;
+  if(d < -Math.PI) d += Math.PI*2;
+  return a + d*t;
+}
+
+/* ================= audio ================= */
+var AC = null;
+function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+function beep(freq, dur, type, vol){
+  var ac = audio(); if(!ac) return;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type||'square'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol||0.06, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+}
+
+/* ================= three setup ================= */
+var stage = document.getElementById('stage');
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x04060d);
+scene.fog = new THREE.Fog(0x04060d, 90, 260);
+
+var camera = new THREE.PerspectiveCamera(62, 1, 0.1, 600);
+var renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.75));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.5;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+/* No PMREM environment pass: it blocks first paint for seconds under
+   software WebGL. Ambient + directional + point lights carry the look. */
+
+function resize(){
+  var w = stage.clientWidth, h = stage.clientHeight;
+  if(!w || !h) return;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.fov = camera.aspect < 1 ? 74 : 60;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+/* lights — generous flat light so standard materials read without an env map */
+scene.add(new THREE.AmbientLight(0xaFC4e8, 2.1));
+scene.add(new THREE.HemisphereLight(0x8fb8ff, 0x2a4436, 1.25));
+var moon = new THREE.DirectionalLight(0xd6e6ff, 1.35);
+moon.position.set(-60, 90, -40); scene.add(moon);
+var fill = new THREE.DirectionalLight(0xffd9c2, 0.35);
+fill.position.set(50, 40, 80); scene.add(fill);
+var kartLight = new THREE.PointLight(0x00f0ff, 1.1, 34); scene.add(kartLight);
+
+/* ================= track definition ================= */
+var ctrl = [
+  [0,-118],[52,-112],[92,-78],[102,-28],[78,12],[88,58],[50,96],
+  [-8,104],[-46,72],[-92,78],[-108,32],[-82,-8],[-96,-56],[-56,-94],[-20,-110]
+];
+var curvePts = ctrl.map(function(p){ return new THREE.Vector3(p[0], 0, p[1]); });
+var curve = new THREE.CatmullRomCurve3(curvePts, true, 'catmullrom', 0.6);
+var SAMPLES = 900;
+var samples = curve.getSpacedPoints(SAMPLES); // SAMPLES+1, last == first
+var tangents = [];
+for(var i=0;i<SAMPLES;i++){
+  var a = samples[i], b = samples[(i+1)%SAMPLES];
+  var t = new THREE.Vector3().subVectors(b,a); t.y = 0; t.normalize();
+  tangents.push(t);
+}
+var trackLen = curve.getLength();
+var HALF_W = 9;          // road half width
+var OFF_LIMIT = 15;      // beyond this = barrier zone
+
+function nearestIndex(x, z, around){
+  var best = -1, bestD = 1e12;
+  var range = 60;
+  if(around == null){
+    for(var i=0;i<SAMPLES;i++){ var dx=samples[i].x-x, dz=samples[i].z-z, d=dx*dx+dz*dz; if(d<bestD){bestD=d;best=i;} }
+  } else {
+    for(var k=-range;k<=range;k++){
+      var idx = ((around + k) % SAMPLES + SAMPLES) % SAMPLES;
+      var dx2=samples[idx].x-x, dz2=samples[idx].z-z, d2=dx2*dx2+dz2*dz2;
+      if(d2<bestD){ bestD=d2; best=idx; }
+    }
+  }
+  return { index: best, dist: Math.sqrt(bestD) };
+}
+
+/* ================= world building ================= */
+var MAT = {
+  asphalt: new THREE.MeshStandardMaterial({ color:0x2e3542, roughness:0.94, metalness:0.0 }),
+  ground:  new THREE.MeshStandardMaterial({ color:0x0e1622, roughness:1 }),
+  grass:   new THREE.MeshStandardMaterial({ color:0x14382a, roughness:1 }),
+  white:   new THREE.MeshStandardMaterial({ color:0xf4f6f8, roughness:0.6 }),
+  red:     new THREE.MeshStandardMaterial({ color:0xd21f30, roughness:0.6 }),
+};
+
+/* ground */
+var ground = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), MAT.ground);
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.08; ground.receiveShadow = true; scene.add(ground);
+var infield = new THREE.Mesh(new THREE.PlaneGeometry(215, 215), MAT.grass);
+infield.rotation.x = -Math.PI/2; infield.position.y = -0.04; infield.receiveShadow = true; scene.add(infield);
+
+/* road ribbon */
+(function buildRoad(){
+  var pos = [], norm = [], uv = [], idx = [];
+  for(var i=0;i<=SAMPLES;i++){
+    var s = samples[i%SAMPLES], t = tangents[i%SAMPLES];
+    var px = -t.z, pz = t.x; // left normal
+    pos.push(s.x + px*HALF_W, 0, s.z + pz*HALF_W,  s.x - px*HALF_W, 0, s.z - pz*HALF_W);
+    norm.push(0,1,0, 0,1,0);
+    uv.push(0, i*0.5, 1, i*0.5);
+    if(i < SAMPLES){
+      var b = i*2;
+      idx.push(b, b+1, b+2, b+1, b+3, b+2);
+    }
+  }
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(norm,3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);
+  var road = new THREE.Mesh(g, MAT.asphalt);
+  road.receiveShadow = true; scene.add(road);
+})();
+
+/* neon edge strips + kerbs */
+function buildEdge(side, width, y, mat){
+  var pos = [], idx = [];
+  for(var i=0;i<=SAMPLES;i++){
+    var s = samples[i%SAMPLES], t = tangents[i%SAMPLES];
+    var px = -t.z, pz = t.x;
+    var c = HALF_W * side;
+    pos.push(s.x + px*(c - width*side*-1*0 + (side>0?-width:0)), y, s.z + pz*(c + (side>0?-width:0)),
+             s.x + px*c, y, s.z + pz*c);
+    if(i < SAMPLES){ var b=i*2; idx.push(b,b+1,b+2, b+1,b+3,b+2); }
+  }
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.computeVertexNormals(); g.setIndex(idx);
+  var m = new THREE.Mesh(g, mat); scene.add(m); return m;
+}
+/* simpler, robust edge strips: thin boxes following samples via instancing */
+function edgeStrips(){
+  var geo = new THREE.BoxGeometry(1.6, 0.14, 2.4);
+  var redMat = new THREE.MeshStandardMaterial({ color:0x30060a, emissive:0xff2a3c, emissiveIntensity:1.6, roughness:0.5 });
+  var cynMat = new THREE.MeshStandardMaterial({ color:0x062a30, emissive:0x00f0ff, emissiveIntensity:1.3, roughness:0.5 });
+  var count = Math.floor(SAMPLES/6);
+  var left = new THREE.InstancedMesh(geo, redMat, count);
+  var right = new THREE.InstancedMesh(geo, cynMat, count);
+  var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0,1,0), sc = new THREE.Vector3(1,1,1);
+  for(var k=0;k<count;k++){
+    var i = k*6, s = samples[i], t = tangents[i];
+    var ang = Math.atan2(t.x, t.z);
+    q.setFromAxisAngle(up, ang);
+    var px = -t.z, pz = t.x;
+    m4.compose(new THREE.Vector3(s.x + px*(HALF_W+0.7), 0.07, s.z + pz*(HALF_W+0.7)), q, sc); left.setMatrixAt(k, m4);
+    m4.compose(new THREE.Vector3(s.x - px*(HALF_W+0.7), 0.07, s.z - pz*(HALF_W+0.7)), q, sc); right.setMatrixAt(k, m4);
+  }
+  scene.add(left); scene.add(right);
+}
+edgeStrips();
+
+/* start / finish line */
+(function startLine(){
+  var s = samples[0], t = tangents[0];
+  var ang = Math.atan2(t.x, t.z);
+  var grp = new THREE.Group();
+  var sq = 2.25;
+  for(var r=0;r<2;r++) for(var cix=0;cix<8;cix++){
+    var cell = new THREE.Mesh(new THREE.PlaneGeometry(sq, sq),
+      ((r+cix)%2===0) ? MAT.white : new THREE.MeshStandardMaterial({ color:0x0c0e12, roughness:0.7 }));
+    cell.rotation.x = -Math.PI/2; cell.rotation.z = 0;
+    var localX = -HALF_W + sq/2 + cix*sq, localZ = (r-0.5)*sq;
+    cell.position.set(localX, 0.012 + r*0.001, localZ);
+    grp.add(cell);
+  }
+  grp.position.set(s.x, 0, s.z); grp.rotation.y = ang;
+  scene.add(grp);
+})();
+
+/* barriers (instanced blocks outside edges) */
+(function barriers(){
+  var geo = new THREE.BoxGeometry(3.4, 0.85, 0.5);
+  var mat = new THREE.MeshStandardMaterial({ color:0x46536b, roughness:0.7, metalness:0.2 });
+  var step = 10, count = Math.floor(SAMPLES/step)*2;
+  var inst = new THREE.InstancedMesh(geo, mat, count);
+  var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0,1,0), sc = new THREE.Vector3(1,1,1);
+  var n = 0;
+  for(var i=0;i<SAMPLES;i+=step){
+    var s = samples[i], t = tangents[i], ang = Math.atan2(t.x, t.z);
+    q.setFromAxisAngle(up, ang);
+    var px = -t.z, pz = t.x, off = HALF_W + 3.4;
+    m4.compose(new THREE.Vector3(s.x + px*off, 0.42, s.z + pz*off), q, sc); inst.setMatrixAt(n++, m4);
+    m4.compose(new THREE.Vector3(s.x - px*off, 0.42, s.z - pz*off), q, sc); inst.setMatrixAt(n++, m4);
+  }
+  inst.count = n; scene.add(inst);
+})();
+
+/* floodlight poles */
+(function floodlights(){
+  var poleMat = new THREE.MeshStandardMaterial({ color:0x39445a, roughness:0.5, metalness:0.7 });
+  var lampMat = new THREE.MeshStandardMaterial({ color:0x111111, emissive:0xcfe8ff, emissiveIntensity:2.4 });
+  [40, 180, 320, 470, 610, 760].forEach(function(i){
+    var s = samples[i%SAMPLES], t = tangents[i%SAMPLES];
+    var px = -t.z, pz = t.x, side = (i%2===0)?1:-1, off = HALF_W + 9;
+    var x = s.x + px*off*side, z = s.z + pz*off*side;
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 13, 8), poleMat);
+    pole.position.set(x, 6.5, z); scene.add(pole);
+    var head = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 0.5), lampMat);
+    head.position.set(x - px*side*0.8, 13, z - pz*side*0.8);
+    head.lookAt(s.x, 0, s.z); scene.add(head);
+    var pl = new THREE.PointLight(0xa8c8ff, 0.55, 55);
+    pl.position.set(x, 12.4, z); scene.add(pl);
+  });
+})();
+
+/* distant skyline silhouettes + stars */
+(function skyline(){
+  var mat = new THREE.MeshStandardMaterial({ color:0x0a101d, roughness:1 });
+  var mat2 = new THREE.MeshStandardMaterial({ color:0x0d1524, roughness:1, emissive:0x0a2432, emissiveIntensity:0.5 });
+  for(var i=0;i<26;i++){
+    var a = (i/26)*Math.PI*2 + Math.sin(i*7.3)*0.12;
+    var r = 215 + (Math.sin(i*13.7)*0.5+0.5)*45;
+    var h = 14 + (Math.sin(i*5.1)*0.5+0.5)*34;
+    var b = new THREE.Mesh(new THREE.BoxGeometry(16+((i*7)%14), h, 12), i%2?mat:mat2);
+    b.position.set(Math.cos(a)*r, h/2 - 0.5, Math.sin(a)*r);
+    b.rotation.y = -a; scene.add(b);
+  }
+  var starGeo = new THREE.BufferGeometry();
+  var sp = [];
+  for(var j=0;j<350;j++){
+    var th = Math.random()*Math.PI*2, ph = Math.random()*0.9 + 0.08, rr = 380;
+    sp.push(Math.cos(th)*Math.cos(ph)*rr, Math.sin(ph)*rr, Math.sin(th)*Math.cos(ph)*rr);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp,3));
+  var cv = document.createElement('canvas'); cv.width = cv.height = 32;
+  var cx = cv.getContext('2d'); var grad = cx.createRadialGradient(16,16,0,16,16,16);
+  grad.addColorStop(0,'rgba(255,255,255,1)'); grad.addColorStop(1,'rgba(255,255,255,0)');
+  cx.fillStyle = grad; cx.fillRect(0,0,32,32);
+  var stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size:2.2, map:new THREE.CanvasTexture(cv), transparent:true, depthWrite:false, color:0xbdd8ff }));
+  scene.add(stars);
+})();
+
+/* ================= concept brand billboards ================= */
+function boardTexture(title, line, bg, fg, accent, small){
+  var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+  var c = cv.getContext('2d');
+  c.fillStyle = bg; c.fillRect(0,0,1024,512);
+  c.fillStyle = accent; c.fillRect(0,0,1024,26); c.fillRect(0,486,1024,26);
+  c.fillStyle = accent; c.fillRect(0,120,18,272);
+  c.textAlign = 'left';
+  c.fillStyle = fg;
+  c.font = '900 118px Arial, sans-serif';
+  var tw = c.measureText(title).width;
+  if(tw > 940){ c.font = '900 ' + Math.floor(118*940/tw) + 'px Arial, sans-serif'; }
+  c.fillText(title, 56, 248);
+  c.font = '700 52px Arial, sans-serif'; c.fillStyle = accent;
+  c.fillText(line, 58, 336);
+  if(small){ c.font = '700 30px Arial, sans-serif'; c.fillStyle = 'rgba(255,255,255,0.65)'; c.fillText(small, 58, 420); }
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+  return tex;
+}
+function addBillboard(sampleIdx, side, tex, w, h){
+  w = w||17; h = h||8.5;
+  var s = samples[sampleIdx%SAMPLES], t = tangents[sampleIdx%SAMPLES];
+  var px = -t.z, pz = t.x, off = HALF_W + 11.5;
+  var x = s.x + px*off*side, z = s.z + pz*off*side;
+  var grp = new THREE.Group();
+  var postMat = new THREE.MeshStandardMaterial({ color:0x2b3648, roughness:0.5, metalness:0.7 });
+  [-w*0.32, w*0.32].forEach(function(lx){
+    var post = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,h+2.4,6), postMat);
+    post.position.set(lx, (h+2.4)/2 - 1.2, 0); grp.add(post);
+  });
+  var board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.35),
+    new THREE.MeshStandardMaterial({ color:0x11161f, roughness:0.6 }));
+  board.position.y = h/2 + 1.4; grp.add(board);
+  var face = new THREE.Mesh(new THREE.PlaneGeometry(w-0.5, h-0.5),
+    new THREE.MeshBasicMaterial({ map: tex }));
+  face.position.set(0, h/2 + 1.4, -0.19); face.rotation.y = Math.PI; grp.add(face);
+  var face2 = face.clone(); face2.position.z = 0.19; face2.rotation.y = 0; grp.add(face2);
+  grp.position.set(x, 0, z);
+  grp.lookAt(s.x, 0, s.z);
+  scene.add(grp);
+}
+var BOARDS = [
+  { i:70,  side:1,  tex: boardTexture('CHA WALA', 'GARAM CHA · FULL ADDA', '#0d2b1e', '#ffffff', '#00df89', 'CONCEPT PLACEMENT') },
+  { i:190, side:-1, tex: boardTexture('TakaTap', 'PAY IN A TAP · ZERO FUSS', '#101d3a', '#ffffff', '#00f0ff', 'CONCEPT PLACEMENT') },
+  { i:300, side:1,  tex: boardTexture('YOUR BRAND HERE', 'TRACKSIDE SLOT A · GRID NIGHT', '#1a0508', '#ffd23e', '#ff2a3c', 'CONCEPT PLACEMENT — THIS SPACE IS THE POINT') },
+  { i:420, side:-1, tex: boardTexture('JHAL!', 'DHAKA HEAT IN EVERY BITE', '#2b1503', '#ffffff', '#ff9d2e', 'CONCEPT PLACEMENT') },
+  { i:540, side:1,  tex: boardTexture('DhakaTel 5G', 'NO BUFFER. JUST SPEED.', '#0a2436', '#ffffff', '#00f0ff', 'CONCEPT PLACEMENT') },
+  { i:660, side:-1, tex: boardTexture('YOUR BRAND HERE', 'TRACKSIDE SLOT B · GRID NIGHT', '#12081f', '#ffffff', '#b78bff', 'CONCEPT PLACEMENT') },
+  { i:790, side:1,  tex: boardTexture('MISHTI HOUSE', 'SWEET END TO A FAST NIGHT', '#2b0f1c', '#ffffff', '#ff6b9d', 'CONCEPT PLACEMENT') },
+];
+BOARDS.forEach(function(b){ addBillboard(b.i, b.side, b.tex); });
+
+/* start / finish arch with title-sponsor slot */
+(function arch(){
+  var s = samples[0], t = tangents[0];
+  var grp = new THREE.Group();
+  var poleMat = new THREE.MeshStandardMaterial({ color:0x1b2436, roughness:0.4, metalness:0.6, emissive:0xff2a3c, emissiveIntensity:0.25 });
+  [-1,1].forEach(function(side){
+    var p = new THREE.Mesh(new THREE.BoxGeometry(0.9, 10.5, 0.9), poleMat);
+    p.position.set(side*(HALF_W+1.6), 5.25, 0); p.castShadow = true; grp.add(p);
+  });
+  var tex = boardTexture('GRID · COURTSIDE', 'TITLE SPONSOR — YOUR BRAND HERE', '#0a0f1c', '#ffffff', '#ff2a3c', 'GO KART DHAKA 2026 · NIGHT RACING');
+  var banner = new THREE.Mesh(new THREE.BoxGeometry((HALF_W+1.6)*2 + 1, 3.4, 0.4),
+    new THREE.MeshStandardMaterial({ color:0x0a0f1c, roughness:0.6 }));
+  banner.position.y = 9.4; grp.add(banner);
+  var f1 = new THREE.Mesh(new THREE.PlaneGeometry((HALF_W+1.6)*2, 3.15), new THREE.MeshBasicMaterial({ map: tex }));
+  f1.position.set(0, 9.4, 0.22); grp.add(f1);
+  var f2 = f1.clone(); f2.position.z = -0.22; f2.rotation.y = Math.PI; grp.add(f2);
+  grp.position.set(s.x, 0, s.z);
+  /* local +Z aligns with the track tangent, so local X spans the road width */
+  grp.rotation.y = Math.atan2(t.x, t.z);
+  scene.add(grp);
+})();
+
+/* ================= kart ================= */
+function kartStripeTexture(){
+  var cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+  var c = cv.getContext('2d');
+  c.fillStyle = '#0a0f1c'; c.fillRect(0,0,512,96);
+  c.fillStyle = '#ff2a3c'; c.fillRect(0,0,512,12); c.fillRect(0,84,512,12);
+  c.fillStyle = '#ffffff'; c.font = '900 44px Arial'; c.textAlign = 'center';
+  c.fillText('NOSTALOGIC', 256, 62);
+  var tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; return tex;
+}
+var kart = new THREE.Group();
+(function buildKart(){
+  var bodyMat = new THREE.MeshStandardMaterial({ color:0xd21f30, roughness:0.35, metalness:0.25 });
+  var darkMat = new THREE.MeshStandardMaterial({ color:0x141a26, roughness:0.6, metalness:0.3 });
+  var seatMat = new THREE.MeshStandardMaterial({ color:0x0b0e14, roughness:0.9 });
+  var stripeTex = kartStripeTexture();
+  var stripeMat = new THREE.MeshBasicMaterial({ map: stripeTex });
+
+  var floor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 2.5), darkMat);
+  floor.position.y = 0.28; floor.castShadow = true; kart.add(floor);
+  var nose = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.3, 0.9), bodyMat);
+  nose.position.set(0, 0.42, 1.05); nose.castShadow = true; kart.add(nose);
+  var podL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 1.5), bodyMat);
+  podL.position.set(-0.82, 0.45, -0.1); podL.castShadow = true; kart.add(podL);
+  var podR = podL.clone(); podR.position.x = 0.82; kart.add(podR);
+  [-1,1].forEach(function(sd){
+    var stripe = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.28), stripeMat);
+    stripe.position.set(sd*1.0, 0.46, -0.1); stripe.rotation.y = sd*Math.PI/2; kart.add(stripe);
+  });
+  var seat = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.85, 0.22), seatMat);
+  seat.position.set(0, 0.78, -0.78); seat.rotation.x = -0.22; kart.add(seat);
+  var engine = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.55), darkMat);
+  engine.position.set(0, 0.55, -1.15); kart.add(engine);
+  var spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.4), bodyMat);
+  spoiler.position.set(0, 1.02, -1.28); kart.add(spoiler);
+  /* driver */
+  var suit = new THREE.MeshStandardMaterial({ color:0x0e3a5c, roughness:0.8 });
+  var torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.34), suit);
+  torso.position.set(0, 0.92, -0.55); torso.rotation.x = -0.15; kart.add(torso);
+  var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.30, 20, 16),
+    new THREE.MeshStandardMaterial({ color:0xf2f5f9, roughness:0.25, metalness:0.1 }));
+  helmet.position.set(0, 1.42, -0.5); helmet.castShadow = true; kart.add(helmet);
+  var visor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.13, 0.1),
+    new THREE.MeshStandardMaterial({ color:0x06121c, roughness:0.15, metalness:0.6 }));
+  visor.position.set(0, 1.44, -0.24); kart.add(visor);
+  var wheel = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.045, 8, 20), darkMat);
+  wheel.position.set(0, 0.88, 0.05); wheel.rotation.x = 1.1; kart.add(wheel);
+  /* wheels */
+  var tyreMat = new THREE.MeshStandardMaterial({ color:0x0a0a0c, roughness:0.95 });
+  var hubMat = new THREE.MeshStandardMaterial({ color:0x9fb0c3, roughness:0.3, metalness:0.8 });
+  [[-0.78,0.92,0.26],[0.78,0.92,0.26],[-0.82,-0.95,0.32],[0.82,-0.95,0.32]].forEach(function(w){
+    var tyre = new THREE.Mesh(new THREE.CylinderGeometry(w[2], w[2], 0.24, 18), tyreMat);
+    tyre.rotation.z = Math.PI/2; tyre.position.set(w[0], w[2], w[1]); tyre.castShadow = true; kart.add(tyre);
+    var hub = new THREE.Mesh(new THREE.CylinderGeometry(w[2]*0.45, w[2]*0.45, 0.26, 12), hubMat);
+    hub.rotation.z = Math.PI/2; hub.position.copy(tyre.position); kart.add(hub);
+  });
+  /* headlight glow */
+  var hl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.9),
+    new THREE.MeshBasicMaterial({ color:0xfff2b0, transparent:true, opacity:0.20, depthWrite:false }));
+  hl.position.set(0, 0.45, 1.62); kart.add(hl);
+  scene.add(kart);
+})();
+
+/* ================= game state ================= */
+var TOTAL_LAPS = 3;
+var state = 'idle'; // idle | countdown | racing | finished
+var kartPos = new THREE.Vector3();
+var heading = 0, speed = 0;
+var nearIdx = 0, progressSamples = 0, lap = 1;
+var raceStart = 0, lapStart = 0, lastLapMs = null, bestLapMs = null;
+var lapTimes = [];
+var countdownEnd = 0, countdownStep = -1;
+var finishedTotal = null;
+var board = []; // {name, total, best} — in-memory, this session only
+
+var keys = { left:false, right:false, accel:false, brake:false };
+var touch = { left:false, right:false, accel:false, brake:false };
+
+function resetKartToGrid(){
+  var s = samples[0], t = tangents[0];
+  kartPos.set(s.x, 0, s.z);
+  heading = Math.atan2(t.x, t.z);
+  speed = 0; nearIdx = 0; progressSamples = 0; lap = 1;
+  lapTimes = []; lastLapMs = null; bestLapMs = null; finishedTotal = null;
+  kart.position.copy(kartPos);
+  kart.rotation.set(0, heading, 0);
+  snapCamera();
+}
+function snapCamera(){
+  var fx = Math.sin(heading), fz = Math.cos(heading);
+  camera.position.set(kartPos.x - fx*11, 5.4, kartPos.z - fz*11);
+  camera.lookAt(kartPos.x + fx*9, 1.2, kartPos.z + fz*9);
+}
+
+/* ================= UI refs ================= */
+var el = function(id){ return document.getElementById(id); };
+var lapVal = el('lapVal'), lapTimeVal = el('lapTimeVal'), raceTimeVal = el('raceTimeVal'),
+    lastVal = el('lastVal'), speedVal = el('speedVal'),
+    centreMsg = el('centreMsg'), lapFlash = el('lapFlash'),
+    startCard = el('startCard'), finishCard = el('finishCard');
+
+function showCentre(txt, isGo){
+  centreMsg.textContent = txt;
+  centreMsg.className = isGo ? 'go' : '';
+  centreMsg.style.display = 'block';
+}
+function hideCentre(){ centreMsg.style.display = 'none'; }
+var lapFlashTimer = 0;
+function flashLap(txt){
+  lapFlash.textContent = txt; lapFlash.style.display = 'block';
+  lapFlashTimer = performance.now() + 1800;
+}
+
+function renderBoard(highlightIdx){
+  var body = el('boardBody');
+  if(!board.length){
+    body.innerHTML = '<div class="empty">No times yet — set the first one tonight.</div>';
+    return;
+  }
+  var sorted = board.slice().sort(function(a,b){ return a.total - b.total; }).slice(0,5);
+  var html = '<table>';
+  sorted.forEach(function(r, i){
+    var isMe = (highlightIdx != null && board[highlightIdx] === r);
+    html += '<tr' + (isMe ? ' class="me"' : '') + '><td class="pos">' + (i+1) + '</td><td>' +
+      r.name.replace(/</g,'&lt;') + '</td><td class="tm">' + fmt(r.total) + '</td></tr>';
+  });
+  html += '</table>';
+  body.innerHTML = html;
+}
+
+/* ================= race flow ================= */
+function startRace(){
+  audio(); beep(440, 0.12, 'square', 0.05);
+  resetKartToGrid();
+  startCard.style.display = 'none';
+  finishCard.style.display = 'none';
+  el('nameRow').style.display = 'flex';
+  state = 'countdown';
+  countdownStep = -1;
+  countdownEnd = performance.now() + 3000;
+  updateHUD(0);
+}
+function finishRace(now){
+  state = 'finished';
+  finishedTotal = now - raceStart;
+  el('finalTotal').textContent = fmt(finishedTotal);
+  el('finalBest').textContent = fmt(bestLapMs);
+  renderBoard(null);
+  finishCard.style.display = 'flex';
+  hideCentre();
+  beep(660, 0.15, 'square', 0.06);
+  setTimeout(function(){ beep(880, 0.3, 'square', 0.06); }, 160);
+}
+el('btnStart').addEventListener('click', startRace);
+el('btnAgain').addEventListener('click', startRace);
+el('btnAddScore').addEventListener('click', function(){
+  var name = (el('nameInput').value || 'PLAYER').trim().toUpperCase().slice(0,12) || 'PLAYER';
+  board.push({ name:name, total: finishedTotal, best: bestLapMs });
+  var idx = board.length - 1;
+  renderBoard(idx);
+  el('nameRow').style.display = 'none';
+  beep(990, 0.12, 'square', 0.05);
+});
+
+/* ================= input ================= */
+function bindHold(id, key){
+  var b = el(id);
+  function on(e){ e.preventDefault(); touch[key] = true; b.classList.add('pressed'); audio(); }
+  function off(e){ if(e) e.preventDefault(); touch[key] = false; b.classList.remove('pressed'); }
+  b.addEventListener('pointerdown', on);
+  b.addEventListener('pointerup', off);
+  b.addEventListener('pointerleave', off);
+  b.addEventListener('pointercancel', off);
+  b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+}
+bindHold('btnLeft','left'); bindHold('btnRight','right');
+bindHold('btnAccel','accel'); bindHold('btnBrake','brake');
+
+var KEYMAP = { ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right',
+               ArrowUp:'accel', KeyW:'accel', ArrowDown:'brake', KeyS:'brake' };
+window.addEventListener('keydown', function(e){
+  if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')){
+    if(e.code === 'Enter' && e.target.id === 'nameInput'){ el('btnAddScore').click(); }
+    return;
+  }
+  var k = KEYMAP[e.code];
+  if(k){ keys[k] = true; e.preventDefault(); }
+  if((e.code === 'Enter' || e.code === 'Space') && state !== 'racing' && state !== 'countdown'){
+    if(startCard.style.display !== 'none' || finishCard.style.display !== 'none'){ startRace(); }
+  }
+});
+window.addEventListener('keyup', function(e){
+  var k = KEYMAP[e.code];
+  if(k){ keys[k] = false; e.preventDefault(); }
+});
+stage.addEventListener('pointerdown', function(){ audio(); }, { passive:true });
+
+/* ================= HUD ================= */
+function updateHUD(now){
+  if(state === 'racing' || state === 'finished'){
+    raceTimeVal.textContent = fmt(state === 'finished' ? finishedTotal : now - raceStart);
+    lapTimeVal.textContent = 'LAP ' + fmt(state === 'finished' ? (lapTimes[lapTimes.length-1]||0) : now - lapStart);
+  } else {
+    raceTimeVal.textContent = '0:00.000';
+    lapTimeVal.textContent = 'LAP 0:00.000';
+  }
+  lapVal.textContent = (state === 'idle' ? '–' : Math.min(lap, TOTAL_LAPS)) + ' / ' + TOTAL_LAPS;
+  lastVal.textContent = 'LAST ' + (lastLapMs ? fmt(lastLapMs) : '—') + ' · BEST ' + (bestLapMs ? fmt(bestLapMs) : '—');
+  speedVal.textContent = Math.round(Math.abs(speed) * 3.6);
+}
+
+/* ================= main loop ================= */
+var lastT = performance.now();
+var camPos = new THREE.Vector3();
+resetKartToGrid();
+resize();
+camPos.copy(camera.position);
+
+function frame(){
+  requestAnimationFrame(frame);
+  try{
+    var now = performance.now();
+    var dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+
+    /* countdown */
+    if(state === 'countdown'){
+      var remain = countdownEnd - now;
+      var step = Math.min(3, Math.ceil(remain / 1000));
+      if(remain <= 0){
+        state = 'racing';
+        raceStart = now; lapStart = now;
+        showCentre('GO!', true); beep(990, 0.35, 'square', 0.07);
+        setTimeout(hideCentre, 700);
+      } else if(step !== countdownStep){
+        countdownStep = step;
+        showCentre(String(step), false);
+        beep(440, 0.12, 'square', 0.06);
+      }
+    }
+
+    /* physics */
+    var inp = {
+      left: keys.left || touch.left, right: keys.right || touch.right,
+      accel: keys.accel || touch.accel, brake: keys.brake || touch.brake
+    };
+    var driving = (state === 'racing');
+    var near = nearestIndex(kartPos.x, kartPos.z, state === 'idle' ? null : nearIdx);
+    var prevIdx = nearIdx;
+    nearIdx = near.index;
+    var offTrack = near.dist > HALF_W;
+    var atBarrier = near.dist > OFF_LIMIT;
+
+    if(driving){
+      var maxSpeed = offTrack ? 13 : 37;
+      if(inp.accel) speed += 17 * dt;
+      else if(inp.brake) speed -= (speed > 0.5 ? 30 : 6) * dt;
+      else speed -= speed * 0.35 * dt;               /* coast drag */
+      speed -= speed * (offTrack ? 0.9 : 0.12) * dt; /* surface drag */
+      if(speed > maxSpeed) speed = Math.max(maxSpeed, speed - 26*dt);
+      if(speed < -6) speed = -6;
+
+      var steerInput = (inp.left ? 1 : 0) - (inp.right ? 1 : 0);
+      var speedFactor = clamp(Math.abs(speed) / 9, 0, 1) * (speed < 0 ? -1 : 1);
+      heading += steerInput * 1.85 * speedFactor * dt * clamp(Math.abs(speed)/14, 0.35, 1);
+
+      if(atBarrier){
+        speed *= Math.max(0, 1 - 5*dt);
+        /* push back toward the centreline */
+        var c = samples[nearIdx];
+        kartPos.x += (c.x - kartPos.x) * 3.2 * dt;
+        kartPos.z += (c.z - kartPos.z) * 3.2 * dt;
+      }
+    } else {
+      speed *= Math.max(0, 1 - 4*dt);
+    }
+
+    kartPos.x += Math.sin(heading) * speed * dt;
+    kartPos.z += Math.cos(heading) * speed * dt;
+
+    /* lap progress via wrapped index delta */
+    if(driving){
+      var delta = nearIdx - prevIdx;
+      if(delta > SAMPLES/2) delta -= SAMPLES;
+      if(delta < -SAMPLES/2) delta += SAMPLES;
+      if(delta < -40) delta = 0; /* nearest-window jump guard */
+      progressSamples += delta;
+      if(progressSamples >= SAMPLES){
+        progressSamples -= SAMPLES;
+        var lapMs = now - lapStart;
+        lapTimes.push(lapMs); lastLapMs = lapMs;
+        if(!bestLapMs || lapMs < bestLapMs) bestLapMs = lapMs;
+        if(lap >= TOTAL_LAPS){
+          updateHUD(now);
+          finishRace(now);
+        } else {
+          lap++; lapStart = now;
+          flashLap('LAP ' + lap + ' — ' + fmt(lapMs));
+          beep(770, 0.1, 'square', 0.05);
+        }
+      }
+    }
+
+    /* kart transform + lean */
+    kart.position.copy(kartPos);
+    var lean = ((inp.left?1:0) - (inp.right?1:0)) * clamp(Math.abs(speed)/37, 0, 1) * 0.07;
+    kart.rotation.set(0, heading, lean);
+
+    /* camera chase */
+    var fx = Math.sin(heading), fz = Math.cos(heading);
+    var back = camera.aspect < 1 ? 12.5 : 11;
+    var desired = new THREE.Vector3(kartPos.x - fx*back, camera.aspect < 1 ? 6.2 : 5.4, kartPos.z - fz*back);
+    var ct = state === 'idle' ? 0.04 : 1 - Math.pow(0.0001, dt);
+    camPos.lerp(desired, clamp(ct, 0, 1));
+    camera.position.copy(camPos);
+    camera.lookAt(kartPos.x + fx*9, 1.1, kartPos.z + fz*9);
+    kartLight.position.set(kartPos.x, 4, kartPos.z);
+
+    if(lapFlashTimer && now > lapFlashTimer){ lapFlash.style.display = 'none'; lapFlashTimer = 0; }
+    updateHUD(now);
+    renderer.render(scene, camera);
+  }catch(err){
+    showErr(err && err.message || err);
+  }
+}
+frame();
+setTimeout(resize, 60);
+setTimeout(resize, 350);
+})();
+</script>
+<a href="/" style="position:fixed;top:10px;right:12px;z-index:9999;background:#070B12;color:#00F0FF;border:1px solid rgba(0,240,255,0.45);padding:5px 10px;border-radius:8px;font:700 11px system-ui;text-decoration:none;">← HUB</a>
+<script src="/js/nostalogic-bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Intern to CEO — Bangladesh Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF6E3; --bg2:#FFEDC2; --card:#FFFEF7; --card2:#FFF1D6;
+  --ink:#14261F; --muted:#5A6B62; --line:#E8D9B0;
+  --green:#006A4E; --green2:#0A8A67; --red:#E63A4A; --yellow:#FFB81C; --yellow2:#FFD166;
+  --shadow:0 18px 40px rgba(20,38,31,.12);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0F1D18;--bg2:#132A21;--card:#182E26;--card2:#1E352B;--ink:#F2EEDD;--muted:#A9B8AF;--line:#2E4A3E;--shadow:0 18px 40px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--green)}
+button,input{font:inherit}
+button{min-height:48px}
+h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;line-height:.95;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+/* HERO */
+.hero{padding:28px 0 8px;background:radial-gradient(900px 400px at 15% 0%, var(--yellow2) 0%, transparent 55%), var(--bg)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#FFF6E3;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pill i{width:8px;height:8px;background:#2ECC71;border-radius:50%;display:block}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:28px;align-items:center;padding:22px 0 26px}
+.hero h1{font-size:clamp(52px,9vw,96px);font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--green);position:relative}
+.hero h1 .ceo{color:var(--red);text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:8px;text-underline-offset:6px}
+.lede{font-size:19px;color:var(--muted);max-width:560px;margin:16px 0 0}
+.lede b{color:var(--ink)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{border:0;cursor:pointer;border-radius:14px;padding:13px 20px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+.btn-primary{background:var(--green);color:white;box-shadow:0 10px 0 #043D2E}
+.btn-primary:active{transform:translateY(4px);box-shadow:0 6px 0 #043D2E}
+.btn-ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.hero-img{border-radius:24px;overflow:hidden;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--yellow);transform:rotate(1deg)}
+.hero-img img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{background:var(--card);border:1.5px solid var(--line);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.chip b{color:var(--green)}
+/* PROMOTION FORMULA */
+.formula{background:var(--ink);color:#FFF6E3;border-radius:20px;padding:18px 20px;margin:6px 0 22px}
+.formula h3{font-size:20px;margin-bottom:12px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.bar-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}
+.track{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px}
+/* GAME */
+.game-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:26px 0 14px}
+.game-head h2{font-size:clamp(34px,5vw,52px)}
+.game-head p{color:var(--muted);margin:6px 0 0;max-width:600px}
+.progress-wrap{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.progress-top{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.progress{height:14px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+.progress div{height:100%;background:linear-gradient(90deg,var(--green),#18A77A,var(--yellow));width:4%;transition:width .5s ease}
+.board{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.panel h3{font-size:22px;margin-bottom:4px}
+.file-head{display:flex;gap:12px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:16px;background:var(--green);color:white;display:grid;place-items:center;font-family:"Baloo Da 2";font-size:24px;font-weight:800;flex-shrink:0}
+.name-input{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;margin-top:12px;min-height:44px}
+.post-badge{margin-top:10px;background:#FFE9A8;color:#5C3D00;padding:8px 10px;border-radius:10px;font-weight:800;text-align:center;border:1.5px dashed #D9A400}
+@media(prefers-color-scheme:dark){.post-badge{background:#3A2F0A;color:#FFD166}}
+.stat{margin-top:14px}
+.stat-row{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.stat-row span:last-child{color:var(--green)}
+.stat-track{height:11px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:5px}
+.stat-fill{height:100%;transition:width .5s ease;border-radius:99px}
+.cha-btn{width:100%;margin-top:16px;background:var(--yellow);color:#231900;border:2px solid #231900;box-shadow:0 5px 0 #231900}
+.cha-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #231900}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.ladder{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column-reverse;gap:6px}
+.ladder li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);font-weight:600;font-size:14px;opacity:.55}
+.ladder li.done{opacity:1;background:#E6F4EC;border-color:#9ED1B6}
+.ladder li.now{opacity:1;background:var(--green);color:white;border-color:var(--green)}
+.ladder li .dot{width:26px;height:26px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0;color:var(--ink)}
+.ladder li.now .dot{background:white;color:var(--green)}
+/* SCENARIO */
+.scenario{min-height:520px}
+.chapter{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--red)}
+.scenario h3{font-size:clamp(28px,4vw,38px);margin:8px 0 10px}
+.story{font-size:17px;color:var(--muted)}
+.story b{color:var(--ink)}
+.choices{display:grid;gap:12px;margin-top:20px}
+.choice{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.choice:hover{border-color:var(--green);background:var(--card2)}
+.choice strong{display:block;font-size:16px;line-height:1.35}
+.choice span{font-size:14px;color:var(--muted)}
+.choice .letter{width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.outcome{display:none;margin-top:18px;background:#FFF3C4;border:2px solid #E6C200;border-radius:16px;padding:16px;color:#3D2E00}
+@media(prefers-color-scheme:dark){.outcome{background:#332B08;color:#FFE98A;border-color:#6B5A00}}
+.outcome.show{display:block}
+.outcome h4{margin:0 0 6px;font-size:18px}
+.delta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.delta span{background:white;color:#14261F;padding:5px 9px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid rgba(0,0,0,.08)}
+.next-btn{width:100%;margin-top:14px;display:none}
+.next-btn.show{display:inline-flex}
+/* ENDING */
+.ending{display:none;text-align:center;padding:10px 4px}
+.ending.show{display:block}
+.cert{border:3px solid var(--yellow);background:var(--card2);border-radius:18px;padding:22px;margin:16px 0;text-align:center}
+.cert h3{font-size:36px;color:var(--green)}
+.trophy{font-size:56px;line-height:1}
+.badge-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.badge-list span{background:var(--green);color:white;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700}
+/* SECTIONS BELOW */
+.section{padding:42px 0}
+.section h2{font-size:clamp(32px,5vw,46px);margin-bottom:8px}
+.section>p{color:var(--muted);max-width:680px}
+.kit{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.kit article{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.kit article .no{font-family:"Baloo Da 2";font-size:28px;color:var(--red)}
+.kit h3{font-size:20px;margin:6px 0}
+.kit p{color:var(--muted);margin:0;font-size:15px}
+.glossary{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.glossary div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;flex:1 1 220px}
+.glossary b{display:block}
+.glossary span{color:var(--muted);font-size:14px}
+.ceo-types{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+.ceo-types article{border-radius:18px;padding:20px;color:white}
+.ceo-types h3{font-size:24px;margin-bottom:6px}
+.ceo-types p{margin:0;opacity:.92;font-size:15px}
+footer{padding:28px 0 36px;border-top:2px solid var(--line);color:var(--muted);font-size:14px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,120px);background:var(--ink);color:#FFF6E3;padding:13px 18px;border-radius:999px;font-weight:800;z-index:20;transition:transform .35s ease;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:860px){
+  .hero-grid,.board{grid-template-columns:1fr}
+  .bars{grid-template-columns:1fr 1fr}
+  .kit,.ceo-types{grid-template-columns:1fr}
+  .hero-img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="pill"><i></i> Playable Prototype • Light Note</span>
+    <div class="hero-grid">
+      <div>
+        <h1>Intern to <em>CEO</em><br><span class="ceo">Bangladesh</span> Edition</h1>
+        <p class="lede">Promotion shudhu kaj diye hoy na. <b>Cha, biryani, lift-er adda, boss-er mon, office cricket ar Dhaka-r jam</b> — shob miliye hoy ekta career. Dekho tumi kothay giye pouchhao.</p>
+        <div class="hero-cta">
+          <a href="#game" class="btn btn-primary">▶ &nbsp;Joining Start Koro</a>
+          <a href="#survival" class="btn btn-ghost">Survival Kit Dekho ↓</a>
+        </div>
+        <div class="hero-meta">
+          <span class="chip">⏱️ <b>5 min</b> e full journey</span>
+          <span class="chip">📋 <b>14 ta</b> office situation</span>
+          <span class="chip">🏆 <b>4 rokom</b> CEO ending</span>
+        </div>
+      </div>
+      <div class="hero-img"><img src="assets/hero.webp" alt="A nervous young intern in a Dhaka office holding files and a cup of cha, with rickshaws and traffic visible outside the window and a career ladder on the wall"></div>
+    </div>
+    <div class="formula">
+      <h3>🇧🇩 Bangladesh Office-e Promotion-er Asol Formula</h3>
+      <div class="bars">
+        <div><div class="bar-label"><span>Asol Kaj</span><span>30%</span></div><div class="track"><div class="fill" style="width:30%;background:#2ECC71"></div></div></div>
+        <div><div class="bar-label"><span>Tel &amp; Network</span><span>25%</span></div><div class="track"><div class="fill" style="width:25%;background:#FFB81C"></div></div></div>
+        <div><div class="bar-label"><span>Sobar Sathe Bhalo</span><span>25%</span></div><div class="track"><div class="fill" style="width:25%;background:#FF6B7A"></div></div></div>
+        <div><div class="bar-label"><span>Timing &amp; Bhaggo</span><span>20%</span></div><div class="track"><div class="fill" style="width:20%;background:#5EC8D8"></div></div></div>
+      </div>
+      <p style="margin:12px 0 0;opacity:.85;font-size:14px">* Satire, kintu puropuri mithya-o na. Jara office koreche, tara hashbe — karon tara jane.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="game">
+  <div class="game-head">
+    <div><h2>Tomar File Khola Holo 📂</h2><p>Prottek situation-e ekta choice nao. Choice-i tomake Intern theke CEO banabe — ba peon-er cha banano tei atke rakhbe.</p></div>
+    <button class="btn btn-ghost" onclick="restartGame()">↺ Abar Shuru</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top"><span id="progLabel">Day 1 — Joining</span><span id="progPct">0 / 14</span></div>
+    <div class="progress"><div id="progBar"></div></div>
+  </div>
+
+  <div class="board">
+    <!-- LEFT -->
+    <aside class="panel">
+      <div class="file-head">
+        <div class="avatar" id="avatar">T</div>
+        <div><h3>Employee File</h3><p class="small" style="margin:0">Dhanmondi Branch • ID: BD-001</p></div>
+      </div>
+      <label class="small" for="playerName" style="font-weight:700;display:block;margin-top:14px">Tomar naam</label>
+      <input class="name-input" id="playerName" value="Tanvir" maxlength="18" oninput="updateName()">
+      <div class="post-badge">Current Post: <span id="currentPost">Intern</span></div>
+
+      <div class="stat"><div class="stat-row"><span>💼 Kaj (Actual Work)</span><span id="v-kaj">20</span></div><div class="stat-track"><div class="stat-fill" id="f-kaj" style="width:20%;background:#0A8A67"></div></div></div>
+      <div class="stat"><div class="stat-row"><span>🛢️ Tel &amp; Network</span><span id="v-tel">10</span></div><div class="stat-track"><div class="stat-fill" id="f-tel" style="width:10%;background:#FFB81C"></div></div></div>
+      <div class="stat"><div class="stat-row"><span>❤️ Janapriyata (Sobar Bhalobasha)</span><span id="v-pop">15</span></div><div class="stat-track"><div class="stat-fill" id="f-pop" style="width:15%;background:#E63A4A"></div></div></div>
+      <div class="stat"><div class="stat-row"><span>🔋 Dhoirjo (Energy)</span><span id="v-pat">70</span></div><div class="stat-track"><div class="stat-fill" id="f-pat" style="width:70%;background:#5B8DEF"></div></div></div>
+
+      <button class="btn cha-btn" onclick="chaBreak()">☕ Cha Break Nao (+ Dhoirjo)</button>
+      <p class="small" style="margin-top:8px">Cha break-e dhoirjo bare, kintu beshi cha manei beshi adda — kaj ektu kome jete pare. Din-e 2 bar free.</p>
+      <p class="small" id="chaCount">Cha remaining today: 2</p>
+
+      <h3 style="margin-top:22px">Career Ladder 🪜</h3>
+      <ol class="ladder" id="ladder"></ol>
+    </aside>
+
+    <!-- RIGHT -->
+    <section class="panel scenario" id="scenarioPanel">
+      <div id="playArea">
+        <div class="chapter" id="chapter">Chapter 1 • Prothom Din</div>
+        <h3 id="qTitle"></h3>
+        <p class="story" id="qStory"></p>
+        <div class="choices" id="choices"></div>
+        <div class="outcome" id="outcome"><h4 id="oTitle"></h4><p id="oText" style="margin:0"></p><div class="delta" id="oDelta"></div></div>
+        <button class="btn btn-primary next-btn" id="nextBtn" onclick="nextScenario()">Porer Situation →</button>
+      </div>
+
+      <div class="ending" id="ending">
+        <div class="trophy">🏆</div>
+        <p class="chapter" style="margin-top:10px">Board-er Siddhanto Ese Geche</p>
+        <h3 style="font-size:38px;margin:8px 0" id="endTitle"></h3>
+        <p class="story" id="endText"></p>
+        <div class="cert">
+          <p style="margin:0;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px">Certificate of CEO-ship</p>
+          <h3 id="certName">Tanvir</h3>
+          <p style="margin:4px 0 0">Chief Executive Officer, <b>Cha &amp; Co. Bangladesh Ltd.</b><br><span class="small">Dhaka-r jam, load shedding ar office politics periye esheche — tai ei chair tar prappo.</span></p>
+          <div class="badge-list" id="badgeList"></div>
+        </div>
+        <div class="delta" style="justify-content:center" id="finalStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px">
+          <button class="btn btn-primary" onclick="restartGame()">↺ Abar Khelo, Abar CEO Hao</button>
+          <a class="btn btn-ghost" href="#ceo-types">Shob CEO Type Dekho</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SURVIVAL KIT -->
+  <section class="section" id="survival">
+    <h2>Office Survival Kit 🎒</h2>
+    <p>Degree certificate lage, thik ache. Kintu egula na janle Dhaka-r office-e tike thaka mushkil.</p>
+    <div class="kit">
+      <article><div class="no">01</div><h3>Cha Diplomacy</h3><p>Kar cha-te chini kom, kar cha ghono — eta mone rakha ekta skill. Boss-er cha thikmoto pouchano mane ordhek promotion.</p></article>
+      <article><div class="no">02</div><h3>“Sir, Hoye Jabe”</h3><p>Deadline jotoi impossible hok, prothom uttor ektai. Pore kivabe hobe, seta porer tension. Confidence-i ekhane currency.</p></article>
+      <article><div class="no">03</div><h3>Lift &amp; Lobby Network</h3><p>Asol meeting hoy lift-e, cha-er dokane, ar namaz-er break-e. Cabin-er bairei shob khobor age pawa jay.</p></article>
+      <article><div class="no">04</div><h3>Biryani Politics</h3><p>Client lunch-e ke boss-er pashe bosbe, ke bill niye age uthbe — chhoto chhoto move, boro boro signal.</p></article>
+      <article><div class="no">05</div><h3>Jam-er Ojuhat, Thikmoto</h3><p>“Sir, Mirpur theke aschilam…” — shobai jane, shobai bojhe. Kintu protidin ek ojuhat cholbe na. Rotate korte hoy.</p></article>
+      <article><div class="no">06</div><h3>Cricket &amp; Iftar</h3><p>Office cricket-e ekta catch, iftar party-te shobar khobor neya — manush kaj vule jay, byabohar mone rakhe.</p></article>
+    </div>
+  </section>
+
+  <!-- CEO TYPES -->
+  <section class="section" id="ceo-types" style="padding-top:0">
+    <h2>Tumi Kon Dhoroner CEO Hobe? 👑</h2>
+    <p>Game sheshe tomar stat onujayi ekta ending pabe. Chaile vinno choice niye onno CEO hoye dekho.</p>
+    <div class="ceo-types">
+      <article style="background:#006A4E"><h3>💼 Kajer CEO</h3><p>File, data, deadline — shob hat-er muthoy. Kom kotha, beshi kaj. Team voy pay, kintu respect-o kore.</p></article>
+      <article style="background:#8A5A00"><h3>🛢️ Telbaj CEO</h3><p>Network-i shob. Kar sathe kothay cha khete hobe, tini age thekei janen. Board khub khushi, hamesha.</p></article>
+      <article style="background:#B42333"><h3>❤️ Manusher CEO</h3><p>Peon theke Director — shobar naam janen, shobar khobor rakhen. Office take “Bhai/Apu” bole dake.</p></article>
+      <article style="background:#14261F"><h3>⚖️ Complete CEO</h3><p>Kaj-o pare, tel-o jane, manushero priyo. Khub rare. Dhaka te proti 100 jone 1 jon.</p></article>
+    </div>
+
+    <h2 style="margin-top:36px">Office Dictionary 📖</h2>
+    <div class="glossary">
+      <div><b>Tel Mara</b><span>Kaushole boss-ke khushi rakha. Poriman bujhe dite hoy — beshi hole gondho ber hoy.</span></div>
+      <div><b>File Atkano</b><span>Ekta sign-er jonno file 3 din table-e pore thaka. Bangladesher jatiyo khela.</span></div>
+      <div><b>“Meeting-e Achi”</b><span>90% khetre mane: cha khachhi, ektu pore asho.</span></div>
+      <div><b>Boss-er Mon</b><span>Office-er abhawa. Mon valo thakle chhuti shohoj, mon kharap thakle shob-e kothin.</span></div>
+      <div><b>Adda</b><span>Kaajer fake fake idea, khobor ar bondhutto — career-er hidden curriculum.</span></div>
+      <div><b>Eid Bonus</b><span>Bochorer shob koshto ek muhurte ektu halka hoye jawa din.</span></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Intern to CEO — Bangladesh Edition • Ekta halka, hasir prototype. Inspired by game-based learning ideas like Northloop Office 3D — kintu ekhane ERP-er bodle ache cha, adda ar Dhaka-r office jibon. Kono asol boss-ke uddesho kore banano noy… pray na.</div></footer>
+
+<div class="toast" id="toast">🎉 Promotion!</div>
+
+<script>
+var RANKS=["Intern","Junior Executive","Executive","Senior Executive","Assistant Manager","Manager","Head of Department","Director","CEO"];
+var RANK_AFTER=[0,1,1,2,2,3,3,4,4,5,5,6,7,8];
+var SCENARIOS=[
+{ch:"Chapter 1 • Prothom Din",t:"Lift-e Atka, Pashe MD Sir!",s:"Sokal 9:47. <b>Farmgate theke jam thele</b> office pouchaila. Lift-e uthtei current gelo — ar pashe dariye <b>MD Sir nije!</b> Ghame bhije geso, file ulta dhore acho. Ki korba?",c:[
+ {t:"Sir-ke salam diye chupchap dariye thako",d:"Safe khela. Kono vul na, kono golpo-o na.",o:"Lift chalu holo. Sir ekbar takalen — “Notun?” Matha narla. Bass. Prothom din survive.",k:5,tl:0,pp:0,pt:-5,b:"Survivor"},
+ {t:"“Sir, apnar goto meeting-er idea-ta khub valo chilo” — jeta tumi shononi",d:"Sahas ache. Ektu tel, ektu risk.",o:"Sir khushi! “Tumi kheyal koro dekhi.” Lift kholar agei Sir tomar naam jene gelen. Office-e naam jana manei ordhek kaj.",k:0,tl:15,pp:5,pt:-5,b:"Tel Master"},
+ {t:"Nijer ekta chhoto idea bole felo company niye",d:"Intern hoye idea? Onno ra hashbe… na sir shunbe?",o:"Sir purotta shunlen. “Kal 10 tay amar room-e esho.” Cabin-er baire shobai obak — intern-er direct MD meeting!",k:15,tl:5,pp:0,pt:-10,b:"Bold Intern"}]},
+{ch:"Chapter 2 • Cha Duty",t:"Boss-er Cha-te Chini Beshi!",s:"Tumi cha niye gele. Ek chumuk diye boss bollen — <b>“Eto chini! Ami ki muri khacchi?”</b> Asলে cha baniyeche peon Karim chacha, tumi shudhu niye geso. Dosh kar ghare?",c:[
+ {t:"“Sorry Sir, amar-i vul” — dosh nijer ghare nao",d:"Karim chacha beche jabe, boss-o thanda hobe.",o:"Boss thanda. Pore Karim chacha kanna-kanna golay bollo, “Baba, tumi manush valo.” Office-er shob cha ekhon theke perfect paba.",k:0,tl:5,pp:15,pt:-5,b:"Manusher Priyo"},
+ {t:"Satya bolo — “Sir, Karim chacha baniyeche”",d:"Satya kotha, kintu timing…",o:"Karim chacha bokha khailo. Boss khushi na — “Team-er dosh team-er gharei rakhe.” Lesson shikhla.",k:5,tl:-5,pp:-10,pt:0,b:"Satya Badi"},
+ {t:"Turant notun cha baniye ano, chini chara",d:"Kotha na, action.",o:"5 minute-e perfect cha. Boss: “Ei to chai! Kaj jane cheleta.” Ek cup cha, ekta reputation.",k:10,tl:5,pp:5,pt:-10,b:"Cha Champion"}]},
+{ch:"Chapter 3 • Photocopy Battle",t:"5:55 PM — Photocopy Machine Jam!",s:"Kal sokal 9 tay board meeting. <b>200 page-er file</b> lagbe. Machine jam, technician chhuti-te, baire brishti. Shobai tomar dike takiye — karon tumi shobcheye junior.",c:[
+ {t:"YouTube dekhe nijei machine khule thik koro",d:"Hat kalo hobe, kintu file ber hobe.",o:"Raat 8 tay file ready! Haat-e kali, mone shanti. Director jete jete bollo — “Ei cheleta resourceful.”",k:15,tl:0,pp:10,pt:-15,b:"Jugaad King"},
+ {t:"Baire dokan theke photocopy koriye ano, nijer takay",d:"Taka jabe, somoy bachbe.",o:"Bill 400 taka gelo. Pore office theke ferot pete 3 mash laglo — 3 ta form, 2 ta sign. System shikhla.",k:5,tl:0,pp:5,pt:-10,b:"Pocket Faka"},
+ {t:"Boss-ke bolo machine nosto, kal hobe na",d:"Satya, kintu shobcheye kharap khobor.",o:"Meeting pichiye gelo. Boss-er mukh kalo. Bujhla — khobor kharap hole, solution shoho jete hoy.",k:0,tl:-10,pp:-5,pt:5,b:"Khobor Data"}]},
+{ch:"Chapter 4 • Load Shedding",t:"Presentation-er Majhe Current Gelo!",s:"Client-er samne boro presentation. Slide 3-te <b>load shedding!</b> UPS 10 minute tikbe. Client birokto, boss ghamchen. Microphone tomar hate.",c:[
+ {t:"Dark room-ei golpo diye presentation chaliye jao",d:"Slide nai, kintu golpo ache.",o:"Golpo eto valo holo client bollo — “Slide lagbe na, apnara manush-i impressive.” Deal pray pakka.",k:15,tl:5,pp:10,pt:-10,b:"Golpo Baj"},
+ {t:"Cha-snacks aniye shobaike busy rakho jotokkhon current ashe",d:"Crisis management = cha management.",o:"Singara-cha khete khete current elo. Client-er mood ghure gelo. Boss fisfis — “Buddhi ache.”",k:5,tl:15,pp:10,pt:-5,b:"Crisis Manager"},
+ {t:"Chupchap dariye thako, current-er opekkha",d:"Kichu na kora-o ekta siddhanto.",o:"10 minute nirobota. Khub lomba 10 minute. Client phone ghatchilo. Ekta boro sujog halka hoye gelo.",k:-5,tl:0,pp:-5,pt:5,b:"Nirob Dorshok"}]},
+{ch:"Chapter 5 • Office Cricket",t:"Office Cricket — Last Over-e 12 Run Lage!",s:"Annual picnic-er cricket. <b>Tomar team = Boss-er team.</b> Tumi batting-e. Boss non-striker end-e dariye “pressure nio na” bolchen — mane full pressure. Ball asche…",c:[
+ {t:"Chhakka marar chesta — ya boro shot, ya out",d:"Sahos na bevkuf — ball-i bolbe.",o:"BALL HAWAY! Chhakka! Boss douriye eshe joriye dhorlo. Shei chhakka diye tumi 1 bochor office-e porichito thakla.",k:0,tl:10,pp:20,pt:-5,b:"Chhakka Hero"},
+ {t:"Single niye boss-ke strike dao",d:"Team player. Boss hero hok.",o:"Boss 4 mere match jitlo. Shob credit boss-er, kintu boss jane asol buddhi kar chilo. “Tumi team manush.”",k:5,tl:15,pp:10,pt:0,b:"Team Player"},
+ {t:"Nervous hoye prothom ball-ei out",d:"Hoy, manush matroi vul.",o:"Out! Kintu hashi mukhe “sorry sir” bole dressing room-e shobaike cha khawala. Manush out mone rakhe na, byabohar rakhe.",k:0,tl:0,pp:10,pt:-5,b:"Hashi Mukh"}]},
+{ch:"Chapter 6 • Biryani Diplomacy",t:"Client-er Kacchi — Ke Boss-er Pashe Bosbe?",s:"Boro client lunch dise — <b>kacchi biryani!</b> Table-e boss-er pasher seat khali. Senior colleague-o takiye ache oi seat-er dike. 3 second-e siddhanto.",c:[
+ {t:"Senior-ke age bosote diye tumi client-er pashe boso",d:"Senior khushi, client-o tomar hate.",o:"Master move! Senior mone mone number dilo, client tomar sathe golpo jomiye felo. Lunch sheshe client bollo — “Or sathei kotha bolbo.”",k:10,tl:15,pp:10,pt:0,b:"Biryani Diplomat"},
+ {t:"Nijei boss-er pasher seat-e bose poro",d:"Bold. Senior-er chokh chhoto hoye gelo.",o:"Boss-er kachakachi bosla thik-i, kintu senior-er mone ekta dag porlo. Sei dag appraisal-e dekha jete pare…",k:0,tl:10,pp:-10,pt:0,b:"Seat Dokhol"},
+ {t:"Shobar sheshe boso, khawa-te mon dao",d:"Kacchi thanda hole cholbe na.",o:"Mon diye kacchi khaila — shera kacchi! Kintu table-er politics-e tumi chila na. Pet vorlo, network khali.",k:5,tl:-5,pp:0,pt:10,b:"Kacchi Lover"}]},
+{ch:"Chapter 7 • Brishtir Din",t:"Dhaka Doob Gelo — Office Jete Hobe!",s:"Sokal theke <b>musholdhare brishti</b>. Rasta-e hantu pani, rickshaw nai, CNG double vara. Boss already office-e (uni office-er pashei thaken). Attendance 10 tay bondho.",c:[
+ {t:"Pani thele, vije, office pouchhao 9:58-te",d:"Koshto hobe. Kintu boss dekhbe.",o:"Vija shirt-e office dhukla. Boss takiye bollo — “Ei commitment-i chai.” Shei din theke tumi “reliable” list-e.",k:15,tl:10,pp:10,pt:-15,b:"Brishti Soinik"},
+ {t:"“Sir, Mirpur doob geche, WFH kori?” — message dao",d:"Jukti ache, kintu boss-er mood…",o:"Boss reply: “Ok.” Chhoto ‘Ok’ — mane bujhe nao. Bari bose kaj korla thik-i, kintu drishyoman hola na.",k:10,tl:-5,pp:0,pt:5,b:"WFH Warrior"},
+ {t:"Chhuti niye nao — “family problem”",d:"Ekdin aram, kintu golpo hobe.",o:"Bari-te aram-e ghumaila. Porer din shunla — shei din-i boss notun project-er team baniyeche. Tumar naam nai.",k:-10,tl:-5,pp:-5,pt:20,b:"Ghum Priyo"}]},
+{ch:"Chapter 8 • Iftar Party",t:"Office Iftar — Tumi Organizer!",s:"Ramadan-e office iftar-er dayitto porlo tomar upor. <b>Budget kom, lok beshi, shobar alada pochondo.</b> Keu bole muri kom, keu bole jilapi chai-i chai.",c:[
+ {t:"Shobar kach theke chhoto kore shune menu sajao",d:"Somoy lagbe, kintu shobai khushi.",o:"Iftar-e shobai bollo — “Onek din por eto gochano iftar!” Peon theke Director, shobar mon joy korla ek bela-te.",k:10,tl:5,pp:20,pt:-10,b:"Iftar Hero"},
+ {t:"Boss ja pochondo kore, shei menu-i final",d:"Ekjon khushi holei cholbe — tai na?",o:"Boss khushi. Kintu bakira fisfis — “Shob boss-er jonnoi.” Ekjon-ke khushi kore 40 jon-ke harano buddhi na.",k:0,tl:15,pp:-10,pt:-5,b:"Ekjon Khushi"},
+ {t:"Vendor-er upor shob chhere dao",d:"Dayitto gelo, control-o gelo.",o:"Khawa aslo deri kore, muri norom. Organizer hishebe dosh tomar-i holo. Dayitto dile, follow-up-o lage.",k:-5,tl:0,pp:-10,pt:5,b:"Vendor Bhorsha"}]},
+{ch:"Chapter 9 • Appraisal",t:"Appraisal Meeting — Boss Bollo “Nijer Kotha Bolo”",s:"Bochor shesh. Boss: <b>“Tumi ki emon korso jeta onno keu pare nai?”</b> 30 second-e nijer bochor bikri korte hobe. File-e tomar kajer list ache — ar mone ache shob adda.",c:[
+ {t:"Shudhu number ar result diye bolo — deal, file, deadline",d:"Data kotha bolbe.",o:"Boss note nilo. “Clear.” Increment-er list-e tomar naam uporer dike. Kaj kokhono hariye jay na — jodi record thako.",k:20,tl:0,pp:0,pt:-5,b:"Data Malik"},
+ {t:"Boss-er shahajjo ar team-er kotha bole nijeke halka rakho",d:"Binoy valo, kintu appraisal-e…",o:"Boss haslo — “Tumi valo manush, kintu nijer kajer malikana nao.” Binoy ghore, appraisal-e na.",k:0,tl:10,pp:10,pt:0,b:"Biniyi"},
+ {t:"Bochorer shob kajer ekta sundor summary age thekei baniye rakhsila — seta dao",d:"Preparation-i asol khela.",o:"Boss obak — “Keu emon summary dey nai age.” Shei summary-i HR porjonto gelo. Promotion-er file khule gelo.",k:15,tl:10,pp:5,pt:-10,b:"Summary Master"}]},
+{ch:"Chapter 10 • Gossip Test",t:"Cha-er Dokane Boro Khobor!",s:"Office-er niche cha-er dokane shunla — <b>Director resign korbe, tar jaygay vitore thekei lok neya hobe.</b> Khobor ta ekhono keu jane na. Eta ekta khobor, na ekta porikkha?",c:[
+ {t:"Khobor ta nijer kache rakho, nijer file aro shokto koro",d:"Chup thaka-o ekta kaushol.",o:"2 soptaho pore khobor satya holo. Shobai jokhon doradori korche, tomar file already ready. Shanto manush-i race jete.",k:15,tl:10,pp:0,pt:-5,b:"Shanto Khiladi"},
+ {t:"Boss-ke “kane kane” khobor ta diye dao",d:"Information = tel-er notun roop.",o:"Boss takiye thaklo — “Tumi kivabe janla?” Khobor diye khushi korla, kintu ‘gossip source’ tag-o laglo.",k:0,tl:10,pp:-5,pt:0,b:"Khobor Data"},
+ {t:"Office-e shobaike bole dao — tumi-i prothom janaila",d:"5 minute-er fame!",o:"Shobai janlo, shobai khushi — kintu management janlo khobor leak kotha theke holo. Fame elo, trust gelo.",k:-5,tl:-5,pp:10,pt:0,b:"Breaking News"}]},
+{ch:"Chapter 11 • Picnic-er Bus",t:"Office Picnic — Bus-er Samner Seat Kar?",s:"Gazipur picnic. Bus-e <b>samner seat niye</b> dui senior-er halka mon kharap. Tumi junior hishebe majhkhane. Ekta seat tomar jonno-o rakha chilo — janalar pashe, shera seat.",c:[
+ {t:"Nijer sera seat ta ek senior-ke chhere diye pichone adda-te boso",d:"Seat gelo, kintu mon joy holo.",o:"Pichoner adda-tei asol moja holo — gaan, golpo, shobar sathe bondhutto. Senior mone rakhlo teyag ta.",k:0,tl:5,pp:20,pt:5,b:"Adda King"},
+ {t:"Duijon senior-ke-i bolo ghuriye ghuriye bosuk",d:"Solution dao, jhamela metao.",o:"Dui senior-i haslo — “Cheletar buddhi ache.” Problem solver hishebe tomar ekta alada porichoy toiri holo.",k:10,tl:10,pp:10,pt:-5,b:"Problem Solver"},
+ {t:"Nijer seat-e chupchap bose thako, karo dike takao na",d:"Amar seat, amar haq.",o:"Seat pelo thik-i, kintu bus-er adda miss korla. Picnic-er chobi-te tumi acho, golpo-te nai.",k:0,tl:-5,pp:-5,pt:5,b:"Window Seat"}]},
+{ch:"Chapter 12 • Crisis Night",t:"Raat 11 Ta — Boro Client Rago Koreche!",s:"Client WhatsApp-e likheche — <b>“Kal theke apnader sathe kaj korbo na.”</b> Boss phone dhorche na, team ghumiye. Client tomar purono porichito — biryani lunch-e number diyechilo.",c:[
+ {t:"Nijei client-ke call diye shanto koro, shokale boss-ke janao",d:"Risk ache — kintu client bachbe.",o:"Client thanda holo, kaj bachlo! Shokale boss shune bollo — “Tumi ekhon theke boro client handle korba.” Dayitto-i promotion.",k:20,tl:10,pp:5,pt:-15,b:"Client Bachano"},
+ {t:"Boss-ke bar bar call dao jotokkhon na dhore",d:"Protocol manai buddhi.",o:"Boss dhorlo raat 1 tay — birokto, kintu kaj holo. Client bachlo, kintu “nijer buddhi khatay na” tag roilo.",k:5,tl:5,pp:0,pt:-10,b:"Protocol Manush"},
+ {t:"“Kal office-e dekha jabe” — ghumiye poro",d:"Raat-er tension kal-er hate.",o:"Shokale uthe dekhla client onno agency-te chole geche. Ekta ghum, ekta boro khoti. Crisis opekkha kore na.",k:-15,tl:-10,pp:-5,pt:15,b:"Ghum Feroshta"}]},
+{ch:"Chapter 13 • Director-er Chair",t:"Notun Director Hobe — Dui Candidate!",s:"Director-er post khali. Ek candidate <b>shudhu kaj-e sera</b>, ekjon <b>shobar priyo, network shokto</b>. Chairman tomar motamot chaichen — karon tumi ekhon team lead, shobai tomake biswas kore. Ki bolba?",c:[
+ {t:"“Sir, kaj jane emon lok-i lage” — sposto bolo",d:"Nijjr biswas-e dariye jao.",o:"Chairman matha narlo. Kajer candidate holo Director — ar tar prothom siddhanto: tomake tar right-hand banano.",k:15,tl:5,pp:5,pt:-5,b:"Sposto Badi"},
+ {t:"“Sir, dujoner gun-i lage — team-e balance chai” — kutnaitik uttor",d:"Kauke na ragiye, asol kotha bolo.",o:"Chairman haslo — “Tumi to dekhi nijjei director material.” Shei ek line tomar file-e likha roilo.",k:10,tl:15,pp:10,pt:-5,b:"Kutnaitik"},
+ {t:"“Sir ja valo mone koren” — motamot na diye sore jao",d:"Safe, kintu mone rakhar moto na.",o:"Siddhanto holo tomar chhara-i. Bujhla — motamot na deya mane nijer jayga chhere deya.",k:0,tl:5,pp:0,pt:5,b:"Nirapod"}]},
+{ch:"Chapter 14 • Final • Board Room",t:"Shesh Porikkha — “Apni CEO Hole Prothom Kaj Ki?”",s:"Onek bochor por. Board room-e 7 jon. Chairman: <b>“Apnake CEO banale, prothom 30 dine ki korben?”</b> Eta-i shesh proshno. Tomar puro career ekhon ei uttor-e.",c:[
+ {t:"“Prothome shobar kotha shunbo — peon theke director, tarpor siddhanto”",d:"Manush diye shuru.",o:"Board khushi — “Manush chene je, company chalate pare shei.” Ekjon matha nere bollo, “Amar vote gelo.”",k:10,tl:5,pp:20,pt:0,b:"Manusher CEO"},
+ {t:"“Number thik korbo — khoroch, bikri, file-er jam shob clear”",d:"System diye shuru.",o:"CFO khub khushi. Chairman bollo — “Company-r ekhon ekjon shokto hat dorkar.” Kajer joy holo.",k:20,tl:0,pp:5,pt:0,b:"System CEO"},
+ {t:"“Shobar jonno cha ar ekta boro adda — tarpor kaj” 😄",d:"Hasir majhei asol darshon.",o:"Puro board hese felo! Chairman dariye bollo — “Je lok hasiye shuru korte pare, shei lok diyei notun jug shuru hok.”",k:5,tl:15,pp:15,pt:0,b:"Adda CEO"}]}
+];
+var state={idx:0,kaj:20,tel:10,pop:15,pat:70,cha:2,badges:[],rank:0};
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function updateName(){var n=document.getElementById('playerName').value.trim()||'Tanvir';document.getElementById('avatar').textContent=n.charAt(0).toUpperCase();document.getElementById('certName').textContent=n}
+function renderLadder(){var el=document.getElementById('ladder');el.innerHTML='';RANKS.forEach(function(r,i){var li=document.createElement('li');if(i<state.rank)li.className='done';if(i===state.rank)li.className='now';li.innerHTML='<span class="dot">'+(i+1)+'</span>'+r+(i===8?' 👑':'');el.appendChild(li)})}
+function renderStats(){[['kaj',state.kaj],['tel',state.tel],['pop',state.pop],['pat',state.pat]].forEach(function(p){document.getElementById('v-'+p[0]).textContent=p[1];document.getElementById('f-'+p[0]).style.width=p[1]+'%'})}
+function fmt(n){return (n>0?'+':'')+n}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
+function renderScenario(){
+  var sc=SCENARIOS[state.idx];
+  document.getElementById('chapter').textContent=sc.ch;
+  document.getElementById('qTitle').textContent=sc.t;
+  document.getElementById('qStory').innerHTML=sc.s;
+  document.getElementById('outcome').className='outcome';
+  var nb=document.getElementById('nextBtn');nb.className='btn btn-primary next-btn';
+  nb.textContent= state.idx===SCENARIOS.length-1 ? 'Result Dekho — CEO Hoba? 🏆' : 'Porer Situation →';
+  document.getElementById('progLabel').textContent='Situation '+(state.idx+1)+' / '+SCENARIOS.length+' — '+RANKS[state.rank];
+  document.getElementById('progPct').textContent=state.idx+' / '+SCENARIOS.length+' done';
+  document.getElementById('progBar').style.width=Math.round(state.idx/SCENARIOS.length*100)+'%';
+  var box=document.getElementById('choices');box.innerHTML='';
+  sc.c.forEach(function(choice,i){
+    var b=document.createElement('button');b.className='choice';
+    b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span><strong>'+choice.t+'</strong><span>'+choice.d+'</span></span>';
+    b.onclick=function(){pick(choice,b)};box.appendChild(b);
+  });
+  renderStats();renderLadder();
+  document.getElementById('currentPost').textContent=RANKS[state.rank];
+}
+function pick(choice,btn){
+  var all=document.querySelectorAll('.choice');all.forEach(function(x){x.disabled=true;x.style.opacity=.55});btn.style.opacity=1;btn.style.borderColor='var(--green)';
+  state.kaj=clamp(state.kaj+choice.k);state.tel=clamp(state.tel+choice.tl);state.pop=clamp(state.pop+choice.pp);state.pat=clamp(state.pat+choice.pt);
+  if(choice.b && state.badges.indexOf(choice.b)===-1) state.badges.push(choice.b);
+  var oldRank=state.rank;var newRank=RANK_AFTER[state.idx];state.rank=newRank;
+  document.getElementById('oTitle').textContent='Ki Holo Tarpor…';
+  document.getElementById('oText').textContent=choice.o;
+  var d=[];if(choice.k)d.push('💼 Kaj '+fmt(choice.k));if(choice.tl)d.push('🛢️ Tel '+fmt(choice.tl));if(choice.pp)d.push('❤️ Janapriyata '+fmt(choice.pp));if(choice.pt)d.push('🔋 Dhoirjo '+fmt(choice.pt));
+  document.getElementById('oDelta').innerHTML=d.map(function(x){return '<span>'+x+'</span>'}).join('');
+  document.getElementById('outcome').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+  renderStats();renderLadder();document.getElementById('currentPost').textContent=RANKS[state.rank];
+  if(newRank>oldRank){showToast('🎉 Promotion! Ekhon tumi: '+RANKS[newRank])}
+  if(state.pat<=15){showToast('⚠️ Dhoirjo pray shesh! Cha break nao.')}
+}
+function nextScenario(){
+  state.idx++;
+  if(state.idx>=SCENARIOS.length){showEnding();return}
+  renderScenario();
+  document.getElementById('game').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function chaBreak(){
+  if(state.cha<=0){showToast('☕ Ajker cha quota shesh! Kal abar.');return}
+  state.cha--;state.pat=clamp(state.pat+18);state.kaj=clamp(state.kaj-3);
+  document.getElementById('chaCount').textContent='Cha remaining today: '+state.cha;
+  renderStats();showToast('☕ Ahh! Ek cup ghono cha. Dhoirjo +18, Kaj -3 (adda ektu lomba hoye gelo)');
+}
+function showEnding(){
+  state.rank=8;renderLadder();renderStats();
+  document.getElementById('currentPost').textContent='CEO';
+  document.getElementById('progBar').style.width='100%';
+  document.getElementById('progLabel').textContent='Journey Complete — CEO!';
+  document.getElementById('progPct').textContent='14 / 14 done';
+  document.getElementById('playArea').style.display='none';
+  var title,text;
+  var sorted=[['kaj',state.kaj],['tel',state.tel],['pop',state.pop]].sort(function(a,b){return b[1]-a[1]});
+  var top=sorted[0], second=sorted[1];
+  if(top[1]-second[1]<=8){title='⚖️ The Complete CEO';text='Obak kando! Tumi kaj-o paro, network-o rakho, manush-o valobaso. Board bollo — emon balance Dhaka-te khub kom dekha jay. Tumi CEO hole office-e kaj-o hobe, adda-o thakbe.'}
+  else if(top[0]==='kaj'){title='💼 Kajer CEO — The Real Worker';text='Tumi proman korla kaj diye-o chair paoya jay — jodi kajer record thake ar crisis-e dariye jete paro. Team tomake voy pay ektu, kintu jane — ei lok thakle kaj hobei.'}
+  else if(top[0]==='tel'){title='🛢️ Telbaj CEO — Network is Net Worth';text='Sotti bolte, tumi chair-e bosho nai — chair nijei tomar kache esheche. Kar kothay ki hoy, tumi shob jano. Board khushi, client khushi, boss to age thekei khushi chilo.'}
+  else {title='❤️ Manusher CEO — Shobar Bhai/Apu';text='Peon Karim chacha theke Chairman — shobai tomar pokkhe chilo. Kaj manush vule jay, byabohar vule na — ei ek kotha diyei tumi CEO hoye gela.'}
+  document.getElementById('endTitle').textContent=title;
+  document.getElementById('endText').textContent=text;
+  document.getElementById('badgeList').innerHTML=state.badges.slice(0,6).map(function(b){return '<span>🏅 '+b+'</span>'}).join('')||'<span>🏅 CEO</span>';
+  document.getElementById('finalStats').innerHTML='<span>💼 Kaj '+state.kaj+'</span><span>🛢️ Tel '+state.tel+'</span><span>❤️ Janapriyata '+state.pop+'</span><span>🔋 Dhoirjo '+state.pat+'</span>';
+  document.getElementById('ending').classList.add('show');
+  updateName();showToast('🏆 Obhinondon! Tumi CEO!');
+}
+function restartGame(){
+  state={idx:0,kaj:20,tel:10,pop:15,pat:70,cha:2,badges:[],rank:0};
+  document.getElementById('chaCount').textContent='Cha remaining today: 2';
+  document.getElementById('playArea').style.display='block';
+  document.getElementById('ending').classList.remove('show');
+  renderScenario();updateName();
+  document.getElementById('game').scrollIntoView({behavior:'smooth'});
+}
+renderScenario();updateName();
+</script>
+<a href="/" style="position:fixed;top:10px;right:12px;z-index:9999;background:#070B12;color:#00F0FF;border:1px solid rgba(0,240,255,0.45);padding:5px 10px;border-radius:8px;font:700 11px system-ui;text-decoration:none;">← HUB</a>
+<script src="/js/nostalogic-bridge.js"></script>
+</body>
+</html>

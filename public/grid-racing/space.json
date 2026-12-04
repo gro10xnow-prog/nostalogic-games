@@ -1,0 +1,8 @@
+{
+  "runtime": "static",
+  "platformVersion": 15,
+  "entry": "index.html",
+  "name": "GRID Racing Prototype",
+  "slug": "grid-racing-prototype",
+  "managedCronJobs": []
+}

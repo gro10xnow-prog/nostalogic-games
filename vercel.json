@@ -29,6 +29,21 @@
       "source": "/live-auction",
       "destination": "/live-auction/",
       "statusCode": 308
+    },
+    {
+      "source": "/dhaka-cop",
+      "destination": "/dhaka-cop/",
+      "statusCode": 308
+    },
+    {
+      "source": "/intern-to-ceo",
+      "destination": "/intern-to-ceo/",
+      "statusCode": 308
+    },
+    {
+      "source": "/grid-racing",
+      "destination": "/grid-racing/",
+      "statusCode": 308
     }
   ],
   "rewrites": [

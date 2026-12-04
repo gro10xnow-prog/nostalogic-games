@@ -2127,6 +2127,10 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.8V6.8a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1.8a1.6 1.6 0 0 1 3.2 0v6.4c0 3.8-2.7 6.3-6.2 6.3-3.3 0-5.3-1.7-6.6-4.9l-1.1-2.6a1.6 1.6 0 0 1 2.8-1.5l1.5 2.5"/></svg>
                         <span class="tk-label">GRAB</span>
                     </button>
+                    <button type="button" class="virtual-key touch-key" data-key="KeyR" aria-label="Parry">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>
+                        <span class="tk-label">PARRY</span>
+                    </button>
                 </div>
             </div>
 
@@ -9313,7 +9317,7 @@
                     card.innerHTML = `
                         <div>
                             <div class="flex items-center justify-between gap-1 mb-0.5">
-                                <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 truncate">
+                                <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 whitespace-normal leading-tight">
                                     ${c.origin}
                                 </span>
                                 <div class="flex gap-1 shrink-0">
@@ -9332,8 +9336,8 @@
                         </div>
 
                         <div class="border-t border-slate-800 pt-0.5 text-[8.5px] sm:text-[9px] space-y-0.5">
-                            <div class="text-cyan-300 font-bold truncate">★ ${c.specialName}</div>
-                            <div class="text-emerald-400 font-semibold truncate">⚡ ${c.passiveName}</div>
+                            <div class="text-cyan-300 font-bold whitespace-normal leading-tight">★ ${c.specialName}</div>
+                            <div class="text-emerald-400 font-semibold whitespace-normal leading-tight">⚡ ${c.passiveName}</div>
                         </div>
                     `;
 

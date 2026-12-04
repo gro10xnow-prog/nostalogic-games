@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>DHAKA COP</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #080d1c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 960px;
+    height: 540px;
+    background: #141b2d;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+    --u: 1px;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: none;
+    touch-action: none;
+  }
+
+  /* Top HUD only */
+  #hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(46 * var(--u));
+    padding: 0 calc(14 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(8, 13, 28, 0.92) 0%, rgba(8, 13, 28, 0.72) 100%);
+    border-bottom: calc(2 * var(--u)) solid rgba(255, 204, 0, 0.45);
+    color: #fff;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+  }
+
+  .hud-item {
+    display: flex;
+    align-items: baseline;
+    gap: calc(6 * var(--u));
+  }
+
+  .hud-label {
+    font-size: calc(11 * var(--u));
+    font-weight: 700;
+    letter-spacing: calc(1 * var(--u));
+    color: #9bb0d4;
+    text-transform: uppercase;
+  }
+
+  .hud-val {
+    font-size: calc(19 * var(--u));
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #ffe066;
+    text-shadow: 0 calc(2 * var(--u)) 0 rgba(0,0,0,0.6);
+  }
+
+  #comboBadge {
+    font-size: calc(15 * var(--u));
+    font-weight: 900;
+    padding: calc(2 * var(--u)) calc(8 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: #23304d;
+    color: #8fa4cc;
+    border: calc(1.5 * var(--u)) solid rgba(255,255,255,0.14);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  #comboBadge.hot {
+    background: #ff5924;
+    color: #fff7d6;
+    border-color: #ffe066;
+    transform: scale(1.06);
+  }
+
+  #livesWrap {
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--u));
+  }
+
+  .life-pip {
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .life-pip svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 calc(1.5 * var(--u)) 0 rgba(0,0,0,0.5));
+  }
+
+  .life-pip.lost svg path {
+    fill: #2d3852;
+    stroke: #4d5d80;
+  }
+
+  #ammoGroup {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    pointer-events: auto;
+  }
+
+  #ammoPips {
+    display: flex;
+    align-items: center;
+    gap: calc(4 * var(--u));
+  }
+
+  .bullet-pip {
+    width: calc(8 * var(--u));
+    height: calc(20 * var(--u));
+    border-radius: calc(4 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u));
+    background: linear-gradient(180deg, #ffdd55 0%, #f59f00 65%, #c96a00 100%);
+    border: calc(1 * var(--u)) solid #fff2a6;
+    box-shadow: 0 calc(1.5 * var(--u)) 0 rgba(0,0,0,0.5);
+  }
+
+  .bullet-pip.empty {
+    background: #222d47;
+    border-color: #3f4f75;
+    box-shadow: none;
+  }
+
+  #reloadBtn {
+    appearance: none;
+    border: calc(2 * var(--u)) solid #ffd43b;
+    background: #1d2d4e;
+    color: #ffe066;
+    font-family: inherit;
+    font-size: calc(12 * var(--u));
+    font-weight: 900;
+    letter-spacing: calc(0.8 * var(--u));
+    padding: calc(5 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(5 * var(--u));
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 calc(2 * var(--u)) 0 #091124;
+  }
+
+  #reloadBtn:active {
+    transform: translateY(calc(1.5 * var(--u)));
+  }
+
+  #reloadBtn.empty-alert {
+    background: #d92638;
+    border-color: #fff0a8;
+    color: #fff;
+    animation: pulseBtn 0.45s infinite alternate;
+  }
+
+  #reloadBtn.reloading {
+    background: #2b8a3e;
+    border-color: #8ce99a;
+    color: #fff;
+  }
+
+  @keyframes pulseBtn {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 13, 28, 0.82);
+    backdrop-filter: blur(2px);
+    color: #fff;
+    text-align: center;
+    padding: calc(24 * var(--u));
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .title-badge {
+    font-size: calc(12 * var(--u));
+    font-weight: 800;
+    letter-spacing: calc(3 * var(--u));
+    color: #20c997;
+    background: rgba(32, 201, 151, 0.14);
+    border: calc(1.5 * var(--u)) solid #20c997;
+    padding: calc(4 * var(--u)) calc(12 * var(--u));
+    border-radius: calc(20 * var(--u));
+    margin-bottom: calc(10 * var(--u));
+  }
+
+  .game-title {
+    font-size: calc(62 * var(--u));
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: calc(2 * var(--u));
+    color: #ffd43b;
+    text-shadow:
+      0 calc(4 * var(--u)) 0 #c92a2a,
+      0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0,0,0,0.7);
+    margin-bottom: calc(10 * var(--u));
+  }
+
+  .subtitle {
+    font-size: calc(15 * var(--u));
+    color: #d0dcf2;
+    max-width: calc(560 * var(--u));
+    line-height: 1.4;
+    margin-bottom: calc(18 * var(--u));
+  }
+
+  .brief-row {
+    display: flex;
+    gap: calc(12 * var(--u));
+    margin-bottom: calc(22 * var(--u));
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .brief-card {
+    background: rgba(25, 35, 62, 0.9);
+    border: calc(1.5 * var(--u)) solid rgba(255,255,255,0.16);
+    border-radius: calc(8 * var(--u));
+    padding: calc(8 * var(--u)) calc(12 * var(--u));
+    font-size: calc(12 * var(--u));
+    color: #dbe4f5;
+  }
+
+  .brief-card strong {
+    color: #ffd43b;
+    display: block;
+    font-size: calc(12.5 * var(--u));
+    margin-bottom: calc(2 * var(--u));
+  }
+
+  .cta-btn {
+    appearance: none;
+    border: calc(3 * var(--u)) solid #fff3bf;
+    background: linear-gradient(180deg, #ff922b 0%, #e03131 100%);
+    color: #fff;
+    font-family: inherit;
+    font-size: calc(24 * var(--u));
+    font-weight: 900;
+    letter-spacing: calc(1.8 * var(--u));
+    padding: calc(13 * var(--u)) calc(34 * var(--u));
+    border-radius: calc(10 * var(--u));
+    cursor: pointer;
+    box-shadow: 0 calc(5 * var(--u)) 0 #7a1212, 0 calc(10 * var(--u)) calc(20 * var(--u)) rgba(0,0,0,0.5);
+    text-transform: uppercase;
+  }
+
+  .cta-btn:active {
+    transform: translateY(calc(3 * var(--u)));
+    box-shadow: 0 calc(2 * var(--u)) 0 #7a1212;
+  }
+
+  .stats-grid {
+    display: flex;
+    gap: calc(16 * var(--u));
+    margin: calc(16 * var(--u)) 0 calc(22 * var(--u));
+    justify-content: center;
+  }
+
+  .stat-box {
+    background: rgba(22, 32, 58, 0.94);
+    border: calc(2 * var(--u)) solid rgba(255, 212, 59, 0.4);
+    border-radius: calc(10 * var(--u));
+    padding: calc(10 * var(--u)) calc(20 * var(--u));
+    min-width: calc(120 * var(--u));
+  }
+
+  .stat-box .s-lbl {
+    font-size: calc(11 * var(--u));
+    font-weight: 700;
+    color: #9bb0d4;
+    letter-spacing: calc(1 * var(--u));
+    text-transform: uppercase;
+  }
+
+  .stat-box .s-val {
+    font-size: calc(28 * var(--u));
+    font-weight: 900;
+    color: #ffd43b;
+    margin-top: calc(2 * var(--u));
+  }
+
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    background: linear-gradient(180deg, #1b3b2b 0%, #0f241a 100%);
+    border: calc(2.5 * var(--u)) solid #51cf66;
+    border-radius: calc(12 * var(--u));
+    padding: calc(8 * var(--u)) calc(22 * var(--u));
+    margin-bottom: calc(6 * var(--u));
+  }
+
+  .rank-letter {
+    font-size: calc(44 * var(--u));
+    font-weight: 900;
+    color: #ffd43b;
+    line-height: 1;
+    text-shadow: 0 calc(3 * var(--u)) 0 #000;
+  }
+
+  .rank-text {
+    text-align: left;
+  }
+
+  .rank-text .r-head {
+    font-size: calc(11 * var(--u));
+    color: #8ce99a;
+    letter-spacing: calc(1.5 * var(--u));
+    font-weight: 800;
+  }
+
+  .rank-text .r-title {
+    font-size: calc(20 * var(--u));
+    color: #fff;
+    font-weight: 900;
+  }
+
+  .over-title {
+    font-size: calc(50 * var(--u));
+    font-weight: 900;
+    color: #ff6b6b;
+    text-shadow: 0 calc(4 * var(--u)) 0 #5c0f0f;
+    margin-bottom: calc(6 * var(--u));
+  }
+
+  .win-title {
+    font-size: calc(46 * var(--u));
+    font-weight: 900;
+    color: #69db7c;
+    text-shadow: 0 calc(4 * var(--u)) 0 #134e24;
+    margin-bottom: calc(10 * var(--u));
+  }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD only -->
+    <div id="hud">
+      <div class="hud-group">
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span class="hud-val" id="scoreVal">0</span>
+        </div>
+        <div id="comboBadge">x1</div>
+      </div>
+
+      <div class="hud-item" id="livesWrap" aria-label="Lives">
+        <div class="life-pip" data-life="0">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff4d6d" stroke="#ffd6de" stroke-width="1.5"/></svg>
+        </div>
+        <div class="life-pip" data-life="1">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff4d6d" stroke="#ffd6de" stroke-width="1.5"/></svg>
+        </div>
+        <div class="life-pip" data-life="2">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff4d6d" stroke="#ffd6de" stroke-width="1.5"/></svg>
+        </div>
+      </div>
+
+      <div id="ammoGroup">
+        <div id="ammoPips">
+          <div class="bullet-pip"></div>
+          <div class="bullet-pip"></div>
+          <div class="bullet-pip"></div>
+          <div class="bullet-pip"></div>
+          <div class="bullet-pip"></div>
+          <div class="bullet-pip"></div>
+        </div>
+        <button id="reloadBtn" type="button">RELOAD</button>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="titleOverlay" class="overlay">
+      <div class="title-badge">DHAKA STREET ON-RAILS SHOOTER</div>
+      <div class="game-title">DHAKA COP</div>
+      <div class="subtitle">Clear 3 stops through Old Dhaka, shoot flying bricks &amp; bullets out of the air, spare civilians, and bring down Syndicate Sardar.</div>
+      <div class="brief-row">
+        <div class="brief-card"><strong>SHOOT</strong>Click or Tap</div>
+        <div class="brief-card"><strong>RELOAD (6 ROUNDS)</strong>RELOAD btn, Space, Right-Click, or 2-Finger Tap</div>
+        <div class="brief-card"><strong>SPARE CIVILIANS</strong>Hands Up = Never Shoot!</div>
+      </div>
+      <button id="startBtn" class="cta-btn" type="button">TAP TO START</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="over-title">PATROL DOWN!</div>
+      <div class="subtitle" id="overReason">You lost all 3 lives on the streets of Dhaka.</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="s-lbl">Score</div><div class="s-val" id="overScore">0</div></div>
+        <div class="stat-box"><div class="s-lbl">Accuracy</div><div class="s-val" id="overAcc">0%</div></div>
+        <div class="stat-box"><div class="s-lbl">Stop</div><div class="s-val" id="overStop">1 / 3</div></div>
+      </div>
+      <button id="retryBtn" class="cta-btn" type="button">TRY AGAIN</button>
+    </div>
+
+    <!-- Victory / Rank Screen -->
+    <div id="victoryOverlay" class="overlay hidden">
+      <div class="win-title">GOLI CLEARED!</div>
+      <div class="rank-pill">
+        <div class="rank-letter" id="winRank">A</div>
+        <div class="rank-text">
+          <div class="r-head">PATROL RANK</div>
+          <div class="r-title" id="winRankTitle">DHAKA SHARPSHOOTER</div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="s-lbl">Final Score</div><div class="s-val" id="winScore">0</div></div>
+        <div class="stat-box"><div class="s-lbl">Accuracy</div><div class="s-val" id="winAcc">0%</div></div>
+        <div class="stat-box"><div class="s-lbl">Lives Left</div><div class="s-val" id="winLives">3</div></div>
+      </div>
+      <button id="playAgainBtn" class="cta-btn" type="button">PATROL AGAIN</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const LOGICAL_W = 960;
+  const LOGICAL_H = 540;
+  const HUD_H = 46;
+  const MAX_AMMO = 6;
+  const RELOAD_TIME = 0.62;
+  const COMBO_WINDOW = 2.6;
+
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // HUD elements
+  const scoreValEl = document.getElementById('scoreVal');
+  const comboBadgeEl = document.getElementById('comboBadge');
+  const lifePips = Array.from(document.querySelectorAll('.life-pip'));
+  const bulletPips = Array.from(document.querySelectorAll('.bullet-pip'));
+  const reloadBtn = document.getElementById('reloadBtn');
+
+  // Overlays
+  const titleOverlay = document.getElementById('titleOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const victoryOverlay = document.getElementById('victoryOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const retryBtn = document.getElementById('retryBtn');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  // Resize & letterbox fitting
+  let stageScale = 1;
+  let dpr = 1;
+
+  function resizeStage() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const targetRatio = LOGICAL_W / LOGICAL_H;
+    let w, h;
+    if (vw / vh > targetRatio) {
+      h = vh;
+      w = h * targetRatio;
+    } else {
+      w = vw;
+      h = w / targetRatio;
+    }
+    stage.style.width = Math.floor(w) + 'px';
+    stage.style.height = Math.floor(h) + 'px';
+    stageScale = w / LOGICAL_W;
+    stage.style.setProperty('--u', stageScale + 'px');
+
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(LOGICAL_W * dpr);
+    canvas.height = Math.round(LOGICAL_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeStage);
+  resizeStage();
+
+  // Game state
+  const state = {
+    mode: 'title', // 'title' | 'playing' | 'gameover' | 'victory'
+    time: 0,
+    camX: 0,
+    panStartX: 0,
+    panTargetX: 0,
+    panTimer: 0,
+    panDuration: 0,
+    panNextPhase: '',
+    phase: 'pan_in', // 'pan_in' | 'stop1' | 'pan12' | 'stop2' | 'pan23' | 'stop3' | 'victory_delay'
+    phaseTime: 0,
+    stopIndex: 1,
+    score: 0,
+    lives: 3,
+    ammo: MAX_AMMO,
+    reloading: false,
+    reloadTimer: 0,
+    combo: 1,
+    comboTimer: 0,
+    shotsFired: 0,
+    shotsHit: 0,
+    damageFlash: 0,
+    shakeTime: 0,
+    shakeMag: 0,
+    civilianWarnText: '',
+    civilianWarnTimer: 0,
+    bannerText: '',
+    bannerTimer: 0,
+    mouseX: LOGICAL_W / 2,
+    mouseY: LOGICAL_H / 2,
+    isMouseActive: false,
+    tapCrosshairTimer: 0,
+    muzzleFlash: 0,
+    lastTouchShotTime: 0,
+    lastTouchTime: 0,
+    victoryDelay: 0
+  };
+
+  // Entities
+  let targets = [];     // enemies & civilians
+  let projectiles = []; // bricks & boss bullets
+  let particles = [];
+  let floatTexts = [];
+  let waveScripts = [];
+  let scriptCursor = 0;
+  let boss = null;
+  let bossFlankTimer = 0;
+
+  // Destructible Tea-Stall Glass Jars (world positions)
+  let glassJars = [];
+  function resetJars() {
+    glassJars = [
+      // Stop 1 Tea Stall (x ~ 660..870, counter y = 374)
+      { x: 682, y: 356, w: 20, h: 28, color: '#ff922b', broken: false },
+      { x: 710, y: 354, w: 22, h: 30, color: '#51cf66', broken: false },
+      { x: 740, y: 358, w: 19, h: 26, color: '#ffd43b', broken: false },
+      { x: 822, y: 355, w: 22, h: 29, color: '#ff6b6b', broken: false },
+      // Stop 2 Roadside Tong (x ~ 1680..1850, counter y = 382)
+      { x: 1705, y: 364, w: 20, h: 28, color: '#fcc419', broken: false },
+      { x: 1734, y: 366, w: 19, h: 26, color: '#ff8787', broken: false },
+      { x: 1762, y: 362, w: 21, h: 30, color: '#69db7c', broken: false }
+    ];
+  }
+
+  // Cover spots per stop (world coordinates)
+  // Enemy pops up from yBase (top edge of cover)
+  const SPOTS = {
+    stop1: [
+      { id: 's1_left_wall', x: 135, y: 392, w: 110 },
+      { id: 's1_crates', x: 325, y: 396, w: 100 },
+      { id: 's1_shutter', x: 495, y: 398, w: 110 },
+      { id: 's1_tea', x: 765, y: 382, w: 120 },
+      { id: 's1_right_bin', x: 880, y: 406, w: 90 }
+    ],
+    stop2: [
+      { id: 's2_sandbags', x: 1090, y: 404, w: 115 },
+      { id: 's2_cart', x: 1290, y: 392, w: 120 },
+      { id: 's2_shutter', x: 1500, y: 396, w: 110 },
+      { id: 's2_tong', x: 1745, y: 388, w: 110 },
+      { id: 's2_pole', x: 1850, y: 405, w: 90 }
+    ],
+    stop3: [
+      { id: 's3_left', x: 2055, y: 398, w: 100 },
+      { id: 's3_right', x: 2745, y: 398, w: 100 }
+    ]
+  };
+
+  // Wave schedules (Stop 1 ~21s, Stop 2 ~23s, Stop 3 boss + flankers ~24-28s -> ~75s total)
+  function buildStop1Wave() {
+    return [
+      { t: 0.5, spot: 1, type: 'shooter' },
+      { t: 2.0, spot: 3, type: 'civilian', look: 2 },
+      { t: 3.1, spot: 0, type: 'snatcher' },
+      { t: 4.9, spot: 2, type: 'shooter' },
+      { t: 6.5, spot: 4, type: 'snatcher' },
+      { t: 7.4, spot: 1, type: 'civilian', look: 0 },
+      { t: 8.8, spot: 3, type: 'shooter' },
+      { t: 10.4, spot: 0, type: 'lathi' },
+      { t: 12.1, spot: 2, type: 'civilian', look: 1 },
+      { t: 13.0, spot: 4, type: 'shooter' },
+      { t: 14.7, spot: 1, type: 'snatcher' },
+      { t: 16.4, spot: 3, type: 'shooter' },
+      { t: 17.8, spot: 0, type: 'snatcher' },
+      { t: 18.6, spot: 2, type: 'lathi' }
+    ];
+  }
+
+  function buildStop2Wave() {
+    return [
+      { t: 0.4, spot: 0, type: 'snatcher' },
+      { t: 1.5, spot: 2, type: 'shooter' },
+      { t: 2.9, spot: 1, type: 'civilian', look: 1 },
+      { t: 3.8, spot: 3, type: 'lathi' },
+      { t: 5.5, spot: 4, type: 'shooter' },
+      { t: 6.8, spot: 0, type: 'snatcher' },
+      { t: 8.2, spot: 2, type: 'civilian', look: 0 },
+      { t: 9.0, spot: 1, type: 'shooter' },
+      { t: 10.5, spot: 3, type: 'snatcher' },
+      { t: 11.8, spot: 0, type: 'lathi' },
+      { t: 13.4, spot: 4, type: 'civilian', look: 2 },
+      { t: 14.3, spot: 2, type: 'shooter' },
+      { t: 15.6, spot: 1, type: 'snatcher' },
+      { t: 17.1, spot: 3, type: 'shooter' },
+      { t: 18.4, spot: 0, type: 'shooter' },
+      { t: 19.6, spot: 2, type: 'lathi' },
+      { t: 20.5, spot: 4, type: 'snatcher' }
+    ];
+  }
+
+  function createBoss() {
+    // CNG sits around world x = 2400, y = 415
+    return {
+      hp: 8,
+      maxHp: 8,
+      state: 'ducked', // 'ducked' | 'rising' | 'aiming' | 'burst' | 'post' | 'sinking' | 'dead'
+      timer: 0.75,
+      posIdx: 1, // 0 = left of CNG, 1 = over CNG roof/hood, 2 = right of CNG
+      pop: 0,
+      burstLeft: 0,
+      burstCooldown: 0,
+      hitFlash: 0,
+      x: 2400,
+      y: 355
+    };
+  }
+
+  function getSpotCoords(stopKey, idx) {
+    const arr = SPOTS[stopKey];
+    return arr[idx % arr.length];
+  }
+
+  function spawnTarget(spotObj, type, look = 0) {
+    // Avoid overlapping exact same spot if active enemy is still there
+    for (const t of targets) {
+      if (t.alive && Math.abs(t.x - spotObj.x) < 30) {
+        return;
+      }
+    }
+    const base = {
+      id: Math.random(),
+      type, // 'shooter' | 'snatcher' | 'lathi' | 'civilian'
+      look,
+      x: spotObj.x + (Math.random() * 14 - 7),
+      yBase: spotObj.y,
+      pop: 0,
+      popSpeed: type === 'snatcher' ? 7.5 : 5.2,
+      state: 'rising', // 'rising' | 'active' | 'retreating'
+      timer: 0,
+      ringDuration: 1.2,
+      ringTimer: 0,
+      throwDelay: type === 'snatcher' ? 0.65 : (type === 'lathi' ? 1.15 : 0),
+      thrown: false,
+      hp: type === 'lathi' ? 2 : 1,
+      maxHp: type === 'lathi' ? 2 : 1,
+      hitFlash: 0,
+      stagger: 0,
+      alive: true
+    };
+    targets.push(base);
+  }
+
+  function spawnProjectile(kind, startX, startY, flightDuration) {
+    // Target near camera center lower-mid so it clearly comes at the player
+    const destX = state.camX + LOGICAL_W * (0.35 + Math.random() * 0.30);
+    const destY = LOGICAL_H * (0.64 + Math.random() * 0.14);
+    projectiles.push({
+      kind, // 'brick' | 'bullet'
+      startX,
+      startY,
+      destX,
+      destY,
+      x: startX,
+      y: startY,
+      t: 0,
+      duration: flightDuration,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: kind === 'brick' ? (Math.random() > 0.5 ? 9 : -9) : 0,
+      alive: true
+    });
+  }
+
+  function addParticles(x, y, color, count, speed = 160, size = 4, gravity = 320) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.35 + Math.random() * 0.85) * speed;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        size: size * (0.6 + Math.random() * 0.8),
+        color,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7,
+        gravity
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color = '#ffe066', scale = 1) {
+    floatTexts.push({
+      x, y,
+      text,
+      color,
+      scale,
+      life: 0.95,
+      maxLife: 0.95
+    });
+  }
+
+  function updateHUD() {
+    scoreValEl.textContent = state.score.toLocaleString();
+    comboBadgeEl.textContent = 'x' + state.combo;
+    comboBadgeEl.classList.toggle('hot', state.combo >= 2);
+
+    for (let i = 0; i < 3; i++) {
+      lifePips[i].classList.toggle('lost', i >= state.lives);
+    }
+
+    for (let i = 0; i < MAX_AMMO; i++) {
+      bulletPips[i].classList.toggle('empty', i >= state.ammo);
+    }
+
+    if (state.reloading) {
+      reloadBtn.textContent = 'RELOADING';
+      reloadBtn.classList.add('reloading');
+      reloadBtn.classList.remove('empty-alert');
+    } else {
+      reloadBtn.textContent = 'RELOAD';
+      reloadBtn.classList.remove('reloading');
+      reloadBtn.classList.toggle('empty-alert', state.ammo === 0);
+    }
+  }
+
+  function startGame() {
+    state.mode = 'playing';
+    state.time = 0;
+    state.camX = -110;
+    state.panStartX = -110;
+    state.panTargetX = 0;
+    state.panTimer = 0;
+    state.panDuration = 1.1;
+    state.panNextPhase = 'stop1';
+    state.phase = 'pan_in';
+    state.phaseTime = 0;
+    state.stopIndex = 1;
+    state.score = 0;
+    state.lives = 3;
+    state.ammo = MAX_AMMO;
+    state.reloading = false;
+    state.reloadTimer = 0;
+    state.combo = 1;
+    state.comboTimer = 0;
+    state.shotsFired = 0;
+    state.shotsHit = 0;
+    state.damageFlash = 0;
+    state.shakeTime = 0;
+    state.civilianWarnTimer = 0;
+    state.bannerText = 'STOP 1: CHAWK BAZAR';
+    state.bannerTimer = 1.6;
+    state.victoryDelay = 0;
+
+    targets = [];
+    projectiles = [];
+    particles = [];
+    floatTexts = [];
+    waveScripts = buildStop1Wave();
+    scriptCursor = 0;
+    boss = null;
+    bossFlankTimer = 0;
+    resetJars();
+
+    titleOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+    victoryOverlay.classList.add('hidden');
+    updateHUD();
+  }
+
+  function startPan(targetX, duration, nextPhase, banner) {
+    state.panStartX = state.camX;
+    state.panTargetX = targetX;
+    state.panTimer = 0;
+    state.panDuration = duration;
+    state.panNextPhase = nextPhase;
+    state.phase = 'panning';
+    if (banner) {
+      state.bannerText = banner;
+      state.bannerTimer = 1.8;
+    }
+  }
+
+  function hurtPlayer(reasonText) {
+    if (state.mode !== 'playing') return;
+    state.lives = Math.max(0, state.lives - 1);
+    state.combo = 1;
+    state.comboTimer = 0;
+    state.damageFlash = 0.45;
+    state.shakeTime = 0.25;
+    state.shakeMag = 9;
+    updateHUD();
+
+    if (state.lives <= 0) {
+      triggerGameOver(reasonText || 'Overwhelmed on the streets of Dhaka.');
+    }
+  }
+
+  function registerHit(points, x, y, label, color = '#ffe066') {
+    state.shotsHit++;
+    const gained = points * state.combo;
+    state.score += gained;
+    state.combo = Math.min(6, state.combo + 1);
+    state.comboTimer = COMBO_WINDOW;
+    addFloatText(x, y - 22, `${label} +${gained}`, color, state.combo >= 3 ? 1.15 : 1);
+    updateHUD();
+  }
+
+  function triggerReload() {
+    if (state.mode !== 'playing') return;
+    if (state.reloading || state.ammo === MAX_AMMO) return;
+    state.reloading = true;
+    state.reloadTimer = RELOAD_TIME;
+    updateHUD();
+  }
+
+  function triggerGameOver(reason) {
+    state.mode = 'gameover';
+    const acc = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
+    document.getElementById('overReason').textContent = reason;
+    document.getElementById('overScore').textContent = state.score.toLocaleString();
+    document.getElementById('overAcc').textContent = acc + '%';
+    document.getElementById('overStop').textContent = state.stopIndex + ' / 3';
+    gameOverOverlay.classList.remove('hidden');
+  }
+
+  function triggerVictory() {
+    state.mode = 'victory';
+    const acc = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
+    const lifeBonus = state.lives * 500;
+    state.score += lifeBonus;
+
+    let rank = 'C';
+    let rankTitle = 'GOLI GUARDIAN';
+    if (state.score >= 8500 && acc >= 70 && state.lives === 3) {
+      rank = 'S';
+      rankTitle = 'DHAKA LEGEND';
+    } else if (state.score >= 6200 && acc >= 55) {
+      rank = 'A';
+      rankTitle = 'DHAKA SHARPSHOOTER';
+    } else if (state.score >= 4200) {
+      rank = 'B';
+      rankTitle = 'STREET ENFORCER';
+    } else if (state.score < 2200) {
+      rank = 'D';
+      rankTitle = 'TEA STALL ROOKIE';
+    }
+
+    document.getElementById('winRank').textContent = rank;
+    document.getElementById('winRankTitle').textContent = rankTitle;
+    document.getElementById('winScore').textContent = state.score.toLocaleString();
+    document.getElementById('winAcc').textContent = acc + '%';
+    document.getElementById('winLives').textContent = state.lives;
+    updateHUD();
+    victoryOverlay.classList.remove('hidden');
+  }
+
+  // Shooting logic at logical screen coordinates (sx, sy)
+  function shootAt(sx, sy) {
+    if (state.mode !== 'playing') return;
+    if (sy < HUD_H) return; // ignore HUD area
+
+    if (state.reloading) {
+      addFloatText(state.camX + sx, sy - 10, 'RELOADING!', '#8ce99a', 0.85);
+      return;
+    }
+
+    if (state.ammo <= 0) {
+      addFloatText(state.camX + sx, sy - 10, 'EMPTY! RELOAD', '#ff6b6b', 0.95);
+      updateHUD();
+      return;
+    }
+
+    state.ammo--;
+    state.shotsFired++;
+    state.muzzleFlash = 0.09;
+    state.shakeTime = Math.max(state.shakeTime, 0.08);
+    state.shakeMag = Math.max(state.shakeMag, 3);
+    updateHUD();
+
+    const wx = state.camX + sx;
+    const wy = sy;
+
+    // 1. Check Projectiles FIRST (generous hitboxes for bricks & bullets)
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      if (!p.alive) continue;
+      const progress = Math.min(1, p.t / p.duration);
+      const radius = (p.kind === 'brick' ? 20 : 16) + progress * 14;
+      const dx = wx - p.x;
+      const dy = wy - p.y;
+      if (dx * dx + dy * dy <= radius * radius) {
+        p.alive = false;
+        if (p.kind === 'brick') {
+          addParticles(p.x, p.y, '#d9480f', 12, 180, 5);
+          addParticles(p.x, p.y, '#ffa94d', 6, 140, 3);
+          registerHit(100, p.x, p.y, 'BRICK!', '#ffa94d');
+        } else {
+          addParticles(p.x, p.y, '#ffe066', 10, 210, 4, 40);
+          addParticles(p.x, p.y, '#ff4d4d', 6, 150, 3, 40);
+          registerHit(100, p.x, p.y, 'DEFLECT!', '#74c0fc');
+        }
+        return;
+      }
+    }
+
+    // 2. Check Boss (if active & exposed above CNG cover)
+    if (boss && boss.state !== 'ducked' && boss.state !== 'dead' && boss.pop > 0.25) {
+      const bPos = getBossPosition(boss);
+      const bx = bPos.x;
+      const by = bPos.y - boss.pop * 74;
+      // Only hit exposed portion above cover y=355 (or side of CNG)
+      const hitW = 30;
+      const hitTop = by - 54;
+      const hitBot = Math.min(by + 30, bPos.coverY + 6);
+      if (Math.abs(wx - bx) <= hitW && wy >= hitTop && wy <= hitBot) {
+        boss.hp--;
+        boss.hitFlash = 0.14;
+        addParticles(wx, wy, '#ff4d4d', 8, 150, 4);
+        if (boss.hp <= 0) {
+          boss.state = 'dead';
+          boss.hitFlash = 0.3;
+          projectiles = [];
+          targets.forEach(t => { if (t.type !== 'civilian') t.alive = false; });
+          addParticles(bx, by - 20, '#ffd43b', 24, 240, 6);
+          addParticles(bx, by - 20, '#ff6b6b', 18, 200, 5);
+          registerHit(1000, bx, by - 35, 'SARDAR DOWN!', '#69db7c');
+          state.victoryDelay = 1.35;
+        } else {
+          registerHit(200, bx, by - 35, `SARDAR! (${boss.hp} LEFT)`, '#ffe066');
+        }
+        return;
+      }
+      // Check hitting CNG metal cover
+      if (wx >= 2295 && wx <= 2505 && wy >= 332 && wy <= 432) {
+        addParticles(wx, wy, '#ffe066', 6, 130, 3);
+        addFloatText(wx, wy - 10, 'ARMOR!', '#adb5bd', 0.8);
+        return;
+      }
+    }
+
+    // 3. Check active Targets (front-to-back)
+    for (let i = targets.length - 1; i >= 0; i--) {
+      const t = targets[i];
+      if (!t.alive || t.pop < 0.2) continue;
+      const exposedH = 88 * t.pop;
+      const topY = t.yBase - exposedH;
+      const botY = t.yBase + 4;
+      const halfW = t.type === 'lathi' ? 28 : 24;
+
+      if (Math.abs(wx - t.x) <= halfW && wy >= topY - 8 && wy <= botY) {
+        if (t.type === 'civilian') {
+          t.alive = false;
+          state.score = Math.max(0, state.score - 500);
+          state.civilianWarnText = 'Oi! Dekhe chan na?!';
+          state.civilianWarnTimer = 1.75;
+          addParticles(wx, wy, '#ff6b6b', 10, 140, 4);
+          addFloatText(t.x, topY, '-500 CIVILIAN!', '#ff4d6d', 1.15);
+          hurtPlayer('You shot an innocent civilian!');
+          return;
+        }
+
+        t.hp--;
+        t.hitFlash = 0.14;
+        addParticles(wx, wy, '#ff595e', 9, 160, 4);
+
+        if (t.hp <= 0) {
+          t.alive = false;
+          const pts = t.type === 'lathi' ? 200 : 150;
+          const lbl = t.type === 'lathi' ? 'GOON KO!' : (t.type === 'snatcher' ? 'SNATCHED!' : 'DOWN!');
+          registerHit(pts, t.x, topY, lbl, '#ffe066');
+        } else {
+          // Lathi goon first hit staggers him
+          t.stagger = 0.35;
+          t.throwDelay += 0.35;
+          registerHit(100, t.x, topY, 'HIT! 1/2', '#ffd43b');
+        }
+        return;
+      }
+    }
+
+    // 4. Check charm detail: Tea-stall glass jars!
+    for (const jar of glassJars) {
+      if (jar.broken) continue;
+      if (wx >= jar.x - 5 && wx <= jar.x + jar.w + 5 && wy >= jar.y - 5 && wy <= jar.y + jar.h + 5) {
+        jar.broken = true;
+        addParticles(jar.x + jar.w / 2, jar.y + jar.h / 2, '#a5f3fc', 11, 165, 3.5);
+        addParticles(jar.x + jar.w / 2, jar.y + jar.h / 2, jar.color, 7, 130, 3);
+        state.score += 25;
+        addFloatText(jar.x + 10, jar.y - 8, '+25 CHA JAR!', '#a5f3fc', 0.85);
+        updateHUD();
+        return;
+      }
+    }
+
+    // Stray shot wall/dust spark
+    addParticles(wx, wy, '#e9ecef', 4, 80, 2.5, 180);
+  }
+
+  // Input handling (Desktop Mouse + Keyboard + Mobile Touch)
+  function toLogicalCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * LOGICAL_W,
+      y: ((clientY - rect.top) / rect.height) * LOGICAL_H
+    };
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    const pt = toLogicalCoords(e.clientX, e.clientY);
+    state.mouseX = pt.x;
+    state.mouseY = pt.y;
+    state.isMouseActive = true;
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (Date.now() - state.lastTouchTime < 500) return;
+    if (e.button === 2) {
+      e.preventDefault();
+      triggerReload();
+      return;
+    }
+    if (e.button === 0) {
+      const pt = toLogicalCoords(e.clientX, e.clientY);
+      state.mouseX = pt.x;
+      state.mouseY = pt.y;
+      state.isMouseActive = true;
+      shootAt(pt.x, pt.y);
+    }
+  });
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const now = Date.now();
+    state.lastTouchTime = now;
+    state.isMouseActive = false;
+
+    if (e.touches.length >= 2) {
+      // Two-finger tap triggers reload; refund shot if 1st finger landed < 85ms earlier
+      if (now - state.lastTouchShotTime < 85 && state.shotsFired > 0 && state.ammo < MAX_AMMO) {
+        state.ammo++;
+        state.shotsFired--;
+        state.lastTouchShotTime = 0;
+      }
+      triggerReload();
+      return;
+    }
+
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      const pt = toLogicalCoords(t.clientX, t.clientY);
+      state.mouseX = pt.x;
+      state.mouseY = pt.y;
+      state.tapCrosshairTimer = 0.2;
+      state.lastTouchShotTime = now;
+      shootAt(pt.x, pt.y);
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      if (state.mode === 'playing') {
+        e.preventDefault();
+        triggerReload();
+      } else if (state.mode === 'title') {
+        e.preventDefault();
+        startGame();
+      }
+    }
+  });
+
+  reloadBtn.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+  });
+  reloadBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerReload();
+  });
+
+  startBtn.addEventListener('click', startGame);
+  retryBtn.addEventListener('click', startGame);
+  playAgainBtn.addEventListener('click', startGame);
+
+  function getBossPosition(b) {
+    // CNG sits centered at x = 2400, y = 415
+    if (b.posIdx === 0) return { x: 2262, y: 410, coverY: 396 };
+    if (b.posIdx === 2) return { x: 2545, y: 410, coverY: 396 };
+    return { x: 2400, y: 342, coverY: 334 }; // standing behind CNG roof
+  }
+
+  function updateBoss(dt) {
+    if (!boss || boss.state === 'dead') return;
+    if (boss.hitFlash > 0) boss.hitFlash -= dt;
+
+    const bPos = getBossPosition(boss);
+
+    if (boss.state === 'ducked') {
+      boss.pop = Math.max(0, boss.pop - dt * 5);
+      boss.timer -= dt;
+      if (boss.timer <= 0) {
+        // Choose next spot different from current
+        const choices = [0, 1, 2].filter(i => i !== boss.posIdx);
+        boss.posIdx = choices[Math.floor(Math.random() * choices.length)];
+        boss.state = 'rising';
+      }
+    } else if (boss.state === 'rising') {
+      boss.pop = Math.min(1, boss.pop + dt * 4.8);
+      if (boss.pop >= 1) {
+        boss.state = 'aiming';
+        boss.timer = 0.42;
+      }
+    } else if (boss.state === 'aiming') {
+      boss.timer -= dt;
+      if (boss.timer <= 0) {
+        boss.state = 'burst';
+        boss.burstLeft = 3;
+        boss.burstCooldown = 0;
+      }
+    } else if (boss.state === 'burst') {
+      boss.burstCooldown -= dt;
+      if (boss.burstCooldown <= 0 && boss.burstLeft > 0) {
+        const gunX = bPos.x + 12;
+        const gunY = bPos.y - boss.pop * 74 - 14;
+        spawnProjectile('bullet', gunX, gunY, 1.38);
+        addParticles(gunX, gunY, '#ffd43b', 5, 110, 3, 0);
+        boss.burstLeft--;
+        boss.burstCooldown = 0.36;
+        if (boss.burstLeft <= 0) {
+          boss.state = 'post';
+          boss.timer = 0.72;
+        }
+      }
+    } else if (boss.state === 'post') {
+      boss.timer -= dt;
+      if (boss.timer <= 0) {
+        boss.state = 'sinking';
+      }
+    } else if (boss.state === 'sinking') {
+      boss.pop = Math.max(0, boss.pop - dt * 5);
+      if (boss.pop <= 0) {
+        boss.state = 'ducked';
+        boss.timer = 1.05;
+      }
+    }
+  }
+
+  function update(dt) {
+    if (state.mode !== 'playing') return;
+
+    state.time += dt;
+    if (state.damageFlash > 0) state.damageFlash = Math.max(0, state.damageFlash - dt);
+    if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+    if (state.muzzleFlash > 0) state.muzzleFlash = Math.max(0, state.muzzleFlash - dt);
+    if (state.tapCrosshairTimer > 0) state.tapCrosshairTimer = Math.max(0, state.tapCrosshairTimer - dt);
+    if (state.civilianWarnTimer > 0) state.civilianWarnTimer = Math.max(0, state.civilianWarnTimer - dt);
+    if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
+
+    // Victory celebration delay
+    if (state.victoryDelay > 0) {
+      state.victoryDelay -= dt;
+      updateParticlesAndTexts(dt);
+      if (state.victoryDelay <= 0) {
+        triggerVictory();
+      }
+      return;
+    }
+
+    // Combo decay
+    if (state.combo > 1) {
+      state.comboTimer -= dt;
+      if (state.comboTimer <= 0) {
+        state.combo = 1;
+        updateHUD();
+      }
+    }
+
+    // Reloading
+    if (state.reloading) {
+      state.reloadTimer -= dt;
+      if (state.reloadTimer <= 0) {
+        state.reloading = false;
+        state.ammo = MAX_AMMO;
+        updateHUD();
+      }
+    }
+
+    // Camera panning & stops
+    if (state.phase === 'pan_in' || state.phase === 'panning') {
+      state.panTimer += dt;
+      const p = Math.min(1, state.panTimer / state.panDuration);
+      const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      state.camX = state.panStartX + (state.panTargetX - state.panStartX) * ease;
+      if (p >= 1) {
+        state.camX = state.panTargetX;
+        state.phase = state.panNextPhase;
+        state.phaseTime = 0;
+        if (state.phase === 'stop2') {
+          state.stopIndex = 2;
+          waveScripts = buildStop2Wave();
+          scriptCursor = 0;
+        } else if (state.phase === 'stop3') {
+          state.stopIndex = 3;
+          boss = createBoss();
+          bossFlankTimer = 2.6;
+        }
+      }
+    } else if (state.phase === 'stop1' || state.phase === 'stop2') {
+      state.phaseTime += dt;
+      const stopKey = state.phase;
+      while (scriptCursor < waveScripts.length && waveScripts[scriptCursor].t <= state.phaseTime) {
+        const ev = waveScripts[scriptCursor++];
+        spawnTarget(getSpotCoords(stopKey, ev.spot), ev.type, ev.look || 0);
+      }
+      const waveDone = scriptCursor >= waveScripts.length;
+      const anyThreat = targets.some(t => t.alive && t.type !== 'civilian') || projectiles.some(p => p.alive);
+      if ((waveDone && !anyThreat && state.phaseTime > 19.5) || state.phaseTime > 23.5) {
+        // Clear remaining targets cleanly and pan forward
+        targets = [];
+        projectiles = [];
+        if (state.phase === 'stop1') {
+          startPan(960, 2.2, 'stop2', 'STOP 2: NILKHET ALLEY');
+        } else {
+          startPan(1920, 2.2, 'stop3', 'STOP 3: SYNDICATE SARDAR!');
+        }
+      }
+    } else if (state.phase === 'stop3') {
+      state.phaseTime += dt;
+      updateBoss(dt);
+      // Periodic flankers & civilians on the edges so Stop 3 feels lively
+      if (boss && boss.state !== 'dead') {
+        bossFlankTimer -= dt;
+        if (bossFlankTimer <= 0) {
+          bossFlankTimer = 4.6;
+          const spot = getSpotCoords('stop3', Math.random() > 0.5 ? 0 : 1);
+          const roll = Math.random();
+          if (roll < 0.34) {
+            spawnTarget(spot, 'civilian', Math.floor(Math.random() * 3));
+          } else if (roll < 0.72) {
+            spawnTarget(spot, 'snatcher');
+          } else {
+            spawnTarget(spot, 'shooter');
+          }
+        }
+      }
+    }
+
+    // Update targets
+    for (let i = targets.length - 1; i >= 0; i--) {
+      const t = targets[i];
+      if (!t.alive) {
+        targets.splice(i, 1);
+        continue;
+      }
+      if (t.hitFlash > 0) t.hitFlash -= dt;
+      if (t.stagger > 0) {
+        t.stagger -= dt;
+        continue;
+      }
+
+      if (t.state === 'rising') {
+        t.pop = Math.min(1, t.pop + dt * t.popSpeed);
+        if (t.pop >= 1) {
+          t.state = 'active';
+          t.timer = 0;
+        }
+      } else if (t.state === 'active') {
+        t.timer += dt;
+        if (t.type === 'shooter') {
+          t.ringTimer += dt;
+          if (t.ringTimer >= t.ringDuration) {
+            // Shooter fires!
+            addParticles(t.x + 14, t.yBase - 54, '#ffd43b', 7, 140, 3.5);
+            hurtPlayer('Syndicate Shooter got the drop on you!');
+            t.state = 'retreating';
+          }
+        } else if (t.type === 'snatcher' || t.type === 'lathi') {
+          if (!t.thrown && t.timer >= t.throwDelay) {
+            t.thrown = true;
+            const dur = t.type === 'snatcher' ? 1.32 : 1.56;
+            spawnProjectile('brick', t.x + 10, t.yBase - 62, dur);
+          }
+          if (t.thrown && t.timer >= t.throwDelay + 0.4) {
+            t.state = 'retreating';
+          }
+        } else if (t.type === 'civilian') {
+          if (t.timer >= 2.05) {
+            t.state = 'retreating';
+          }
+        }
+      } else if (t.state === 'retreating') {
+        t.pop = Math.max(0, t.pop - dt * 5.5);
+        if (t.pop <= 0) {
+          t.alive = false;
+        }
+      }
+    }
+
+    // Update projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      if (!p.alive) {
+        projectiles.splice(i, 1);
+        continue;
+      }
+      p.t += dt;
+      p.rot += p.rotSpeed * dt;
+      const u = Math.min(1, p.t / p.duration);
+      // Slight arc for bricks
+      const arc = p.kind === 'brick' ? Math.sin(u * Math.PI) * -55 : 0;
+      p.x = p.startX + (p.destX - p.startX) * u;
+      p.y = p.startY + (p.destY - p.startY) * u + arc;
+
+      if (u >= 1) {
+        p.alive = false;
+        hurtPlayer(p.kind === 'brick' ? 'Hit by a flying brick!' : 'Hit by Sardar\'s bullet!');
+      }
+    }
+
+    updateParticlesAndTexts(dt);
+  }
+
+  function updateParticlesAndTexts(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life -= dt;
+      if (pt.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      pt.vy += pt.gravity * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.life -= dt;
+      if (ft.life <= 0) {
+        floatTexts.splice(i, 1);
+        continue;
+      }
+      ft.y -= 36 * dt;
+    }
+  }
+
+  // ==================== PROCEDURAL DHAKA ART ====================
+  function drawSkyAndSkyline() {
+    const grad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+    grad.addColorStop(0, '#5a8dee');
+    grad.addColorStop(0.45, '#ffaf7b');
+    grad.addColorStop(0.75, '#ffd79a');
+    grad.addColorStop(1, '#3b3748');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // Warm Dhaka sun haze
+    ctx.fillStyle = 'rgba(255, 240, 175, 0.35)';
+    ctx.beginPath();
+    ctx.arc(760 - state.camX * 0.08, 120, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant skyline (parallax 0.2)
+    const px = -(state.camX * 0.2) % 320;
+    ctx.fillStyle = '#6c5b7b';
+    for (let x = px - 320; x < LOGICAL_W + 320; x += 160) {
+      ctx.fillRect(x, 155, 65, 240);
+      ctx.fillRect(x + 70, 125, 82, 270);
+      // Rooftop water tank
+      ctx.fillStyle = '#4e425c';
+      ctx.fillRect(x + 95, 108, 26, 17);
+      ctx.fillStyle = '#6c5b7b';
+    }
+  }
+
+  function drawBrickWall(x, y, w, h, baseColor = '#b84b39') {
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(x, y, w, h);
+
+    // Brick pattern
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    const rowH = 14;
+    const brickW = 28;
+    for (let ry = y + 4; ry < y + h - 4; ry += rowH) {
+      ctx.fillRect(x, ry + rowH - 2, w, 1.5);
+      const offset = (Math.floor((ry - y) / rowH) % 2) * (brickW / 2);
+      for (let rx = x + offset; rx < x + w; rx += brickW) {
+        ctx.fillRect(rx, ry, 1.5, rowH - 2);
+      }
+    }
+    // Weathering moss at bottom
+    ctx.fillStyle = 'rgba(42, 85, 48, 0.45)';
+    ctx.fillRect(x, y + h - 22, w, 22);
+    // Coping ledge
+    ctx.fillStyle = '#8d3627';
+    ctx.fillRect(x - 3, y - 6, w + 6, 8);
+  }
+
+  function drawCoachingPoster(x, y, w, h, bg, accent, title, sub) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
+
+    // Header band
+    ctx.fillStyle = accent;
+    ctx.fillRect(x + 5, y + 6, w - 10, 18);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, x + w / 2, y + 19);
+
+    // Starburst A+ badge
+    ctx.fillStyle = '#e03131';
+    ctx.beginPath();
+    ctx.arc(x + w - 18, y + 38, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe066';
+    ctx.font = '900 10px sans-serif';
+    ctx.fillText('A+', x + w - 18, y + 42);
+
+    ctx.fillStyle = '#141b2d';
+    ctx.font = '800 9px sans-serif';
+    ctx.fillText(sub, x + w / 2 - 6, y + 42);
+
+    // Mock Bangla-style line stripes
+    ctx.fillStyle = 'rgba(20,27,45,0.65)';
+    ctx.fillRect(x + 8, y + 54, w - 16, 4);
+    ctx.fillRect(x + 12, y + 62, w - 24, 4);
+  }
+
+  function drawShopShutter(x, y, w, h, shutterColor, signBg, signText) {
+    // Frame
+    ctx.fillStyle = '#2d3242';
+    ctx.fillRect(x - 6, y - 34, w + 12, h + 34);
+
+    // Signboard
+    ctx.fillStyle = signBg;
+    ctx.fillRect(x - 4, y - 30, w + 8, 26);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - 2, y - 28, w + 4, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(signText, x + w / 2, y - 12);
+
+    // Corrugated shutter
+    ctx.fillStyle = shutterColor;
+    ctx.fillRect(x, y, w, h);
+    for (let sy = y + 6; sy < y + h; sy += 9) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(x, sy, w, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(x, sy + 2, w, 1.5);
+    }
+    // Bottom handle & lock
+    ctx.fillStyle = '#1b1f29';
+    ctx.fillRect(x, y + h - 8, w, 8);
+    ctx.fillStyle = '#fcc419';
+    ctx.fillRect(x + w / 2 - 5, y + h - 10, 10, 8);
+  }
+
+  function drawTeaStall(x, y, label) {
+    // Back booth
+    ctx.fillStyle = '#4a3525';
+    ctx.fillRect(x, y - 165, 220, 165);
+    // Bright turquoise interior wall
+    ctx.fillStyle = '#15aabf';
+    ctx.fillRect(x + 10, y - 150, 200, 95);
+
+    // Striped Dhaka awning
+    for (let i = 0; i < 11; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#fa5252' : '#fff3bf';
+      ctx.fillRect(x - 8 + i * 21.5, y - 175, 21.5, 28);
+    }
+    // Sign
+    ctx.fillStyle = '#212529';
+    ctx.fillRect(x + 42, y - 170, 136, 20);
+    ctx.fillStyle = '#ffe066';
+    ctx.font = '900 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x + 110, y - 155);
+
+    // Hanging banana bunch
+    ctx.fillStyle = '#ffd43b';
+    for (let b = 0; b < 5; b++) {
+      ctx.beginPath();
+      ctx.ellipse(x + 178 + b * 4, y - 122 + (b % 2) * 3, 4, 11, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Steaming tea kettle on stove
+    ctx.fillStyle = '#adb5bd';
+    ctx.beginPath();
+    ctx.arc(x + 150, y - 64, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#868e96';
+    ctx.fillRect(x + 139, y - 80, 22, 5);
+    // Steam curl
+    const steamOff = Math.sin(state.time * 4) * 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 150, y - 84);
+    ctx.quadraticCurveTo(x + 150 + steamOff, y - 98, x + 148 - steamOff, y - 112);
+    ctx.stroke();
+
+    // Wooden counter
+    ctx.fillStyle = '#7c4d2b';
+    ctx.fillRect(x - 6, y - 54, 232, 54);
+    ctx.fillStyle = '#a46b3e';
+    ctx.fillRect(x - 10, y - 58, 240, 8);
+  }
+
+  function drawGlassJars() {
+    for (const jar of glassJars) {
+      if (jar.broken) continue;
+      // Glass body
+      ctx.fillStyle = 'rgba(165, 243, 252, 0.45)';
+      ctx.strokeStyle = '#e0fbfc';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(jar.x, jar.y, jar.w, jar.h);
+      ctx.strokeRect(jar.x, jar.y, jar.w, jar.h);
+      // Contents (biscuits/snacks)
+      ctx.fillStyle = jar.color;
+      ctx.fillRect(jar.x + 3, jar.y + 8, jar.w - 6, jar.h - 11);
+      // Red/metal lid
+      ctx.fillStyle = '#e03131';
+      ctx.fillRect(jar.x - 1, jar.y - 4, jar.w + 2, 5);
+    }
+  }
+
+  function drawCableTangle() {
+    // Electric poles along the street
+    const poles = [80, 560, 1020, 1480, 1980, 2520, 2840];
+    ctx.fillStyle = '#232836';
+    for (const px of poles) {
+      ctx.fillRect(px - 6, 48, 12, 380);
+      ctx.fillRect(px - 22, 62, 44, 6);
+      ctx.fillRect(px - 18, 86, 36, 5);
+    }
+
+    // Tangled loops of black overhead cables across the top!
+    ctx.strokeStyle = '#0d1017';
+    for (let i = 0; i < poles.length - 1; i++) {
+      const x1 = poles[i];
+      const x2 = poles[i + 1];
+      const mid = (x1 + x2) / 2;
+      const cables = [
+        { y1: 64, y2: 64, sag: 34, lw: 3 },
+        { y1: 68, y2: 66, sag: 52, lw: 2.2 },
+        { y1: 88, y2: 86, sag: 40, lw: 2.5 },
+        { y1: 64, y2: 88, sag: 64, lw: 1.6 },
+        { y1: 88, y2: 64, sag: 28, lw: 1.8 }
+      ];
+      for (const c of cables) {
+        ctx.lineWidth = c.lw;
+        ctx.beginPath();
+        ctx.moveTo(x1, c.y1);
+        ctx.quadraticCurveTo(mid, Math.max(c.y1, c.y2) + c.sag, x2, c.y2);
+        ctx.stroke();
+      }
+      // Classic Dhaka messy wire coil bundle
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x1 + 35, 86, 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x1 + 41, 89, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function drawCNG(cx, cy) {
+    // Green-and-yellow Dhaka CNG auto-rickshaw centered at (cx, cy)
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, 20, 118, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tires
+    const wheelXs = [-78, 78];
+    for (const wx of wheelXs) {
+      ctx.fillStyle = '#151821';
+      ctx.beginPath();
+      ctx.arc(wx, 6, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#868e96';
+      ctx.beginPath();
+      ctx.arc(wx, 6, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Yellow canvas hood roof
+    ctx.fillStyle = '#ffd43b';
+    ctx.beginPath();
+    ctx.moveTo(-98, -28);
+    ctx.lineTo(-82, -78);
+    ctx.lineTo(78, -78);
+    ctx.lineTo(100, -28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#e67700';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Green body
+    ctx.fillStyle = '#1f9d55';
+    ctx.beginPath();
+    ctx.moveTo(-108, 4);
+    ctx.lineTo(-102, -32);
+    ctx.lineTo(104, -32);
+    ctx.lineTo(110, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#0f5c30';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Yellow racing/taxi stripe & "CNG" plate
+    ctx.fillStyle = '#ffd43b';
+    ctx.fillRect(-102, -16, 206, 6);
+    ctx.fillStyle = '#141b2d';
+    ctx.fillRect(-26, -12, 52, 16);
+    ctx.fillStyle = '#51cf66';
+    ctx.font = '900 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('DHAKA-TH', 0, -1);
+
+    // Side passenger cage bars & windshield
+    ctx.fillStyle = '#1b3b2b';
+    ctx.fillRect(-70, -70, 56, 36);
+    ctx.fillRect(10, -70, 62, 36);
+    ctx.strokeStyle = '#adb5bd';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-70, -70, 56, 36);
+    ctx.strokeRect(10, -70, 62, 36);
+    // Protective grill bars
+    ctx.beginPath();
+    ctx.moveTo(-42, -70); ctx.lineTo(-42, -34);
+    ctx.moveTo(41, -70); ctx.lineTo(41, -34);
+    ctx.stroke();
+
+    // Round headlight on right front
+    ctx.fillStyle = '#fff3bf';
+    ctx.beginPath();
+    ctx.arc(106, -18, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawWorldBackground() {
+    drawSkyAndSkyline();
+
+    // Street road & sidewalk across world (0..2880)
+    ctx.fillStyle = '#5f6473';
+    ctx.fillRect(0, 422, 2900, 120);
+    // Sidewalk curb
+    ctx.fillStyle = '#8b909e';
+    ctx.fillRect(0, 408, 2900, 16);
+    // Curb stripes
+    for (let x = 0; x < 2900; x += 60) {
+      ctx.fillStyle = (x / 60) % 2 === 0 ? '#ffe066' : '#212529';
+      ctx.fillRect(x, 420, 30, 5);
+    }
+
+    // === STOP 1 SCENERY (0..960) ===
+    drawBrickWall(20, 175, 290, 235, '#b84b39');
+    drawCoachingPoster(42, 196, 86, 76, '#ffe066', '#e03131', 'A+ COACHING', 'HSC BATCH');
+    drawCoachingPoster(144, 206, 82, 74, '#a5f3fc', '#1971c2', 'IELTS PRO', '100% PASS');
+    drawCoachingPoster(236, 192, 62, 72, '#ffdeeb', '#c2255c', 'BCS TOP', 'ADMISSION');
+
+    drawShopShutter(365, 205, 230, 203, '#3b7a9e', '#1864ab', 'MAYA STORES');
+    drawTeaStall(650, 412, 'CHA GHOR');
+
+    // === STOP 2 SCENERY (960..1920) ===
+    drawBrickWall(970, 185, 280, 225, '#a84232');
+    drawCoachingPoster(995, 205, 92, 76, '#b2f2bb', '#2b8a3e', 'MATH KING', 'SSC SPECIAL');
+    drawCoachingPoster(1110, 200, 90, 76, '#fff3bf', '#d9480f', 'MED CARE', '1ST RANK');
+
+    drawShopShutter(1330, 195, 280, 213, '#6d7587', '#c92a2a', 'BISMILLAH HARDWARE');
+    drawTeaStall(1670, 418, 'TONG DOKAN');
+
+    // === STOP 3 SCENERY (1920..2880) ===
+    drawBrickWall(1930, 178, 260, 232, '#b04635');
+    drawCoachingPoster(1955, 198, 92, 74, '#ffec99', '#ae3ec9', 'DHAKA LAW', 'BAR PREP');
+    drawCoachingPoster(2065, 205, 86, 74, '#c5f6fa', '#0b7285', 'TECH ZONE', 'CODING');
+
+    drawShopShutter(2235, 195, 340, 213, '#4c6a5c', '#2b8a3e', 'GOLI MOTORS');
+    drawBrickWall(2610, 185, 270, 225, '#9e3e2f');
+    drawCoachingPoster(2640, 205, 95, 76, '#ffd8a8', '#e8590c', 'GOAL COACHING', 'NEW BATCH');
+
+    // Overhead black cables across the whole street
+    drawCableTangle();
+
+    // Glass jars on tea stall counters (drawn before foreground lip or directly on counter)
+    drawGlassJars();
+  }
+
+  function drawCoverProps() {
+    // Foreground cover props drawn AFTER enemies so enemies visibly pop from behind cover!
+    // Stop 1 covers
+    // Left low brick parapet
+    drawBrickWall(78, 392, 114, 34, '#9b3c2d');
+    // Wooden crates
+    ctx.fillStyle = '#9c6644';
+    ctx.fillRect(272, 394, 108, 34);
+    ctx.strokeStyle = '#582f0e';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(272, 394, 108, 34);
+    // Center shop steps/barrier
+    ctx.fillStyle = '#495057';
+    ctx.fillRect(438, 396, 116, 30);
+    // Right green dustbin
+    ctx.fillStyle = '#2b8a3e';
+    ctx.fillRect(844, 402, 74, 34);
+    ctx.fillStyle = '#1b5e20';
+    ctx.fillRect(840, 397, 82, 8);
+
+    // Stop 2 covers
+    // Sandbags
+    ctx.fillStyle = '#c2a878';
+    for (let sx = 1035; sx < 1140; sx += 34) {
+      ctx.beginPath();
+      ctx.ellipse(sx + 16, 412, 20, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(sx + 24, 400, 18, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Van-gari pushcart
+    ctx.fillStyle = '#7f5539';
+    ctx.fillRect(1228, 390, 126, 22);
+    ctx.fillStyle = '#212529';
+    ctx.beginPath(); ctx.arc(1254, 420, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1330, 420, 14, 0, Math.PI * 2); ctx.fill();
+    // Center barrier
+    ctx.fillStyle = '#5c677d';
+    ctx.fillRect(1442, 394, 118, 32);
+    // Right oil drum
+    ctx.fillStyle = '#1971c2';
+    ctx.fillRect(1816, 402, 68, 34);
+    ctx.fillStyle = '#ffe066';
+    ctx.fillRect(1816, 413, 68, 6);
+
+    // Stop 3 covers
+    ctx.fillStyle = '#7c4d2b';
+    ctx.fillRect(2002, 396, 106, 32);
+    ctx.fillStyle = '#495057';
+    ctx.fillRect(2692, 396, 106, 32);
+
+    // Iconic Green-and-Yellow CNG Auto-Rickshaw at Stop 3
+    drawCNG(2400, 412);
+  }
+
+  function drawPersonBase(x, y, opts) {
+    const { shirt, pants, skin, hair, flash } = opts;
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Torso
+    ctx.fillStyle = flash ? '#ffffff' : shirt;
+    ctx.fillRect(-16, -54, 32, 42);
+    // Lower
+    ctx.fillStyle = flash ? '#ffffff' : pants;
+    ctx.fillRect(-15, -14, 30, 22);
+
+    // Head
+    ctx.fillStyle = flash ? '#ffffff' : skin;
+    ctx.beginPath();
+    ctx.arc(0, -68, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = flash ? '#ffffff' : hair;
+    ctx.beginPath();
+    ctx.arc(0, -72, 13, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTarget(t) {
+    const visibleY = t.yBase + (1 - t.pop) * 86;
+    const flash = t.hitFlash > 0;
+
+    // Clip below cover top so sliding out looks crisp
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(t.x - 65, t.yBase - 140, 130, 146);
+    ctx.clip();
+
+    if (t.type === 'shooter') {
+      drawPersonBase(t.x, visibleY, {
+        shirt: '#2b2d42',
+        pants: '#1a1b26',
+        skin: '#d49a6a',
+        hair: '#111',
+        flash
+      });
+      // Crimson syndicate vest stripe
+      if (!flash) {
+        ctx.fillStyle = '#e03131';
+        ctx.fillRect(t.x - 16, visibleY - 54, 6, 40);
+        ctx.fillRect(t.x + 10, visibleY - 54, 6, 40);
+        // Eyes
+        ctx.fillStyle = '#111';
+        ctx.fillRect(t.x - 6, visibleY - 70, 3, 3);
+        ctx.fillRect(t.x + 3, visibleY - 70, 3, 3);
+      }
+      // Pistol pointing out
+      ctx.fillStyle = flash ? '#fff' : '#343a40';
+      ctx.fillRect(t.x + 10, visibleY - 52, 18, 6);
+      ctx.fillRect(t.x + 10, visibleY - 48, 6, 10);
+
+      // Shrinking reticle ring (yellow -> red over 1.2s)
+      if (t.state === 'active') {
+        const p = Math.min(1, t.ringTimer / t.ringDuration);
+        const r = 42 - p * 32;
+        const g = Math.round(230 * (1 - p));
+        ctx.strokeStyle = `rgb(255, ${g}, 20)`;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(t.x, visibleY - 48, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crosshair ticks on ring
+        ctx.beginPath();
+        ctx.moveTo(t.x - r - 4, visibleY - 48); ctx.lineTo(t.x - r + 4, visibleY - 48);
+        ctx.moveTo(t.x + r - 4, visibleY - 48); ctx.lineTo(t.x + r + 4, visibleY - 48);
+        ctx.stroke();
+      }
+    } else if (t.type === 'snatcher') {
+      drawPersonBase(t.x, visibleY, {
+        shirt: '#ff922b',
+        pants: '#343a40',
+        skin: '#cc8f60',
+        hair: '#111',
+        flash
+      });
+      if (!flash) {
+        // Bandana cap
+        ctx.fillStyle = '#c92a2a';
+        ctx.fillRect(t.x - 13, visibleY - 82, 26, 7);
+        ctx.fillStyle = '#111';
+        ctx.fillRect(t.x - 6, visibleY - 70, 3, 3);
+        ctx.fillRect(t.x + 3, visibleY - 70, 3, 3);
+      }
+      // Brick raised in hand before throwing
+      if (!t.thrown) {
+        ctx.fillStyle = flash ? '#fff' : '#d9480f';
+        ctx.fillRect(t.x + 12, visibleY - 74, 16, 10);
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(t.x + 12, visibleY - 74, 16, 10);
+      }
+    } else if (t.type === 'lathi') {
+      // Beefier 2-hit goon
+      ctx.save();
+      ctx.translate(t.x, visibleY);
+      ctx.fillStyle = flash ? '#fff' : '#748ffc';
+      ctx.fillRect(-20, -58, 40, 46);
+      // Striped vest
+      if (!flash) {
+        ctx.fillStyle = '#364fc7';
+        ctx.fillRect(-20, -44, 40, 8);
+        ctx.fillRect(-20, -28, 40, 8);
+      }
+      ctx.fillStyle = flash ? '#fff' : '#2b2d42';
+      ctx.fillRect(-18, -14, 36, 22);
+      ctx.fillStyle = flash ? '#fff' : '#c98b5b';
+      ctx.beginPath(); ctx.arc(0, -72, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = flash ? '#fff' : (t.hp === 2 ? '#e03131' : '#333');
+      ctx.fillRect(-14, -84, 28, 8);
+      if (!flash) {
+        ctx.fillStyle = '#111';
+        ctx.fillRect(-7, -74, 4, 3);
+        ctx.fillRect(3, -74, 4, 3);
+      }
+      // Bamboo lathi in left hand
+      ctx.fillStyle = flash ? '#fff' : '#d4a373';
+      ctx.save();
+      ctx.rotate(-0.35);
+      ctx.fillRect(-26, -78, 7, 74);
+      ctx.restore();
+      // Brick in right hand if not yet thrown
+      if (!t.thrown) {
+        ctx.fillStyle = flash ? '#fff' : '#d9480f';
+        ctx.fillRect(15, -72, 16, 11);
+      }
+      ctx.restore();
+    } else if (t.type === 'civilian') {
+      // Three distinct civilian looks, ALWAYS hands up and NO reticle ring!
+      const look = t.look;
+      if (look === 0) {
+        // Woman with shopping bags
+        drawPersonBase(t.x, visibleY, {
+          shirt: '#e64980',
+          pants: '#ae3ec9',
+          skin: '#dca173',
+          hair: '#1a1a1a',
+          flash
+        });
+        // Saree pallu diagonal
+        ctx.fillStyle = flash ? '#fff' : '#ffd43b';
+        ctx.beginPath();
+        ctx.moveTo(t.x - 16, visibleY - 54);
+        ctx.lineTo(t.x + 16, visibleY - 22);
+        ctx.lineTo(t.x + 16, visibleY - 12);
+        ctx.lineTo(t.x - 16, visibleY - 42);
+        ctx.fill();
+        // Hands raised holding shopping bags
+        ctx.strokeStyle = '#dca173';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(t.x - 15, visibleY - 48); ctx.lineTo(t.x - 24, visibleY - 78);
+        ctx.moveTo(t.x + 15, visibleY - 48); ctx.lineTo(t.x + 24, visibleY - 78);
+        ctx.stroke();
+        // Colorful shopping bags
+        ctx.fillStyle = '#20c997';
+        ctx.fillRect(t.x - 32, visibleY - 76, 13, 18);
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(t.x + 19, visibleY - 76, 13, 18);
+      } else if (look === 1) {
+        // Rickshaw puller (gamcha + striped vest + hands up)
+        drawPersonBase(t.x, visibleY, {
+          shirt: '#f8f9fa',
+          pants: '#1971c2',
+          skin: '#c68652',
+          hair: '#111',
+          flash
+        });
+        // Red checkered gamcha headband
+        ctx.fillStyle = '#fa5252';
+        ctx.fillRect(t.x - 14, visibleY - 82, 28, 7);
+        // Hands up
+        ctx.strokeStyle = '#c68652';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(t.x - 15, visibleY - 48); ctx.lineTo(t.x - 24, visibleY - 82);
+        ctx.moveTo(t.x + 15, visibleY - 48); ctx.lineTo(t.x + 24, visibleY - 82);
+        ctx.stroke();
+      } else {
+        // Tea seller (apron/checkered shirt + hands up)
+        drawPersonBase(t.x, visibleY, {
+          shirt: '#37b24d',
+          pants: '#5c4033',
+          skin: '#d49a6a',
+          hair: '#111',
+          flash
+        });
+        ctx.fillStyle = '#fff3bf';
+        ctx.fillRect(t.x - 11, visibleY - 48, 22, 30);
+        // Hands up
+        ctx.strokeStyle = '#d49a6a';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(t.x - 15, visibleY - 48); ctx.lineTo(t.x - 24, visibleY - 82);
+        ctx.moveTo(t.x + 15, visibleY - 48); ctx.lineTo(t.x + 24, visibleY - 82);
+        ctx.stroke();
+      }
+      // Surprised wide eyes
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(t.x - 5, visibleY - 70, 3.2, 0, Math.PI * 2);
+      ctx.arc(t.x + 5, visibleY - 70, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.fillRect(t.x - 6, visibleY - 71, 2, 2);
+      ctx.fillRect(t.x + 4, visibleY - 71, 2, 2);
+    }
+
+    ctx.restore();
+  }
+
+  function drawBoss(b) {
+    if (!b || b.state === 'dead' || b.pop <= 0.02) return;
+    const bPos = getBossPosition(b);
+    const x = bPos.x;
+    const y = bPos.y - b.pop * 74;
+    const flash = b.hitFlash > 0;
+
+    ctx.save();
+    // Clip above CNG cover edge when rising behind roof or sides
+    ctx.beginPath();
+    ctx.rect(x - 60, y - 95, 120, bPos.coverY - (y - 95) + 10);
+    ctx.clip();
+
+    // Cream Panjabi body
+    ctx.fillStyle = flash ? '#ffffff' : '#fff8e7';
+    ctx.fillRect(x - 21, y - 48, 42, 62);
+    // Maroon/gold Panjabi collar & button placket
+    if (!flash) {
+      ctx.fillStyle = '#9c1d32';
+      ctx.fillRect(x - 5, y - 48, 10, 34);
+      ctx.fillStyle = '#fcc419';
+      ctx.fillRect(x - 1, y - 44, 2, 24);
+      // Dark waistcoat/vest edges
+      ctx.fillStyle = '#2b2d42';
+      ctx.fillRect(x - 21, y - 48, 9, 44);
+      ctx.fillRect(x + 12, y - 48, 9, 44);
+    }
+
+    // Head
+    ctx.fillStyle = flash ? '#ffffff' : '#cf9263';
+    ctx.beginPath();
+    ctx.arc(x, y - 64, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Slicked dark hair
+    ctx.fillStyle = flash ? '#ffffff' : '#14151c';
+    ctx.beginPath();
+    ctx.arc(x, y - 69, 15, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Thick mustache
+    if (!flash) {
+      ctx.fillStyle = '#14151c';
+      ctx.fillRect(x - 8, y - 59, 16, 4);
+    }
+
+    // Tinted Sunglasses (cracks/tilts when <= 4 HP!)
+    ctx.save();
+    ctx.translate(x, y - 66);
+    if (b.hp <= 4) ctx.rotate(-0.08);
+    ctx.fillStyle = flash ? '#fff' : '#111521';
+    ctx.fillRect(-13, -4, 11, 7);
+    ctx.fillRect(2, -4, 11, 7);
+    ctx.fillRect(-2, -3, 4, 2);
+    // Glint during aiming
+    if (b.state === 'aiming' && !flash) {
+      ctx.fillStyle = '#ffe066';
+      ctx.fillRect(-10, -3, 5, 2);
+      ctx.fillRect(5, -3, 5, 2);
+    }
+    ctx.restore();
+
+    // Pistol
+    ctx.fillStyle = flash ? '#fff' : '#212529';
+    ctx.fillRect(x + 12, y - 34, 22, 7);
+    ctx.fillRect(x + 12, y - 30, 7, 11);
+
+    ctx.restore();
+  }
+
+  function drawProjectiles() {
+    for (const p of projectiles) {
+      if (!p.alive) continue;
+      const u = Math.min(1, p.t / p.duration);
+      const scale = 0.65 + u * 1.15;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(scale, scale);
+
+      if (p.kind === 'brick') {
+        ctx.rotate(p.rot);
+        ctx.fillStyle = '#d9480f';
+        ctx.fillRect(-14, -9, 28, 18);
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-14, -9, 28, 18);
+        // Brick hole dots
+        ctx.fillStyle = '#9c3610';
+        ctx.beginPath();
+        ctx.arc(-5, 0, 2.5, 0, Math.PI * 2);
+        ctx.arc(5, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Boss bullet (bright brass/red tracer)
+        ctx.fillStyle = 'rgba(255, 77, 77, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawParticlesAndTexts() {
+    for (const pt of particles) {
+      const alpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+
+    for (const ft of floatTexts) {
+      const alpha = Math.min(1, ft.life / 0.35);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `900 ${Math.round(16 * ft.scale)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(10, 14, 28, 0.9)';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  function drawCrosshair() {
+    if (state.mode !== 'playing') return;
+    if (!state.isMouseActive && state.tapCrosshairTimer <= 0) return;
+
+    const x = state.mouseX;
+    const y = state.mouseY;
+    ctx.save();
+    ctx.translate(x, y);
+
+    const r = state.muzzleFlash > 0 ? 18 : 13;
+    ctx.strokeStyle = state.reloading ? '#8ce99a' : (state.ammo === 0 ? '#ff6b6b' : '#ffe066');
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Ticks
+    ctx.beginPath();
+    ctx.moveTo(-r - 6, 0); ctx.lineTo(-r + 4, 0);
+    ctx.moveTo(r - 4, 0); ctx.lineTo(r + 6, 0);
+    ctx.moveTo(0, -r - 6); ctx.lineTo(0, -r + 4);
+    ctx.moveTo(0, r - 4); ctx.lineTo(0, r + 6);
+    ctx.stroke();
+
+    // Center dot
+    ctx.fillStyle = '#ff4d4d';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    let sx = 0, sy = 0;
+    if (state.shakeTime > 0) {
+      sx = (Math.random() - 0.5) * 2 * state.shakeMag;
+      sy = (Math.random() - 0.5) * 2 * state.shakeMag;
+    }
+
+    ctx.save();
+    ctx.translate(-state.camX + sx, sy);
+
+    drawWorldBackground();
+
+    // Draw enemies/civilians & boss behind cover props
+    for (const t of targets) {
+      if (t.alive) drawTarget(t);
+    }
+    if (boss && boss.posIdx === 1) {
+      drawBoss(boss);
+    }
+
+    drawCoverProps();
+
+    // If boss peeks from left/right side of CNG, draw alongside cover edge
+    if (boss && boss.posIdx !== 1) {
+      drawBoss(boss);
+    }
+
+    drawProjectiles();
+    drawParticlesAndTexts();
+
+    ctx.restore();
+
+    // Screen-space flashes & banners
+    if (state.muzzleFlash > 0) {
+      ctx.fillStyle = 'rgba(255, 243, 191, 0.14)';
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    }
+
+    if (state.damageFlash > 0) {
+      ctx.fillStyle = `rgba(224, 49, 49, ${Math.min(0.45, state.damageFlash)})`;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    }
+
+    // Stop / Boss arrival banner
+    if (state.bannerTimer > 0 && state.mode === 'playing') {
+      const alpha = Math.min(1, state.bannerTimer * 1.4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(8, 13, 28, 0.78)';
+      ctx.fillRect(LOGICAL_W / 2 - 210, 62, 420, 38);
+      ctx.strokeStyle = '#ffd43b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(LOGICAL_W / 2 - 210, 62, 420, 38);
+      ctx.fillStyle = '#ffe066';
+      ctx.font = '900 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.bannerText, LOGICAL_W / 2, 87);
+      ctx.restore();
+    }
+
+    // Civilian penalty flash text
+    if (state.civilianWarnTimer > 0) {
+      ctx.save();
+      const pulse = 1 + Math.sin(state.time * 28) * 0.05;
+      ctx.translate(LOGICAL_W / 2, 138);
+      ctx.scale(pulse, pulse);
+      ctx.font = '900 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#2b090c';
+      ctx.strokeText(state.civilianWarnText, 0, 0);
+      ctx.fillStyle = '#ff4d6d';
+      ctx.fillText(state.civilianWarnText, 0, 0);
+      ctx.restore();
+    }
+
+    drawCrosshair();
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Initial render for title background
+  resetJars();
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+<a href="/" style="position:fixed;top:10px;right:12px;z-index:9999;background:#070B12;color:#00F0FF;border:1px solid rgba(0,240,255,0.45);padding:5px 10px;border-radius:8px;font:700 11px system-ui;text-decoration:none;">← HUB</a>
+<script src="/js/nostalogic-bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "runtime": "static",
+  "platformVersion": 15,
+  "entry": "index.html",
+  "name": "Intern to CEO — Bangladesh Edition",
+  "slug": "intern-to-ceo-bangladesh-edition",
+  "managedCronJobs": []
+}

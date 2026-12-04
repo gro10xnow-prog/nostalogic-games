@@ -1584,8 +1584,9 @@
     if (!userClub) return;
 
     const guard = getPurseGuardInfo(userClub.id, state.currentLot);
-    const activeBase = state.currentBid === 0 ? state.currentLot.basePrice : state.currentBid;
-    const nextBid = activeBase + increment;
+    const nextBid = state.currentBid === 0
+      ? (increment === 20 ? state.currentLot.basePrice : state.currentLot.basePrice + increment)
+      : state.currentBid + increment;
 
     if (!guard.allowed || nextBid > guard.maxBid) {
       alert(`Purse Guard: Cannot place bid of ${nextBid} pts. Maximum allowed is ${guard.maxBid} pts.`);
@@ -1600,8 +1601,9 @@
     state.currentBidderId = clubId;
     state.lotBidsCount++;
 
-    // Smart Clock: Bid resets clock to 8s (maximum 3 resets), then 3s "going once" close
-    if (state.lotClockResets < 3) {
+    // Smart Clock: Bid resets clock to 8s (up to 8 resets on Marquee 90+ OVR, 4 otherwise), then 3s "going once" close
+    const maxResets = (state.currentLot && state.currentLot.ovr >= 90) ? 8 : 4;
+    if (state.lotClockResets < maxResets) {
       state.lotClockResets++;
       state.timer = 8;
       state.quickCloseActive = false;
@@ -2673,6 +2675,21 @@
     const userPos = userIdx + 1;
     const userRow = state.standings[userIdx] || champ;
 
+    if (window.NostalogicBridge) {
+      const rewardCr = userPos === 1 ? 100 : (userPos <= 3 ? 50 : 20);
+      window.NostalogicBridge.claimReward(
+        'superleague',
+        rewardCr,
+        `sl_${state.roomCode || 'solo'}_${Date.now()}`,
+        state.roomCode || null,
+        { position: userPos, points: userRow.pts }
+      ).then((res) => {
+        if (res && res.awarded > 0) {
+          showShareToast(`+${res.awarded} One Wallet Won Credits!`);
+        }
+      }).catch(() => {});
+    }
+
     const badgeElem = $('user-finish-badge');
     const headlineElem = $('user-finish-headline');
     const sublineElem = $('user-finish-subline');
@@ -3241,6 +3258,10 @@
 
   function resetForRematch() {
     state.clubs = JSON.parse(JSON.stringify(INITIAL_CLUBS));
+    const viewChampBtn = $('btn-view-champion-moment');
+    if (viewChampBtn) viewChampBtn.style.display = 'none';
+    updateUserClubInfo();
+    renderClubSelection();
     showScreen('lobby');
   }
 
