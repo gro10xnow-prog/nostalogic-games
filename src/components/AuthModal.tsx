@@ -61,40 +61,41 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#241E33]/55 p-5 backdrop-blur-xs"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-white/15 bg-[#0B111C] p-6 text-white shadow-2xl">
+      <div className="relative w-full max-w-[420px] rounded-[20px] border-2 border-[#241E33] bg-[#FFFBF2] p-[26px] text-[#241E33] shadow-[6px_6px_0_#241E33]">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 rounded-lg p-1.5 text-white/60 transition hover:bg-white/10 hover:text-white"
+          className="absolute top-3.5 right-3.5 cursor-pointer rounded-lg p-1.5 text-[#241E33]/75 transition hover:bg-[#FFE3EE] hover:text-[#E93A7D]"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
 
-        <p className="font-display text-xs font-semibold tracking-widest text-[#00DF89] uppercase">
+        <p className="text-xs font-bold tracking-[0.2em] text-[#E93A7D] uppercase">
           Nostalogic Account
         </p>
         <h3
           id="auth-modal-title"
-          className="mt-1 font-display text-xl font-bold tracking-tight"
+          className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#241E33]"
         >
-          {mode === 'signin'
-            ? 'Sign in to One Wallet'
-            : 'Create Player Account'}
+          {mode === 'signin' ? 'Sign in' : 'Create Player Account'}
         </h3>
-        <p className="mt-1 text-xs text-white/65">
+        <p className="mt-1 text-sm text-[#241E33]/80">
           {mode === 'signup'
             ? 'New players receive a 50-credit starter grant automatically.'
-            : 'Access your unified balance across all Nostalogic games.'}
+            : 'Welcome back to Nostalogic Games.'}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-3">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           {mode === 'signup' && (
             <>
               <div>
-                <label className="mb-1 block text-xs font-medium text-white/75">
+                <label className="mb-1.5 block text-xs font-bold tracking-[0.1em] text-[#241E33] uppercase">
                   Player Name
                 </label>
                 <input
@@ -103,26 +104,29 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="e.g. DhakaChamp"
-                  className="w-full rounded-lg border border-white/15 bg-[#070B12] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#00DF89] focus:outline-none"
+                  className="w-full rounded-[10px] border-2 border-[#241E33] bg-white px-3.5 py-2.5 text-[15px] text-[#241E33] placeholder:text-[#241E33]/40 focus:border-[#E93A7D] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-white/75">
-                  Phone Number <span className="text-white/40">(Optional · OTP-ready)</span>
+                <label className="mb-1.5 block text-xs font-bold tracking-[0.1em] text-[#241E33] uppercase">
+                  Phone Number{' '}
+                  <span className="font-normal text-[#241E33]/55 normal-case">
+                    (Optional · OTP-ready)
+                  </span>
                 </label>
                 <input
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder="01XXXXXXXXX"
-                  className="w-full rounded-lg border border-white/15 bg-[#070B12] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#00DF89] focus:outline-none"
+                  className="w-full rounded-[10px] border-2 border-[#241E33] bg-white px-3.5 py-2.5 text-[15px] text-[#241E33] placeholder:text-[#241E33]/40 focus:border-[#E93A7D] focus:outline-none"
                 />
               </div>
             </>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-white/75">
+            <label className="mb-1.5 block text-xs font-bold tracking-[0.1em] text-[#241E33] uppercase">
               Email
             </label>
             <input
@@ -131,12 +135,12 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-lg border border-white/15 bg-[#070B12] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#00DF89] focus:outline-none"
+              className="w-full rounded-[10px] border-2 border-[#241E33] bg-white px-3.5 py-2.5 text-[15px] text-[#241E33] placeholder:text-[#241E33]/40 focus:border-[#E93A7D] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-white/75">
+            <label className="mb-1.5 block text-xs font-bold tracking-[0.1em] text-[#241E33] uppercase">
               Password
             </label>
             <input
@@ -146,17 +150,17 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 6 characters"
-              className="w-full rounded-lg border border-white/15 bg-[#070B12] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#00DF89] focus:outline-none"
+              className="w-full rounded-[10px] border-2 border-[#241E33] bg-white px-3.5 py-2.5 text-[15px] text-[#241E33] placeholder:text-[#241E33]/40 focus:border-[#E93A7D] focus:outline-none"
             />
           </div>
 
           {error && (
-            <p className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <p className="rounded-lg border border-[#E93A7D] bg-[#FFE3EE] px-3 py-2 text-xs font-semibold text-[#E93A7D]">
               {error}
             </p>
           )}
           {notice && (
-            <p className="rounded-lg border border-[#00DF89]/35 bg-[#00DF89]/10 px-3 py-2 text-xs text-[#00DF89]">
+            <p className="rounded-lg border border-[#2FA84F] bg-[#E7F6EC] px-3 py-2 text-xs font-semibold text-[#2FA84F]">
               {notice}
             </p>
           )}
@@ -164,7 +168,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00DF89] px-4 py-2.5 font-display text-xs font-bold tracking-wider text-[#070B12] uppercase transition hover:bg-[#00F0FF] disabled:opacity-60"
+            className="btn-festival btn-festival-pink mt-2 w-full px-4 py-2.5 text-sm uppercase disabled:opacity-60"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -182,13 +186,13 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             type="button"
             disabled={busy}
             onClick={() => void signInWithGoogle()}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-white/90 transition hover:border-white/30 hover:bg-white/10"
+            className="btn-festival btn-festival-teal w-full px-4 py-2 text-xs uppercase"
           >
             Continue with Google
           </button>
         </div>
 
-        <div className="mt-4 text-center text-xs text-white/65">
+        <div className="mt-4 text-center text-xs text-[#241E33]/75">
           {mode === 'signin' ? (
             <>
               New here?{' '}
@@ -198,7 +202,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   setMode('signup')
                   setError(null)
                 }}
-                className="font-semibold text-[#00F0FF] hover:underline"
+                className="cursor-pointer font-bold text-[#0E7C7B] hover:underline"
               >
                 Create an account (+50 starter credits)
               </button>
@@ -212,7 +216,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   setMode('signin')
                   setError(null)
                 }}
-                className="font-semibold text-[#00F0FF] hover:underline"
+                className="cursor-pointer font-bold text-[#0E7C7B] hover:underline"
               >
                 Sign in
               </button>

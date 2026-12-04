@@ -7,81 +7,102 @@ interface GameCardProps {
 }
 
 const STATUS_BADGE_STYLES: Record<GameStatusTone, string> = {
-  live: 'border-[#00DF89]/50 bg-[#00DF89]/12 text-[#00DF89]',
-  certified: 'border-[#00F0FF]/50 bg-[#00F0FF]/12 text-[#00F0FF]',
-  production: 'border-white/25 bg-white/8 text-white/85',
-  soon: 'border-[#00F0FF]/30 bg-[#00F0FF]/8 text-[#00F0FF]/90',
+  live: 'border-[#2FA84F] bg-[#E7F6EC] text-[#2FA84F]',
+  certified: 'border-[#6C2BD9] bg-[#F0E9FD] text-[#6C2BD9]',
+  production: 'border-[#241E33]/40 bg-[#FFF3DC] text-[#241E33]',
+  soon: 'border-[#FF9F1C] bg-[#FFF3DC] text-[#241E33]',
 }
 
 const STATUS_DOT_STYLES: Record<GameStatusTone, string> = {
-  live: 'bg-[#00DF89]',
-  certified: 'bg-[#00F0FF]',
-  production: 'bg-white/70',
-  soon: 'bg-[#00F0FF]/70',
+  live: 'bg-[#2FA84F]',
+  certified: 'bg-[#6C2BD9]',
+  production: 'bg-[#241E33]',
+  soon: 'bg-[#FF9F1C]',
+}
+
+const PLAY_BUTTON_STYLES: Record<string, string> = {
+  '01': 'bg-[#2FA84F] text-white',
+  '02': 'bg-[#6C2BD9] text-white',
+  '03': 'bg-[#FF9F1C] text-[#241E33]',
+  '04': 'bg-[#0E7C7B] text-white',
+  '05': 'bg-[#E93A7D] text-white',
+  '06': 'bg-[#2FA84F] text-white',
+  '07': 'bg-[#6C2BD9] text-white',
+  '08': 'bg-[#0E7C7B] text-white',
 }
 
 export function GameCard({ game }: GameCardProps) {
-  return (
-    <article className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0B111C]/90 p-5 transition hover:border-[#00DF89]/45 sm:p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#00DF89]/40 to-transparent opacity-0 transition group-hover:opacity-100"
-      />
+  const playBtnStyle =
+    PLAY_BUTTON_STYLES[game.indexLabel] ?? 'bg-[#2FA84F] text-white'
 
-      <div className="min-w-0">
+  return (
+    <article className="festival-card group flex min-w-0 flex-col overflow-hidden">
+      <div className="festival-art-strip relative aspect-[16/10] w-full overflow-hidden bg-[#FFFBF2]">
+        {game.imageUrl ? (
+          <img
+            src={game.imageUrl}
+            alt={game.title}
+            loading="lazy"
+            className="block h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="bg-alpana-dots flex h-full w-full flex-col items-center justify-center bg-[#241E33] px-4 text-center text-[#FFF3DC]">
+            <span className="rounded-full border border-[#FF9F1C] bg-[#FF9F1C]/20 px-3 py-1 font-display text-[11px] font-bold tracking-[0.18em] text-[#FF9F1C] uppercase">
+              {game.indexLabel} · DHAKA STREET ARCADE
+            </span>
+            <span className="mt-2 font-display text-2xl font-extrabold tracking-tight">
+              {game.title}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2.5 p-[18px] pb-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-display text-xs font-semibold tracking-widest text-white/45">
+          <span className="font-display text-[13px] font-bold text-[#241E33]/50">
             {game.indexLabel}
           </span>
           <span
-            className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 font-display text-[11px] font-semibold tracking-wider uppercase ${STATUS_BADGE_STYLES[game.statusTone]}`}
+            className={`inline-flex max-w-full items-center gap-1.5 rounded-full border-[1.5px] px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] uppercase ${STATUS_BADGE_STYLES[game.statusTone]}`}
           >
             <span
               aria-hidden="true"
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT_STYLES[game.statusTone]}`}
+              className={`h-[7px] w-[7px] shrink-0 rounded-full ${STATUS_DOT_STYLES[game.statusTone]}`}
             />
             <span className="break-words">{game.status}</span>
           </span>
         </div>
 
-        {game.imageUrl ? (
-          <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#070B12]">
-            <img
-              src={game.imageUrl}
-              alt={game.title}
-              loading="lazy"
-              className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-            />
-          </div>
-        ) : null}
-
-        <h3 className="mt-4 font-display text-xl font-bold tracking-tight text-white break-words sm:text-2xl">
+        <h3 className="font-display text-[21px] font-extrabold leading-[1.15] text-[#241E33] break-words">
           {game.title}
         </h3>
 
-        <p className="mt-2.5 text-sm leading-relaxed text-white/75 sm:text-[15px]">
+        <p className="flex-1 text-sm leading-[1.55] text-[#241E33]/80">
           {game.description}
         </p>
-      </div>
 
-      {game.playUrl ? (
-        <div className="mt-6">
+        {game.playUrl ? (
           <a
             href={game.playUrl}
             target={game.launchTarget ?? '_blank'}
-            rel={game.launchTarget === '_self' ? undefined : 'noopener noreferrer'}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#00DF89] px-4 py-2.5 font-display text-xs font-bold tracking-wider text-[#070B12] uppercase transition hover:bg-[#00F0FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00DF89] sm:w-auto"
+            rel={
+              game.launchTarget === '_self' ? undefined : 'noopener noreferrer'
+            }
+            className={`festival-play-btn mt-1 uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#241E33] ${playBtnStyle}`}
           >
-            <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+            <Play
+              className="h-3.5 w-3.5 shrink-0 fill-current"
+              aria-hidden="true"
+            />
             <span>Play</span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </a>
-        </div>
-      ) : null}
+        ) : null}
 
-      {game.waitlistGameId ? (
-        <NotifyForm gameId={game.waitlistGameId} gameTitle={game.title} />
-      ) : null}
+        {game.waitlistGameId ? (
+          <NotifyForm gameId={game.waitlistGameId} gameTitle={game.title} />
+        ) : null}
+      </div>
     </article>
   )
 }

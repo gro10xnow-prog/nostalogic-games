@@ -23,19 +23,19 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#070B12] p-6 text-white">
-          <div className="max-w-md rounded-2xl border border-white/15 bg-[#0B111C] p-6 text-center">
-            <p className="font-display text-xs font-semibold tracking-widest text-[#00F0FF] uppercase">
+        <div className="bg-alpana-dots flex min-h-screen items-center justify-center bg-[#FFF3DC] p-6 text-[#241E33]">
+          <div className="festival-panel max-w-md p-6 text-center">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#E93A7D] uppercase">
               Nostalogic Games
             </p>
-            <h1 className="mt-2 font-display text-xl font-bold">
+            <h1 className="mt-2 font-display text-2xl font-extrabold">
               Something went wrong
             </h1>
-            <p className="mt-2 text-xs text-white/65">{this.state.message}</p>
+            <p className="mt-2 text-sm text-[#241E33]/75">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 cursor-pointer rounded-xl bg-[#00DF89] px-4 py-2 font-display text-xs font-bold text-[#070B12] uppercase"
+              className="btn-festival btn-festival-pink mt-5 px-5 py-2 text-xs uppercase"
             >
               Reload
             </button>

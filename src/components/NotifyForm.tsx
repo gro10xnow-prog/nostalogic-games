@@ -52,13 +52,13 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
     return (
       <div
         role="status"
-        className="mt-5 flex items-start gap-2.5 rounded-lg border border-[#00DF89]/40 bg-[#00DF89]/10 px-3.5 py-3 text-sm text-white"
+        className="mt-4 flex items-start gap-2.5 rounded-xl border-2 border-[#2FA84F] bg-[#E7F6EC] px-3.5 py-3 text-sm text-[#241E33]"
       >
         <CheckCircle2
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#00DF89]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-[#2FA84F]"
           aria-hidden="true"
         />
-        <p className="min-w-0 break-words leading-snug">
+        <p className="min-w-0 font-medium break-words leading-snug">
           {`You're on the list for ${gameTitle}.`}
         </p>
       </div>
@@ -66,7 +66,7 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-2.5">
+    <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-2.5">
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div className="min-w-0">
           <label htmlFor={`${gameId}-name`} className="sr-only">
@@ -84,7 +84,7 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
               if (error) setError(null)
             }}
             placeholder="Your name"
-            className="w-full min-w-0 rounded-lg border border-white/15 bg-[#070B12]/90 px-3 py-2.5 text-sm text-white placeholder:text-white/45 focus:border-[#00F0FF] focus:outline-none"
+            className="w-full min-w-0 rounded-xl border-2 border-[#241E33] bg-[#FFFBF2] px-3 py-2 text-sm text-[#241E33] placeholder:text-[#241E33]/45 focus:border-[#E93A7D] focus:outline-none"
           />
         </div>
         <div className="min-w-0">
@@ -103,13 +103,13 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
               if (error) setError(null)
             }}
             placeholder="Phone or email"
-            className="w-full min-w-0 rounded-lg border border-white/15 bg-[#070B12]/90 px-3 py-2.5 text-sm text-white placeholder:text-white/45 focus:border-[#00F0FF] focus:outline-none"
+            className="w-full min-w-0 rounded-xl border-2 border-[#241E33] bg-[#FFFBF2] px-3 py-2 text-sm text-[#241E33] placeholder:text-[#241E33]/45 focus:border-[#E93A7D] focus:outline-none"
           />
         </div>
       </div>
 
       {error ? (
-        <p role="alert" className="text-xs text-[#00F0FF]">
+        <p role="alert" className="text-xs font-semibold text-[#E93A7D]">
           {error}
         </p>
       ) : null}
@@ -117,7 +117,7 @@ export function NotifyForm({ gameId, gameTitle }: NotifyFormProps) {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-4 py-2.5 font-display text-xs font-semibold tracking-wider text-[#00F0FF] uppercase transition hover:border-[#00F0FF] hover:bg-[#00F0FF]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00F0FF] disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn-festival btn-festival-teal w-full px-4 py-2 text-xs uppercase disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>{submitting ? 'Saving...' : 'Notify me'}</span>

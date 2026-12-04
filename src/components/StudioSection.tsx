@@ -1,38 +1,33 @@
-import { Building2, Users } from 'lucide-react'
-
 export function StudioSection() {
   return (
     <section
       id="the-studio"
       aria-labelledby="the-studio-heading"
-      className="border-t border-white/10 py-14 sm:py-20"
+      className="bg-alpana-dots py-11 sm:py-14"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#0B111C]/80 p-5 sm:p-8 lg:p-10">
-          <div className="inline-flex items-center gap-2 font-display text-xs font-semibold tracking-widest text-[#00F0FF] uppercase">
-            <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <div className="mx-auto max-w-[1180px] px-5">
+        <div className="festival-card p-6 sm:p-7">
+          <div className="mb-2.5 flex items-center gap-2 text-xs font-bold tracking-[0.24em] text-[#E93A7D] uppercase">
+            <span aria-hidden="true">&#127963;</span>
             <span>Studio</span>
           </div>
 
           <h2
             id="the-studio-heading"
-            className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-4xl"
+            className="font-display text-[clamp(28px,4vw,42px)] font-extrabold leading-[1.05] text-[#241E33]"
           >
             THE STUDIO
           </h2>
 
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/85 sm:text-lg">
+          <p className="mt-3.5 max-w-[640px] text-base leading-[1.65] text-[#241E33]/85">
             Nostalogic Games is GRO10X&apos;s game studio — an independent
             platform building the games Bangladesh grew up playing, rebuilt for
             phones, friends and live rooms.
           </p>
 
-          <div className="mt-6 inline-flex max-w-full items-start gap-2.5 rounded-xl border border-white/12 bg-[#070B12]/90 px-4 py-3 text-sm text-white/90 sm:items-center">
-            <Users
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#00DF89] sm:mt-0"
-              aria-hidden="true"
-            />
-            <span className="min-w-0 break-words font-medium">
+          <div className="mt-4.5 inline-flex max-w-full items-center gap-2.5 rounded-xl border-2 border-[#241E33] bg-[#FFF3DC] px-4 py-3 text-sm font-semibold text-[#241E33]">
+            <span aria-hidden="true">&#128100;</span>
+            <span className="min-w-0 break-words">
               Directed by Firoz Uddin Ahmed · Chief of Staff: Nadia Karim
             </span>
           </div>
