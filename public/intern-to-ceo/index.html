@@ -268,6 +268,7 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
         <div class="delta" style="justify-content:center" id="finalStats"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px">
           <button class="btn btn-primary" onclick="restartGame()">↺ Abar Khelo, Abar CEO Hao</button>
+          <button type="button" class="btn btn-ghost" onclick="shareToWhatsApp()" style="border-color:#2FA84F;color:#2FA84F;">📲 Share to WhatsApp</button>
           <a class="btn btn-ghost" href="#ceo-types">Shob CEO Type Dekho</a>
         </div>
       </div>
@@ -443,6 +444,14 @@ function showEnding(){
   document.getElementById('finalStats').innerHTML='<span>💼 Kaj '+state.kaj+'</span><span>🛢️ Tel '+state.tel+'</span><span>❤️ Janapriyata '+state.pop+'</span><span>🔋 Dhoirjo '+state.pat+'</span>';
   document.getElementById('ending').classList.add('show');
   updateName();showToast('🏆 Obhinondon! Tumi CEO!');
+}
+function shareToWhatsApp(){
+  var title=(document.getElementById('endTitle')||{}).textContent||'CEO';
+  var name=(document.getElementById('certName')||{}).textContent||'Player';
+  var msg='🏆 '+name+' became '+title+' in CORPORATE: Intern to CEO (Bangladesh Edition)!\\n'
+    +'💼 Kaj: '+state.kaj+' | 🛢️ Tel: '+state.tel+' | ❤️ Pop: '+state.pop+' | 🔋 Dhoirjo: '+state.pat+' | 🔥 Best Streak: '+state.bestStreak+'\\n'
+    +'Play now: '+(window.location.origin||'https://nostalogic-games.vercel.app')+'/intern-to-ceo/';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');
 }
 function restartGame(){
   state={idx:0,kaj:20,tel:10,pop:15,pat:70,cha:2,badges:[],rank:0};
