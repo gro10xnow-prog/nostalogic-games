@@ -21,7 +21,7 @@ export const GOLI_FIGHTER_URL = '/goli-fighter/'
 export const DOURA_BAAGH_URL = '/doura-baagh/'
 export const CRICKET_AUCTION_URL = '/cricket-auction/'
 export const LIVE_AUCTION_URL = '/live-auction/'
-export const JAM_SPACE_URL = 'https://gro10x-ai.vercel.app/prototypes/jam-space/'
+export const JAM_SPACE_URL = '/jam-space/'
 export const DHAKA_COP_URL = '/dhaka-cop/'
 export const INTERN_TO_CEO_URL = '/intern-to-ceo/'
 export const GRID_RACING_URL = '/grid-racing/'
@@ -90,12 +90,12 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     id: 'jam-space',
     indexLabel: '06',
     title: 'JAM SPACE',
-    status: 'LIVE ON PORTAL',
+    status: 'LIVE',
     statusTone: 'live',
     description:
-      'The 3D dream-room decorator. Style a room, price it, and get your Reality Receipt.',
+      'The 3D dream-room decorator. Style a room, beat the budget challenge, and earn Won credits.',
     playUrl: JAM_SPACE_URL,
-    launchTarget: '_blank',
+    launchTarget: '_self',
     imageUrl: '/cards/jam-space.jpg',
   },
   {
