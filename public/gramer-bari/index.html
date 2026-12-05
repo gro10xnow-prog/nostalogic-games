@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Gramer Bari — Leave Dhaka. Come home. | Nostalogic Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="/js/nostalogic-bridge.js"></script>
+  <style>
+    :root {
+      --cream: #FAF3E0; --cream-d: #EFE3C4; --ink: #1E1B18; --ink-s: #4A4035;
+      --green: #2E7D4F; --green-l: #43A067; --marigold: #F4A922; --marigold-d: #D9860E;
+      --pink: #E6396F; --teal: #16797B; --gold: #FFD166;
+      --f-disp: 'Baloo 2', system-ui, sans-serif;
+      --f-body: 'Hind Siliguri', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden; background: var(--ink);
+      font-family: var(--f-body); color: var(--ink);
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    #stage {
+      position: relative; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9; background: #2D5A3D; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65); border-radius: 8px;
+    }
+    @media (max-width: 960px) { #stage { border-radius: 0; } }
+    #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+
+    /* HUD */
+    #hud {
+      position: absolute; inset: 0; pointer-events: none; padding: 10px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: nowrap; }
+    .hud-group { display: flex; align-items: center; gap: 6px; pointer-events: auto; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(250,243,224,0.95);
+      border: 2px solid var(--ink); border-radius: 999px; padding: 4px 11px;
+      box-shadow: 0 3px 0 rgba(30,27,24,0.22); font-family: var(--f-disp); font-weight: 700;
+      font-size: clamp(11px, 1.1vw, 13.5px); color: var(--ink); line-height: 1.15; white-space: nowrap;
+    }
+    .pill-btn { cursor: pointer; transition: transform 0.1s ease, background 0.12s ease; }
+    .pill-btn:hover { background: #FFFDF7; transform: translateY(-1px); }
+    .pill-btn:active { transform: translateY(1px); }
+    .season-btn { border-width: 2px; color: #FFFDF7; text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+    .wallet-pill { background: linear-gradient(180deg, #FFF7DB 0%, #FFE28A 100%); }
+    .won-coin {
+      display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--marigold); border: 1.5px solid var(--ink);
+      font-size: 11px; font-weight: 800; color: var(--ink);
+    }
+    .haat-pill { background: linear-gradient(180deg, #FFE8A3 0%, #F4A922 100%); }
+    .haat-pill.is-haat { animation: glowPulse 1.8s infinite; background: linear-gradient(180deg, #FFD166 0%, #F4A922 100%); }
+    .bari-pill { background: linear-gradient(180deg, #FDECD5 0%, #F4CFA1 100%); }
+    .people-pill { background: linear-gradient(180deg, #FCE4EC 0%, #F8BBD0 100%); }
+    .festival-pill { background: linear-gradient(180deg, #FF7597 0%, #E6396F 100%); color: #FFFDF7; animation: glowPulse 1.8s infinite; }
+    .basket-pill { background: linear-gradient(180deg, #FBF6E8 0%, #EFE2C0 100%); }
+    .rest-pill { background: linear-gradient(180deg, #2E7D4F 0%, #23613D 100%); color: #FFFDF7; }
+    .rest-pill:hover { background: linear-gradient(180deg, #37925D 0%, #2B754A 100%); }
+    .sound-pill { padding: 4px 9px; background: rgba(250,243,224,0.95); }
+    .sound-pill.muted { opacity: 0.72; }
+    .settings-pill { padding: 4px 9px; background: rgba(250,243,224,0.95); }
+    .save-textarea {
+      width: 100%; min-height: 78px; border-radius: 12px; border: 1.8px solid var(--ink);
+      background: #FFFDF7; padding: 8px 10px; font-family: monospace; font-size: 11px;
+      color: var(--ink); resize: vertical; margin-top: 6px; user-select: text;
+    }
+    .action-btn.danger { background: linear-gradient(180deg, #FF7597 0%, #D92638 100%); color: #FFFDF7; }
+    .wallet-pill.wallet-pulse { animation: walletPop 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes walletPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); box-shadow: 0 3px 0 rgba(30,27,24,0.22), 0 0 14px rgba(255,209,102,0.9); }
+      100% { transform: scale(1); }
+    }
+    @keyframes glowPulse {
+      0%,100% { box-shadow: 0 3px 0 rgba(30,27,24,0.22), 0 0 0 0 rgba(244,169,34,0.65); }
+      50% { box-shadow: 0 3px 0 rgba(30,27,24,0.22), 0 0 0 6px rgba(244,169,34,0); }
+    }
+    .sub-badge {
+      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+      background: var(--ink); color: var(--cream);
+    }
+
+    /* Bottom Dock & Seed Strip */
+    .hud-bottom { display: flex; flex-direction: column; align-items: center; gap: 7px; pointer-events: none; }
+    #seed-strip {
+      pointer-events: auto; display: none; align-items: center; gap: 6px; max-width: 96%;
+      overflow-x: auto; padding: 5px 9px; background: rgba(250,243,224,0.96);
+      border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 12px rgba(30,27,24,0.25);
+    }
+    #seed-strip.visible { display: flex; }
+    .seed-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+      border: 1.8px solid var(--ink); background: #FFFDF7; cursor: pointer;
+      font-family: var(--f-disp); font-weight: 700; font-size: 11.5px; color: var(--ink); white-space: nowrap;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .seed-chip.active { background: var(--gold); transform: translateY(-2px); box-shadow: 0 2px 0 var(--ink); }
+    .seed-chip .tag { font-size: 9.5px; padding: 1px 5px; border-radius: 999px; background: var(--cream-d); color: var(--ink-s); }
+    .seed-chip .star { color: var(--green); font-weight: 800; }
+
+    #tool-dock {
+      pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      background: rgba(250,243,224,0.95); border: 2.2px solid var(--ink); border-radius: 999px;
+      box-shadow: 0 5px 0 rgba(30,27,24,0.28);
+    }
+    .tool-btn {
+      position: relative; display: inline-flex; align-items: center; gap: 6px;
+      min-height: 40px; padding: 5px 13px; border-radius: 999px; border: 2px solid transparent;
+      background: transparent; cursor: pointer; font-family: var(--f-disp); font-weight: 700;
+      font-size: clamp(12px, 1.15vw, 14px); color: var(--ink); transition: all 0.12s ease;
+    }
+    .tool-btn:hover { background: rgba(244,169,34,0.18); }
+    .tool-btn.active { background: var(--marigold); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); transform: translateY(-2px); }
+    .tool-badge {
+      display: none; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+      background: var(--ink); color: var(--gold); margin-left: 2px;
+    }
+    .tool-badge.visible { display: inline-block; }
+    .water-meter {
+      display: inline-block; width: 32px; height: 7px; border-radius: 999px;
+      border: 1.4px solid var(--ink); background: #E3D6B8; overflow: hidden;
+    }
+    .water-fill { display: block; height: 100%; background: var(--teal); transition: width 0.2s ease; }
+
+    /* Toast & Hint */
+    #toast {
+      position: absolute; top: 58px; left: 50%; transform: translateX(-50%) translateY(-8px);
+      background: rgba(30,27,24,0.92); color: var(--cream); border: 2px solid var(--gold);
+      border-radius: 999px; padding: 6px 16px; font-family: var(--f-disp); font-weight: 700;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 30;
+      max-width: 82%; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+    #toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* First-Visit Calm Welcome Banner */
+    #welcome-banner {
+      position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px; max-width: 86%;
+      background: rgba(250,243,224,0.96); color: var(--ink);
+      border: 2px solid var(--ink); border-radius: 999px; padding: 6px 12px 6px 16px;
+      box-shadow: 0 6px 20px rgba(30,27,24,0.28); z-index: 24;
+      font-family: var(--f-body); font-size: clamp(11.5px, 1.15vw, 13.5px); font-weight: 600;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #welcome-banner.hidden { opacity: 0; transform: translateX(-50%) translateY(-8px); pointer-events: none; }
+    .welcome-close {
+      min-width: 28px; min-height: 28px; border-radius: 50%; border: 1.6px solid var(--ink);
+      background: var(--gold); font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Inspect Card */
+    #inspect-card {
+      position: absolute; left: 16px; bottom: 82px; width: min(310px, 40%);
+      background: rgba(250,243,224,0.97); border: 2.2px solid var(--ink); border-radius: 16px;
+      padding: 11px 13px; box-shadow: 0 6px 0 rgba(30,27,24,0.24); display: none; z-index: 20;
+    }
+    #inspect-card.visible { display: block; }
+    .inspect-close {
+      position: absolute; top: 7px; right: 9px; width: 24px; height: 24px; border-radius: 50%;
+      border: 1.6px solid var(--ink); background: var(--cream-d); font-weight: 800; cursor: pointer;
+    }
+
+    /* Cozy Fishing Catch Bar */
+    #fish-bar-wrap {
+      position: absolute; top: 66px; left: 50%; transform: translateX(-50%);
+      width: min(440px, 72%); background: rgba(250,243,224,0.97); border: 2.5px solid var(--ink);
+      border-radius: 18px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: none; z-index: 25; text-align: center;
+    }
+    #fish-bar-wrap.visible { display: block; }
+    .fish-track {
+      position: relative; height: 28px; border-radius: 999px; border: 2px solid var(--ink);
+      background: linear-gradient(180deg, #1E8A8D 0%, #125E61 100%); overflow: hidden; margin: 8px 0 6px;
+    }
+    .fish-zone-green {
+      position: absolute; top: 0; bottom: 0; background: rgba(67,160,103,0.85);
+      border-left: 2px solid var(--ink); border-right: 2px solid var(--ink);
+    }
+    .fish-zone-gold {
+      position: absolute; top: 0; bottom: 0; background: rgba(255,209,102,0.95);
+      border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink);
+    }
+    .fish-cursor {
+      position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 20px;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.45));
+    }
+
+    /* Dialogue Card */
+    #dialogue-card {
+      position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%);
+      width: min(640px, 88%); background: rgba(250,243,224,0.98); border: 2.4px solid var(--ink);
+      border-radius: 18px; padding: 12px 15px; box-shadow: 0 10px 28px rgba(0,0,0,0.38);
+      display: none; z-index: 28;
+    }
+    #dialogue-card.visible { display: block; }
+    .villager-portrait {
+      width: 58px; height: 58px; border-radius: 50%; border: 2.2px solid var(--ink);
+      background: #FFFDF7; overflow: hidden; flex-shrink: 0;
+    }
+    .villager-portrait.sm { width: 42px; height: 42px; }
+    .hearts-row { color: var(--pink); font-size: 13px; letter-spacing: 1px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: absolute; inset: 0; background: rgba(22,19,16,0.62); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 40;
+    }
+    .modal-backdrop.visible { display: flex; }
+    .modal-card {
+      width: min(600px, 92%); max-height: 90%; background: var(--cream); border: 2.5px solid var(--ink);
+      border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    }
+    .modal-card.wide { width: min(680px, 94%); }
+    .garland-bar { height: 18px; background: var(--ink); line-height: 0; }
+    .garland-bar svg { width: 100%; height: 18px; display: block; }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 15px; background: var(--cream-d); border-bottom: 2px solid var(--ink);
+    }
+    .modal-title { font-family: var(--f-disp); font-weight: 800; font-size: 18px; }
+    .modal-close-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink);
+      background: #FFFDF7; font-size: 18px; font-weight: 800; cursor: pointer; line-height: 1;
+    }
+    .modal-body { padding: 12px 15px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 9px 15px; background: var(--cream-d); border-top: 2px solid var(--ink);
+    }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1; padding: 7px 10px; border-radius: 12px; border: 2px solid var(--ink);
+      background: #FFFDF7; font-family: var(--f-disp); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--marigold); box-shadow: 0 2px 0 var(--ink); }
+    .action-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 13px; border-radius: 999px; border: 2px solid var(--ink);
+      background: linear-gradient(180deg, #FFE28A 0%, #F4A922 100%); color: var(--ink);
+      font-family: var(--f-disp); font-weight: 700; font-size: 12.5px; cursor: pointer;
+      box-shadow: 0 2px 0 var(--ink); transition: transform 0.1s ease;
+    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .action-btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+    .action-btn.green { background: linear-gradient(180deg, #43A067 0%, #2E7D4F 100%); color: #FFFDF7; }
+    .action-btn.secondary { background: #FFFDF7; }
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 11px; border-radius: 13px; border: 1.8px solid rgba(30,27,24,0.22);
+      background: #FFFDF7; margin-bottom: 7px;
+    }
+    .status-badge {
+      font-family: var(--f-disp); font-weight: 700; font-size: 11px; padding: 2px 8px;
+      border-radius: 999px; border: 1.5px solid var(--ink); background: var(--gold);
+    }
+    .status-badge.hot { background: var(--pink); color: #FFFDF7; }
+    .status-badge.festival { background: var(--pink); color: #FFFDF7; }
+    .in-season-pill {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px;
+      border-radius: 999px; background: #D7F3E2; color: var(--green); border: 1px solid var(--green);
+    }
+    .qty-badge {
+      display: inline-block; font-family: var(--f-disp); font-weight: 800; font-size: 11px;
+      padding: 1px 7px; border-radius: 999px; background: var(--cream-d); border: 1.2px solid var(--ink);
+    }
+    .news-bar {
+      background: #FFF8E1; border: 1.6px dashed var(--marigold-d); border-radius: 12px;
+      padding: 7px 11px; font-size: 12.5px; margin-bottom: 10px; color: var(--ink-s);
+    }
+
+    /* Grids for Almanac, Bari, People, Festivals */
+    .almanac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .almanac-card {
+      background: #FFFDF7; border: 1.8px solid rgba(30,27,24,0.25); border-radius: 13px;
+      padding: 8px 9px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .almanac-card.current { border: 2.2px solid var(--ink); background: #FFF8DC; box-shadow: 0 3px 0 rgba(30,27,24,0.18); }
+    .almanac-pill {
+      font-family: var(--f-disp); font-weight: 800; font-size: 12px; color: #FFFDF7;
+      padding: 1px 8px; border-radius: 999px; border: 1.4px solid var(--ink);
+    }
+    .almanac-fest {
+      font-size: 10.5px; font-weight: 800; color: var(--pink); display: flex;
+      align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px;
+      padding-top: 4px; border-top: 1px dashed rgba(30,27,24,0.16);
+    }
+    .cosmetic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .cosmetic-card {
+      background: #FFFDF7; border: 1.8px solid rgba(30,27,24,0.24); border-radius: 13px;
+      padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    }
+    .blessing-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-disp); font-weight: 700;
+      font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 1.4px solid var(--ink);
+      background: var(--cream-d); color: var(--ink-s);
+    }
+    .blessing-pill.unlocked { background: linear-gradient(180deg, #FFE28A 0%, #F4A922 100%); color: var(--ink); }
+
+    /* Festival & Nouka Baich */
+    .fest-hero {
+      border-radius: 15px; border: 2px solid var(--ink); padding: 11px 13px; margin-bottom: 10px;
+      background: linear-gradient(135deg, #FFF7E2 0%, #FCE5B6 100%); display: flex; flex-direction: column; gap: 8px;
+    }
+    .fest-hero.boishakh { background: linear-gradient(135deg, #FFFDF7 0%, #FFD6DF 100%); }
+    .fest-hero.eid { background: linear-gradient(135deg, #E8F6F5 0%, #FBECC9 100%); }
+    .fest-hero.nouka { background: linear-gradient(135deg, #E3F3F4 0%, #FCE4B8 100%); }
+    .fest-villagers-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .fest-reward-box {
+      background: #FFFDF7; border: 1.8px dashed var(--marigold-d); border-radius: 12px;
+      padding: 8px 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-s);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .race-canvas-wrap {
+      position: relative; width: 100%; border-radius: 14px; overflow: hidden;
+      border: 2.2px solid var(--ink); background: #183642; margin-bottom: 9px; cursor: pointer;
+    }
+    #race-canvas { display: block; width: 100%; height: auto; aspect-ratio: 620 / 210; }
+    .race-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .race-row-btn { font-size: 14px; padding: 8px 20px; }
+
+    /* Rest Fade & Portrait Guard */
+    #rest-overlay {
+      position: absolute; inset: 0; background: rgba(20,18,24,0.92); color: var(--cream);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.45s ease; z-index: 60;
+    }
+    #rest-overlay.visible { opacity: 1; pointer-events: auto; }
+    #rest-overlay h2 { font-family: var(--f-disp); font-size: 28px; color: var(--gold); margin-bottom: 6px; }
+    #portrait-guard {
+      position: fixed; inset: 0; background: var(--ink); color: var(--cream);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 28px; z-index: 999;
+    }
+    @media (orientation: portrait) and (max-width: 768px) { #portrait-guard { display: flex; } }
+
+    /* Mobile Landscape Ergonomics & >=44px Touch Targets */
+    @media (pointer: coarse) {
+      .tool-btn { min-height: 44px; padding: 6px 14px; }
+      .modal-close-btn { min-width: 40px; min-height: 40px; }
+      .action-btn { min-height: 40px; padding: 7px 14px; }
+      .seed-chip { min-height: 36px; padding: 5px 11px; }
+    }
+    @media (max-height: 460px) {
+      #hud { padding: 6px 10px; }
+      .pill { padding: 3px 9px; font-size: 11px; min-height: 32px; }
+      #tool-dock { padding: 4px 8px; gap: 5px; }
+      .tool-btn { min-height: 38px; padding: 4px 10px; font-size: 11.5px; }
+      #seed-strip { padding: 4px 7px; }
+      .seed-chip { padding: 3px 8px; font-size: 11px; }
+      #welcome-banner { top: 44px; padding: 4px 10px 4px 13px; font-size: 11px; }
+      #toast { top: 44px; font-size: 11.5px; padding: 5px 13px; }
+      #inspect-card { bottom: 60px; padding: 8px 11px; }
+      #dialogue-card { bottom: 56px; padding: 9px 12px; }
+      .modal-card { max-height: 94%; border-radius: 16px; }
+      .modal-header { padding: 7px 12px; }
+      .modal-title { font-size: 15px; }
+      .modal-body { padding: 8px 12px; }
+      .modal-footer { padding: 7px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="portrait-guard">
+    <div style="font-size:48px; margin-bottom:12px;">📱↻</div>
+    <h2 style="font-family:var(--f-disp); color:var(--gold); margin-bottom:6px;">Rotate to Landscape</h2>
+    <p style="max-width:280px; opacity:0.88;">Gramer Bari is crafted for a calm 16:9 village view. Please rotate your phone sideways to enter your Bari.</p>
+  </div>
+
+  <div id="stage">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-group">
+          <button class="pill pill-btn season-btn" id="btn-season" type="button" title="Open Six-Season Almanac">
+            <span id="hud-season-emoji">🌧️</span><span id="hud-season-name">Borsha</span>
+          </button>
+          <div class="pill"><span id="hud-day">Yr 1 · Day 1/7</span></div>
+          <div class="pill"><span id="hud-weather-icon">⛅</span><span id="hud-clock">6:30 AM</span></div>
+        </div>
+        <div class="hud-group">
+          <div class="pill wallet-pill" id="wallet-pill" title="Won Credits — Nostalogic One Wallet"><span class="won-coin">W</span><span id="hud-wallet">250</span></div>
+          <button class="pill pill-btn festival-pill" id="btn-festival" type="button" style="display:none;"><span id="hud-fest-emoji">🎉</span><span id="hud-fest-name">Festival!</span></button>
+          <button class="pill pill-btn bari-pill" id="btn-bari" type="button"><span>🏡</span><span>Bari</span></button>
+          <button class="pill pill-btn people-pill" id="btn-people" type="button"><span>🤝</span><span>People</span></button>
+          <button class="pill pill-btn haat-pill" id="btn-haat" type="button"><span>🏮</span><span>Haat</span><span class="sub-badge" id="hud-haat-badge">Haat Day!</span></button>
+          <button class="pill pill-btn basket-pill" id="btn-basket" type="button"><span>🧺</span><span>Basket</span><span class="sub-badge" id="hud-basket-count">0</span></button>
+          <button class="pill pill-btn rest-pill" id="btn-rest" type="button"><span>🌙</span><span>Rest</span></button>
+          <button class="pill pill-btn sound-pill" id="btn-sound" type="button" title="Toggle Village Soundscape" aria-label="Toggle Sound">🔊</button>
+          <button class="pill pill-btn settings-pill" id="btn-settings" type="button" title="Farm Save & Platform Settings" aria-label="Farm Settings">⚙️</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="seed-strip"></div>
+        <div id="tool-dock">
+          <button class="tool-btn active" data-tool="inspect" type="button"><span>👆</span><span>Inspect</span></button>
+          <button class="tool-btn" data-tool="seeds" type="button"><span>🌱</span><span>Seeds</span><span class="tool-badge" id="badge-compost">🌿0</span></button>
+          <button class="tool-btn" data-tool="water" type="button"><span>💧</span><span>Water</span><span class="water-meter"><span class="water-fill" id="water-fill" style="width:100%;"></span></span></button>
+          <button class="tool-btn" data-tool="sickle" type="button"><span>🌾</span><span>Sickle</span></button>
+          <button class="tool-btn" data-tool="fish" type="button"><span>🎣</span><span>Fish</span><span class="tool-badge" id="badge-bait">🪱0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <div id="welcome-banner" role="status">
+      <span>🌾 <strong>Leave Dhaka. Come home.</strong> Tap <strong>Seeds</strong> to plant, <strong>Fish</strong> in the Pukur, or visit the <strong>Haat</strong>.</span>
+      <button class="welcome-close" id="btn-close-welcome" type="button" aria-label="Dismiss welcome tip">×</button>
+    </div>
+
+    <div id="inspect-card">
+      <button class="inspect-close" id="btn-close-inspect" type="button">×</button>
+      <div id="inspect-content"></div>
+    </div>
+
+    <div id="fish-bar-wrap">
+      <div style="font-family:var(--f-disp); font-weight:800; font-size:15px;">🎣 <span id="fish-bar-title">Something is tugging!</span></div>
+      <div class="fish-track">
+        <div class="fish-zone-green" id="fish-zone-green"></div>
+        <div class="fish-zone-gold" id="fish-zone-gold"></div>
+        <div class="fish-cursor" id="fish-cursor">🐟</div>
+      </div>
+      <div style="font-size:12px; color:var(--ink-s); font-weight:600;">Tap anywhere (or press <strong>Space</strong>) in the green or gold zone!</div>
+    </div>
+
+    <div id="dialogue-card" role="dialog" aria-label="Villager Conversation">
+      <button class="inspect-close" id="btn-close-dialogue" type="button">×</button>
+      <div id="dialogue-content"></div>
+    </div>
+
+    <!-- Farm Basket Modal -->
+    <div class="modal-backdrop" id="basket-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">🧺 Farm Basket</div>
+          <button class="modal-close-btn" id="btn-close-basket" type="button">×</button>
+        </div>
+        <div class="modal-body" id="basket-body"></div>
+        <div class="modal-footer">
+          <span id="basket-total-val" style="font-family:var(--f-disp); font-weight:700; font-size:13.5px;"></span>
+          <button class="action-btn" id="btn-basket-to-haat" type="button">Go to Haat →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Haat Modal -->
+    <div class="modal-backdrop" id="haat-modal">
+      <div class="modal-card wide">
+        <div class="garland-bar"><svg viewBox="0 0 680 18" preserveAspectRatio="none"><path d="M0,2 Q42,16 85,2 Q127,16 170,2 Q212,16 255,2 Q297,16 340,2 Q382,16 425,2 Q467,16 510,2 Q552,16 595,2 Q637,16 680,2" fill="none" stroke="#FAF3E0" stroke-width="2"/><g fill="#F4A922" stroke="#1E1B18" stroke-width="0.9"><circle cx="42" cy="10" r="4.8"/><circle cx="127" cy="10" r="4.8" fill="#E6396F"/><circle cx="212" cy="10" r="4.8"/><circle cx="297" cy="10" r="4.8" fill="#FFD166"/><circle cx="382" cy="10" r="4.8"/><circle cx="467" cy="10" r="4.8" fill="#E6396F"/><circle cx="552" cy="10" r="4.8"/><circle cx="637" cy="10" r="4.8" fill="#FFD166"/></g></svg></div>
+        <div class="modal-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="modal-title" id="haat-title">🏮 Village Haat</div>
+            <span class="status-badge" id="haat-status-badge">Haat Day +20%</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="pill wallet-pill" style="padding:3px 9px;"><span class="won-coin">W</span><span id="haat-wallet">250</span></div>
+            <button class="modal-close-btn" id="btn-close-haat" type="button">×</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="news-bar" id="haat-news"></div>
+          <div class="tab-row">
+            <button class="tab-btn active" id="tab-haat-sell" type="button">🌾 Sell Harvest &amp; Fish</button>
+            <button class="tab-btn" id="tab-haat-buy" type="button">🌱 Buy Seeds &amp; Goods</button>
+          </div>
+          <div id="haat-content"></div>
+        </div>
+        <div class="modal-footer">
+          <span id="haat-footer-info" style="font-size:12px; color:var(--ink-s); font-weight:600;"></span>
+          <div id="haat-footer-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Bari Customizer Modal -->
+    <div class="modal-backdrop" id="bari-modal">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div class="modal-title">🏡 My Bari — Upgrades &amp; Decor</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="pill wallet-pill" style="padding:3px 9px;"><span class="won-coin">W</span><span id="bari-wallet">250</span></div>
+            <button class="modal-close-btn" id="btn-close-bari" type="button">×</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="tab-row">
+            <button class="tab-btn active" id="tab-bari-tiers" type="button">🏠 Homestead Tiers</button>
+            <button class="tab-btn" id="tab-bari-decor" type="button">✨ Courtyard Decor</button>
+          </div>
+          <div id="bari-content"></div>
+        </div>
+        <div class="modal-footer">
+          <span style="font-size:12px; color:var(--ink-s); font-weight:600;">Spend on beauty &amp; village warmth — never pay-to-win.</span>
+          <button class="action-btn secondary" id="btn-bari-done" type="button">Back to Farm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Six-Season Almanac Modal -->
+    <div class="modal-backdrop" id="almanac-modal">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div class="modal-title">📅 Shodoritu — Six-Season Almanac</div>
+          <button class="modal-close-btn" id="btn-close-almanac" type="button">×</button>
+        </div>
+        <div class="modal-body" id="almanac-body"></div>
+        <div class="modal-footer">
+          <span style="font-size:12px; color:var(--ink-s); font-weight:600;">Every season lasts 7 days · Day 5 Festival · Day 7 Grand Haat</span>
+          <button class="action-btn secondary" id="btn-almanac-done" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- People Directory Modal -->
+    <div class="modal-backdrop" id="people-modal">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div class="modal-title">🤝 The People of Gramer Bari</div>
+          <button class="modal-close-btn" id="btn-close-people" type="button">×</button>
+        </div>
+        <div class="modal-body" id="people-body"></div>
+        <div class="modal-footer">
+          <span style="font-size:12px; color:var(--ink-s); font-weight:600;">Reach 3 Hearts (♥♥♥) with each neighbor to unlock lasting village blessings!</span>
+          <button class="action-btn secondary" id="btn-people-done" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Festival & Nouka Baich Modal -->
+    <div class="modal-backdrop" id="festival-modal">
+      <div class="modal-card wide">
+        <div class="garland-bar"><svg viewBox="0 0 680 18" preserveAspectRatio="none"><path d="M0,2 Q42,16 85,2 Q127,16 170,2 Q212,16 255,2 Q297,16 340,2 Q382,16 425,2 Q467,16 510,2 Q552,16 595,2 Q637,16 680,2" fill="none" stroke="#FAF3E0" stroke-width="2"/><g fill="#E6396F" stroke="#1E1B18" stroke-width="0.9"><circle cx="42" cy="10" r="4.8"/><circle cx="127" cy="10" r="4.8" fill="#FFD166"/><circle cx="212" cy="10" r="4.8" fill="#16797B"/><circle cx="297" cy="10" r="4.8" fill="#FFD166"/><circle cx="382" cy="10" r="4.8"/><circle cx="467" cy="10" r="4.8" fill="#FFD166"/><circle cx="552" cy="10" r="4.8" fill="#16797B"/><circle cx="637" cy="10" r="4.8" fill="#FFD166"/></g></svg></div>
+        <div class="modal-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="modal-title" id="festival-title">🎉 Village Festival</div>
+            <span class="status-badge festival" id="festival-badge">Day 5 Celebration</span>
+          </div>
+          <button class="modal-close-btn" id="btn-close-festival" type="button">×</button>
+        </div>
+        <div class="modal-body" id="festival-body"></div>
+        <div class="modal-footer">
+          <span id="festival-footer-info" style="font-size:12px; color:var(--ink-s); font-weight:600;"></span>
+          <div id="festival-footer-actions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rest-overlay">
+      <h2 id="rest-title">🌙 Resting at the Bari…</h2>
+      <p id="rest-sub" style="font-size:15px; max-width:440px; opacity:0.9;">A calm night settles over the paddy fields.</p>
+    </div>
+
+    <!-- Farm Save & Platform Settings Modal -->
+    <div class="modal-backdrop" id="settings-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">⚙️ Farm Menu &amp; Save</div>
+          <button class="modal-close-btn" id="btn-close-settings" type="button">×</button>
+        </div>
+        <div class="modal-body" id="settings-body"></div>
+        <div class="modal-footer">
+          <span style="font-size:11.5px; color:var(--ink-s); font-weight:600;">Gramer Bari v1.0.0 · Nostalogic One Wallet Ready</span>
+          <button class="action-btn secondary" id="btn-settings-done" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const canvas = $('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const LOGICAL_W = 1280, LOGICAL_H = 720;
+
+      /* =====================================================================
+         1. CATALOGS & CONSTANTS (Phases 1–9)
+         ===================================================================== */
+      const SEASON_ORDER = ['Borsha', 'Shorot', 'Hemonto', 'Sheet', 'Boshonto', 'Grishmo'];
+      const SEASONS = {
+        Borsha:   { id:'Borsha',   english:'Monsoon', emoji:'🌧️', accent:'#16797B', ground:'#3B7A4B', tint:'rgba(22,121,123,0.10)', rainChance:0.58, desc:'Warm monsoon showers flood the paddy and silver Ilish run in the Pukur.', giftHint:'Rain waters your plots & boosts Ilish!' },
+        Shorot:   { id:'Shorot',   english:'Autumn',  emoji:'🌾', accent:'#2B8A9E', ground:'#4A8B52', tint:'rgba(165,216,255,0.08)', rainChance:0.12, desc:'Crisp blue skies and swaying white Kashful plumes along the pond.', giftHint:'Rui & Chingri thrive in clear water!' },
+        Hemonto:  { id:'Hemonto',  english:'Harvest', emoji:'🌅', accent:'#D9860E', ground:'#6C8743', tint:'rgba(244,169,34,0.11)', rainChance:0.06, desc:'Golden paddy waves across the village as Nobanno approaches.', giftHint:'Golden Aman & Kalijira paddy shine!' },
+        Sheet:    { id:'Sheet',    english:'Winter',  emoji:'🌫️', accent:'#4F6D7A', ground:'#527553', tint:'rgba(205,224,235,0.14)', rainChance:0.04, desc:'Misty mornings, warm courtyard fires, and sweet Khejur Rosh at dawn.', giftHint:'Tap the Date-Palm Tree daily for Khejur Rosh!' },
+        Boshonto: { id:'Boshonto', english:'Spring',  emoji:'🌸', accent:'#E6396F', ground:'#478C50', tint:'rgba(255,190,210,0.08)', rainChance:0.10, desc:'Drifting petals, blooming marigolds, and Pohela Boishakh joy.', giftHint:'Marigolds bloom fast for the spring fair!' },
+        Grishmo:  { id:'Grishmo',  english:'Summer',  emoji:'☀️', accent:'#D97706', ground:'#588242', tint:'rgba(255,196,70,0.12)', rainChance:0.18, desc:'Sun-drenched afternoons with sweet mangoes & jackfruit ripening.', giftHint:'Tap the Mango & Jackfruit trees daily!' }
+      };
+
+      const CROP_ORDER = ['aus', 'aman', 'shorisha', 'kalijira', 'begun', 'morich', 'lau', 'phulkopi', 'gada'];
+      const CROPS = {
+        aus:      { id:'aus',      name:'Aus Paddy',    bangla:'Aush Dhan',    emoji:'🌾', plotType:'paddy',  seedCost:8,  haatValue:16, yield:2, growthRate:0.022, seasons:['Grishmo','Borsha'] },
+        aman:     { id:'aman',     name:'Aman Paddy',   bangla:'Aman Dhan',    emoji:'🌾', plotType:'paddy',  seedCost:12, haatValue:22, yield:3, growthRate:0.017, seasons:['Borsha','Shorot','Hemonto'] },
+        shorisha: { id:'shorisha', name:'Mustard',      bangla:'Shorisha',     emoji:'🌼', plotType:'paddy',  seedCost:10, haatValue:20, yield:2, growthRate:0.020, seasons:['Hemonto','Sheet'] },
+        kalijira: { id:'kalijira', name:'Kalijira Rice',bangla:'Kalijira Dhan',emoji:'✨', plotType:'paddy',  seedCost:18, haatValue:38, yield:3, growthRate:0.016, seasons:['Hemonto','Borsha'], heirloom:true },
+        begun:    { id:'begun',    name:'Brinjal',      bangla:'Begun',        emoji:'🍆', plotType:'garden', seedCost:10, haatValue:19, yield:2, growthRate:0.021, seasons:['Borsha','Shorot'] },
+        morich:   { id:'morich',   name:'Green Chili',  bangla:'Kacha Morich', emoji:'🌶️', plotType:'garden', seedCost:7,  haatValue:14, yield:3, growthRate:0.024, seasons:['Borsha','Grishmo'] },
+        lau:      { id:'lau',      name:'Bottle Gourd', bangla:'Lau',          emoji:'🍈', plotType:'garden', seedCost:11, haatValue:24, yield:2, growthRate:0.018, seasons:['Borsha','Sheet'] },
+        phulkopi: { id:'phulkopi', name:'Cauliflower',  bangla:'Phulkopi',     emoji:'🥦', plotType:'garden', seedCost:13, haatValue:26, yield:2, growthRate:0.018, seasons:['Sheet','Shorot'] },
+        gada:     { id:'gada',     name:'Marigold',     bangla:'Gada Phul',    emoji:'🏵️', plotType:'garden', seedCost:9,  haatValue:21, yield:3, growthRate:0.022, seasons:['Boshonto','Hemonto'] }
+      };
+
+      const COURTYARD_GIFTS = {
+        aam:        { id:'aam',        name:'Ripe Mango',    bangla:'Aam',         emoji:'🥭', haatValue:28 },
+        kathal:     { id:'kathal',     name:'Jackfruit',     bangla:'Kathal',      emoji:'🍈', haatValue:34 },
+        khejurRosh: { id:'khejurRosh', name:'Date-Palm Sap', bangla:'Khejur Rosh', emoji:'🏺', haatValue:32 }
+      };
+
+      const FISH_ORDER = ['puti', 'koi', 'chingri', 'rui', 'ilish'];
+      const FISH_CATALOG = {
+        puti:    { id:'puti',    name:'Puti',    bangla:'Puti Maach',   emoji:'🐟', haatValue:14, speed:0.70, zoneW:0.34 },
+        koi:     { id:'koi',     name:'Koi',     bangla:'Koi Maach',    emoji:'🐠', haatValue:22, speed:0.84, zoneW:0.30 },
+        chingri: { id:'chingri', name:'Chingri', bangla:'Golda Chingri',emoji:'🦐', haatValue:32, speed:0.95, zoneW:0.27 },
+        rui:     { id:'rui',     name:'Rui',     bangla:'Rui Maach',    emoji:'🐟', haatValue:40, speed:1.05, zoneW:0.25 },
+        ilish:   { id:'ilish',   name:'Ilish',   bangla:'Hilsa',        emoji:'✨', haatValue:62, speed:1.18, zoneW:0.22 }
+      };
+      const FISH_QUALITIES = {
+        fresh: { id:'fresh', label:'Fresh', mult:1.0 },
+        big:   { id:'big',   label:'Big',   mult:1.25 },
+        prime: { id:'prime', label:'Prime', mult:1.5 }
+      };
+
+      const BARI_TIERS = [
+        { tier:1, name:'Humble Tin-Roof Bari', cost:0,   desc:'Your cozy ancestral tin-roof home, clay courtyard, and bamboo fence.' },
+        { tier:2, name:'Shaded Veranda Bari',  cost:180, desc:'Adds a timber-pillared veranda (Baranda), Peacock Teal shutters, hanging planters & clothesline.' },
+        { tier:3, name:'Grand Bari & Dhaner Gola', cost:420, desc:'Crimson-and-silver double roof, glowing windows, and a woven-bamboo Rice Granary (Dhaner Gola).' }
+      ];
+
+      const COSMETIC_ORDER = ['alpana', 'paintedNouka', 'festivalLights', 'flock', 'jackfruitTree', 'machaProdip'];
+      const COSMETICS = {
+        alpana:         { id:'alpana',         name:'Courtyard Alpana Art',       emoji:'🌼', cost:90,  desc:'Traditional white-and-marigold floral motif painted in your courtyard.' },
+        paintedNouka:   { id:'paintedNouka',   name:'Painted Country Nouka',      emoji:'🚣', cost:140, desc:'Folk-painted wooden boat striped in Rickshaw Pink, Teal & Marigold.' },
+        festivalLights: { id:'festivalLights', name:'Marigold & Fairy Lights',    emoji:'🏮', cost:120, desc:'Warm garlands on the eaves and twinkling fairy lights across the yard.' },
+        flock:          { id:'flock',          name:'Deshi Chickens & Extra Ducks',emoji:'🐓', cost:110, desc:'Animated Deshi hens strolling the courtyard and extra pond ducks.' },
+        jackfruitTree:  { id:'jackfruitTree',  name:'Jackfruit Tree (Kathal)',    emoji:'🌳', cost:160, desc:'Bangladesh’s national fruit tree — yields daily Kathal in Grishmo!' },
+        machaProdip:    { id:'machaProdip',    name:'Bamboo Macha & Pond Prodip', emoji:'🕯️', cost:130, desc:'Shaded bamboo sitting platform & floating clay lamps on the Pukur.' }
+      };
+
+      const VILLAGER_ORDER = ['moshai', 'karim', 'rina'];
+      const VILLAGERS = {
+        moshai: {
+          id:'moshai', name:'Master Moshai', role:'Village Schoolteacher', x:960, y:490,
+          favorites:['khejurRosh','aam','aman','kalijira'],
+          blessingName:'Heirloom Kalijira Rice', blessingDesc:'Unlocks fragrant Kalijira Paddy seeds at the Haat (+3 starter seeds)!',
+          color:'#FAF3E0', accent:'#2E7D4F',
+          portrait:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#E8F3EC"/><ellipse cx="32" cy="56" rx="20" ry="14" fill="#FAF3E0" stroke="#1E1B18" stroke-width="2"/><path d="M22,44 L32,54 L42,44" fill="#2E7D4F"/><circle cx="32" cy="27" r="13" fill="#C6865A" stroke="#1E1B18" stroke-width="2"/><path d="M19,24 Q32,12 45,24 Q42,16 32,15 Q22,16 19,24Z" fill="#DCE2E6"/><circle cx="27" cy="27" r="3.4" fill="none" stroke="#1E1B18" stroke-width="1.6"/><circle cx="37" cy="27" r="3.4" fill="none" stroke="#1E1B18" stroke-width="1.6"/><line x1="30.4" y1="27" x2="33.6" y2="27" stroke="#1E1B18" stroke-width="1.5"/><path d="M27,34 Q32,38 37,34" fill="none" stroke="#1E1B18" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+          lines:{
+            Borsha:'“Listen to the monsoon rain on your tin roof, child. Even the village school pauses to watch the green paddy drink.”',
+            Shorot:'“White Kashful by the pond and clear skies above — Shorot always feels like poetry written across Bengal.”',
+            Hemonto:'“Golden paddy as far as the eye can see! My students are already singing songs for the Nobanno feast.”',
+            Sheet:'“Winter mist and a clay pot of sweet Khejur Rosh at dawn — nothing in Dhaka can ever match this peace.”',
+            Boshonto:'“Spring petals in the courtyard! Pohela Boishakh will soon paint our whole village red and white.”',
+            Grishmo:'“The shade of your Mango Tree is the finest classroom in the district. Do share a ripe Aam when they fall!”'
+          }
+        },
+        karim: {
+          id:'karim', name:'Majhi Karim', role:'Pond & River Fisherman', x:555, y:342,
+          favorites:['ilish','rui','chingri','morich'],
+          blessingName:"River Angler's Calm", blessingDesc:'Permanently widens the Leaf Green fishing catch zone by +15%!',
+          color:'#16797B', accent:'#F4A922',
+          portrait:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#E0F2F1"/><ellipse cx="32" cy="56" rx="20" ry="14" fill="#16797B" stroke="#1E1B18" stroke-width="2"/><path d="M18,46 Q32,52 46,46" stroke="#E6396F" stroke-width="4" fill="none"/><circle cx="32" cy="28" r="13" fill="#B5754A" stroke="#1E1B18" stroke-width="2"/><path d="M15,21 Q32,8 49,21 Z" fill="#D9B68C" stroke="#1E1B18" stroke-width="1.8"/><circle cx="27" cy="28" r="1.7" fill="#1E1B18"/><circle cx="37" cy="28" r="1.7" fill="#1E1B18"/><path d="M26,35 Q32,39 38,35" fill="none" stroke="#1E1B18" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+          lines:{
+            Borsha:'“When Borsha rains ripple the Pukur, silver Ilish wake up! Keep your Borshi ready, neighbor.”',
+            Shorot:'“Clear autumn water makes Rui and Golda Chingri easy to spot near the lotus pads.”',
+            Hemonto:'“Calm river, golden fields — I love resting by your footbridge after checking my nets.”',
+            Sheet:'“The pond wears a blanket of mist every morning. Koi bite steady if you cast gently.”',
+            Boshonto:'“Warm breeze on the water! My Nouka practically wants to dance across the Pukur today.”',
+            Grishmo:'“Fish rest under the cool lotus leaves in summer heat. Cast near the shade and take it slow.”'
+          }
+        },
+        rina: {
+          id:'rina', name:'Rina Apa', role:'Haat Shopkeeper', x:655, y:525,
+          favorites:['gada','begun','phulkopi','shorisha'],
+          blessingName:"Haat Neighbor's Favor", blessingDesc:'Permanently grants +10% bonus Won Credits on all Haat sales!',
+          color:'#E6396F', accent:'#FFD166',
+          portrait:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#FCE4EC"/><ellipse cx="32" cy="56" rx="21" ry="14" fill="#E6396F" stroke="#1E1B18" stroke-width="2"/><path d="M20,45 L44,55" stroke="#FFD166" stroke-width="3"/><circle cx="32" cy="27" r="13" fill="#C9895E" stroke="#1E1B18" stroke-width="2"/><path d="M18,26 Q18,12 32,12 Q46,12 46,26 Q40,18 32,18 Q24,18 18,26Z" fill="#1E1B18"/><circle cx="32" cy="23.5" r="1.8" fill="#E6396F"/><circle cx="27" cy="28" r="1.6" fill="#1E1B18"/><circle cx="37" cy="28" r="1.6" fill="#1E1B18"/><path d="M27,34 Q32,38 37,34" fill="none" stroke="#1E1B18" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+          lines:{
+            Borsha:'“Fresh Begun and green chilies fly off my Haat basket in monsoon! Save your best for Day 7!”',
+            Shorot:'“The weekly Haat is so lively in autumn. Everyone is looking for fresh pond fish and vegetables.”',
+            Hemonto:'“Harvest season means festive buyers! Bring your golden paddy and marigolds to my stall.”',
+            Sheet:'“Winter cauliflower and mustard greens are every family’s favorite. Your Bari smells so cozy!”',
+            Boshonto:'“Everyone is buying Gada Phul garlands for Pohela Boishakh — the Haat looks like a painting!”',
+            Grishmo:'“Sweet mangoes and jackfruit bring smiles to the whole market. You’re turning this farm into a gem!”'
+          }
+        }
+      };
+
+      const FESTIVALS = {
+        Borsha: {
+          id:'noukaBaich', season:'Borsha', day:5, emoji:'🚣', name:'Nouka Baich',
+          subtitle:'Monsoon River Boat Race at Dusk', heroClass:'nouka',
+          bunting:['#16797B','#F4A922','#FFD166','#FAF3E0'],
+          desc:'Drums echo across the monsoon river! Your village’s painted Nouka faces the neighboring village at dusk. Tap in rhythm with the Dhol drumbeat to surge ahead!',
+          rewardSummary:'1st Place: +120 Won & Champion Ribbon (Participant: +60 Won) + 1 Bond with Majhi Karim.'
+        },
+        Hemonto: {
+          id:'nobanno', season:'Hemonto', day:5, emoji:'🌾', name:'Nobanno',
+          subtitle:'New Rice Harvest Feast', heroClass:'',
+          bunting:['#F4A922','#2E7D4F','#FFD166','#FAF3E0'],
+          desc:'Golden harvest lanterns light up the courtyard! Master Moshai, Majhi Karim, and Rina Apa gather around steaming pots of Notun Dhaner Payesh and fresh rice cakes.',
+          rewardSummary:'Free Feast: +100 Won & +1 Bond with all 3 villagers (Share 2× Paddy for +160 Won!).'
+        },
+        Sheet: {
+          id:'eid', season:'Sheet', day:5, emoji:'🌙', name:'Eid',
+          subtitle:'Eid Mubarak — Village Visits & Feast', heroClass:'eid',
+          bunting:['#FFD166','#16797B','#FAF3E0','#F4A922'],
+          desc:'After morning prayers at the Eidgah, the whole village fills with laughter, warm Shemai, winter Pitha, and neighborly hugs across your Bari courtyard.',
+          rewardSummary:'+100 Won (Eid Salami), +2 Bond with all 3 villagers, plus +2 Pond Bait & +2 Compost!'
+        },
+        Boshonto: {
+          id:'pohelaBoishakh', season:'Boshonto', day:5, emoji:'🏵️', name:'Pohela Boishakh',
+          subtitle:'Shubho Noboborsho — Bengali New Year & Mela', heroClass:'boishakh',
+          bunting:['#E6396F','#FAF3E0','#D92638','#FFD166'],
+          desc:'The village dresses in crisp red and white (Lal-Shada), courtyard Alpana shines bright, and the Boishakhi Mela fills the air with music, flowers, and joy!',
+          rewardSummary:'+120 Won, +1 Bond with all 3 villagers, plus a one-day +35% Boishakhi Fair Bonus at the Haat!'
+        }
+      };
+
+      const TOOL_HINTS = {
+        inspect: 'Inspect mode: Tap any plot, tree, villager, or the Bari.',
+        seeds:   'Seed Pouch: Pick a seed above, then tap or drag across matching plots.',
+        water:   'Watering Can: Tap or drag over plots. Tap the Pukur pond to refill!',
+        sickle:  'Sickle: Tap or drag over sparkling ripe crops to harvest.',
+        fish:    'Bamboo Borshi: Tap anywhere on the Pukur pond or Nouka to cast!'
+      };
+
+      /* =====================================================================
+         2. PLATFORM BRIDGE, HAPTICS & PROCEDURAL WEB AUDIO SOUNDSCAPE
+         ===================================================================== */
+      const SCHEMA_VERSION = 1;
+      const STORAGE_KEY = 'nostalogic_gramer_bari_save_v1';
+      const SharedSupabaseBridge = window.NostalogicBridge || null;
+
+      const NostalogicBridge = {
+        gameId: 'gramer-bari',
+        version: '1.0.0',
+        schemaVersion: SCHEMA_VERSION,
+        _listeners: {},
+        isEmbedded() {
+          try { return Boolean(window.parent && window.parent !== window); } catch (_) { return true; }
+        },
+        on(ev, fn) { (this._listeners[ev] = this._listeners[ev] || []).push(fn); },
+        emit(ev, payload) {
+          (this._listeners[ev] || []).forEach(fn => { try { fn(payload); } catch (_) {} });
+          if (this.isEmbedded()) {
+            try {
+              window.parent.postMessage({
+                source: 'NOSTALOGIC_GAME',
+                gameId: this.gameId,
+                version: this.version,
+                event: ev,
+                payload,
+                timestamp: Date.now()
+              }, '*');
+            } catch (_) {}
+          }
+        },
+        claimReward(credits, matchKey, summary = {}) {
+          if (SharedSupabaseBridge && typeof SharedSupabaseBridge.claimReward === 'function') {
+            return SharedSupabaseBridge.claimReward(this.gameId, credits, matchKey, null, summary);
+          }
+          return Promise.resolve({ awarded: 0, signedIn: false });
+        },
+        emitWalletDelta(delta, reason, meta = {}) {
+          this.emit('WALLET_DELTA', { delta, balance: State.wallet, reason, meta });
+        },
+        saveSnapshot() { return SaveManager.serialize(); },
+        loadState(snapshot) { return SaveManager.applySnapshot(snapshot, true); },
+        setWallet(amount) {
+          const n = Number(amount);
+          if (!Number.isFinite(n) || n < 0) return false;
+          State.wallet = Math.round(n);
+          pulseWallet();
+          UI.updateHUD();
+          return true;
+        },
+        setMuted(muted) {
+          const next = Boolean(muted);
+          if (SoundEngine.muted !== next) SoundEngine.toggleMute();
+          if ($('btn-sound')) {
+            $('btn-sound').textContent = SoundEngine.muted ? '🔇' : '🔊';
+            $('btn-sound').classList.toggle('muted', SoundEngine.muted);
+          }
+        },
+        pause() {
+          State.isPaused = true;
+          if (SoundEngine.ctx && SoundEngine.ctx.state === 'running') SoundEngine.ctx.suspend().catch(() => {});
+        },
+        resume() {
+          State.isPaused = false;
+          if (SoundEngine.ctx && SoundEngine.ctx.state === 'suspended' && !SoundEngine.muted) SoundEngine.ctx.resume().catch(() => {});
+        }
+      };
+      window.NostalogicBridge = NostalogicBridge;
+
+      window.addEventListener('message', e => {
+        const msg = e && e.data;
+        if (!msg || typeof msg !== 'object') return;
+        const cmd = msg.command || msg.type;
+        if (!cmd) return;
+        if (cmd === 'LOAD_STATE') NostalogicBridge.loadState(msg.payload);
+        else if (cmd === 'SYNC_WALLET') NostalogicBridge.setWallet(msg.payload && typeof msg.payload === 'object' ? (msg.payload.balance ?? msg.payload.amount) : msg.payload);
+        else if (cmd === 'SET_MUTED') NostalogicBridge.setMuted(msg.payload && typeof msg.payload === 'object' ? msg.payload.muted : msg.payload);
+        else if (cmd === 'PAUSE') NostalogicBridge.pause();
+        else if (cmd === 'RESUME') NostalogicBridge.resume();
+        else if (cmd === 'REQUEST_SAVE') SaveManager.save('host_request');
+      });
+
+      function adjustWallet(delta, reason, meta = {}) {
+        if (!delta) return;
+        State.wallet = Math.max(0, Math.round(State.wallet + delta));
+        pulseWallet();
+        NostalogicBridge.emitWalletDelta(delta, reason, meta);
+        if (delta > 0) {
+          const key = `gb_${reason}_${State.year}_${State.day}_${Date.now()}`;
+          NostalogicBridge.claimReward(Math.round(delta), key, { reason, ...meta, year: State.year, season: State.season });
+        }
+      }
+
+      function haptic(ms = 12) {
+        try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+      }
+
+      const SoundEngine = {
+        ctx: null,
+        muted: false,
+        started: false,
+        master: null,
+        rainGain: null,
+        haatGain: null,
+        haatActive: false,
+        birdTimer: 2.5,
+        dropTimer: 0.25,
+        initPref() {
+          try { this.muted = localStorage.getItem('gramer_bari_muted') === '1'; } catch (_) {}
+        },
+        unlock() {
+          if (this.started) {
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return;
+          }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          try {
+            this.ctx = new AC();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.muted ? 0 : 0.65;
+            this.master.connect(this.ctx.destination);
+
+            // Soft filtered rainfall bed (rain on tin roof)
+            const bufLen = this.ctx.sampleRate * 2;
+            const noiseBuf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < bufLen; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.997 * b0 + w * 0.029;
+              b1 = 0.985 * b1 + w * 0.032;
+              b2 = 0.950 * b2 + w * 0.048;
+              data[i] = (b0 + b1 + b2 + w * 0.06) * 0.35;
+            }
+            const rainSrc = this.ctx.createBufferSource();
+            rainSrc.buffer = noiseBuf; rainSrc.loop = true;
+            const rainLP = this.ctx.createBiquadFilter();
+            rainLP.type = 'bandpass'; rainLP.frequency.value = 1150; rainLP.Q.value = 0.7;
+            this.rainGain = this.ctx.createGain();
+            this.rainGain.gain.value = 0;
+            rainSrc.connect(rainLP); rainLP.connect(this.rainGain); this.rainGain.connect(this.master);
+            rainSrc.start();
+
+            // Gentle warm Haat market hum (only audible when Haat modal is open)
+            const haatSrc = this.ctx.createBufferSource();
+            haatSrc.buffer = noiseBuf; haatSrc.loop = true;
+            const haatBP = this.ctx.createBiquadFilter();
+            haatBP.type = 'bandpass'; haatBP.frequency.value = 420; haatBP.Q.value = 1.4;
+            this.haatGain = this.ctx.createGain();
+            this.haatGain.gain.value = 0;
+            haatSrc.connect(haatBP); haatBP.connect(this.haatGain); this.haatGain.connect(this.master);
+            haatSrc.start();
+
+            this.started = true;
+          } catch (_) {}
+        },
+        toggleMute() {
+          this.unlock();
+          this.muted = !this.muted;
+          try { localStorage.setItem('gramer_bari_muted', this.muted ? '1' : '0'); } catch (_) {}
+          if (this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(this.muted ? 0 : 0.65, this.ctx.currentTime, 0.05);
+          }
+          if (!this.muted) this.playPop();
+          return this.muted;
+        },
+        setHaatAmbience(on) {
+          this.haatActive = on;
+          if (this.haatGain && this.ctx) {
+            this.haatGain.gain.setTargetAtTime(on ? 0.14 : 0, this.ctx.currentTime, 0.25);
+          }
+        },
+        _tone(freq, dur, type = 'sine', vol = 0.12, slideTo = null, delay = 0) {
+          if (!this.started || this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g); g.connect(this.master);
+          osc.start(now); osc.stop(now + dur + 0.02);
+        },
+        playPop() { this._tone(520, 0.07, 'triangle', 0.09, 660); },
+        playPlant() { this._tone(165, 0.09, 'triangle', 0.14, 92); this._tone(330, 0.06, 'sine', 0.06, 420, 0.03); },
+        playWater() {
+          this._tone(420, 0.09, 'sine', 0.08, 720, 0);
+          this._tone(560, 0.09, 'sine', 0.07, 880, 0.05);
+          this._tone(680, 0.10, 'sine', 0.06, 980, 0.10);
+        },
+        playHarvest() {
+          this._tone(523.25, 0.14, 'triangle', 0.12, null, 0);
+          this._tone(659.25, 0.15, 'triangle', 0.12, null, 0.055);
+          this._tone(783.99, 0.20, 'sine', 0.13, null, 0.11);
+        },
+        playSplash() { this._tone(360, 0.14, 'sine', 0.13, 140); this._tone(620, 0.10, 'sine', 0.07, 940, 0.05); },
+        playBite() { this._tone(784, 0.10, 'sine', 0.14, 1046, 0); this._tone(1046, 0.16, 'triangle', 0.13, 1318, 0.09); },
+        playCatch(isPrime = false) {
+          const notes = isPrime ? [523, 659, 784, 1046, 1318] : [440, 554, 659, 880];
+          notes.forEach((n, i) => this._tone(n, 0.22, 'triangle', 0.13, null, i * 0.065));
+        },
+        playCoin() { this._tone(1174, 0.09, 'sine', 0.11, null, 0); this._tone(1568, 0.22, 'sine', 0.12, null, 0.065); },
+        playHeart() { this._tone(587, 0.16, 'sine', 0.11, null, 0); this._tone(880, 0.28, 'sine', 0.12, null, 0.09); },
+        playDhol(isPerfect = false) {
+          this._tone(isPerfect ? 135 : 112, 0.18, 'triangle', isPerfect ? 0.24 : 0.17, 56);
+          if (isPerfect) this._tone(520, 0.12, 'sine', 0.10, 680, 0.02);
+        },
+        playFestival() { [523, 587, 659, 784, 1046].forEach((n, i) => this._tone(n, 0.25, 'triangle', 0.13, null, i * 0.08)); },
+        playTinDrop() { this._tone(1800 + Math.random() * 900, 0.045, 'sine', 0.028, 1200); },
+        playBirdChirp() {
+          const base = 1850 + Math.random() * 650;
+          this._tone(base, 0.09, 'sine', 0.036, base * 1.28, 0);
+          this._tone(base * 1.15, 0.11, 'sine', 0.032, base * 0.92, 0.11);
+        },
+        playCricket() {
+          const f = 3700 + Math.random() * 350;
+          this._tone(f, 0.05, 'sine', 0.018, f * 1.03, 0);
+          this._tone(f, 0.05, 'sine', 0.018, f * 1.03, 0.07);
+        },
+        update(dt) {
+          if (!this.started || this.muted || !this.ctx) return;
+          if (this.rainGain) {
+            this.rainGain.gain.setTargetAtTime(State.weather.intensity * 0.22, this.ctx.currentTime, 0.25);
+          }
+          if (State.weather.intensity > 0.18) {
+            this.dropTimer -= dt;
+            if (this.dropTimer <= 0) {
+              this.dropTimer = 0.08 + Math.random() * 0.22 / Math.max(0.25, State.weather.intensity);
+              this.playTinDrop();
+            }
+          }
+          this.birdTimer -= dt;
+          if (this.birdTimer <= 0) {
+            if (State.timeOfDay < 0.58 && State.weather.intensity < 0.55) {
+              this.playBirdChirp();
+              this.birdTimer = 3.2 + Math.random() * 4.5;
+            } else if (State.timeOfDay > 0.72) {
+              this.playCricket();
+              this.birdTimer = 2.4 + Math.random() * 3.5;
+            } else {
+              this.birdTimer = 4.0;
+            }
+          }
+        }
+      };
+      SoundEngine.initPref();
+
+      /* =====================================================================
+         3. GAME STATE & PLOT GEOMETRY
+         ===================================================================== */
+      const State = {
+        year: 1, seasonIndex: 0, season: 'Borsha', seasonDay: 1, day: 1,
+        timeOfDay: 0.08, dayDuration: 155, isResting: false, isPaused: false,
+        meta: { lastSavedAt: null },
+        wallet: 250, activeTool: 'inspect', selectedSeed: 'aus',
+        waterCan: 8, maxWaterCan: 8,
+        weather: { isRaining: false, intensity: 0, timer: 18 },
+        seeds: { aus:6, aman:4, shorisha:2, kalijira:0, begun:4, morich:4, lau:3, phulkopi:2, gada:2 },
+        basket: { aus:0, aman:0, shorisha:0, kalijira:0, begun:0, morich:0, lau:0, phulkopi:0, gada:0 },
+        giftsBasket: { aam:0, kathal:0, khejurRosh:0 },
+        fishBasket: {},
+        goods: { bait: 1, compost: 1 },
+        dailyGifts: { mangoPicked:false, jackfruitPicked:false, palmTapped:false },
+        market: { isHaatDay:true, daysUntilHaat:0, hotCrop:'aus', hotFish:'ilish', news:'', cropMults:{}, cropTrends:{}, giftMults:{}, giftTrends:{}, fishMults:{}, fishTrends:{} },
+        upgrades: {
+          bariTier: 1,
+          cosmetics: {
+            alpana:{ unlocked:false, enabled:true }, paintedNouka:{ unlocked:false, enabled:true },
+            festivalLights:{ unlocked:false, enabled:true }, flock:{ unlocked:false, enabled:true },
+            jackfruitTree:{ unlocked:false, enabled:true }, machaProdip:{ unlocked:false, enabled:true }
+          }
+        },
+        villagers: {
+          visiting: ['moshai', 'karim'], activeDialogueId: null, showingGiftPicker: false,
+          moshai: { bond:0, chattedToday:false, giftedToday:false, blessingUnlocked:false, request:null },
+          karim:  { bond:0, chattedToday:false, giftedToday:false, blessingUnlocked:false, request:null },
+          rina:   { bond:0, chattedToday:false, giftedToday:false, blessingUnlocked:false, request:null }
+        },
+        festivals: { claimedToday:false, celebrated:{}, noukaWins:0 },
+        fishing: {
+          phase:'idle', targetX:610, targetY:250, waitTimer:0, biteTimer:0,
+          fishId:null, cursor:0.5, dir:1, speed:0.8, zoneCenter:0.5, zoneW:0.3, goldW:0.09,
+          shadows:[{x:580,y:240,vx:14,vy:4},{x:670,y:275,vx:-11,vy:-3}]
+        },
+        plots: [],
+        pointer: { x:0, y:0, down:false, hoveredPlot:null, hoveredLandmark:null },
+        rainDrops: [], ripples: [], tapRipples: [], particles: [], floatingTexts: [], fireflies: [], seasonalParticles: [],
+        clouds: [{x:180,y:160,rx:150,ry:58,vx:11},{x:720,y:340,rx:185,ry:66,vx:8.5},{x:1140,y:210,rx:140,ry:52,vx:10}],
+        smokeWisps: [],
+        ducks: [{x:585,y:235,vx:9,vy:2},{x:685,y:262,vx:-7,vy:1.5},{x:635,y:285,vx:8,vy:-2},{x:560,y:265,vx:6,vy:1.8}],
+        chickens: [{x:735,y:515,vx:12,vy:4},{x:810,y:488,vx:-10,vy:3},{x:770,y:545,vx:9,vy:-4}],
+        ui: { haatTab:'sell', bariTab:'tiers', toastTimer:null, confirmReset:false, showImportBox:false }
+      };
+
+      FISH_ORDER.forEach(fid => { State.fishBasket[fid] = { fresh:0, big:0, prime:0 }; });
+
+      /* Unified Save System (Shared Schema v1) */
+      const SaveManager = {
+        serialize() {
+          return {
+            schemaVersion: SCHEMA_VERSION,
+            gameId: NostalogicBridge.gameId,
+            savedAt: new Date().toISOString(),
+            year: State.year,
+            seasonIndex: State.seasonIndex,
+            season: State.season,
+            seasonDay: State.seasonDay,
+            day: State.day,
+            timeOfDay: Number(State.timeOfDay.toFixed(4)),
+            weather: { isRaining: State.weather.isRaining, timer: Math.round(State.weather.timer) },
+            wallet: State.wallet,
+            waterCan: State.waterCan,
+            seeds: { ...State.seeds },
+            basket: { ...State.basket },
+            giftsBasket: { ...State.giftsBasket },
+            fishBasket: JSON.parse(JSON.stringify(State.fishBasket)),
+            goods: { ...State.goods },
+            dailyGifts: { ...State.dailyGifts },
+            market: JSON.parse(JSON.stringify(State.market)),
+            upgrades: JSON.parse(JSON.stringify(State.upgrades)),
+            villagers: {
+              visiting: [...State.villagers.visiting],
+              moshai: JSON.parse(JSON.stringify(State.villagers.moshai)),
+              karim: JSON.parse(JSON.stringify(State.villagers.karim)),
+              rina: JSON.parse(JSON.stringify(State.villagers.rina))
+            },
+            festivals: JSON.parse(JSON.stringify(State.festivals)),
+            plots: State.plots.map(p => ({
+              id: p.id, crop: p.crop, growth: Number(p.growth.toFixed(4)), watered: p.watered, composted: p.composted
+            }))
+          };
+        },
+        save(reason = 'auto') {
+          const snap = this.serialize();
+          State.meta.lastSavedAt = snap.savedAt;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snap)); } catch (_) {}
+          NostalogicBridge.emit('SAVE_STATE', { reason, snapshot: snap });
+          return snap;
+        },
+        applySnapshot(raw, fromHost = false) {
+          try {
+            const snap = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            if (!snap || typeof snap !== 'object' || !snap.season) return false;
+            State.year = Math.max(1, Number(snap.year) || 1);
+            State.seasonIndex = SEASON_ORDER.includes(snap.season) ? SEASON_ORDER.indexOf(snap.season) : (Number(snap.seasonIndex) || 0);
+            State.season = SEASON_ORDER[State.seasonIndex];
+            State.seasonDay = Math.max(1, Math.min(7, Number(snap.seasonDay) || 1));
+            State.day = Math.max(1, Number(snap.day) || 1);
+            State.timeOfDay = Math.max(0.05, Math.min(0.95, Number(snap.timeOfDay) || 0.08));
+            if (snap.weather) {
+              State.weather.isRaining = Boolean(snap.weather.isRaining);
+              State.weather.timer = Number(snap.weather.timer) || 18;
+            }
+            if (Number.isFinite(Number(snap.wallet))) State.wallet = Math.max(0, Math.round(Number(snap.wallet)));
+            if (Number.isFinite(Number(snap.waterCan))) State.waterCan = Math.max(0, Math.min(State.maxWaterCan, Number(snap.waterCan)));
+            if (snap.seeds) CROP_ORDER.forEach(id => { if (snap.seeds[id] !== undefined) State.seeds[id] = Math.max(0, Number(snap.seeds[id]) || 0); });
+            if (snap.basket) CROP_ORDER.forEach(id => { if (snap.basket[id] !== undefined) State.basket[id] = Math.max(0, Number(snap.basket[id]) || 0); });
+            if (snap.giftsBasket) Object.keys(COURTYARD_GIFTS).forEach(id => { if (snap.giftsBasket[id] !== undefined) State.giftsBasket[id] = Math.max(0, Number(snap.giftsBasket[id]) || 0); });
+            if (snap.fishBasket) FISH_ORDER.forEach(fid => {
+              if (snap.fishBasket[fid]) ['fresh','big','prime'].forEach(q => { State.fishBasket[fid][q] = Math.max(0, Number(snap.fishBasket[fid][q]) || 0); });
+            });
+            if (snap.goods) {
+              State.goods.bait = Math.max(0, Number(snap.goods.bait) || 0);
+              State.goods.compost = Math.max(0, Number(snap.goods.compost) || 0);
+            }
+            if (snap.dailyGifts) State.dailyGifts = { ...State.dailyGifts, ...snap.dailyGifts };
+            if (snap.market && snap.market.cropMults) State.market = { ...State.market, ...snap.market };
+            else rollDailyMarket();
+            if (snap.upgrades) {
+              State.upgrades.bariTier = Math.max(1, Math.min(3, Number(snap.upgrades.bariTier) || 1));
+              if (snap.upgrades.cosmetics) {
+                COSMETIC_ORDER.forEach(cid => {
+                  if (snap.upgrades.cosmetics[cid]) {
+                    State.upgrades.cosmetics[cid] = {
+                      unlocked: Boolean(snap.upgrades.cosmetics[cid].unlocked),
+                      enabled: Boolean(snap.upgrades.cosmetics[cid].enabled)
+                    };
+                  }
+                });
+              }
+            }
+            if (snap.villagers) {
+              if (Array.isArray(snap.villagers.visiting)) State.villagers.visiting = snap.villagers.visiting.filter(v => VILLAGER_ORDER.includes(v));
+              VILLAGER_ORDER.forEach(vid => {
+                if (snap.villagers[vid]) State.villagers[vid] = { ...State.villagers[vid], ...snap.villagers[vid] };
+              });
+            }
+            if (snap.festivals) {
+              State.festivals.claimedToday = Boolean(snap.festivals.claimedToday);
+              State.festivals.celebrated = snap.festivals.celebrated ? { ...snap.festivals.celebrated } : {};
+              State.festivals.noukaWins = Math.max(0, Number(snap.festivals.noukaWins) || 0);
+            }
+            if (Array.isArray(snap.plots)) {
+              snap.plots.forEach(sp => {
+                const target = State.plots.find(p => p.id === sp.id);
+                if (target) {
+                  target.crop = sp.crop && CROPS[sp.crop] ? sp.crop : null;
+                  target.growth = Math.max(0, Math.min(1, Number(sp.growth) || 0));
+                  target.watered = Boolean(sp.watered);
+                  target.composted = Boolean(sp.composted);
+                }
+              });
+            }
+            State.meta.lastSavedAt = snap.savedAt || new Date().toISOString();
+            if (State.day > 1 && $('welcome-banner')) $('welcome-banner').classList.add('hidden');
+            UI.renderSeedStrip(); UI.updateHUD();
+            if (fromHost) UI.showToast(`🏡 Loaded your Bari (Yr ${State.year} · ${State.season} Day ${State.seasonDay})!`, 3200);
+            return true;
+          } catch (_) { return false; }
+        },
+        loadFromLocal() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return false;
+            return this.applySnapshot(raw, false);
+          } catch (_) { return false; }
+        },
+        resetFarm() {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          State.year = 1; State.seasonIndex = 0; State.season = 'Borsha'; State.seasonDay = 1; State.day = 1;
+          State.timeOfDay = 0.08; State.wallet = 250; State.waterCan = State.maxWaterCan;
+          State.weather = { isRaining:false, intensity:0, timer:18 };
+          State.seeds = { aus:6, aman:4, shorisha:2, kalijira:0, begun:4, morich:4, lau:3, phulkopi:2, gada:2 };
+          State.basket = { aus:0, aman:0, shorisha:0, kalijira:0, begun:0, morich:0, lau:0, phulkopi:0, gada:0 };
+          State.giftsBasket = { aam:0, kathal:0, khejurRosh:0 };
+          FISH_ORDER.forEach(fid => { State.fishBasket[fid] = { fresh:0, big:0, prime:0 }; });
+          State.goods = { bait:1, compost:1 };
+          State.dailyGifts = { mangoPicked:false, jackfruitPicked:false, palmTapped:false };
+          State.upgrades.bariTier = 1;
+          COSMETIC_ORDER.forEach(cid => { State.upgrades.cosmetics[cid] = { unlocked:false, enabled:true }; });
+          VILLAGER_ORDER.forEach(vid => { State.villagers[vid] = { bond:0, chattedToday:false, giftedToday:false, blessingUnlocked:false, request:null }; });
+          State.festivals = { claimedToday:false, celebrated:{}, noukaWins:0 };
+          State.plots = []; initPlots();
+          rollDailyMarket(); rollDailyVillagers(true);
+          State.ui.confirmReset = false; State.ui.showImportBox = false;
+          if ($('welcome-banner')) $('welcome-banner').classList.remove('hidden');
+          UI.closeAllModals(); UI.renderSeedStrip(); UI.updateHUD();
+          this.save('reset');
+          UI.showToast('🌱 Welcome home! Started a fresh farm on Year 1, Day 1 (Borsha).', 3600);
+        }
+      };
+
+      // Build 12 isometric plots (8 paddy left, 4 courtyard beds lower-right)
+      function initPlots() {
+        const paddyOrigin = { x: 285, y: 268 };
+        const dx = 62, dy = 34;
+        let idx = 0;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 2; c++) {
+            const cx = paddyOrigin.x + (c - r) * dx + r * 30;
+            const cy = paddyOrigin.y + (c + r) * dy + r * 14;
+            State.plots.push({
+              id: `paddy-${idx++}`, type: 'paddy', label: `Paddy Plot ${idx}`,
+              cx, cy, rx: 52, ry: 27,
+              crop: idx <= 2 ? 'aus' : null, growth: idx === 1 ? 0.65 : (idx === 2 ? 0.35 : 0),
+              watered: idx <= 2, composted: false, pop: 0
+            });
+          }
+        }
+        const gardenOrigin = { x: 895, y: 540 };
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 2; c++) {
+            const cx = gardenOrigin.x + (c - r) * 56 + 10;
+            const cy = gardenOrigin.y + (c + r) * 30;
+            State.plots.push({
+              id: `garden-${r*2+c}`, type: 'garden', label: `Courtyard Bed ${r*2+c+1}`,
+              cx, cy, rx: 46, ry: 24,
+              crop: (r === 0 && c === 0) ? 'begun' : null, growth: (r === 0 && c === 0) ? 0.5 : 0,
+              watered: (r === 0 && c === 0), composted: false, pop: 0
+            });
+          }
+        }
+      }
+      initPlots();
+
+      /* =====================================================================
+         4. HELPERS & ECONOMY
+         ===================================================================== */
+      const isCropInSeason = (cid, s = State.season) => CROPS[cid] && CROPS[cid].seasons.includes(s);
+      const isCosmeticActive = id => State.upgrades.cosmetics[id] && State.upgrades.cosmetics[id].unlocked && State.upgrades.cosmetics[id].enabled;
+      const getAvailableCrops = () => CROP_ORDER.filter(id => !CROPS[id].heirloom || State.villagers.moshai.blessingUnlocked);
+      const getActiveFestival = () => (State.seasonDay === 5 && FESTIVALS[State.season]) ? FESTIVALS[State.season] : null;
+      const isBoishakhFair = () => { const f = getActiveFestival(); return Boolean(f && f.id === 'pohelaBoishakh'); };
+
+      const getRinaBonus = () => State.villagers.rina.blessingUnlocked ? 1.10 : 1.0;
+      const getFairBonus = () => isBoishakhFair() ? 1.35 : 1.0;
+      const getCropPrice = id => Math.max(1, Math.round(CROPS[id].haatValue * (State.market.cropMults[id]||1) * (State.market.isHaatDay && State.market.cropTrends[id]!=='hot' ? 1.2 : 1) * getRinaBonus() * getFairBonus()));
+      const getGiftPrice = id => Math.max(1, Math.round(COURTYARD_GIFTS[id].haatValue * (State.market.giftMults[id]||1) * (State.market.isHaatDay && State.market.giftTrends[id]!=='hot' ? 1.2 : 1) * getRinaBonus() * getFairBonus()));
+      const getFishPrice = (id, q) => Math.max(1, Math.round(FISH_CATALOG[id].haatValue * FISH_QUALITIES[q].mult * (State.market.fishMults[id]||1) * (State.market.isHaatDay && State.market.fishTrends[id]!=='hot' ? 1.2 : 1) * getRinaBonus() * getFairBonus()));
+
+      function getBasketCount() {
+        let n = 0;
+        CROP_ORDER.forEach(id => n += State.basket[id] || 0);
+        Object.keys(COURTYARD_GIFTS).forEach(id => n += State.giftsBasket[id] || 0);
+        FISH_ORDER.forEach(fid => ['fresh','big','prime'].forEach(q => n += State.fishBasket[fid][q] || 0));
+        return n;
+      }
+      function getBasketHaatTotal() {
+        let tot = 0;
+        CROP_ORDER.forEach(id => tot += (State.basket[id] || 0) * getCropPrice(id));
+        Object.keys(COURTYARD_GIFTS).forEach(id => tot += (State.giftsBasket[id] || 0) * getGiftPrice(id));
+        FISH_ORDER.forEach(fid => ['fresh','big','prime'].forEach(q => tot += (State.fishBasket[fid][q] || 0) * getFishPrice(fid, q)));
+        return tot;
+      }
+
+      function rollDailyMarket() {
+        State.market.isHaatDay = (State.day === 1 || State.seasonDay === 7);
+        State.market.daysUntilHaat = State.market.isHaatDay ? 0 : (7 - State.seasonDay);
+        const avail = getAvailableCrops();
+        const inSeason = avail.filter(cid => isCropInSeason(cid));
+        State.market.hotCrop = (inSeason.length ? inSeason : avail)[Math.floor(Math.random() * (inSeason.length || avail.length))];
+        State.market.hotFish = (State.season === 'Borsha' && Math.random() < 0.6) ? 'ilish' : FISH_ORDER[Math.floor(Math.random() * FISH_ORDER.length)];
+
+        CROP_ORDER.forEach(id => {
+          if (id === State.market.hotCrop) { State.market.cropMults[id] = State.market.isHaatDay ? 1.35 : 1.24; State.market.cropTrends[id] = 'hot'; }
+          else { const m = 0.88 + Math.random() * 0.24; State.market.cropMults[id] = m; State.market.cropTrends[id] = m > 1.04 ? 'fair' : 'low'; }
+        });
+        Object.keys(COURTYARD_GIFTS).forEach(id => {
+          const boost = (State.season==='Grishmo' && (id==='aam'||id==='kathal')) || (State.season==='Sheet' && id==='khejurRosh');
+          State.market.giftMults[id] = boost ? 1.22 : 1.0; State.market.giftTrends[id] = boost ? 'hot' : 'fair';
+        });
+        FISH_ORDER.forEach(id => {
+          if (id === State.market.hotFish) { State.market.fishMults[id] = State.market.isHaatDay ? 1.35 : 1.25; State.market.fishTrends[id] = 'hot'; }
+          else { const m = 0.88 + Math.random() * 0.24; State.market.fishMults[id] = m; State.market.fishTrends[id] = m > 1.04 ? 'fair' : 'low'; }
+        });
+
+        const hc = CROPS[State.market.hotCrop].name, hf = FISH_CATALOG[State.market.hotFish].name;
+        State.market.news = isBoishakhFair()
+          ? `🏵️ Boishakhi Mela Fair! +35% bonus on everything at the Haat today — ${hc} & ${hf} are flying off the stalls!`
+          : State.market.isHaatDay
+            ? `🎉 Grand Weekly Haat Day! Traders from the next ghat arrived — ${hc} & ${hf} fetch top prices (+35%)!`
+            : `📢 Village News (${State.season}): Neighboring families are asking for fresh ${hc} and ${hf} today.`;
+      }
+
+      /* =====================================================================
+         5. PARTICLES & FEEDBACK
+         ===================================================================== */
+      function spawnParticles(x, y, color, count = 10, mode = 'burst') {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2, sp = mode === 'splash' ? (25 + Math.random() * 55) : (30 + Math.random() * 75);
+          State.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (mode === 'splash' ? 40 : 25), r: 2.5 + Math.random() * 3, color, life: 0.65 + Math.random() * 0.35 });
+        }
+      }
+      function spawnFloatingText(x, y, text, color = '#FFD166') {
+        State.floatingTexts.push({ x, y, text, color, life: 1.45 });
+      }
+      function spawnRipple(x, y, maxR = 24) {
+        State.ripples.push({ x, y, r: 3, maxR, life: 1 });
+      }
+      function spawnTapRipple(x, y) {
+        State.tapRipples.push({ x, y, r: 4, life: 0.42 });
+      }
+      function pulseWallet() {
+        const el = $('wallet-pill'); if (!el) return;
+        el.classList.remove('wallet-pulse'); void el.offsetWidth; el.classList.add('wallet-pulse');
+      }
+
+      /* =====================================================================
+         6. FARMING, FISHING, VILLAGERS & FESTIVALS LOGIC
+         ===================================================================== */
+      function interactWithPlot(plot) {
+        const t = State.activeTool;
+        if (t === 'inspect') { SoundEngine.playPop(); UI.showPlotInspect(plot); return; }
+
+        if (t === 'seeds') {
+          if (plot.crop) { UI.showToast('This plot is already growing!'); return; }
+          const cid = State.selectedSeed, cdef = CROPS[cid];
+          if (!cdef || cdef.plotType !== plot.type) {
+            UI.showToast(`${cdef ? cdef.name : 'This seed'} grows in ${cdef && cdef.plotType === 'paddy' ? 'Paddy Plots (left)' : 'Courtyard Beds (right)'}!`);
+            return;
+          }
+          if ((State.seeds[cid] || 0) <= 0) {
+            if (State.wallet >= cdef.seedCost) {
+              adjustWallet(-cdef.seedCost, 'seed_autobuy', { cropId: cid });
+              UI.showToast(`Bought 1 ${cdef.name} seed (-${cdef.seedCost} W) and planted it!`);
+            } else {
+              UI.showToast(`Out of ${cdef.name} seeds! Visit the Haat to restock.`);
+              return;
+            }
+          } else {
+            State.seeds[cid] -= 1;
+          }
+          plot.crop = cid; plot.growth = 0; plot.watered = State.weather.isRaining; plot.pop = 1;
+          if (State.goods.compost > 0) { State.goods.compost -= 1; plot.composted = true; }
+          else plot.composted = false;
+          SoundEngine.playPlant();
+          spawnParticles(plot.cx, plot.cy, '#6BBF59', 8);
+          spawnFloatingText(plot.cx, plot.cy - 12, `${cdef.emoji} Planted${plot.composted ? ' (Compost!)' : ''}`, '#FAF3E0');
+          UI.renderSeedStrip(); UI.updateHUD();
+          return;
+        }
+
+        if (t === 'water') {
+          if (State.waterCan <= 0) { UI.showToast('Watering can is empty! Tap the Pukur pond to refill.'); return; }
+          if (plot.watered) return;
+          State.waterCan -= 1; plot.watered = true; plot.pop = 0.85;
+          SoundEngine.playWater();
+          spawnParticles(plot.cx, plot.cy, '#4FD1C5', 9, 'splash');
+          UI.updateHUD();
+          return;
+        }
+
+        if (t === 'sickle') {
+          if (!plot.crop) return;
+          if (plot.growth < 1) { UI.showToast(`${CROPS[plot.crop].name} is ${Math.floor(plot.growth * 100)}% grown — almost ready!`); return; }
+          const cid = plot.crop, cdef = CROPS[cid];
+          const qty = cdef.yield + (isCropInSeason(cid) ? 1 : 0);
+          State.basket[cid] = (State.basket[cid] || 0) + qty;
+          plot.crop = null; plot.growth = 0; plot.composted = false; plot.pop = 1;
+          SoundEngine.playHarvest(); haptic(14);
+          spawnParticles(plot.cx, plot.cy, '#FFD166', 14);
+          spawnFloatingText(plot.cx, plot.cy - 14, `+${qty} ${cdef.emoji} ${cdef.name}`, '#FFD166');
+          NostalogicBridge.emit('CROP_HARVESTED', { cropId: cid, qty, season: State.season });
+          UI.updateHUD();
+        }
+      }
+
+      function castFishingLine(x, y) {
+        if (State.fishing.phase !== 'idle') return;
+        const usedBait = State.goods.bait > 0;
+        if (usedBait) State.goods.bait -= 1;
+        State.fishing.phase = 'waiting';
+        State.fishing.targetX = Math.max(525, Math.min(735, x));
+        State.fishing.targetY = Math.max(210, Math.min(298, y));
+        State.fishing.usedBait = usedBait;
+        State.fishing.waitTimer = (State.weather.isRaining ? 1.6 : 2.3) + Math.random() * 1.6;
+        SoundEngine.playSplash();
+        spawnRipple(State.fishing.targetX, State.fishing.targetY, 26);
+        spawnParticles(State.fishing.targetX, State.fishing.targetY, '#B2F5EA', 7, 'splash');
+        UI.showToast(usedBait ? '🪱 Cast with Pond Bait! Watch the Fatna bobber…' : '🎣 Cast into the Pukur! Wait for a ripple…', 2200);
+        UI.updateHUD();
+      }
+
+      function pickSeasonalFish(usedBait) {
+        const w = { puti: 32, koi: 24, chingri: 18, rui: 16, ilish: 10 };
+        if (State.season === 'Borsha') w.ilish += State.weather.isRaining ? 26 : 12;
+        if (State.season === 'Shorot' || State.season === 'Hemonto') { w.rui += 12; w.chingri += 10; }
+        if (State.season === 'Grishmo') w.chingri += 12;
+        if (usedBait) { w.ilish += 10; w.rui += 8; w.chingri += 8; }
+        let total = 0; FISH_ORDER.forEach(f => total += w[f]);
+        let r = Math.random() * total;
+        for (const fid of FISH_ORDER) { r -= w[fid]; if (r <= 0) return fid; }
+        return 'puti';
+      }
+
+      function startFishingMiniGame() {
+        const fid = pickSeasonalFish(State.fishing.usedBait);
+        const fdef = FISH_CATALOG[fid];
+        const karimBonus = State.villagers.karim.blessingUnlocked ? 0.15 : 0;
+        const baitBonus = State.fishing.usedBait ? 0.08 : 0;
+        const zw = Math.min(0.56, fdef.zoneW + karimBonus + baitBonus);
+        State.fishing.phase = 'minigame';
+        State.fishing.fishId = fid;
+        State.fishing.cursor = 0.08; State.fishing.dir = 1;
+        State.fishing.speed = fdef.speed;
+        State.fishing.zoneW = zw;
+        State.fishing.zoneCenter = 0.32 + Math.random() * 0.36;
+        State.fishing.goldW = 0.095;
+        $('fish-bar-title').textContent = `${fdef.emoji} A lively fish is on the line!`;
+        $('fish-zone-green').style.left = `${(State.fishing.zoneCenter - zw/2)*100}%`;
+        $('fish-zone-green').style.width = `${zw*100}%`;
+        $('fish-zone-gold').style.left = `${(State.fishing.zoneCenter - State.fishing.goldW/2)*100}%`;
+        $('fish-zone-gold').style.width = `${State.fishing.goldW*100}%`;
+        $('fish-bar-wrap').classList.add('visible');
+      }
+
+      function resolveFishingMiniGame() {
+        if (State.fishing.phase !== 'minigame') return;
+        const f = State.fishing, dist = Math.abs(f.cursor - f.zoneCenter);
+        $('fish-bar-wrap').classList.remove('visible');
+        f.phase = 'idle';
+        if (dist <= f.zoneW / 2) {
+          const q = dist <= f.goldW / 2 ? 'prime' : (dist <= f.zoneW * 0.3 ? 'big' : 'fresh');
+          const fdef = FISH_CATALOG[f.fishId];
+          State.fishBasket[f.fishId][q] += 1;
+          SoundEngine.playCatch(q === 'prime'); haptic(q === 'prime' ? 22 : 14);
+          spawnParticles(f.targetX, f.targetY, q === 'prime' ? '#FFD166' : '#81E6D9', 16, 'splash');
+          spawnFloatingText(f.targetX, f.targetY - 18, `+1 ${fdef.emoji} ${fdef.name} (${FISH_QUALITIES[q].label})`, q === 'prime' ? '#FFD166' : '#FAF3E0');
+          UI.showToast(`Caught ${FISH_QUALITIES[q].label} ${fdef.name} (${fdef.bangla})! Est. ${getFishPrice(f.fishId, q)} Won.`, 3000);
+          NostalogicBridge.emit('FISH_CAUGHT', { fishId: f.fishId, quality: q, season: State.season });
+          UI.updateHUD();
+        } else {
+          SoundEngine.playSplash();
+          spawnRipple(f.targetX, f.targetY, 24);
+          UI.showToast('Splash! It slipped away — cast again whenever you like.');
+        }
+      }
+
+      function cancelFishing(silent = false) {
+        if (State.fishing.phase === 'idle') return;
+        State.fishing.phase = 'idle';
+        $('fish-bar-wrap').classList.remove('visible');
+        if (!silent) UI.showToast('Reeled in the line.');
+      }
+
+      /* Villagers */
+      function assignVillagerRequest(vid) {
+        const pool = vid === 'moshai'
+          ? [{type:'crop',id:'aus',qty:2,won:55},{type:'crop',id:'aman',qty:2,won:65},{type:'crop',id:'begun',qty:2,won:55}]
+          : vid === 'karim'
+            ? [{type:'fish',id:'puti',qty:1,won:45},{type:'fish',id:'koi',qty:1,won:58},{type:'crop',id:'morich',qty:2,won:48}]
+            : [{type:'crop',id:'begun',qty:2,won:55},{type:'crop',id:'lau',qty:1,won:50},{type:'crop',id:'gada',qty:2,won:60}];
+        State.villagers[vid].request = { ...pool[Math.floor(Math.random() * pool.length)] };
+      }
+      function rollDailyVillagers(isFirstDay = false) {
+        const shuffled = [...VILLAGER_ORDER].sort(() => Math.random() - 0.5);
+        State.villagers.visiting = getActiveFestival() ? [...VILLAGER_ORDER] : (isFirstDay ? ['moshai', 'karim'] : shuffled.slice(0, 2));
+        VILLAGER_ORDER.forEach(vid => {
+          const vs = State.villagers[vid];
+          vs.chattedToday = false; vs.giftedToday = false;
+          if (!vs.request) assignVillagerRequest(vid);
+        });
+      }
+      function getOwnedCount(type, id) {
+        if (type === 'crop') return State.basket[id] || 0;
+        if (type === 'gift') return State.giftsBasket[id] || 0;
+        if (type === 'fish') return (State.fishBasket[id].fresh||0) + (State.fishBasket[id].big||0) + (State.fishBasket[id].prime||0);
+        return 0;
+      }
+      function consumeOwnedItem(type, id, qty) {
+        if (getOwnedCount(type, id) < qty) return false;
+        if (type === 'crop') State.basket[id] -= qty;
+        else if (type === 'gift') State.giftsBasket[id] -= qty;
+        else if (type === 'fish') {
+          let rem = qty;
+          for (const q of ['fresh','big','prime']) {
+            const take = Math.min(rem, State.fishBasket[id][q] || 0);
+            State.fishBasket[id][q] -= take; rem -= take;
+            if (rem <= 0) break;
+          }
+        }
+        return true;
+      }
+      function addVillagerBond(vid, pts) {
+        const vs = State.villagers[vid], def = VILLAGERS[vid];
+        vs.bond = Math.min(15, vs.bond + pts);
+        const hearts = Math.floor(vs.bond / 3);
+        NostalogicBridge.emit('VILLAGER_BOND_UP', { villagerId: vid, bond: vs.bond, hearts });
+        if (hearts >= 3 && !vs.blessingUnlocked) {
+          vs.blessingUnlocked = true;
+          if (vid === 'moshai') State.seeds.kalijira = (State.seeds.kalijira || 0) + 3;
+          UI.showToast(`✨ 3-Heart Blessing from ${def.name}: ${def.blessingName} unlocked!`, 5000);
+          spawnParticles(def.x, def.y - 25, '#FFD166', 22);
+        }
+      }
+      function chatWithVillager(vid) {
+        const vs = State.villagers[vid], def = VILLAGERS[vid];
+        if (!vs.chattedToday) {
+          vs.chattedToday = true;
+          addVillagerBond(vid, 1);
+          SoundEngine.playHeart();
+          spawnFloatingText(def.x, def.y - 45, '♥ +1 Bond', '#E6396F');
+        } else {
+          SoundEngine.playPop();
+        }
+        State.villagers.activeDialogueId = vid;
+        State.villagers.showingGiftPicker = false;
+        UI.renderDialogue();
+        $('dialogue-card').classList.add('visible');
+        UI.updateHUD();
+      }
+      function fulfillVillagerRequest(vid) {
+        const vs = State.villagers[vid], def = VILLAGERS[vid], req = vs.request;
+        if (!req || !consumeOwnedItem(req.type, req.id, req.qty)) return;
+        adjustWallet(req.won, 'request_reward', { villagerId: vid });
+        vs.request = null;
+        addVillagerBond(vid, 2);
+        SoundEngine.playCoin(); SoundEngine.playHeart(); haptic(16);
+        spawnParticles(def.x, def.y - 20, '#FFD166', 18);
+        spawnFloatingText(def.x, def.y - 46, `+${req.won} W & ♥♥`, '#FFD166');
+        UI.showToast(`Fulfilled ${def.name}'s request! Earned +${req.won} Won & +2 Bond!`, 3600);
+        NostalogicBridge.emit('REQUEST_FULFILLED', { villagerId: vid, earnedWon: req.won });
+        SaveManager.save('request_fulfilled');
+        UI.updateHUD(); UI.renderDialogue();
+      }
+      function giftToVillager(vid, type, id) {
+        const vs = State.villagers[vid], def = VILLAGERS[vid];
+        if (vs.giftedToday || !consumeOwnedItem(type, id, 1)) return;
+        vs.giftedToday = true; State.villagers.showingGiftPicker = false;
+        const fav = def.favorites.includes(id);
+        addVillagerBond(vid, fav ? 2 : 1);
+        SoundEngine.playHeart();
+        UI.showToast(fav ? `${def.name} loved your favorite gift! (+2 Bond ♥♥)` : `${def.name} thanked you warmly (+1 Bond ♥).`, 3400);
+        SaveManager.save('villager_gift');
+        UI.updateHUD(); UI.renderDialogue();
+      }
+
+      /* Festivals & Nouka Baich */
+      const getTotalPaddyCount = () => (State.basket.aus||0) + (State.basket.aman||0) + (State.basket.kalijira||0);
+      function consumePaddy(qty) {
+        if (getTotalPaddyCount() < qty) return false;
+        let rem = qty;
+        for (const pid of ['aus','aman','kalijira']) {
+          const t = Math.min(rem, State.basket[pid]||0); State.basket[pid] -= t; rem -= t;
+          if (rem <= 0) break;
+        }
+        return true;
+      }
+      function celebrateFestival(withPaddy = false) {
+        const fest = getActiveFestival();
+        if (!fest || State.festivals.claimedToday) return;
+        let won = 100, bondAll = 1, msg = '';
+        if (fest.id === 'nobanno') {
+          if (withPaddy) {
+            if (!consumePaddy(2)) { UI.showToast('You need 2× Paddy in your Basket — or join the feast freely!'); return; }
+            won = 160; msg = '🌾 Grand Nobanno Feast! Shared new rice for +160 Won & +1 Bond with everyone!';
+          } else {
+            won = 100; msg = '🌾 Happy Nobanno! Celebrated the harvest for +100 Won & +1 Bond with everyone!';
+          }
+        } else if (fest.id === 'eid') {
+          won = 100; bondAll = 2;
+          State.goods.bait += 2; State.goods.compost += 2;
+          msg = '🌙 Eid Mubarak! Received +100 Won (Eid Salami), +2 Bond with everyone, +2 Bait & +2 Compost!';
+        } else if (fest.id === 'pohelaBoishakh') {
+          won = 120;
+          msg = '🏵️ Shubho Noboborsho! +120 Won, +1 Bond with everyone & +35% Boishakhi Fair Bonus at the Haat!';
+        }
+        adjustWallet(won, 'festival_reward', { festivalId: fest.id });
+        State.festivals.claimedToday = true;
+        State.festivals.celebrated[fest.id] = true;
+        VILLAGER_ORDER.forEach(vid => addVillagerBond(vid, bondAll));
+        SoundEngine.playFestival(); haptic(20);
+        spawnParticles(760, 420, '#FFD166', 26);
+        spawnFloatingText(760, 360, `${fest.emoji} +${won} Won!`, '#FFD166');
+        UI.showToast(msg, 4600);
+        NostalogicBridge.emit('FESTIVAL_CELEBRATED', { festivalId: fest.id, year: State.year, earnedWon: won, wallet: State.wallet });
+        SaveManager.save('festival');
+        UI.updateHUD(); UI.renderFestivalModal();
+      }
+
+      const NoukaRace = {
+        active:false, finished:false, winner:null, playerX:0, rivalX:0, beatPhase:0,
+        feedback:'🥁 Tap on the golden ring — Heiyo!', ripples:[],
+        start() {
+          this.active = true; this.finished = false; this.winner = null;
+          this.playerX = 0; this.rivalX = 0; this.beatPhase = 0;
+          this.feedback = '🥁 Tap on the golden ring — Heiyo!'; this.ripples = [];
+          SoundEngine.playDhol(true);
+          UI.renderFestivalModal();
+        },
+        row() {
+          if (!this.active || this.finished) return;
+          const dist = Math.abs(this.beatPhase - 0.78);
+          let boost = 0.042;
+          if (dist < 0.14) { boost = 0.084; this.feedback = '✨ Perfect Heiyo! Big Surge!'; SoundEngine.playDhol(true); haptic(15); }
+          else if (dist < 0.28) { boost = 0.060; this.feedback = '🚣 Strong Stroke!'; SoundEngine.playDhol(false); }
+          else { this.feedback = '🌊 Steady Row!'; SoundEngine.playSplash(); }
+          this.playerX = Math.min(1, this.playerX + boost);
+          this.ripples.push({ x: 85 + this.playerX * 440, y: 158, r: 4, life: 0.5 });
+          if (this.playerX >= 1) this.finish('player');
+        },
+        finish(winner) {
+          this.finished = true; this.active = false; this.winner = winner;
+          const won = winner === 'player', earned = won ? 120 : 60;
+          SoundEngine.playFestival(); haptic(24);
+          if (!State.festivals.claimedToday) {
+            adjustWallet(earned, 'nouka_baich_reward', { winner });
+            State.festivals.claimedToday = true; State.festivals.celebrated.noukaBaich = true;
+            if (won) State.festivals.noukaWins += 1;
+            addVillagerBond('karim', 1);
+            UI.showToast(won ? `🏆 Nouka Baich Champion! +${earned} Won & +1 Bond with Majhi Karim!` : `🚣 Spirited race! Neighbor's cheer: +${earned} Won & +1 Bond!`, 4600);
+            NostalogicBridge.emit('NOUKA_BAICH_RESULT', { winner, earnedWon: earned, year: State.year, wallet: State.wallet });
+            NostalogicBridge.emit('FESTIVAL_CELEBRATED', { festivalId:'noukaBaich', year:State.year, earnedWon:earned, wallet:State.wallet });
+            SaveManager.save('nouka_baich');
+            UI.updateHUD();
+          } else {
+            UI.showToast(won ? '🏆 Another thrilling victory on the dusk river!' : '🚣 Great friendly rematch!');
+          }
+          UI.renderFestivalModal();
+        },
+        update(dt) {
+          if (!this.active || this.finished) return;
+          const prevBeat = this.beatPhase;
+          this.beatPhase = (this.beatPhase + dt * 0.92) % 1;
+          if (prevBeat < 0.78 && this.beatPhase >= 0.78) SoundEngine.playDhol(false);
+          this.rivalX = Math.min(1, this.rivalX + dt * (0.044 + Math.sin(performance.now() * 0.005) * 0.008));
+          for (let i = this.ripples.length - 1; i >= 0; i--) {
+            this.ripples[i].r += 26 * dt; this.ripples[i].life -= dt;
+            if (this.ripples[i].life <= 0) this.ripples.splice(i, 1);
+          }
+          if (this.rivalX >= 1) this.finish('rival');
+          this.draw();
+        },
+        draw() {
+          const rc = $('race-canvas'); if (!rc) return;
+          const rctx = rc.getContext('2d'), W = 620, H = 210, t = performance.now() / 1000;
+          rctx.clearRect(0, 0, W, H);
+          const sky = rctx.createLinearGradient(0, 0, 0, 74);
+          sky.addColorStop(0, '#2B2440'); sky.addColorStop(0.55, '#C85A53'); sky.addColorStop(1, '#F4A922');
+          rctx.fillStyle = sky; rctx.fillRect(0, 0, W, 74);
+          rctx.fillStyle = '#FFD166'; rctx.beginPath(); rctx.arc(520, 60, 22, 0, 6.283); rctx.fill();
+          rctx.fillStyle = '#1E2C24'; rctx.beginPath(); rctx.moveTo(0, 74);
+          for (let x = 0; x <= W; x += 28) rctx.quadraticCurveTo(x + 14, 52 + Math.sin(x) * 7, x + 28, 74);
+          rctx.fill();
+          const riv = rctx.createLinearGradient(0, 74, 0, H);
+          riv.addColorStop(0, '#1B6B72'); riv.addColorStop(1, '#0F3F47');
+          rctx.fillStyle = riv; rctx.fillRect(0, 74, W, H - 74);
+          rctx.strokeStyle = 'rgba(255,215,120,0.22)'; rctx.lineWidth = 1.5;
+          for (let i = 0; i < 10; i++) {
+            const wx = ((i * 75 + t * 28) % (W + 40)) - 20, wy = 88 + (i % 5) * 24;
+            rctx.beginPath(); rctx.moveTo(wx, wy); rctx.lineTo(wx + 24, wy); rctx.stroke();
+          }
+          rctx.strokeStyle = 'rgba(250,243,224,0.65)'; rctx.setLineDash([5, 5]); rctx.lineWidth = 2;
+          rctx.beginPath(); rctx.moveTo(545, 76); rctx.lineTo(545, H); rctx.stroke(); rctx.setLineDash([]);
+          rctx.fillStyle = '#E6396F'; rctx.fillRect(545, 50, 22, 14);
+          rctx.strokeStyle = '#FAF3E0'; rctx.lineWidth = 2; rctx.beginPath(); rctx.moveTo(545, 48); rctx.lineTo(545, 76); rctx.stroke();
+          for (const rp of this.ripples) {
+            rctx.strokeStyle = `rgba(255,226,138,${rp.life * 1.4})`; rctx.lineWidth = 1.6;
+            rctx.beginPath(); rctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.4, 0, 0, 6.283); rctx.stroke();
+          }
+          const drawBoat = (x, y, hull, stripe, label) => {
+            rctx.save(); rctx.translate(x, y + Math.sin(t * 6 + y) * 1.6);
+            rctx.fillStyle = hull; rctx.strokeStyle = '#1E1B18'; rctx.lineWidth = 1.8;
+            rctx.beginPath(); rctx.moveTo(-48, -2); rctx.quadraticCurveTo(0, 14, 52, -4); rctx.quadraticCurveTo(28, -9, -32, -8); rctx.closePath(); rctx.fill(); rctx.stroke();
+            rctx.strokeStyle = stripe; rctx.lineWidth = 2.4; rctx.beginPath(); rctx.moveTo(-36, 0); rctx.quadraticCurveTo(0, 9, 42, -2); rctx.stroke();
+            for (let i = -24; i <= 24; i += 16) {
+              rctx.fillStyle = '#FAF3E0'; rctx.beginPath(); rctx.arc(i, -10, 3.6, 0, 6.283); rctx.fill();
+              const oar = Math.sin(t * 9 + i) * 5;
+              rctx.strokeStyle = '#D9B68C'; rctx.lineWidth = 1.8; rctx.beginPath(); rctx.moveTo(i, -4); rctx.lineTo(i - 6 + oar, 12); rctx.stroke();
+            }
+            rctx.font = '800 10px "Baloo 2", sans-serif'; rctx.fillStyle = '#FAF3E0'; rctx.textAlign = 'center'; rctx.fillText(label, 0, -18);
+            rctx.restore();
+          };
+          drawBoat(85 + this.rivalX * 440, 108, '#9E2A4B', '#FFD166', 'Neighbor Village');
+          drawBoat(85 + this.playerX * 440, 158, '#16797B', '#F4A922', 'Your Village (Gramer Bari)');
+          const dx = 56, dy = 44;
+          rctx.fillStyle = 'rgba(30,27,24,0.72)'; rctx.beginPath(); rctx.arc(dx, dy, 32, 0, 6.283); rctx.fill();
+          rctx.strokeStyle = '#FFD166'; rctx.lineWidth = 3; rctx.beginPath(); rctx.arc(dx, dy, 16, 0, 6.283); rctx.stroke();
+          const pulseR = Math.max(8, 34 - this.beatPhase * 24), inSweet = Math.abs(this.beatPhase - 0.78) < 0.15;
+          rctx.strokeStyle = inSweet ? '#43A067' : '#FAF3E0'; rctx.lineWidth = inSweet ? 4 : 2.2;
+          rctx.beginPath(); rctx.arc(dx, dy, pulseR, 0, 6.283); rctx.stroke();
+          rctx.font = '14px sans-serif'; rctx.textAlign = 'center'; rctx.textBaseline = 'middle'; rctx.fillText('🥁', dx, dy);
+          rctx.font = '800 14px "Baloo 2", sans-serif'; rctx.textAlign = 'center';
+          rctx.strokeStyle = '#1E1B18'; rctx.lineWidth = 3.2; rctx.strokeText(this.feedback, W / 2, 24);
+          rctx.fillStyle = '#FFD166'; rctx.fillText(this.feedback, W / 2, 24);
+        }
+      };
+
+      /* =====================================================================
+         7. ISOMETRIC VILLAGE RENDERER (1280×720)
+         ===================================================================== */
+      const Renderer = {
+        render(t) {
+          const sDef = SEASONS[State.season];
+          ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+          // Ground & pathways
+          const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+          bg.addColorStop(0, '#2F643E'); bg.addColorStop(1, sDef.ground);
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+          // Soft dirt village paths & courtyard
+          ctx.save();
+          ctx.fillStyle = '#C9A87C';
+          ctx.beginPath(); ctx.ellipse(755, 455, 195, 110, -0.1, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = '#C9A87C'; ctx.lineWidth = 44; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(410, 440); ctx.quadraticCurveTo(540, 410, 660, 455); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(640, 465); ctx.quadraticCurveTo(590, 560, 515, 720); ctx.stroke();
+          ctx.restore();
+
+          // Courtyard Alpana (Cosmetic OR Pohela Boishakh!)
+          if (isCosmeticActive('alpana') || isBoishakhFair()) {
+            ctx.save(); ctx.translate(738, 474); ctx.scale(1, 0.56);
+            ctx.strokeStyle = 'rgba(250,243,224,0.88)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 46, 0, 6.283); ctx.stroke();
+            ctx.strokeStyle = isBoishakhFair() ? '#E6396F' : '#F4A922'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(0, 0, 32, 0, 6.283); ctx.stroke();
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              ctx.fillStyle = i % 2 === 0 ? '#FAF3E0' : (isBoishakhFair() ? '#E6396F' : '#FFD166');
+              ctx.beginPath(); ctx.ellipse(Math.cos(a)*20, Math.sin(a)*20, 9, 5, a, 0, 6.283); ctx.fill();
+            }
+            ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 6.283); ctx.fill();
+            ctx.restore();
+          }
+
+          this.drawPondAndBridge(t);
+          this.drawPlots(t);
+          this.drawCourtyardLife(t);
+          this.drawBariHouse(t);
+          this.drawVillagers(t);
+          this.drawTreesAndFoliage(t);
+          this.drawFestivalLights(t);
+          this.drawFestivalBunting(t);
+          this.drawFishingLine(t);
+          this.drawCloudShadows();
+          this.drawWeatherAndParticles(t);
+          this.drawDaylightOverlay(t);
+        },
+
+        drawCloudShadows() {
+          if (State.weather.intensity > 0.5) return;
+          ctx.save();
+          ctx.fillStyle = 'rgba(20, 38, 28, 0.075)';
+          for (const c of State.clouds) {
+            ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, -0.1, 0, 6.283); ctx.fill();
+          }
+          ctx.restore();
+        },
+
+        drawPondAndBridge(t) {
+          ctx.save();
+          // Pond bank & water
+          ctx.fillStyle = '#8F7755';
+          ctx.beginPath(); ctx.ellipse(630, 245, 165, 86, -0.05, 0, 6.283); ctx.fill();
+          const wg = ctx.createRadialGradient(615, 232, 18, 630, 245, 155);
+          wg.addColorStop(0, '#229A9D'); wg.addColorStop(1, '#125A60');
+          ctx.fillStyle = wg;
+          ctx.beginPath(); ctx.ellipse(630, 245, 152, 76, -0.05, 0, 6.283); ctx.fill();
+
+          // Gentle pond water shimmer highlights
+          ctx.strokeStyle = 'rgba(250,243,224,0.22)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+          for (let i = 0; i < 6; i++) {
+            const sx = 545 + i * 32 + Math.sin(t * 1.4 + i) * 8;
+            const sy = 224 + (i % 3) * 20;
+            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 14 + Math.sin(t * 2 + i) * 4, sy); ctx.stroke();
+          }
+
+          // Underwater fish shadows during fishing
+          if (State.fishing.phase !== 'idle') {
+            ctx.fillStyle = 'rgba(10,36,40,0.38)';
+            State.fishing.shadows.forEach(s => {
+              ctx.beginPath(); ctx.ellipse(s.x, s.y, 13, 5, Math.atan2(s.vy, s.vx), 0, 6.283); ctx.fill();
+            });
+          }
+
+          // Lotus pads & blossoms
+          [[548,255],[572,272],[708,225],[724,244]].forEach(([lx, ly], i) => {
+            ctx.fillStyle = '#2E7D4F';
+            ctx.beginPath(); ctx.ellipse(lx, ly, 15, 9, 0.2, 0.25, 6.0); ctx.lineTo(lx, ly); ctx.fill();
+            if (i % 2 === 0) {
+              ctx.fillStyle = '#F78FB3';
+              ctx.beginPath(); ctx.arc(lx + 2, ly - 3, 5.5, 0, 6.283); ctx.fill();
+              ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(lx + 2, ly - 3, 2, 0, 6.283); ctx.fill();
+            }
+          });
+
+          // Ripples
+          for (const rp of State.ripples) {
+            ctx.strokeStyle = `rgba(250,243,224,${rp.life * 0.6})`; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.48, 0, 0, 6.283); ctx.stroke();
+          }
+
+          // Ducks (2 default, 4 with Flock cosmetic)
+          const duckCount = isCosmeticActive('flock') ? 4 : 2;
+          for (let i = 0; i < duckCount; i++) {
+            const d = State.ducks[i];
+            ctx.save(); ctx.translate(d.x, d.y + Math.sin(t * 3 + i) * 1.2);
+            if (d.vx < 0) ctx.scale(-1, 1);
+            ctx.fillStyle = '#FAF3E0'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.ellipse(0, 0, 9, 5.5, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(7, -5, 4.2, 0, 6.283); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#F4A922'; ctx.beginPath(); ctx.moveTo(10, -5); rTri(14, -4, 10, -2.5); ctx.fill();
+            ctx.restore();
+          }
+
+          // Pond Prodip lanterns (evening/monsoon glow)
+          if (isCosmeticActive('machaProdip')) {
+            [[595,278],[650,288],[695,265]].forEach(([px, py], i) => {
+              const fy = py + Math.sin(t * 2.4 + i) * 1.5;
+              const g = ctx.createRadialGradient(px, fy, 2, px, fy, 18);
+              g.addColorStop(0, 'rgba(255,209,102,0.85)'); g.addColorStop(1, 'rgba(255,209,102,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, fy, 18, 0, 6.283); ctx.fill();
+              ctx.fillStyle = '#B85D38'; ctx.beginPath(); ctx.ellipse(px, fy + 2, 6, 3.5, 0, 0, 6.283); ctx.fill();
+              ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(px, fy - 1, 2.8, 0, 6.283); ctx.fill();
+            });
+          }
+
+          // Moored Nouka Boat
+          const bx = 668, by = 226 + Math.sin(t * 2.2) * 1.8;
+          ctx.save(); ctx.translate(bx, by);
+          const painted = isCosmeticActive('paintedNouka');
+          ctx.fillStyle = painted ? '#16797B' : '#7C4D2B';
+          ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-42, 0); ctx.quadraticCurveTo(0, 18, 44, -2); ctx.quadraticCurveTo(22, -10, -26, -9); ctx.closePath(); ctx.fill(); ctx.stroke();
+          if (painted) {
+            ctx.strokeStyle = '#E6396F'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-34, 2); ctx.quadraticCurveTo(0, 12, 36, 0); ctx.stroke();
+            ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 2;
+            ctx.beginPath(); rLine(-28, -2, 28, -3); ctx.stroke();
+          }
+          ctx.restore();
+
+          // Wooden Footbridge (connecting paddy & courtyard)
+          ctx.save(); ctx.translate(490, 326); ctx.rotate(-0.26);
+          ctx.fillStyle = '#9C6B3F'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 2;
+          ctx.fillRect(-46, -12, 92, 24); ctx.strokeRect(-46, -12, 92, 24);
+          for (let px = -36; px <= 36; px += 12) { ctx.beginPath(); ctx.moveTo(px, -12); ctx.lineTo(px, 12); ctx.stroke(); }
+          ctx.restore();
+          ctx.restore();
+        },
+
+        drawPlots(t) {
+          for (const p of State.plots) {
+            const hov = State.pointer.hoveredPlot === p;
+            const popScale = p.pop > 0 ? 1 + Math.sin(p.pop * Math.PI) * 0.085 : 1;
+            ctx.save(); ctx.translate(p.cx, p.cy);
+            if (popScale !== 1) ctx.scale(popScale, popScale);
+            // Isometric diamond
+            ctx.beginPath();
+            ctx.moveTo(0, -p.ry); ctx.lineTo(p.rx, 0); ctx.lineTo(0, p.ry); ctx.lineTo(-p.rx, 0); ctx.closePath();
+            const isWet = p.watered || State.weather.isRaining;
+            ctx.fillStyle = p.type === 'paddy'
+              ? (isWet ? '#3F6E58' : '#7C6848')
+              : (isWet ? '#4E3926' : '#7D5E41');
+            ctx.fill();
+            ctx.lineWidth = hov ? 3.2 : 2;
+            ctx.strokeStyle = hov ? '#FFD166' : (p.type === 'paddy' ? '#5E5038' : '#4A3522');
+            ctx.stroke();
+
+            if (p.crop) {
+              const stage = p.growth >= 1 ? 3 : (p.growth >= 0.65 ? 2 : (p.growth >= 0.3 ? 1 : 0));
+              const sway = Math.sin(t * 2.6 + p.cx * 0.04) * (stage >= 2 ? 3.2 : 1.5);
+              if (p.type === 'paddy') {
+                const col = stage === 3
+                  ? (p.crop === 'shorisha' ? '#FFD166' : (p.crop === 'kalijira' ? '#FFF3B0' : '#F4A922'))
+                  : (stage === 2 ? '#43A067' : '#76C86E');
+                const h = 6 + stage * 6;
+                ctx.strokeStyle = col; ctx.lineWidth = stage >= 2 ? 2.4 : 1.8;
+                for (let gx = -26; gx <= 26; gx += 13) {
+                  for (let gy = -8; gy <= 8; gy += 8) {
+                    ctx.beginPath(); ctx.moveTo(gx, gy + 4); ctx.quadraticCurveTo(gx + sway * 0.5, gy - h * 0.5, gx + sway, gy - h); ctx.stroke();
+                  }
+                }
+              } else {
+                const r = 4 + stage * 3;
+                ctx.fillStyle = stage >= 2 ? '#2E7D4F' : '#58B368';
+                [[-14,-3],[14,-3],[0,6]].forEach(([gx, gy]) => {
+                  ctx.beginPath(); ctx.arc(gx + sway * 0.3, gy - 3, r, 0, 6.283); ctx.fill();
+                  if (stage === 3) {
+                    ctx.fillStyle = p.crop === 'begun' ? '#6B21A8' : p.crop === 'morich' ? '#E53E3E' : p.crop === 'phulkopi' ? '#FAF3E0' : p.crop === 'gada' ? '#F4A922' : '#A7F3D0';
+                    ctx.beginPath(); ctx.arc(gx + 3, gy - 4, 4.2, 0, 6.283); ctx.fill();
+                    ctx.fillStyle = '#2E7D4F';
+                  }
+                });
+              }
+              if (stage === 3) {
+                const sp = 0.6 + 0.4 * Math.sin(t * 6 + p.cx);
+                ctx.fillStyle = `rgba(255,209,102,${sp})`;
+                ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✨', 0, -p.ry + 2);
+              }
+            }
+            ctx.restore();
+          }
+        },
+
+        drawCourtyardLife(t) {
+          // Winter Sheet courtyard fire
+          if (State.season === 'Sheet') {
+            ctx.save(); ctx.translate(680, 488);
+            const fg = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
+            fg.addColorStop(0, 'rgba(255,175,64,0.65)'); fg.addColorStop(1, 'rgba(255,175,64,0)');
+            ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 6.283); ctx.fill();
+            ctx.fillStyle = '#5C3A21'; ctx.fillRect(-10, 2, 20, 4);
+            ctx.fillStyle = '#F4A922'; ctx.beginPath(); ctx.arc(0, -3 + Math.sin(t * 14) * 1.5, 6.5, 0, 6.283); ctx.fill();
+            ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(0, -1, 3.5, 0, 6.283); ctx.fill();
+            ctx.restore();
+          }
+          // Deshi Chickens (Flock cosmetic)
+          if (isCosmeticActive('flock')) {
+            State.chickens.forEach((c, i) => {
+              ctx.save(); ctx.translate(c.x, c.y); if (c.vx < 0) ctx.scale(-1, 1);
+              ctx.fillStyle = i % 2 === 0 ? '#D97706' : '#FAF3E0'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 4.5, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+              ctx.beginPath(); ctx.arc(5, -4, 3.2, 0, 6.283); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#E6396F'; ctx.beginPath(); ctx.arc(5.5, -7.5, 1.8, 0, 6.283); ctx.fill();
+              ctx.restore();
+            });
+          }
+          // Bamboo Macha under Mango Tree
+          if (isCosmeticActive('machaProdip')) {
+            ctx.save(); ctx.translate(1030, 488);
+            ctx.fillStyle = '#C9A26B'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.8;
+            ctx.fillRect(-26, -8, 52, 14); ctx.strokeRect(-26, -8, 52, 14);
+            ctx.fillStyle = '#7C542B'; ctx.fillRect(-22, 6, 4, 10); ctx.fillRect(18, 6, 4, 10);
+            ctx.restore();
+          }
+        },
+
+        drawBariHouse(t) {
+          const tier = State.upgrades.bariTier;
+          const hov = State.pointer.hoveredLandmark === 'bari';
+          ctx.save(); ctx.translate(780, 340);
+
+          // Tier 3 Dhaner Gola (Rice Granary) beside the house
+          if (tier >= 3) {
+            ctx.save(); ctx.translate(-108, 12);
+            ctx.fillStyle = '#C89E68'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 2;
+            ctx.fillRect(-22, -10, 44, 36); ctx.strokeRect(-22, -10, 44, 36);
+            ctx.fillStyle = '#A0522D';
+            ctx.beginPath(); ctx.moveTo(-28, -8); ctx.quadraticCurveTo(0, -42, 28, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+
+          // Shadow
+          ctx.fillStyle = 'rgba(30,27,24,0.22)';
+          ctx.beginPath(); ctx.ellipse(0, 64, 96, 30, 0, 0, 6.283); ctx.fill();
+
+          // Walls
+          ctx.fillStyle = tier >= 3 ? '#F5E6C8' : '#E7D4B5';
+          ctx.strokeStyle = hov ? '#FFD166' : '#1E1B18'; ctx.lineWidth = hov ? 3.2 : 2.2;
+          ctx.fillRect(-72, -14, 144, 72); ctx.strokeRect(-72, -14, 144, 72);
+
+          // Door & Warm Veranda Glow
+          ctx.fillStyle = '#5C3A21'; ctx.fillRect(-16, 14, 32, 44); ctx.strokeRect(-16, 14, 32, 44);
+          if (State.timeOfDay > 0.62 || State.weather.isRaining) {
+            const lg = ctx.createRadialGradient(0, 26, 4, 0, 32, 56);
+            lg.addColorStop(0, 'rgba(255,215,102,0.75)'); lg.addColorStop(1, 'rgba(255,215,102,0)');
+            ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, 32, 56, 0, 6.283); ctx.fill();
+          }
+
+          // Tier 2+ Veranda Pillars & Peacock Teal Shutters
+          if (tier >= 2) {
+            ctx.fillStyle = '#16797B'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.6;
+            ctx.fillRect(-54, 10, 22, 22); ctx.strokeRect(-54, 10, 22, 22);
+            ctx.fillRect(32, 10, 22, 22); ctx.strokeRect(32, 10, 22, 22);
+            ctx.fillStyle = '#8B5A2B';
+            [-64, -28, 28, 64].forEach(px => ctx.fillRect(px - 2.5, -10, 5, 70));
+          }
+
+          // Corrugated Tin Roof
+          ctx.fillStyle = tier >= 3 ? '#A63A3A' : '#9B5E42';
+          ctx.strokeStyle = hov ? '#FFD166' : '#1E1B18'; ctx.lineWidth = hov ? 3.2 : 2.4;
+          ctx.beginPath(); ctx.moveTo(-90, -10); ctx.lineTo(0, -68); ctx.lineTo(90, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.6;
+          for (let rx = -65; rx <= 65; rx += 16) { ctx.beginPath(); ctx.moveTo(rx * 0.15, -60); ctx.lineTo(rx, -12); ctx.stroke(); }
+
+          // Marigold garlands on eaves
+          if (isCosmeticActive('festivalLights')) {
+            for (let gx = -76; gx <= 76; gx += 16) {
+              ctx.fillStyle = gx % 32 === 0 ? '#F4A922' : '#E6396F';
+              ctx.beginPath(); ctx.arc(gx, -8 + Math.abs(gx) * 0.04, 4.2, 0, 6.283); ctx.fill();
+            }
+          }
+          ctx.restore();
+        },
+
+        drawVillagers(t) {
+          State.villagers.visiting.forEach(vid => {
+            const v = VILLAGERS[vid], vs = State.villagers[vid];
+            const bob = Math.sin(t * 3 + v.x) * 2;
+            ctx.save(); ctx.translate(v.x, v.y + bob);
+            ctx.fillStyle = 'rgba(30,27,24,0.24)'; ctx.beginPath(); ctx.ellipse(0, 14, 14, 6, 0, 0, 6.283); ctx.fill();
+            ctx.fillStyle = v.color; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.roundRect(-10, -14, 20, 26, 7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#C6865A'; ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, 6.283); ctx.fill(); ctx.stroke();
+            if (vid === 'karim') {
+              ctx.fillStyle = '#D9B68C'; ctx.beginPath(); ctx.moveTo(-14, -26); ctx.lineTo(0, -35); ctx.lineTo(14, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            // Floating chat/request bubble
+            const icon = vs.request ? '🎁' : (!vs.chattedToday ? '💬' : '♥');
+            ctx.fillStyle = 'rgba(250,243,224,0.95)'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(0, -45, 12, 0, 6.283); ctx.fill(); ctx.stroke();
+            ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(icon, 0, -44);
+            ctx.font = '700 11px "Baloo 2", sans-serif'; ctx.fillStyle = '#FAF3E0'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 3;
+            ctx.strokeText(v.name, 0, 26); ctx.fillText(v.name, 0, 26);
+            ctx.restore();
+          });
+        },
+
+        drawTreesAndFoliage(t) {
+          const sw = Math.sin(t * 1.8) * 3;
+          // Courtyard Mango Tree (Far Right)
+          ctx.save(); ctx.translate(1065, 365);
+          ctx.fillStyle = 'rgba(30,27,24,0.22)'; ctx.beginPath(); ctx.ellipse(0, 74, 72, 26, 0, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#6D4C30'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-16, 72); ctx.quadraticCurveTo(-8, 25, -14, -10); ctx.lineTo(14, -10); ctx.quadraticCurveTo(8, 25, 18, 72); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#256B41';
+          [[-36,-25,42],[32,-22,40],[0,-56,48],[-10,-12,44]].forEach(([cx,cy,r]) => {
+            ctx.beginPath(); ctx.arc(cx + sw * 0.5, cy, r, 0, 6.283); ctx.fill();
+          });
+          if (State.season === 'Grishmo' && !State.dailyGifts.mangoPicked) {
+            [[-28,-12],[18,-26],[4,-46],[34,-8]].forEach(([mx, my]) => {
+              ctx.fillStyle = '#F4A922'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.ellipse(mx + sw * 0.5, my, 6.5, 8.5, 0.2, 0, 6.283); ctx.fill(); ctx.stroke();
+            });
+          }
+          ctx.restore();
+
+          // Date-Palm Tree (Khejur Gach — upper right near Bari)
+          ctx.save(); ctx.translate(935, 255);
+          ctx.strokeStyle = '#6D4C30'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, 58); ctx.quadraticCurveTo(8, 12, -4, -36); ctx.stroke();
+          ctx.strokeStyle = '#2E7D4F'; ctx.lineWidth = 5;
+          for (let i = 0; i < 6; i++) {
+            const a = -Math.PI + (i / 5) * Math.PI * 1.4;
+            ctx.beginPath(); ctx.moveTo(-4, -36); ctx.quadraticCurveTo(-4 + Math.cos(a)*24, -48 + Math.sin(a)*14, -4 + Math.cos(a)*44 + sw, -24 + Math.sin(a)*22); ctx.stroke();
+          }
+          if (State.season === 'Sheet' && !State.dailyGifts.palmTapped) {
+            ctx.fillStyle = '#B85D38'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(6, -24, 7.5, 0, 6.283); ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+
+          // Jackfruit Tree (Kathal Gach cosmetic)
+          if (isCosmeticActive('jackfruitTree')) {
+            ctx.save(); ctx.translate(1165, 255);
+            ctx.fillStyle = '#6D4C30'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 2;
+            ctx.fillRect(-10, -10, 20, 66); ctx.strokeRect(-10, -10, 20, 66);
+            ctx.fillStyle = '#1E5E38';
+            [[-22,-22,30],[22,-20,28],[0,-42,34]].forEach(([cx,cy,r]) => { ctx.beginPath(); ctx.arc(cx + sw*0.4, cy, r, 0, 6.283); ctx.fill(); });
+            if (State.season === 'Grishmo' && !State.dailyGifts.jackfruitPicked) {
+              ctx.fillStyle = '#9BC53D'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.ellipse(-10, 12, 8, 11, 0.1, 0, 6.283); ctx.fill(); ctx.stroke();
+              ctx.beginPath(); ctx.ellipse(10, 22, 8, 11, -0.1, 0, 6.283); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+          }
+        },
+
+        drawFestivalLights(t) {
+          if (!isCosmeticActive('festivalLights')) return;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(30,27,24,0.55)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(862, 326); ctx.quadraticCurveTo(960, 368, 1045, 336); ctx.stroke();
+          for (let i = 1; i <= 7; i++) {
+            const k = i / 8, px = (1-k)*(1-k)*862 + 2*(1-k)*k*960 + k*k*1045, py = (1-k)*(1-k)*326 + 2*(1-k)*k*368 + k*k*336;
+            const glow = 0.55 + 0.45 * Math.sin(t * 4 + i);
+            ctx.fillStyle = `rgba(255,209,102,${glow})`; ctx.beginPath(); ctx.arc(px, py + 4, 9, 0, 6.283); ctx.fill();
+            ctx.fillStyle = '#FFFDF7'; ctx.beginPath(); ctx.arc(px, py + 4, 3, 0, 6.283); ctx.fill();
+          }
+          ctx.restore();
+        },
+
+        drawFestivalBunting(t) {
+          const fest = getActiveFestival(); if (!fest) return;
+          ctx.save();
+          const cols = fest.bunting;
+          const drawString = (x1, y1, x2, y2, sag, count) => {
+            ctx.strokeStyle = 'rgba(30,27,24,0.6)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1+x2)/2, (y1+y2)/2 + sag, x2, y2); ctx.stroke();
+            for (let i = 1; i <= count; i++) {
+              const k = i / (count + 1);
+              const px = (1-k)*(1-k)*x1 + 2*(1-k)*k*((x1+x2)/2) + k*k*x2;
+              const py = (1-k)*(1-k)*y1 + 2*(1-k)*k*((y1+y2)/2 + sag) + k*k*y2;
+              const sway = Math.sin(t * 3.2 + i) * 2.2;
+              ctx.fillStyle = cols[i % cols.length]; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(px - 6, py); ctx.lineTo(px + 6, py); ctx.lineTo(px + sway, py + 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+          };
+          drawString(545, 295, 705, 326, 28, 7);
+          drawString(856, 254, 1045, 325, 34, 8);
+          if (fest.id === 'eid') {
+            const eg = ctx.createRadialGradient(780, 215, 4, 780, 215, 38);
+            eg.addColorStop(0, 'rgba(255,226,138,0.65)'); eg.addColorStop(1, 'rgba(255,226,138,0)');
+            ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(780, 215, 38, 0, 6.283); ctx.fill();
+            ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌙', 780, 222 + Math.sin(t*2)*2);
+          }
+          ctx.restore();
+        },
+
+        drawFishingLine(t) {
+          if (State.fishing.phase === 'idle') return;
+          const fx = State.fishing.targetX, fy = State.fishing.targetY + (State.fishing.phase === 'bite' ? Math.sin(t*26)*4 : Math.sin(t*3)*1.5);
+          ctx.save();
+          ctx.strokeStyle = '#C9A26B'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(670, 222); ctx.quadraticCurveTo(648, 178, 622, 186); ctx.stroke();
+          ctx.strokeStyle = 'rgba(250,243,224,0.85)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(622, 186); ctx.quadraticCurveTo((622+fx)/2, (186+fy)/2 + 12, fx, fy); ctx.stroke();
+          ctx.fillStyle = '#E6396F'; ctx.beginPath(); ctx.arc(fx, fy - 3, 4.5, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#FAF3E0'; ctx.beginPath(); ctx.arc(fx, fy - 3, 4.5, 0, Math.PI); ctx.fill();
+          if (State.fishing.phase === 'bite') {
+            ctx.font = '800 14px "Baloo 2", sans-serif'; ctx.textAlign = 'center';
+            ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 3.5; ctx.strokeText('✨ Bite! Tap to reel!', fx, fy - 20);
+            ctx.fillStyle = '#FFD166'; ctx.fillText('✨ Bite! Tap to reel!', fx, fy - 20);
+          }
+          ctx.restore();
+        },
+
+        drawWeatherAndParticles(t) {
+          if (State.weather.intensity > 0.02) {
+            ctx.save(); ctx.strokeStyle = `rgba(215,240,255,${0.48 * State.weather.intensity})`; ctx.lineWidth = 1.4;
+            for (const d of State.rainDrops) {
+              ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 5, d.y + 15); ctx.stroke();
+            }
+            ctx.restore();
+          }
+          if (State.season === 'Sheet') {
+            ctx.fillStyle = `rgba(230,240,245,${0.18 + Math.sin(t * 0.5) * 0.04})`;
+            ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+          }
+          for (const sp of State.seasonalParticles) {
+            ctx.fillStyle = sp.color; ctx.beginPath(); ctx.ellipse(sp.x, sp.y, sp.r, sp.r * 0.6, sp.rot, 0, 6.283); ctx.fill();
+          }
+          // Warm hearth / evening smoke wisps
+          for (const sm of State.smokeWisps) {
+            ctx.fillStyle = `rgba(250,243,224,${sm.life * 0.24})`;
+            ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, 6.283); ctx.fill();
+          }
+          // Soft canvas tap ripples
+          for (const tr of State.tapRipples) {
+            ctx.strokeStyle = `rgba(255,209,102,${tr.life * 1.5})`; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, 6.283); ctx.stroke();
+          }
+          for (const pt of State.particles) {
+            ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color;
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 6.283); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          for (const ft of State.floatingTexts) {
+            ctx.globalAlpha = Math.min(1, ft.life * 1.3);
+            ctx.font = '800 15px "Baloo 2", sans-serif'; ctx.textAlign = 'center';
+            ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 3.5; ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+          }
+          ctx.globalAlpha = 1;
+        },
+
+        drawDaylightOverlay(t) {
+          const p = State.timeOfDay;
+          let tint = SEASONS[State.season].tint;
+          if (p < 0.16) tint = `rgba(255,190,130,${(0.16 - p) * 1.1})`;
+          else if (p > 0.68 && p <= 0.86) tint = `rgba(244,140,40,${(p - 0.68) * 1.3})`;
+          else if (p > 0.86) tint = `rgba(24,32,68,${0.23 + (p - 0.86) * 1.8})`;
+          ctx.fillStyle = tint; ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+          if (p > 0.72) {
+            for (const f of State.fireflies) {
+              const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 3 + f.ph));
+              ctx.fillStyle = `rgba(255,235,120,${a})`;
+              ctx.beginPath(); ctx.arc(f.x, f.y, 2.5, 0, 6.283); ctx.fill();
+            }
+          }
+        }
+      };
+
+      function rTri(x1, y1, x2, y2) { ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.closePath(); }
+      function rLine(x1, y1, x2, y2) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
+
+      /* =====================================================================
+         8. INPUT & HIT TESTING
+         ===================================================================== */
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: (e.clientX - rect.left) * (LOGICAL_W / rect.width), y: (e.clientY - rect.top) * (LOGICAL_H / rect.height) };
+      }
+      function hitTestPlot(x, y) {
+        for (const p of State.plots) {
+          if (Math.abs(x - p.cx) / p.rx + Math.abs(y - p.cy) / p.ry <= 1) return p;
+        }
+        return null;
+      }
+      function hitTestVillager(x, y) {
+        for (const vid of State.villagers.visiting) {
+          const v = VILLAGERS[vid];
+          if (Math.hypot(x - v.x, y - (v.y - 10)) <= 42) return vid;
+        }
+        return null;
+      }
+      function isInsidePond(x, y) {
+        return ((x - 630) / 165) ** 2 + ((y - 245) / 88) ** 2 <= 1;
+      }
+
+      function handleCanvasTap(x, y, isDrag = false) {
+        SoundEngine.unlock();
+        if (!isDrag) {
+          spawnTapRipple(x, y);
+          if ($('welcome-banner')) $('welcome-banner').classList.add('hidden');
+        }
+        if (State.fishing.phase === 'bite') { SoundEngine.playPop(); startFishingMiniGame(); return; }
+        if (State.fishing.phase === 'minigame') { resolveFishingMiniGame(); return; }
+
+        const plot = hitTestPlot(x, y);
+        if (plot) { interactWithPlot(plot); return; }
+        if (isDrag) return;
+
+        // Villagers
+        const vid = hitTestVillager(x, y);
+        if (vid) { chatWithVillager(vid); return; }
+
+        // Pond
+        if (isInsidePond(x, y)) {
+          if (State.activeTool === 'water') {
+            State.waterCan = State.maxWaterCan;
+            SoundEngine.playWater();
+            spawnRipple(x, y, 26); spawnParticles(x, y, '#81E6D9', 10, 'splash');
+            UI.showToast('💧 Refilled your Watering Can from the Pukur!');
+            UI.updateHUD();
+          } else if (State.activeTool === 'fish') {
+            castFishingLine(x, y);
+          } else {
+            SoundEngine.playPop();
+            UI.showLandmarkInspect('Pukur (Village Pond)', 'Fish, lotus, and cool water for your fields. Select <strong>Fish</strong> to cast or <strong>Water</strong> to refill!');
+          }
+          return;
+        }
+
+        // Mango Tree (generous thumb hitbox)
+        if (Math.hypot(x - 1065, y - 355) <= 78) {
+          if (State.season === 'Grishmo' && !State.dailyGifts.mangoPicked) {
+            State.dailyGifts.mangoPicked = true; State.giftsBasket.aam += 2;
+            SoundEngine.playHarvest(); haptic(14);
+            spawnParticles(1065, 345, '#F4A922', 14);
+            spawnFloatingText(1065, 315, '+2 🥭 Ripe Mangoes!', '#FFD166');
+            UI.showToast('🥭 Picked 2 sweet Grishmo Mangoes (Aam) into your Basket!');
+            UI.updateHUD();
+          } else {
+            SoundEngine.playPop();
+            UI.showLandmarkInspect('Courtyard Mango Tree', State.season === 'Grishmo' ? 'You already picked today’s ripe mangoes — more tomorrow!' : 'A lush shady mango tree. Bears sweet ripe Aam every day in <strong>Grishmo</strong>!');
+          }
+          return;
+        }
+
+        // Date-Palm Tree (generous thumb hitbox)
+        if (Math.hypot(x - 935, y - 245) <= 54) {
+          if (State.season === 'Sheet' && !State.dailyGifts.palmTapped) {
+            State.dailyGifts.palmTapped = true; State.giftsBasket.khejurRosh += 1;
+            SoundEngine.playHarvest(); haptic(14);
+            spawnParticles(935, 235, '#FAF3E0', 12);
+            spawnFloatingText(935, 205, '+1 🏺 Khejur Rosh!', '#FFD166');
+            UI.showToast('🏺 Collected a clay pot of sweet winter Khejur Rosh!');
+            UI.updateHUD();
+          } else {
+            SoundEngine.playPop();
+            UI.showLandmarkInspect('Date-Palm Tree (Khejur Gach)', 'Yields sweet <strong>Khejur Rosh</strong> every winter morning during <strong>Sheet</strong>.');
+          }
+          return;
+        }
+
+        // Jackfruit Tree (generous thumb hitbox)
+        if (isCosmeticActive('jackfruitTree') && Math.hypot(x - 1165, y - 245) <= 56) {
+          if (State.season === 'Grishmo' && !State.dailyGifts.jackfruitPicked) {
+            State.dailyGifts.jackfruitPicked = true; State.giftsBasket.kathal += 1;
+            SoundEngine.playHarvest(); haptic(14);
+            spawnParticles(1165, 245, '#9BC53D', 14);
+            spawnFloatingText(1165, 215, '+1 🍈 Jackfruit!', '#FFD166');
+            UI.showToast('🍈 Harvested a ripe Grishmo Jackfruit (Kathal)!');
+            UI.updateHUD();
+          } else {
+            SoundEngine.playPop();
+            UI.showLandmarkInspect('Jackfruit Tree (Kathal Gach)', 'Bangladesh’s national fruit tree — yields daily <strong>Kathal</strong> during <strong>Grishmo</strong>!');
+          }
+          return;
+        }
+
+        // Bari House
+        if (x >= 684 && x <= 876 && y >= 270 && y <= 410) {
+          SoundEngine.playPop();
+          UI.showBariInspect();
+          return;
+        }
+
+        UI.hideInspectCard();
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        const pt = getCanvasPoint(e);
+        State.pointer.down = true; State.pointer.x = pt.x; State.pointer.y = pt.y;
+        handleCanvasTap(pt.x, pt.y, false);
+      });
+      canvas.addEventListener('pointermove', e => {
+        const pt = getCanvasPoint(e);
+        State.pointer.x = pt.x; State.pointer.y = pt.y;
+        State.pointer.hoveredPlot = hitTestPlot(pt.x, pt.y);
+        State.pointer.hoveredLandmark = (pt.x >= 690 && pt.x <= 870 && pt.y >= 275 && pt.y <= 405) ? 'bari' : null;
+        if (State.pointer.down && ['seeds','water','sickle'].includes(State.activeTool)) handleCanvasTap(pt.x, pt.y, true);
+      });
+      window.addEventListener('pointerup', () => { State.pointer.down = false; });
+      window.addEventListener('keydown', e => {
+        if (e.code === 'Space' && NoukaRace.active) { e.preventDefault(); NoukaRace.row(); return; }
+        if (e.code === 'Space' && (State.fishing.phase === 'minigame' || State.fishing.phase === 'bite')) {
+          e.preventDefault();
+          State.fishing.phase === 'bite' ? startFishingMiniGame() : resolveFishingMiniGame();
+        }
+      });
+
+      /* =====================================================================
+         9. UI CONTROLLER
+         ===================================================================== */
+      const UI = {
+        init() {
+          window.addEventListener('pointerdown', () => SoundEngine.unlock(), { once: true });
+          window.addEventListener('keydown', () => SoundEngine.unlock(), { once: true });
+
+          $('btn-sound').textContent = SoundEngine.muted ? '🔇' : '🔊';
+          $('btn-sound').classList.toggle('muted', SoundEngine.muted);
+          $('btn-sound').addEventListener('click', () => {
+            const m = SoundEngine.toggleMute();
+            $('btn-sound').textContent = m ? '🔇' : '🔊';
+            $('btn-sound').classList.toggle('muted', m);
+            this.showToast(m ? '🔇 Village soundscape muted.' : '🔊 Village soundscape on — enjoy the calm!');
+          });
+
+          if ($('btn-close-welcome')) {
+            $('btn-close-welcome').addEventListener('click', () => {
+              SoundEngine.unlock(); SoundEngine.playPop();
+              $('welcome-banner').classList.add('hidden');
+            });
+          }
+
+          document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.selectTool(btn.dataset.tool); });
+          });
+          $('btn-rest').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); restAtBari(); });
+          $('btn-basket').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.openBasketModal(); });
+          $('btn-close-basket').addEventListener('click', () => $('basket-modal').classList.remove('visible'));
+          $('btn-basket-to-haat').addEventListener('click', () => this.openHaatModal());
+
+          $('btn-haat').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.openHaatModal(); });
+          $('btn-close-haat').addEventListener('click', () => { SoundEngine.setHaatAmbience(false); $('haat-modal').classList.remove('visible'); });
+          $('tab-haat-sell').addEventListener('click', () => { SoundEngine.playPop(); State.ui.haatTab = 'sell'; this.renderHaat(); });
+          $('tab-haat-buy').addEventListener('click', () => { SoundEngine.playPop(); State.ui.haatTab = 'buy'; this.renderHaat(); });
+
+          $('btn-bari').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.openBariModal(); });
+          $('btn-close-bari').addEventListener('click', () => $('bari-modal').classList.remove('visible'));
+          $('btn-bari-done').addEventListener('click', () => $('bari-modal').classList.remove('visible'));
+          $('tab-bari-tiers').addEventListener('click', () => { SoundEngine.playPop(); State.ui.bariTab = 'tiers'; this.renderBari(); });
+          $('tab-bari-decor').addEventListener('click', () => { SoundEngine.playPop(); State.ui.bariTab = 'decor'; this.renderBari(); });
+
+          $('btn-season').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.openAlmanac(); });
+          $('btn-close-almanac').addEventListener('click', () => $('almanac-modal').classList.remove('visible'));
+          $('btn-almanac-done').addEventListener('click', () => $('almanac-modal').classList.remove('visible'));
+
+          $('btn-people').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.openPeopleModal(); });
+          $('btn-close-people').addEventListener('click', () => $('people-modal').classList.remove('visible'));
+          $('btn-people-done').addEventListener('click', () => $('people-modal').classList.remove('visible'));
+          $('btn-close-dialogue').addEventListener('click', () => this.closeDialogue());
+
+          $('btn-festival').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.openFestivalModal(); });
+          $('btn-close-festival').addEventListener('click', () => { NoukaRace.active = false; $('festival-modal').classList.remove('visible'); });
+
+          $('btn-settings').addEventListener('click', () => { SoundEngine.unlock(); SoundEngine.playPop(); this.openSettingsModal(); });
+          $('btn-close-settings').addEventListener('click', () => $('settings-modal').classList.remove('visible'));
+          $('btn-settings-done').addEventListener('click', () => $('settings-modal').classList.remove('visible'));
+
+          $('btn-close-inspect').addEventListener('click', () => this.hideInspectCard());
+          ['basket-modal','haat-modal','bari-modal','almanac-modal','people-modal','festival-modal','settings-modal'].forEach(id => {
+            $(id).addEventListener('click', e => {
+              if (e.target.id === id) {
+                NoukaRace.active = false;
+                if (id === 'haat-modal') SoundEngine.setHaatAmbience(false);
+                $(id).classList.remove('visible');
+              }
+            });
+          });
+
+          this.renderSeedStrip();
+          this.updateHUD();
+        },
+
+        selectTool(tool) {
+          if (State.activeTool === 'fish' && tool !== 'fish') cancelFishing(true);
+          State.activeTool = tool;
+          document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+          $('seed-strip').classList.toggle('visible', tool === 'seeds');
+          if (tool === 'seeds') this.renderSeedStrip();
+          this.showToast(TOOL_HINTS[tool], 2400);
+        },
+
+        renderSeedStrip() {
+          $('seed-strip').innerHTML = getAvailableCrops().map(cid => {
+            const c = CROPS[cid], inS = isCropInSeason(cid);
+            return `<button class="seed-chip ${State.selectedSeed === cid ? 'active' : ''}" data-seed="${cid}" type="button">
+              <span>${c.emoji}</span><span>${c.name}</span>
+              ${inS ? '<span class="star">★</span>' : ''}
+              <span class="tag">${c.plotType === 'paddy' ? 'Paddy' : 'Bed'} · ×${State.seeds[cid] || 0}</span>
+            </button>`;
+          }).join('');
+          $('seed-strip').querySelectorAll('.seed-chip').forEach(btn => {
+            btn.addEventListener('click', () => { State.selectedSeed = btn.dataset.seed; SoundEngine.playPop(); this.renderSeedStrip(); });
+          });
+        },
+
+        showToast(msg, dur = 3000) {
+          const el = $('toast'); el.textContent = msg; el.classList.add('visible');
+          clearTimeout(State.ui.toastTimer);
+          State.ui.toastTimer = setTimeout(() => el.classList.remove('visible'), dur);
+        },
+
+        showPlotInspect(p) {
+          const c = p.crop ? CROPS[p.crop] : null;
+          $('inspect-content').innerHTML = `
+            <div style="font-family:var(--f-disp); font-weight:800; font-size:15px; margin-bottom:4px;">${p.label} (${p.type === 'paddy' ? 'Paddy' : 'Courtyard Bed'})</div>
+            <p style="font-size:12.5px; color:var(--ink-s); line-height:1.35;">${c
+              ? `${c.emoji} <strong>${c.name}</strong> (${c.bangla})<br>Growth: <strong>${Math.min(100, Math.floor(p.growth * 100))}%</strong> ${p.growth >= 1 ? '— Ready for Sickle!' : ''}<br>Soil: <strong>${p.watered || State.weather.isRaining ? 'Watered ✓' : 'Needs Water'}</strong>${p.composted ? ' · Composted 🌿' : ''}`
+              : 'Empty fertile soil. Select <strong>Seeds</strong> to plant here!'}</p>`;
+          $('inspect-card').classList.add('visible');
+        },
+
+        showLandmarkInspect(title, html) {
+          $('inspect-content').innerHTML = `<div style="font-family:var(--f-disp); font-weight:800; font-size:15px; margin-bottom:4px;">${title}</div><p style="font-size:12.5px; color:var(--ink-s); line-height:1.35;">${html}</p>`;
+          $('inspect-card').classList.add('visible');
+        },
+
+        showBariInspect() {
+          const t = BARI_TIERS[State.upgrades.bariTier - 1];
+          $('inspect-content').innerHTML = `
+            <div style="font-family:var(--f-disp); font-weight:800; font-size:15px; margin-bottom:4px;">🏡 ${t.name}</div>
+            <p style="font-size:12.5px; color:var(--ink-s); line-height:1.35; margin-bottom:8px;">${t.desc}</p>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button class="action-btn" id="btn-ins-bari" type="button">✨ Upgrade &amp; Decorate</button>
+              <button class="action-btn green" id="btn-ins-rest" type="button">🌙 Rest Until Dawn</button>
+            </div>`;
+          $('inspect-card').classList.add('visible');
+          $('btn-ins-bari').addEventListener('click', () => { this.hideInspectCard(); this.openBariModal(); });
+          $('btn-ins-rest').addEventListener('click', () => { this.hideInspectCard(); restAtBari(); });
+        },
+
+        hideInspectCard() { $('inspect-card').classList.remove('visible'); },
+        closeDialogue() { State.villagers.activeDialogueId = null; $('dialogue-card').classList.remove('visible'); },
+        closeAllModals() {
+          NoukaRace.active = false;
+          SoundEngine.setHaatAmbience(false);
+          ['basket-modal','haat-modal','bari-modal','almanac-modal','people-modal','festival-modal','settings-modal'].forEach(id => $(id).classList.remove('visible'));
+          this.closeDialogue();
+        },
+
+        updateHUD() {
+          const sDef = SEASONS[State.season];
+          $('hud-season-emoji').textContent = sDef.emoji;
+          $('hud-season-name').textContent = sDef.id;
+          $('btn-season').style.background = sDef.accent;
+          $('hud-day').textContent = `Yr ${State.year} · Day ${State.seasonDay}/7`;
+          $('hud-weather-icon').textContent = State.weather.isRaining ? '🌧️' : (State.timeOfDay > 0.72 ? '🌙' : '☀️');
+          const hrs = 6 + State.timeOfDay * 14, h12 = Math.floor(hrs) % 12 || 12, mins = Math.floor((hrs % 1) * 60);
+          $('hud-clock').textContent = `${h12}:${mins < 10 ? '0' : ''}${mins} ${hrs >= 12 ? 'PM' : 'AM'}`;
+          $('hud-wallet').textContent = State.wallet;
+          $('hud-basket-count').textContent = getBasketCount();
+          $('hud-haat-badge').textContent = State.market.isHaatDay ? 'Haat Day!' : `in ${State.market.daysUntilHaat}d`;
+          $('btn-haat').classList.toggle('is-haat', State.market.isHaatDay || isBoishakhFair());
+          $('water-fill').style.width = `${(State.waterCan / State.maxWaterCan) * 100}%`;
+          $('badge-bait').textContent = `🪱${State.goods.bait}`; $('badge-bait').classList.toggle('visible', State.goods.bait > 0);
+          $('badge-compost').textContent = `🌿${State.goods.compost}`; $('badge-compost').classList.toggle('visible', State.goods.compost > 0);
+
+          const fest = getActiveFestival();
+          $('btn-festival').style.display = fest ? 'inline-flex' : 'none';
+          if (fest) {
+            $('hud-fest-emoji').textContent = fest.emoji;
+            $('hud-fest-name').textContent = State.festivals.claimedToday ? `${fest.name} ✓` : `${fest.name}!`;
+          }
+        },
+
+        openBasketModal() {
+          cancelFishing(true); this.closeAllModals();
+          let html = '';
+          CROP_ORDER.forEach(cid => {
+            const qty = State.basket[cid] || 0; if (!qty) return;
+            const c = CROPS[cid];
+            html += `<div class="list-row"><div><strong>${c.emoji} ${c.name}</strong> <span class="qty-badge">×${qty}</span></div><div style="font-weight:700; color:var(--green);">Est. ${qty * getCropPrice(cid)} W</div></div>`;
+          });
+          Object.keys(COURTYARD_GIFTS).forEach(gid => {
+            const qty = State.giftsBasket[gid] || 0; if (!qty) return;
+            const g = COURTYARD_GIFTS[gid];
+            html += `<div class="list-row"><div><strong>${g.emoji} ${g.name}</strong> <span class="qty-badge">×${qty}</span></div><div style="font-weight:700; color:var(--green);">Est. ${qty * getGiftPrice(gid)} W</div></div>`;
+          });
+          FISH_ORDER.forEach(fid => ['prime','big','fresh'].forEach(q => {
+            const qty = State.fishBasket[fid][q] || 0; if (!qty) return;
+            const f = FISH_CATALOG[fid];
+            html += `<div class="list-row"><div><strong>${f.emoji} ${f.name}</strong> <span class="in-season-pill">${FISH_QUALITIES[q].label}</span> <span class="qty-badge">×${qty}</span></div><div style="font-weight:700; color:var(--teal);">Est. ${qty * getFishPrice(fid, q)} W</div></div>`;
+          }));
+          $('basket-body').innerHTML = html || '<p style="text-align:center; padding:24px; color:var(--ink-s);">Your basket is empty! Harvest ripe crops or cast your Borshi in the Pukur.</p>';
+          $('basket-total-val').textContent = `Estimated Haat Value: ${getBasketHaatTotal()} Won`;
+          $('basket-modal').classList.add('visible');
+        },
+
+        openHaatModal() {
+          cancelFishing(true); this.closeAllModals();
+          this.renderHaat();
+          $('haat-modal').classList.add('visible');
+          SoundEngine.setHaatAmbience(true);
+        },
+
+        renderHaat() {
+          $('haat-wallet').textContent = State.wallet;
+          $('haat-news').textContent = State.market.news;
+          $('haat-status-badge').textContent = isBoishakhFair() ? '🏵️ Boishakhi Fair +35%' : (State.market.isHaatDay ? '🎉 Haat Day +20%' : `Daily Stall · Haat in ${State.market.daysUntilHaat}d`);
+          $('tab-haat-sell').classList.toggle('active', State.ui.haatTab === 'sell');
+          $('tab-haat-buy').classList.toggle('active', State.ui.haatTab === 'buy');
+
+          if (State.ui.haatTab === 'sell') {
+            let html = '';
+            CROP_ORDER.forEach(cid => {
+              const qty = State.basket[cid] || 0; if (!qty) return;
+              const c = CROPS[cid], unit = getCropPrice(cid), hot = State.market.cropTrends[cid] === 'hot';
+              html += `<div class="list-row"><div><strong>${c.emoji} ${c.name}</strong> <span class="qty-badge">×${qty}</span> ${hot ? '<span class="status-badge hot">▲ Hot</span>' : ''}<div style="font-size:11.5px; color:var(--ink-s);">${unit} Won each</div></div><button class="action-btn sell-item" data-type="crop" data-id="${cid}" type="button">Sell (+${qty * unit} W)</button></div>`;
+            });
+            Object.keys(COURTYARD_GIFTS).forEach(gid => {
+              const qty = State.giftsBasket[gid] || 0; if (!qty) return;
+              const g = COURTYARD_GIFTS[gid], unit = getGiftPrice(gid);
+              html += `<div class="list-row"><div><strong>${g.emoji} ${g.name}</strong> <span class="qty-badge">×${qty}</span><div style="font-size:11.5px; color:var(--ink-s);">${unit} Won each</div></div><button class="action-btn sell-item" data-type="gift" data-id="${gid}" type="button">Sell (+${qty * unit} W)</button></div>`;
+            });
+            FISH_ORDER.forEach(fid => ['prime','big','fresh'].forEach(q => {
+              const qty = State.fishBasket[fid][q] || 0; if (!qty) return;
+              const f = FISH_CATALOG[fid], unit = getFishPrice(fid, q), hot = State.market.fishTrends[fid] === 'hot';
+              html += `<div class="list-row"><div><strong>${f.emoji} ${f.name}</strong> <span class="in-season-pill">${FISH_QUALITIES[q].label}</span> <span class="qty-badge">×${qty}</span> ${hot ? '<span class="status-badge hot">▲ Hot</span>' : ''}<div style="font-size:11.5px; color:var(--ink-s);">${unit} Won each</div></div><button class="action-btn sell-item" data-type="fish" data-id="${fid}" data-q="${q}" type="button">Sell (+${qty * unit} W)</button></div>`;
+            }));
+            $('haat-content').innerHTML = html || '<p style="text-align:center; padding:20px; color:var(--ink-s);">Nothing in your basket to sell right now.</p>';
+            const tot = getBasketHaatTotal();
+            $('haat-footer-info').textContent = isBoishakhFair() ? '🏵️ Boishakhi Mela Fair Bonus (+35%) active!' : (State.villagers.rina.blessingUnlocked ? "✨ Rina Apa's +10% Neighbor Favor active!" : 'Tip: Save prized harvests for Day 7 Grand Haat (+20%)!');
+            $('haat-footer-actions').innerHTML = tot > 0 ? `<button class="action-btn green" id="btn-sell-all" type="button">Sell All (+${tot} Won)</button>` : '';
+
+            $('haat-content').querySelectorAll('.sell-item').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const { type, id, q } = btn.dataset;
+                let earned = 0;
+                if (type === 'crop') { earned = State.basket[id] * getCropPrice(id); State.basket[id] = 0; }
+                else if (type === 'gift') { earned = State.giftsBasket[id] * getGiftPrice(id); State.giftsBasket[id] = 0; }
+                else if (type === 'fish') { earned = State.fishBasket[id][q] * getFishPrice(id, q); State.fishBasket[id][q] = 0; }
+                adjustWallet(earned, 'haat_sale', { type, id });
+                SoundEngine.playCoin(); haptic(12);
+                NostalogicBridge.emit('HAAT_SALE', { type, id, earnedWon: earned, wallet: State.wallet });
+                SaveManager.save('haat_sale');
+                UI.showToast(`Sold at the Haat for +${earned} Won!`);
+                this.updateHUD(); this.renderHaat();
+              });
+            });
+            if ($('btn-sell-all')) $('btn-sell-all').addEventListener('click', () => {
+              const earned = getBasketHaatTotal(); if (!earned) return;
+              CROP_ORDER.forEach(id => State.basket[id] = 0);
+              Object.keys(COURTYARD_GIFTS).forEach(id => State.giftsBasket[id] = 0);
+              FISH_ORDER.forEach(id => State.fishBasket[id] = { fresh:0, big:0, prime:0 });
+              adjustWallet(earned, 'haat_sale', { type:'all' });
+              SoundEngine.playCoin(); haptic(16);
+              NostalogicBridge.emit('HAAT_SALE', { type:'all', earnedWon: earned, wallet: State.wallet });
+              SaveManager.save('haat_sale');
+              UI.showToast(`🎉 Sold everything at the Haat for +${earned} Won!`);
+              this.updateHUD(); this.renderHaat();
+            });
+          } else {
+            let html = getAvailableCrops().map(cid => {
+              const c = CROPS[cid], b5 = Math.round(c.seedCost * 5 * 0.9), inS = isCropInSeason(cid);
+              return `<div class="list-row">
+                <div><strong>${c.emoji} ${c.name}</strong> ${inS ? '<span class="in-season-pill">★ In Season</span>' : ''} <span class="qty-badge">Owned: ${State.seeds[cid]||0}</span><div style="font-size:11px; color:var(--ink-s);">${c.plotType === 'paddy' ? 'Paddy Plot' : 'Courtyard Bed'} · ${c.seasons.join(', ')}</div></div>
+                <div style="display:flex; gap:6px;">
+                  <button class="action-btn secondary buy-seed" data-id="${cid}" data-qty="1" data-cost="${c.seedCost}" ${State.wallet < c.seedCost ? 'disabled' : ''}>+1 (${c.seedCost} W)</button>
+                  <button class="action-btn buy-seed" data-id="${cid}" data-qty="5" data-cost="${b5}" ${State.wallet < b5 ? 'disabled' : ''}>×5 (${b5} W)</button>
+                </div>
+              </div>`;
+            }).join('');
+            html += `
+              <div class="list-row"><div><strong>🪱 Pond Bait (Top / Char)</strong> <span class="qty-badge">Owned: ${State.goods.bait}</span><div style="font-size:11px; color:var(--ink-s);">Boosts Ilish/Rui odds &amp; widens green catch zone (3 casts).</div></div><button class="action-btn buy-good" data-good="bait" data-qty="3" data-cost="24" ${State.wallet < 24 ? 'disabled' : ''}>Buy ×3 (24 W)</button></div>
+              <div class="list-row"><div><strong>🌿 Organic Compost (Joibo Shar)</strong> <span class="qty-badge">Owned: ${State.goods.compost}</span><div style="font-size:11px; color:var(--ink-s);">Auto-applied when planting for 1.5× faster crop growth!</div></div><button class="action-btn buy-good" data-good="compost" data-qty="4" data-cost="28" ${State.wallet < 28 ? 'disabled' : ''}>Buy ×4 (28 W)</button></div>`;
+            $('haat-content').innerHTML = html;
+            $('haat-footer-info').textContent = '★ In-Season seeds grow +30% faster & yield +1 bonus harvest!';
+            $('haat-footer-actions').innerHTML = '';
+            $('haat-content').querySelectorAll('.buy-seed').forEach(b => b.addEventListener('click', () => {
+              const cost = +b.dataset.cost, qty = +b.dataset.qty, id = b.dataset.id;
+              if (State.wallet < cost) return;
+              adjustWallet(-cost, 'seed_purchase', { item: id, qty });
+              State.seeds[id] = (State.seeds[id] || 0) + qty;
+              SoundEngine.playCoin();
+              NostalogicBridge.emit('HAAT_PURCHASE', { item: id, qty, cost, wallet: State.wallet });
+              SaveManager.save('haat_purchase');
+              this.renderSeedStrip(); this.updateHUD(); this.renderHaat();
+            }));
+            $('haat-content').querySelectorAll('.buy-good').forEach(b => b.addEventListener('click', () => {
+              const cost = +b.dataset.cost, qty = +b.dataset.qty, g = b.dataset.good;
+              if (State.wallet < cost) return;
+              adjustWallet(-cost, 'goods_purchase', { item: g, qty });
+              State.goods[g] += qty;
+              SoundEngine.playCoin();
+              NostalogicBridge.emit('HAAT_PURCHASE', { item: g, qty, cost, wallet: State.wallet });
+              SaveManager.save('haat_purchase');
+              this.updateHUD(); this.renderHaat();
+            }));
+          }
+        },
+
+        openBariModal() {
+          cancelFishing(true); this.closeAllModals();
+          this.renderBari();
+          $('bari-modal').classList.add('visible');
+        },
+
+        renderBari() {
+          $('bari-wallet').textContent = State.wallet;
+          $('tab-bari-tiers').classList.toggle('active', State.ui.bariTab === 'tiers');
+          $('tab-bari-decor').classList.toggle('active', State.ui.bariTab === 'decor');
+          if (State.ui.bariTab === 'tiers') {
+            $('bari-content').innerHTML = BARI_TIERS.map(t => {
+              const owned = State.upgrades.bariTier >= t.tier, next = State.upgrades.bariTier + 1 === t.tier;
+              return `<div class="list-row">
+                <div><strong>🏡 Tier ${t.tier}: ${t.name}</strong><div style="font-size:12px; color:var(--ink-s);">${t.desc}</div></div>
+                ${owned ? '<span class="in-season-pill">✓ Built</span>' : (next ? `<button class="action-btn green buy-tier" data-tier="${t.tier}" data-cost="${t.cost}" ${State.wallet < t.cost ? 'disabled' : ''}>Upgrade (${t.cost} W)</button>` : '<span class="qty-badge">Locked</span>')}
+              </div>`;
+            }).join('');
+            $('bari-content').querySelectorAll('.buy-tier').forEach(b => b.addEventListener('click', () => {
+              const tier = +b.dataset.tier, cost = +b.dataset.cost;
+              if (State.wallet < cost) return;
+              adjustWallet(-cost, 'bari_upgrade', { tier });
+              State.upgrades.bariTier = tier;
+              SoundEngine.playFestival(); haptic(20);
+              spawnParticles(780, 340, '#FFD166', 24);
+              UI.showToast(`🏡 Upgraded to ${BARI_TIERS[tier-1].name}!`);
+              NostalogicBridge.emit('BARI_UPGRADED', { tier, cost, wallet: State.wallet });
+              SaveManager.save('bari_upgrade');
+              this.updateHUD(); this.renderBari();
+            }));
+          } else {
+            $('bari-content').innerHTML = `<div class="cosmetic-grid">` + COSMETIC_ORDER.map(cid => {
+              const c = COSMETICS[cid], st = State.upgrades.cosmetics[cid];
+              return `<div class="cosmetic-card">
+                <div><strong>${c.emoji} ${c.name}</strong><p style="font-size:11.5px; color:var(--ink-s); margin-top:3px;">${c.desc}</p></div>
+                <div style="display:flex; justify-content:flex-end;">
+                  ${st.unlocked
+                    ? `<button class="action-btn ${st.enabled ? 'green' : 'secondary'} toggle-cos" data-id="${cid}" type="button">${st.enabled ? '✓ Placed' : 'Stored'}</button>`
+                    : `<button class="action-btn buy-cos" data-id="${cid}" data-cost="${c.cost}" ${State.wallet < c.cost ? 'disabled' : ''}>Unlock (${c.cost} W)</button>`}
+                </div>
+              </div>`;
+            }).join('') + `</div>`;
+            $('bari-content').querySelectorAll('.buy-cos').forEach(b => b.addEventListener('click', () => {
+              const id = b.dataset.id, cost = +b.dataset.cost;
+              if (State.wallet < cost) return;
+              adjustWallet(-cost, 'cosmetic_unlock', { cosmeticId: id });
+              State.upgrades.cosmetics[id] = { unlocked:true, enabled:true };
+              SoundEngine.playCoin(); haptic(14);
+              spawnParticles(760, 440, '#FFD166', 20);
+              UI.showToast(`✨ Unlocked ${COSMETICS[id].name}!`);
+              NostalogicBridge.emit('COSMETIC_UNLOCKED', { cosmeticId: id, cost, wallet: State.wallet });
+              SaveManager.save('cosmetic_unlock');
+              this.updateHUD(); this.renderBari();
+            }));
+            $('bari-content').querySelectorAll('.toggle-cos').forEach(b => b.addEventListener('click', () => {
+              const st = State.upgrades.cosmetics[b.dataset.id]; st.enabled = !st.enabled;
+              SoundEngine.playPop(); SaveManager.save('cosmetic_toggle');
+              this.renderBari();
+            }));
+          }
+        },
+
+        openAlmanac() {
+          cancelFishing(true); this.closeAllModals();
+          $('almanac-body').innerHTML = `<div class="almanac-grid">` + SEASON_ORDER.map(sid => {
+            const s = SEASONS[sid], cur = sid === State.season, f = FESTIVALS[sid];
+            const cs = getAvailableCrops().filter(cid => isCropInSeason(cid, sid)).map(cid => `${CROPS[cid].emoji} ${CROPS[cid].name}`).join(', ');
+            const festRow = f
+              ? `<div class="almanac-fest"><span>${f.emoji} Day 5: ${f.name}</span>${State.festivals.celebrated[f.id] ? '<span class="in-season-pill">✓ Celebrated</span>' : ''}</div>`
+              : `<div class="almanac-fest" style="color:var(--ink-s); font-weight:600;"><span>✨ Calm Village Season</span></div>`;
+            return `<div class="almanac-card ${cur ? 'current' : ''}">
+              <div style="display:flex; align-items:center; justify-content:space-between;"><span class="almanac-pill" style="background:${s.accent};">${s.emoji} ${s.id}</span><span style="font-size:11px; font-weight:700; color:var(--ink-s);">${s.english}</span></div>
+              <p style="font-size:11.5px; color:var(--ink-s); line-height:1.3;">${s.desc}</p>
+              <div style="font-size:11px;"><strong>Thriving:</strong> ${cs}</div>
+              <div style="font-size:10.5px; color:var(--teal); font-weight:700;">✨ ${s.giftHint}</div>
+              ${festRow}
+            </div>`;
+          }).join('') + `</div>`;
+          $('almanac-modal').classList.add('visible');
+        },
+
+        openPeopleModal() {
+          cancelFishing(true); this.closeAllModals();
+          $('people-body').innerHTML = VILLAGER_ORDER.map(vid => {
+            const v = VILLAGERS[vid], vs = State.villagers[vid], h = Math.floor(vs.bond / 3);
+            const hearts = '♥'.repeat(h) + '♡'.repeat(5 - h);
+            const reqText = vs.request
+              ? `Request: Bring ${vs.request.qty}× ${(vs.request.type === 'crop' ? CROPS[vs.request.id].name : FISH_CATALOG[vs.request.id].name)} (+${vs.request.won} W)`
+              : 'No active request right now.';
+            return `<div class="list-row" style="align-items:flex-start;">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <div class="villager-portrait">${v.portrait}</div>
+                <div>
+                  <div style="font-family:var(--f-disp); font-weight:800; font-size:15px;">${v.name} <span style="font-size:11.5px; font-weight:600; color:var(--ink-s);">· ${v.role}</span></div>
+                  <div class="hearts-row">${hearts} <span style="font-size:11px; color:var(--ink-s);">(${h}/5 Hearts)</span></div>
+                  <div style="font-size:11.5px; color:var(--ink-s); margin:2px 0;">${reqText}</div>
+                  <span class="blessing-pill ${vs.blessingUnlocked ? 'unlocked' : ''}">${vs.blessingUnlocked ? '✨ Unlocked:' : '🔒 3-Heart Blessing:'} ${v.blessingName}</span>
+                </div>
+              </div>
+              <button class="action-btn talk-dir" data-vid="${vid}" type="button">💬 Talk</button>
+            </div>`;
+          }).join('');
+          $('people-body').querySelectorAll('.talk-dir').forEach(b => b.addEventListener('click', () => {
+            $('people-modal').classList.remove('visible');
+            chatWithVillager(b.dataset.vid);
+          }));
+          $('people-modal').classList.add('visible');
+        },
+
+        renderDialogue() {
+          const vid = State.villagers.activeDialogueId; if (!vid) return;
+          const v = VILLAGERS[vid], vs = State.villagers[vid], h = Math.floor(vs.bond / 3);
+          const hearts = '♥'.repeat(h) + '♡'.repeat(5 - h);
+          const req = vs.request;
+          const canFulfill = req && getOwnedCount(req.type, req.id) >= req.qty;
+          const reqName = req ? (req.type === 'crop' ? CROPS[req.id].name : FISH_CATALOG[req.id].name) : '';
+
+          let giftHtml = '';
+          if (State.villagers.showingGiftPicker) {
+            const items = [];
+            CROP_ORDER.forEach(id => { if (State.basket[id] > 0) items.push({ type:'crop', id, label:`${CROPS[id].emoji} ${CROPS[id].name}` }); });
+            Object.keys(COURTYARD_GIFTS).forEach(id => { if (State.giftsBasket[id] > 0) items.push({ type:'gift', id, label:`${COURTYARD_GIFTS[id].emoji} ${COURTYARD_GIFTS[id].name}` }); });
+            FISH_ORDER.forEach(id => { if (getOwnedCount('fish', id) > 0) items.push({ type:'fish', id, label:`${FISH_CATALOG[id].emoji} ${FISH_CATALOG[id].name}` }); });
+            giftHtml = `<div style="margin-top:8px; padding-top:8px; border-top:1.5px dashed rgba(30,27,24,0.2); display:flex; gap:6px; flex-wrap:wrap;">` +
+              (items.length ? items.map(it => `<button class="action-btn secondary gift-pick" data-type="${it.type}" data-id="${it.id}" type="button">${it.label}</button>`).join('') : '<span style="font-size:12px; color:var(--ink-s);">Harvest a crop or catch a fish first to share as a gift!</span>') + `</div>`;
+          }
+
+          $('dialogue-content').innerHTML = `
+            <div style="display:flex; gap:12px; align-items:flex-start;">
+              <div class="villager-portrait">${v.portrait}</div>
+              <div style="flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-family:var(--f-disp); font-size:16px;">${v.name}</strong>
+                  <span class="hearts-row">${hearts}</span>
+                </div>
+                <p style="font-size:13px; color:var(--ink); margin:4px 0 8px; line-height:1.38;">${v.lines[State.season]}</p>
+                <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+                  ${req ? `<button class="action-btn green" id="btn-fulfill-req" type="button" ${canFulfill ? '' : 'disabled'}>🎁 Give ${req.qty}× ${reqName} (+${req.won} W)</button>` : ''}
+                  <button class="action-btn secondary" id="btn-toggle-gift" type="button" ${vs.giftedToday ? 'disabled' : ''}>${vs.giftedToday ? '✓ Gifted Today' : '🎀 Give Gift'}</button>
+                </div>
+                ${giftHtml}
+              </div>
+            </div>`;
+          if ($('btn-fulfill-req')) $('btn-fulfill-req').addEventListener('click', () => fulfillVillagerRequest(vid));
+          if ($('btn-toggle-gift')) $('btn-toggle-gift').addEventListener('click', () => { State.villagers.showingGiftPicker = !State.villagers.showingGiftPicker; this.renderDialogue(); });
+          $('dialogue-content').querySelectorAll('.gift-pick').forEach(b => b.addEventListener('click', () => giftToVillager(vid, b.dataset.type, b.dataset.id)));
+        },
+
+        openFestivalModal() {
+          const fest = getActiveFestival(); if (!fest) return;
+          cancelFishing(true); this.closeAllModals();
+          this.renderFestivalModal();
+          $('festival-modal').classList.add('visible');
+          if (fest.id === 'noukaBaich' && !NoukaRace.active) NoukaRace.draw();
+        },
+
+        renderFestivalModal() {
+          const fest = getActiveFestival(); if (!fest) return;
+          const claimed = State.festivals.claimedToday;
+          $('festival-title').textContent = `${fest.emoji} ${fest.name}`;
+          $('festival-badge').textContent = claimed ? '✓ Celebrated Today!' : `${fest.season} · Day 5 Festival`;
+          const portraits = VILLAGER_ORDER.map(vid => `<div class="villager-portrait sm" title="${VILLAGERS[vid].name}">${VILLAGERS[vid].portrait}</div>`).join('');
+
+          if (fest.id === 'noukaBaich') {
+            $('festival-body').innerHTML = `
+              <div class="fest-hero nouka"><div style="font-family:var(--f-disp); font-weight:800; font-size:15px;">${fest.subtitle}</div><p style="font-size:12.5px;">${fest.desc}</p></div>
+              <div class="race-canvas-wrap" id="race-tap-area"><canvas id="race-canvas" width="620" height="210"></canvas></div>
+              <div class="race-controls">
+                <div style="font-size:12px; color:var(--ink-s); font-weight:600;">${NoukaRace.active ? 'Tap the river, press Space, or click Row when the ring hits gold!' : (NoukaRace.finished ? (NoukaRace.winner==='player' ? '🏆 Victory! Your village cheers along the bank!' : '🚣 Close finish! The village applauds your spirit!') : fest.rewardSummary)}</div>
+                ${NoukaRace.active ? `<button class="action-btn race-row-btn" id="btn-race-row" type="button">🥁 Row! Heiyo!</button>` : `<button class="action-btn green" id="btn-race-start" type="button">${NoukaRace.finished ? '🚣 Race Again' : '🚣 Start Boat Race!'}</button>`}
+              </div>`;
+            NoukaRace.draw();
+            if ($('btn-race-start')) $('btn-race-start').addEventListener('click', () => NoukaRace.start());
+            if ($('btn-race-row')) $('btn-race-row').addEventListener('click', () => NoukaRace.row());
+            if ($('race-tap-area')) $('race-tap-area').addEventListener('pointerdown', e => { e.preventDefault(); if (NoukaRace.active) NoukaRace.row(); });
+            $('festival-footer-info').textContent = `Total Nouka Baich Victories: ${State.festivals.noukaWins}`;
+            $('festival-footer-actions').innerHTML = `<button class="action-btn secondary" id="btn-fest-close2" type="button">Back to Village</button>`;
+          } else {
+            const paddyCount = getTotalPaddyCount();
+            $('festival-body').innerHTML = `
+              <div class="fest-hero ${fest.heroClass}">
+                <div style="font-family:var(--f-disp); font-weight:800; font-size:16px;">${fest.subtitle}</div>
+                <p style="font-size:13px; line-height:1.4;">${fest.desc}</p>
+                <div class="fest-villagers-row">${portraits}<span style="font-size:12px; font-weight:700; color:var(--ink-s);">Master Moshai, Majhi Karim &amp; Rina Apa are celebrating with you!</span></div>
+              </div>
+              <div class="fest-reward-box"><span>🎁 <strong>Festival Blessing:</strong> ${fest.rewardSummary}</span>${claimed ? '<span class="qty-badge">✓ Enjoyed!</span>' : ''}</div>`;
+            $('festival-footer-info').textContent = fest.id === 'pohelaBoishakh' ? '🏵️ Visit the Haat today for +35% Boishakhi Fair Bonus!' : 'All 3 villagers are visiting your farm today!';
+            if (claimed) {
+              $('festival-footer-actions').innerHTML = `<button class="action-btn secondary" id="btn-fest-close2" type="button">Back to Village</button>`;
+            } else if (fest.id === 'nobanno') {
+              $('festival-footer-actions').innerHTML = `
+                <button class="action-btn" id="btn-fest-free" type="button">🌾 Join Feast (+100 W)</button>
+                <button class="action-btn green" id="btn-fest-paddy" type="button" ${paddyCount < 2 ? 'disabled' : ''}>🌾 Share 2× Paddy (+160 W)</button>`;
+              $('btn-fest-free').addEventListener('click', () => celebrateFestival(false));
+              $('btn-fest-paddy').addEventListener('click', () => celebrateFestival(true));
+            } else {
+              $('festival-footer-actions').innerHTML = `<button class="action-btn green" id="btn-fest-join" type="button">${fest.emoji} Celebrate Together!</button>`;
+              $('btn-fest-join').addEventListener('click', () => celebrateFestival(false));
+            }
+          }
+          if ($('btn-fest-close2')) $('btn-fest-close2').addEventListener('click', () => { NoukaRace.active = false; $('festival-modal').classList.remove('visible'); });
+        },
+
+        openSettingsModal() {
+          cancelFishing(true); this.closeAllModals();
+          State.ui.confirmReset = false; State.ui.showImportBox = false;
+          this.renderSettings();
+          $('settings-modal').classList.add('visible');
+        },
+
+        renderSettings() {
+          const embedded = NostalogicBridge.isEmbedded();
+          const savedLabel = State.meta.lastSavedAt
+            ? new Date(State.meta.lastSavedAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' })
+            : 'Not saved yet';
+          $('settings-body').innerHTML = `
+            <div class="list-row">
+              <div>
+                <strong>💾 Unified Farm Save</strong>
+                <div style="font-size:11.5px; color:var(--ink-s);">Yr ${State.year} · ${State.season} Day ${State.seasonDay} · Last saved: <strong>${savedLabel}</strong></div>
+              </div>
+              <button class="action-btn green" id="btn-manual-save" type="button">💾 Save Now</button>
+            </div>
+            <div class="list-row">
+              <div>
+                <strong>🔌 Platform Bridge Mode</strong>
+                <div style="font-size:11.5px; color:var(--ink-s);">Schema v${SCHEMA_VERSION} · Shared One Wallet &amp; Save API</div>
+              </div>
+              <span class="in-season-pill">${embedded ? 'Embedded Host (postMessage)' : 'Standalone (localStorage)'}</span>
+            </div>
+            <div class="list-row" style="flex-direction:column; align-items:stretch;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div><strong>📦 Portability &amp; QA Tools</strong><div style="font-size:11.5px; color:var(--ink-s);">Export or import your farm save JSON anytime.</div></div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="action-btn secondary" id="btn-copy-save" type="button">📋 Copy Save JSON</button>
+                  <button class="action-btn secondary" id="btn-toggle-import" type="button">📥 Import JSON</button>
+                </div>
+              </div>
+              ${State.ui.showImportBox ? `
+                <textarea class="save-textarea" id="import-save-text" placeholder="Paste your Gramer Bari save JSON here…"></textarea>
+                <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                  <button class="action-btn green" id="btn-apply-import" type="button">✓ Load Pasted Save</button>
+                </div>` : ''}
+            </div>
+            <div class="list-row">
+              <div>
+                <strong>🌱 Start New Farm</strong>
+                <div style="font-size:11.5px; color:var(--ink-s);">Clears local progress and returns to Year 1, Day 1 (Borsha).</div>
+              </div>
+              <button class="action-btn ${State.ui.confirmReset ? 'danger' : 'secondary'}" id="btn-reset-farm" type="button">${State.ui.confirmReset ? '⚠️ Confirm Reset' : 'Reset Farm'}</button>
+            </div>`;
+
+          $('btn-manual-save').addEventListener('click', () => {
+            SaveManager.save('manual'); SoundEngine.playPop();
+            UI.showToast('💾 Farm saved safely!');
+            this.renderSettings();
+          });
+          $('btn-copy-save').addEventListener('click', () => {
+            const json = JSON.stringify(SaveManager.save('export'));
+            const ta = document.createElement('textarea');
+            ta.value = json; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); UI.showToast('📋 Save JSON copied to clipboard!'); }
+            catch (_) { UI.showToast('Could not copy automatically — try again.'); }
+            document.body.removeChild(ta);
+            SoundEngine.playPop();
+          });
+          $('btn-toggle-import').addEventListener('click', () => {
+            State.ui.showImportBox = !State.ui.showImportBox; SoundEngine.playPop(); this.renderSettings();
+          });
+          if ($('btn-apply-import')) $('btn-apply-import').addEventListener('click', () => {
+            const ok = SaveManager.applySnapshot($('import-save-text').value, true);
+            if (ok) { SaveManager.save('import'); SoundEngine.playFestival(); $('settings-modal').classList.remove('visible'); }
+            else UI.showToast('⚠️ Invalid save JSON — please check and try again.');
+          });
+          $('btn-reset-farm').addEventListener('click', () => {
+            if (!State.ui.confirmReset) { State.ui.confirmReset = true; SoundEngine.playPop(); this.renderSettings(); }
+            else { SoundEngine.playPop(); SaveManager.resetFarm(); }
+          });
+        }
+      };
+
+      /* =====================================================================
+         10. REST / NEW DAY & MAIN LOOP
+         ===================================================================== */
+      function restAtBari() {
+        if (State.isResting) return;
+        cancelFishing(true); UI.closeAllModals(); UI.hideInspectCard();
+        State.isResting = true;
+        const willChangeSeason = State.seasonDay >= 7;
+        const nextSeason = SEASON_ORDER[(State.seasonIndex + 1) % 6];
+        $('rest-title').textContent = willChangeSeason ? `${SEASONS[nextSeason].emoji} Welcoming ${nextSeason}…` : '🌙 Resting at the Bari…';
+        $('rest-sub').textContent = willChangeSeason ? SEASONS[nextSeason].desc : 'Your watered crops grow gently through the village night.';
+        $('rest-overlay').classList.add('visible');
+
+        setTimeout(() => {
+          State.day += 1; State.timeOfDay = 0.06;
+          if (willChangeSeason) {
+            State.seasonDay = 1; State.seasonIndex = (State.seasonIndex + 1) % 6;
+            State.season = SEASON_ORDER[State.seasonIndex];
+            if (State.seasonIndex === 0) { State.year += 1; State.festivals.celebrated = {}; }
+            NostalogicBridge.emit('SEASON_CHANGED', { season: State.season, year: State.year });
+          } else {
+            State.seasonDay += 1;
+          }
+          State.festivals.claimedToday = false;
+          State.dailyGifts = { mangoPicked:false, jackfruitPicked:false, palmTapped:false };
+          State.weather.isRaining = Math.random() < SEASONS[State.season].rainChance;
+
+          // Overnight crop growth
+          for (const p of State.plots) {
+            if (p.crop && (p.watered || State.weather.isRaining)) {
+              const boost = (isCropInSeason(p.crop) ? 1.3 : 1.0) * (p.composted ? 1.45 : 1.0);
+              p.growth = Math.min(1, p.growth + 0.42 * boost);
+            }
+            p.watered = State.weather.isRaining;
+          }
+
+          rollDailyMarket();
+          rollDailyVillagers(false);
+          UI.renderSeedStrip(); UI.updateHUD();
+          const daySnap = SaveManager.save('day_completed');
+          NostalogicBridge.emit('DAY_COMPLETED', daySnap);
+
+          setTimeout(() => {
+            $('rest-overlay').classList.remove('visible'); State.isResting = false;
+            const todayFest = getActiveFestival();
+            UI.showToast(
+              willChangeSeason ? `${SEASONS[State.season].emoji} ${State.season} begins! ${SEASONS[State.season].giftHint}`
+              : todayFest ? `${todayFest.emoji} Festival Day: ${todayFest.name}! Tap the glowing festival button!`
+              : (State.market.isHaatDay ? '🎉 Grand Weekly Haat Day! +20% bonus on all sales!' : `Good morning! Day ${State.seasonDay} of ${State.season}.`),
+              4200
+            );
+          }, 520);
+        }, 900);
+      }
+
+      // Initialize ambient arrays
+      for (let i = 0; i < 95; i++) State.rainDrops.push({ x: Math.random()*LOGICAL_W, y: Math.random()*LOGICAL_H, vy: 460 + Math.random()*180 });
+      for (let i = 0; i < 18; i++) State.fireflies.push({ x: 180 + Math.random()*940, y: 180 + Math.random()*420, ph: Math.random()*6.28 });
+
+      function update(dt) {
+        if (!State.isResting) {
+          State.timeOfDay = Math.min(0.96, State.timeOfDay + dt / State.dayDuration);
+          State.weather.timer -= dt;
+          if (State.weather.timer <= 0) {
+            State.weather.isRaining = Math.random() < SEASONS[State.season].rainChance;
+            State.weather.timer = 18 + Math.random() * 18;
+          }
+        }
+        const targetRain = State.weather.isRaining ? 1 : 0;
+        State.weather.intensity += (targetRain - State.weather.intensity) * Math.min(1, dt * 1.4);
+        if (State.weather.intensity > 0.02) {
+          for (const d of State.rainDrops) {
+            d.x -= 95 * dt; d.y += d.vy * dt;
+            if (d.y > LOGICAL_H) { d.y = -15; d.x = Math.random() * (LOGICAL_W + 140); }
+          }
+          if (Math.random() < 0.25 * State.weather.intensity) {
+            spawnRipple(530 + Math.random() * 200, 205 + Math.random() * 80, 14);
+          }
+        }
+
+        // Real-time crop growth & plot pop animation decay
+        for (const p of State.plots) {
+          if (p.pop > 0) p.pop = Math.max(0, p.pop - dt * 3.4);
+          if (p.crop && p.growth < 1 && (p.watered || State.weather.isRaining)) {
+            const c = CROPS[p.crop];
+            const mult = (isCropInSeason(p.crop) ? 1.3 : 1.0) * (p.composted ? 1.5 : 1.0);
+            p.growth = Math.min(1, p.growth + c.growthRate * mult * dt);
+          }
+        }
+
+        // Soft drifting cloud shadows
+        for (const c of State.clouds) {
+          c.x += c.vx * dt;
+          if (c.x - c.rx > LOGICAL_W + 40) c.x = -c.rx - 40;
+        }
+
+        // Warm hearth / evening smoke wisps
+        if ((State.season === 'Sheet' || State.timeOfDay > 0.72) && State.smokeWisps.length < 14 && Math.random() < 0.08) {
+          const sx = State.season === 'Sheet' ? 680 : 780;
+          const sy = State.season === 'Sheet' ? 482 : 282;
+          State.smokeWisps.push({ x: sx + (Math.random() - 0.5) * 8, y: sy, r: 5 + Math.random() * 4, vx: 6 + Math.random() * 6, vy: -18 - Math.random() * 10, life: 1 });
+        }
+        for (let i = State.smokeWisps.length - 1; i >= 0; i--) {
+          const sm = State.smokeWisps[i];
+          sm.x += sm.vx * dt; sm.y += sm.vy * dt; sm.r += 7 * dt; sm.life -= dt * 0.42;
+          if (sm.life <= 0) State.smokeWisps.splice(i, 1);
+        }
+
+        // Pond ducks & courtyard chickens
+        State.ducks.forEach(d => {
+          d.x += d.vx * dt; d.y += d.vy * dt;
+          if (d.x < 530 || d.x > 725) d.vx *= -1;
+          if (d.y < 210 || d.y > 286) d.vy *= -1;
+        });
+        State.chickens.forEach(c => {
+          c.x += c.vx * dt; c.y += c.vy * dt;
+          if (c.x < 685 || c.x > 845) c.vx *= -1;
+          if (c.y < 465 || c.y > 555) c.vy *= -1;
+        });
+
+        // Fishing state machine
+        if (State.fishing.phase === 'waiting') {
+          State.fishing.waitTimer -= dt;
+          State.fishing.shadows.forEach(s => {
+            s.x += (State.fishing.targetX - s.x) * dt * 0.5;
+            s.y += (State.fishing.targetY - s.y) * dt * 0.5;
+          });
+          if (State.fishing.waitTimer <= 0) {
+            State.fishing.phase = 'bite'; State.fishing.biteTimer = 3.4;
+            SoundEngine.playBite(); haptic(18);
+            spawnRipple(State.fishing.targetX, State.fishing.targetY, 32);
+          }
+        } else if (State.fishing.phase === 'bite') {
+          State.fishing.biteTimer -= dt;
+          if (State.fishing.biteTimer <= 0) { State.fishing.phase = 'idle'; UI.showToast('The fish swam away — cast again!'); }
+        } else if (State.fishing.phase === 'minigame') {
+          const f = State.fishing;
+          f.cursor += f.dir * f.speed * dt;
+          if (f.cursor >= 0.94) { f.cursor = 0.94; f.dir = -1; }
+          if (f.cursor <= 0.06) { f.cursor = 0.06; f.dir = 1; }
+          $('fish-cursor').style.left = `${f.cursor * 100}%`;
+        }
+
+        // Seasonal floating petals / kashful tufts
+        if (State.season === 'Boshonto' || State.season === 'Shorot') {
+          const maxP = isBoishakhFair() ? 38 : (State.season === 'Boshonto' ? 22 : 12);
+          if (State.seasonalParticles.length < maxP && Math.random() < 0.25) {
+            State.seasonalParticles.push({
+              x: -10, y: Math.random() * LOGICAL_H * 0.85, vx: 26 + Math.random()*28, vy: 10 + Math.random()*14,
+              r: 4 + Math.random()*3, rot: Math.random()*6,
+              color: State.season === 'Boshonto' ? (Math.random() < 0.5 ? '#E6396F' : '#FFD166') : 'rgba(255,253,247,0.85)'
+            });
+          }
+        }
+        for (let i = State.seasonalParticles.length - 1; i >= 0; i--) {
+          const sp = State.seasonalParticles[i];
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.rot += dt * 1.4;
+          if (sp.x > LOGICAL_W + 20 || sp.y > LOGICAL_H + 20) State.seasonalParticles.splice(i, 1);
+        }
+
+        // Ripples, tap ripples, particles, floating texts
+        for (let i = State.ripples.length - 1; i >= 0; i--) {
+          const r = State.ripples[i]; r.r += 24 * dt; r.life -= dt * 0.9;
+          if (r.life <= 0 || r.r > r.maxR) State.ripples.splice(i, 1);
+        }
+        for (let i = State.tapRipples.length - 1; i >= 0; i--) {
+          const tr = State.tapRipples[i]; tr.r += 58 * dt; tr.life -= dt;
+          if (tr.life <= 0) State.tapRipples.splice(i, 1);
+        }
+        for (let i = State.particles.length - 1; i >= 0; i--) {
+          const pt = State.particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 120 * dt; pt.life -= dt;
+          if (pt.life <= 0) State.particles.splice(i, 1);
+        }
+        for (let i = State.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = State.floatingTexts[i]; ft.y -= 28 * dt; ft.life -= dt;
+          if (ft.life <= 0) State.floatingTexts.splice(i, 1);
+        }
+        if (NoukaRace.active) NoukaRace.update(dt);
+        SoundEngine.update(dt);
+      }
+
+      rollDailyMarket();
+      rollDailyVillagers(true);
+      const restored = SaveManager.loadFromLocal();
+      UI.init();
+      if (restored) {
+        UI.showToast(`🏡 Welcome back to your Bari! (Yr ${State.year} · ${State.season} Day ${State.seasonDay})`, 3600);
+      }
+
+      // Mobile / Tab Switch Lifecycle Safety
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          SaveManager.save('visibility_hidden');
+          NostalogicBridge.pause();
+        } else {
+          NostalogicBridge.resume();
+        }
+      });
+      window.addEventListener('pagehide', () => SaveManager.save('pagehide'));
+
+      let lastTs = performance.now(), hudTick = 0;
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+        if (!State.isPaused) {
+          update(dt);
+          Renderer.render(ts / 1000);
+          hudTick += dt; if (hudTick > 0.5) { hudTick = 0; UI.updateHUD(); }
+        }
+        requestAnimationFrame(loop);
+      }
+      NostalogicBridge.emit('GAME_READY', { version: NostalogicBridge.version, schemaVersion: SCHEMA_VERSION, viewport: '16:9' });
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

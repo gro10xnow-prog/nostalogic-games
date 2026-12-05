@@ -26,6 +26,7 @@ export const DHAKA_COP_URL = '/dhaka-cop/'
 export const INTERN_TO_CEO_URL = '/intern-to-ceo/'
 export const GRID_RACING_URL = '/grid-racing/'
 export const MAYOR_OF_DHAKA_URL = '/mayor-of-dhaka/'
+export const GRAMER_BARI_URL = '/gramer-bari/'
 
 export const GAMES_SLATE: readonly GameEntry[] = [
   {
@@ -156,5 +157,17 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     playUrl: MAYOR_OF_DHAKA_URL,
     launchTarget: '_self',
     imageUrl: '/cards/mayor-of-dhaka.jpg',
+  },
+  {
+    id: 'gramer-bari',
+    indexLabel: '12',
+    title: 'GRAMER BARI',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      'Leave Dhaka. Come home. Grow seasonal paddy, fish the pukur, celebrate festivals & earn Won.',
+    playUrl: GRAMER_BARI_URL,
+    launchTarget: '_self',
+    imageUrl: '/cards/gramer-bari.jpg',
   },
 ] as const
