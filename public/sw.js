@@ -1,5 +1,7 @@
 const CACHE_NAME = 'nostalogic-shell-v1'
+const GOLI_CACHE_NAME = 'nostalogic-goli-v1'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
+const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME])
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -13,16 +15,67 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
+        Promise.all(keys.filter((k) => !ACTIVE_CACHES.has(k)).map((k) => caches.delete(k))),
       ),
   )
   self.clients.claim()
 })
 
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName)
+  const cached = await cache.match(request)
+  if (cached) return cached
+  const response = await fetch(request)
+  if (response && response.ok) {
+    cache.put(request, response.clone()).catch(() => {})
+  }
+  return response
+}
+
+async function staleWhileRevalidate(event, request, cacheName) {
+  const cache = await caches.open(cacheName)
+  const cached = await cache.match(request)
+  const networkPromise = fetch(request)
+    .then((response) => {
+      if (response && response.ok) {
+        cache.put(request, response.clone()).catch(() => {})
+      }
+      return response
+    })
+    .catch(() => null)
+
+  if (cached) {
+    event.waitUntil(networkPromise)
+    return cached
+  }
+  const networkResponse = await networkPromise
+  return networkResponse || new Response('Offline', { status: 503, statusText: 'Offline' })
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return
   const url = new URL(event.request.url)
   if (url.origin !== self.location.origin) return
+
+  const path = url.pathname
+  if (
+    path.startsWith('/goli-fighter/sprites/') ||
+    path.startsWith('/goli-fighter/assets/') ||
+    path.startsWith('/goli-fighter/music/')
+  ) {
+    event.respondWith(cacheFirst(event.request, GOLI_CACHE_NAME))
+    return
+  }
+
+  if (
+    path === '/goli-fighter/' ||
+    path === '/goli-fighter/index.html' ||
+    path.startsWith('/goli-fighter/js/') ||
+    path.startsWith('/goli-fighter/styles/')
+  ) {
+    event.respondWith(staleWhileRevalidate(event, event.request, GOLI_CACHE_NAME))
+    return
+  }
 
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request)),

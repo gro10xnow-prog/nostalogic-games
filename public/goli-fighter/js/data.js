@@ -1,0 +1,588 @@
+/********************************************************************
+ * 2. BANGLADESHI FIGHTER ROSTER (11 Active Fighters)
+ ********************************************************************/
+const HIDDEN_POOL = [
+    {
+        id: 'jashim',
+        name: 'Pahalwan Jashim',
+        banglaName: 'পাহলোয়ান জসিম',
+        gender: 'M',
+        title: 'Boli Khela Champion',
+        origin: 'Laldighi, Chattogram',
+        bodyType: 'colossus',
+        speed: 3.9,
+        dashSpeed: 9.8,
+        jumpForce: 13.5,
+        maxHp: 140,
+        powerMult: 1.28,
+        skinColor: '#b87642',
+        skinShadow: '#854d22',
+        topColor: '#d97706',      // Oiled Wrestler Golden Chest
+        bottomColor: '#7c2d12',   // Traditional Boli Dhoti/Malkocha
+        accentColor: '#fbbf24',   // Championship Gold Belt
+        goldColor: '#fde047',
+        passiveName: 'Deshi Ghee Armor (Super-Armor on Heavy/Special)',
+        specialName: 'Armored Boli Lariat',
+        dirSpecialName: 'Chattogram Crusher Grab',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'JOBBARER BOLI MEGA SLAM',
+        projType: 'shock',
+        projColor: '#f97316',
+        weapon: 'mugur',
+        weaponName: 'Twin Mugur Clubs',
+        rivalId: 'haji',
+        rivalBanter: '"ওস্তাদ! আগে কুস্তি জিতি, তারপর এক ডেগ কাচ্চি খাবো!"',
+        introQuote: '"চট্টগ্রামের বলি, এক আছাড়ে সব খালি!"',
+        quote: '"চট্টগ্রামের বলি! Ek aachhar-e shob khali!"',
+        endingTitle: 'UNDISPUTED EMPEROR OF BOLI KHELA!',
+        endingText: 'After suplexing Boro Bhai and his entire fleet of Bangla Teslas into the Karnaphuli river, Pahalwan Jashim lifts the Golden Jobbarer Boli Shield in Laldighi Maidan to thunderous Dhol beats!',
+        desc: 'Colossal Chattogram Boli wrestler with barrel chest, super-armor lariat, and command grab slam.'
+    }
+];
+
+// ====================================================================
+// PHASE 5B: ENGINE FEEL & TIMING MODEL (WEIGHT CLASS SCALARS)
+// ====================================================================
+const WEIGHT_CLASS_CONFIG = {
+    nimble: {
+        class: 'nimble',
+        preJumpF: 3,
+        softLandF: 3,
+        hardLandF: 6,
+        lightFlinchF: 10,
+        heavyStaggerF: 16,
+        hitStopScalar: 0.85,
+        knockbackScalar: 1.05,
+        startupMod: -1,
+        recoveryMod: -1
+    },
+    mid: {
+        class: 'mid',
+        preJumpF: 3,
+        softLandF: 4,
+        hardLandF: 7,
+        lightFlinchF: 11,
+        heavyStaggerF: 18,
+        hitStopScalar: 1.00,
+        knockbackScalar: 1.00,
+        startupMod: 0,
+        recoveryMod: 0
+    },
+    heavy: {
+        class: 'heavy',
+        preJumpF: 4,
+        softLandF: 5,
+        hardLandF: 8,
+        lightFlinchF: 12,
+        heavyStaggerF: 20,
+        hitStopScalar: 1.20,
+        knockbackScalar: 0.82,
+        startupMod: 2,
+        recoveryMod: 2
+    }
+};
+
+const CHARACTERS = [
+    {
+        id: 'kader',
+        name: 'Chunnu Mama',
+        banglaName: 'চুন্নু মামা',
+        gender: 'M',
+        title: 'Puran Dhaka Rickshaw Boss',
+        origin: 'Bangshal, Old Dhaka',
+        bodyType: 'athletic',
+        weightClass: 'mid',
+        speed: 5.5,
+        dashSpeed: 12.5,
+        jumpForce: 15.2,
+        maxHp: 105,
+        powerMult: 1.0,
+        range: 3,
+        skinColor: '#c68642',
+        skinShadow: '#9a622a',
+        topColor: '#f8fafc',      // Crisp White Sleeveless Fatua
+        bottomColor: '#006a4e',   // Checkered Green Lungi
+        accentColor: '#f42a41',   // Red Gamcha Headband & Scarf
+        goldColor: '#fbbf24',
+        passiveName: 'Rickshaw Rage (<30% HP = +25% Dmg)',
+        specialName: 'Rickshaw Wheel Toss',
+        dirSpecialName: 'Bell-Ring Handlebar Uppercut',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'BANGSHAL EXPRESS OVERDRIVE',
+        projType: 'bell',
+        projColor: '#fbbf24',
+        weapon: 'crank',
+        weaponName: 'Rickshaw Crank & Chain Whip',
+        rivalId: 'borobhai',
+        rivalBanter: '"ওই বাংলা টেসলার ডন! আজকে তোর ব্যাটারির লাইন কেটে দিবো!"',
+        introQuote: '"মিটারে যাবেন নাকি হাসপাতালে?"',
+        quote: '"সাইড দেন ভাই! Meter-e jaben naki Hospital-e?"',
+        endingTitle: 'THE PEDAL KING OF PURAN DHAKA!',
+        endingText: 'With Syndicate Don Boro Bhai defeated and every rogue "Bangla Tesla" banned from Bangshal to Sadarghat, Kader Mama establishes the Golden Pedal Union—turning Old Dhaka into a neon Rickshaw Art paradise!',
+        desc: 'Athletic street brawler with a spinning Rickshaw wheel toss and rising Handlebar Uppercut.'
+    },
+    {
+        id: 'haji',
+        name: 'Viral Mizan',
+        banglaName: 'ভাইরাল মিজান',
+        gender: 'M',
+        title: 'The Hyper-Local Influencer',
+        origin: 'Nazirabazar, Dhaka',
+        bodyType: 'stout',
+        weightClass: 'nimble',
+        speed: 4.3,
+        dashSpeed: 10.5,
+        jumpForce: 14.0,
+        maxHp: 125,
+        powerMult: 1.15,
+        range: 3,
+        skinColor: '#d2996c',
+        skinShadow: '#a67146',
+        topColor: '#fef3c7',      // Cream Chef Kurta
+        bottomColor: '#991b1b',   // Crimson Master Apron
+        accentColor: '#f97316',   // Saffron Spice
+        goldColor: '#f59e0b',
+        passiveName: 'Kacchi Hospitality (Tosses Aloo/Borhani Buffs)',
+        specialName: 'Naga Morich Fireball',
+        dirSpecialName: 'Degchi Lid Ground Quake',
+        dirInputHint: 'Down + Special',
+        ultiName: 'SHAHI DEGH MASALA EXPLOSION',
+        projType: 'chili',
+        projColor: '#ef4444',
+        weapon: 'khunti',
+        weaponName: 'Khunti Spatula & Degchi-Lid Shield',
+        rivalId: 'shesh_alam',
+        rivalBanter: '"আলম সাহেব! বিশ প্লেট কাচ্চি খাইয়া বিল না দিয়ে কই যান?"',
+        introQuote: '"কাচ্চিতে আলু ছাড়া কোনো কথা হবে না!"',
+        quote: '"এক প্লেট স্পেশাল! Kacchi-te aloo chhara kotha hobe na!"',
+        endingTitle: 'THE GRAND SULTAN OF SHAHI KACCHI!',
+        endingText: 'After smashing Boro Bhai’s spice-hoarding syndicate, Viral Mizan opens a 10-story Kacchi Palace in Nazirabazar where every citizen gets extra golden Aloo and unlimited Shahi Borhani!',
+        desc: 'Stout master chef who hurls Naga chili fireballs and slams a Degchi lid for low shockwaves.'
+    },
+    {
+        id: 'bagh',
+        name: 'Tiger Pandey',
+        banglaName: 'সুন্দরবনের বাঘ',
+        gender: 'M',
+        title: 'Royal Bengal Warrior',
+        origin: 'Satkhira Mangrove',
+        bodyType: 'prowler',
+        weightClass: 'heavy',
+        speed: 6.1,
+        dashSpeed: 14.8,
+        jumpForce: 16.0,
+        maxHp: 100,
+        powerMult: 1.1,
+        range: 2,
+        skinColor: '#d97706',
+        skinShadow: '#92400e',
+        topColor: '#f59e0b',      // Tiger Gold Fur & Tunic
+        bottomColor: '#1e293b',   // Mangrove Dark Trousers
+        accentColor: '#fbbf24',   // Golden Claws
+        goldColor: '#fde047',
+        passiveName: 'Predator Pounce (Supersonic Dash & Claws)',
+        specialName: 'Royal Claw Wave',
+        dirSpecialName: 'Mangrove Predator Dive',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'ROYAL BENGAL SUNDARBAN FURY',
+        projType: 'claw',
+        projColor: '#f59e0b',
+        weapon: 'claws',
+        weaponName: 'Twin Baagh-Nakh Claws',
+        rivalId: 'kader',
+        rivalBanter: '"শহরের অলিগলি এবার সুন্দরবনের বাঘের দখলে!"',
+        introQuote: '"সুন্দরবনের বাঘ কাউকে ছাড়ে না!"',
+        quote: '"বাঘের গর্জন! Hear the Royal Bengal Roar!"',
+        endingTitle: 'GUARDIAN OF THE MANGROVE THRONE!',
+        endingText: 'Having crushed the illegal battery-dumping syndicate, Sundarbans Bagh returns to the Satkhira mangroves as a living legend—his roar echoing across the rivers whenever poachers dare approach!',
+        desc: 'Ferocious tiger-hybrid prowler with golden claws, whipping striped tail, and leaping dive-pounce.'
+    },
+    {
+        id: 'jamuna',
+        name: 'Jamuna Express',
+        banglaName: 'যমুনা এক্সপ্রেস',
+        gender: 'F',
+        title: '♀ Kalboishakhi Striker',
+        origin: 'TSC, Shahbagh Dhaka',
+        bodyType: 'feminine',
+        weightClass: 'mid',
+        speed: 5.9,
+        dashSpeed: 13.8,
+        jumpForce: 15.6,
+        maxHp: 100,
+        powerMult: 1.08,
+        range: 4,
+        skinColor: '#d99b66',
+        skinShadow: '#a66c38',
+        topColor: '#06b6d4',      // Jamuna Teal Martial Kameez
+        bottomColor: '#be185d',   // Crimson Silk Sharee Anchol & Salwar
+        accentColor: '#38bdf8',   // Cyclone Cyan + Reshmi Churi Bangles
+        goldColor: '#f472b6',
+        passiveName: 'Monsoon Dynamo (Moving Charges Josh Meter)',
+        specialName: "Weaver's Storm Bolt",
+        dirSpecialName: 'Padma Lightning Flurry',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'KALBOISHAKHI THUNDER VORTEX',
+        projType: 'storm',
+        projColor: '#22d3ee',
+        weapon: 'shuttle',
+        weaponName: 'Electrified Loom Shuttle & Anchol Whip',
+        rivalId: 'rupa',
+        rivalBanter: '"রুপা আপু! সিলেটের চা-বাগানের ক্ষিপ্রতা না টিএসসির কালবৈশাখী—দেখা যাক কার জোর বেশি!"',
+        introQuote: '"কালবৈশাখী ঝড়ের সামনে দাঁড়াতে পারবেন?"',
+        quote: '"কালবৈশাখী ঝড় আসছে! The Storm Arrives!"',
+        endingTitle: 'CHAMPION OF SHAHBAGH & TSC!',
+        endingText: 'Celebrating her triumph over the Syndicate Don with a steaming cup of Malai Cha at TSC, Jamuna Express opens the Kalboishakhi Martial Arts Dojo—training fearless young women across Dhaka!',
+        desc: 'High-voltage heroine with long braided beni, Reshmi Churi bangles, and lightning kick flurries.'
+    },
+    {
+        id: 'baul',
+        name: 'Laila',
+        banglaName: 'লায়লা',
+        gender: 'F',
+        title: 'The Mystic Siren',
+        origin: 'Cheuria, Kushtia',
+        bodyType: 'feminine',
+        weightClass: 'nimble',
+        speed: 5.4,
+        dashSpeed: 13.8,
+        jumpForce: 15.6,
+        maxHp: 98,
+        powerMult: 1.08,
+        range: 4,
+        skinColor: '#d4945e',
+        skinShadow: '#9c6334',
+        topColor: '#ea580c',      // Saffron Baul Sharee & Alkhella Drape
+        bottomColor: '#581c87',   // Mystic Indigo Border
+        accentColor: '#c084fc',   // Spiritual Violet Aura & Marigold Garland
+        goldColor: '#fbbf24',
+        passiveName: 'Fakiri Teleport (Invulnerable Petal Backstep)',
+        specialName: 'Golden Mic Sonic Wave',
+        dirSpecialName: 'Lalon Soul Pillar',
+        dirInputHint: 'Down + Special',
+        ultiName: 'MONER MANUSH COSMIC RAGA',
+        projType: 'raga',
+        projColor: '#c084fc',
+        weapon: 'mic',
+        weaponName: 'Vintage Stage Microphone',
+        rivalId: 'aparajita',
+        rivalBanter: '"অপরাজিতা দিদি! যাত্রাপালার আগুন আর লালনের একতারার সুর আজ একসাথে বাজবে!"',
+        introQuote: '"একতারার সুরে মাটির মানুষ চিনে নাও!"',
+        quote: '"মনের মানুষ! Ektarar shure bajimat!"',
+        endingTitle: 'THE COSMIC MELODY OF KUSHTIA!',
+        endingText: 'The loud, chaotic horns of Boro Bhai’s Syndicate fade into harmony as Lalon Maya’s Ektara resonates across the Padma—turning every street corner from Dhaka to Kushtia into a peaceful Baul Akhra!',
+        desc: 'Mystic female Baul philosopher with flowing wavy locks, marigold mala, and Ektara soundwaves.'
+    },
+    {
+        id: 'rupa',
+        name: 'Rupa Bibi',
+        banglaName: 'রুপা বিবি',
+        gender: 'F',
+        title: '🌸 ♀ Sylheti Tea-Garden Ninja',
+        origin: 'Srimangal, Sylhet',
+        bodyType: 'acrobat',
+        weightClass: 'nimble',
+        speed: 6.4,
+        dashSpeed: 15.2,
+        jumpForce: 16.5,
+        maxHp: 96,
+        powerMult: 1.1,
+        range: 2,
+        skinColor: '#dfa36e',
+        skinShadow: '#a66e3d',
+        topColor: '#059669',      // Sylheti Emerald Tea-Leaf Attire
+        bottomColor: '#db2777',   // Manipuri Woven Magenta Skirt Border
+        accentColor: '#10b981',   // Razor Tea-Leaf Jade
+        goldColor: '#fde047',
+        passiveName: 'Sylheti Breeze (Highest Jump & +15% Air Attack Dmg)',
+        specialName: 'Cha-Pata Razor Swirl',
+        dirSpecialName: 'Shatkora Somersault Kick',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'SRIMANGAL GREEN TYPHOON BLITZ',
+        projType: 'leaf',
+        projColor: '#10b981',
+        weapon: 'sickle',
+        weaponName: 'Twin Cha-Kachi Sickles & Bamboo Darts',
+        rivalId: 'jamuna',
+        rivalBanter: '"যমুনা বোন! শ্রীমঙ্গলের চা-পাতার ধার দেখলে ঝড়ও থেমে যাবে!"',
+        introQuote: '"সিলেটি চায়ের কড়া লিকার আর হাতের ধার—দুটোই মারাত্মক!"',
+        quote: '"সাতকরার ঝাঁজ! Srimangal-er cha-pata কাউকে ছাড়ে না!"',
+        endingTitle: 'GUARDIAN QUEEN OF THE SYLHET HILLS!',
+        endingText: 'Returning to the misty emerald hills of Srimangal after dismantling the Dhaka Syndicate, Rupa Bibi establishes a sacred martial arts sanctuary among the tea gardens—where every worker trains in peace!',
+        desc: 'Ultra-fast Sylheti tea-garden acrobat who wields Cha-Pata razor leaf whirls, somersault dive kicks, and soaring aerial pressure.'
+    },
+    {
+        id: 'aparajita',
+        name: 'Maya',
+        banglaName: 'মায়া',
+        gender: 'F',
+        title: '🔥 ♀ Sonargaon Jatra Firebrand',
+        origin: 'Sonargaon, Narayanganj',
+        bodyType: 'feminine',
+        weightClass: 'mid',
+        speed: 5.2,
+        dashSpeed: 12.8,
+        jumpForce: 15.0,
+        maxHp: 108,
+        powerMult: 1.16,
+        range: 4,
+        skinColor: '#d99862',
+        skinShadow: '#9e6332',
+        topColor: '#dc2626',      // Royal Crimson Dhakai Jamdani Blouse & Drape
+        bottomColor: '#7f1d1d',   // Gold-threaded Jamdani Sharee
+        accentColor: '#f59e0b',   // Blazing Dhunuchi Flame Gold
+        goldColor: '#fde047',
+        passiveName: 'Agni Shakti (Special Moves Burn for +3 Bonus Dmg)',
+        specialName: 'Dhunuchi Agni Spiral',
+        dirSpecialName: 'Jamdani Silk Whip-Pull',
+        dirInputHint: 'Down + Special',
+        ultiName: 'SONARGAON ROYAL JATRA INFERNO',
+        projType: 'agni',
+        projColor: '#f97316',
+        weapon: 'dhunuchi',
+        weaponName: 'Flaming Dhunuchi on a Chain',
+        rivalId: 'borobhai',
+        rivalBanter: '"বড় ভাই! সোনারগাঁওয়ের যাত্রামঞ্চে আজ তোমার সিন্ডিকেটের শেষ অঙ্ক মঞ্চস্থ হবে!"',
+        introQuote: '"যাত্রাপালার মঞ্চ হোক বা রাজপথ—অপরাজিতা কখনো হারে না!"',
+        quote: '"ধুনুচির আগুন! Behold the Royal Jatra Queen of Bengal!"',
+        endingTitle: 'EMPRESS OF THE GOLDEN BENGAL STAGE!',
+        endingText: 'With Don Boro Bhai humbled before cheering crowds, Aparajita restores the historic folk theaters of Sonargaon—lighting up the Meghna riverfront with grand Jatra performances and golden Dhunuchi dances!',
+        desc: 'Regal Dhakai Jamdani fire-dancer armed with blazing Dhunuchi censers, rhythmic spinning kicks, and sweeping silk whip-pulls.'
+    },
+    {
+        id: 'borobhai',
+        name: 'Dorbesh Baba',
+        banglaName: 'দরবেশ বাবা',
+        gender: 'M',
+        title: 'The Default Shadow Baron',
+        origin: 'VIP Syndicate Dock, Dhaka',
+        bodyType: 'boss',
+        weightClass: 'heavy',
+        speed: 5.1,
+        dashSpeed: 12.8,
+        jumpForce: 14.8,
+        maxHp: 145,
+        powerMult: 1.24,
+        range: 5,
+        skinColor: '#c68642',
+        skinShadow: '#8f5b25',
+        topColor: '#111827',      // Crisp White Panjabi under Black/Gold Syndicate Waistcoat
+        bottomColor: '#f8fafc',   // Crisp White Pajama/Panjabi Trim
+        accentColor: '#eab308',   // Heavy 24K Gold Chains & Rings
+        goldColor: '#fde047',
+        passiveName: 'Default Shield',
+        specialName: 'Blessing of Loans',
+        dirSpecialName: 'Armored Chanda Gold Slam',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'SYNDICATE BLACKOUT MEGA FLEET',
+        projType: 'tesla',
+        projColor: '#eab308',
+        weapon: 'cane',
+        weaponName: 'Gold Cane-Sword & Steel Pipe',
+        rivalId: 'kader',
+        rivalBanter: '"রাস্তায় আমার বাংলা টেসলা চলবেই! চাঁদা না দিলে কোনো রিকশা চলবে না!"',
+        introQuote: '"চাঁদা রেডি রাখিস! এই শহরের সিন্ডিকেট আমার কথায় চলে!"',
+        quote: '"বড় ভাইয়ের সাথে পাঙ্গা? পুরা শহরের লাইন কেটে দিবো!"',
+        endingTitle: 'SUPREME SYNDICATE OVERLORD OF DHAKA!',
+        endingText: 'With all street challengers crushed, Don Boro Bhai floods every flyover and highway with neon "VIP Bangla Teslas"—declaring himself the undisputed Boss of the Dhaka Traffic Syndicate!',
+        desc: 'Playable Final Boss! Summons mini rogue Bangla Teslas ("VIP Protocol") and armored Chanda Gold Slams.'
+    }
+,
+    {
+        id: 'phatakeshto',
+        name: 'Phatakeshto',
+        banglaName: 'ফাটাকেষ্ট',
+        gender: 'M',
+        title: 'Showman Politician',
+        origin: 'Suhrawardy Udyan, Dhaka',
+        bodyType: 'athletic',
+        weightClass: 'heavy',
+        speed: 5.6,
+        dashSpeed: 12.8,
+        jumpForce: 15.0,
+        maxHp: 105,
+        powerMult: 1.05,
+        range: 3,
+        skinColor: '#c68642',
+        skinShadow: '#9a622a',
+        topColor: '#334155',
+        bottomColor: '#f8fafc',
+        accentColor: '#f59e0b',
+        goldColor: '#fbbf24',
+        passiveName: 'Rubber Rebound',
+        specialName: 'Tyre Roll',
+        dirSpecialName: 'Rubber Rebound',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'HISTORIC UDYAN RALLY OVERDRIVE',
+        projType: 'shock',
+        projColor: '#f59e0b',
+        weapon: 'tyre',
+        weaponName: 'Reinforced Steel Radial Tyre',
+        rivalId: 'shesh_alam',
+        rivalBanter: '"খেলা হবে! মাইকের আওয়াজে কাঁপবে শহর!"',
+        introQuote: '"জনগণ আমার সাথে! খেলা তো মাত্র শুরু!"',
+        quote: '"খেলা হবে! The rally has spoken!"',
+        endingTitle: 'VOICE OF THE PEOPLE!',
+        endingText: 'With all challengers subdued, Phatakeshto commands the biggest victory rally in Dhaka history!',
+        desc: 'Orator showman armed with a heavy microphone staff and concussive speech-blast waves.'
+    },
+    {
+        id: 'shesh_alam',
+        name: 'Shesh Alam',
+        banglaName: 'শেষ আলম',
+        gender: 'M',
+        title: 'Fallen Banking Magnate',
+        origin: 'Motijheel, Dhaka',
+        bodyType: 'athletic',
+        weightClass: 'mid',
+        speed: 5.3,
+        dashSpeed: 12.0,
+        jumpForce: 14.8,
+        maxHp: 110,
+        powerMult: 1.08,
+        range: 4,
+        skinColor: '#d49b6a',
+        skinShadow: '#a46f40',
+        topColor: '#1e293b',
+        bottomColor: '#1e293b',
+        accentColor: '#38bdf8',
+        goldColor: '#38bdf8',
+        passiveName: 'Liquidated Balance (-15% Chip Damage Taken)',
+        specialName: 'Account Freeze',
+        dirSpecialName: 'Asset Freeze Blast',
+        dirInputHint: 'Down + Special',
+        ultiName: 'TOTAL SOVEREIGN ASSET LIQUIDATION',
+        projType: 'shock',
+        projColor: '#38bdf8',
+        weapon: 'ledger',
+        weaponName: 'Defaulted Ledger & Ice Stamp',
+        rivalId: 'phatakeshto',
+        rivalBanter: '"তোমার অ্যাকাউন্ট তো আমি এখনই ফ্রিজ করে দেব!"',
+        introQuote: '"কাগজে কলমে তোমায় শূন্য বানিয়ে ছাড়বো!"',
+        quote: '"অ্যাকাউন্ট ফ্রিজ! Total Asset Lock!"',
+        endingTitle: 'LIQUIDATION EMPEROR!',
+        endingText: 'Freezing every rogue account from Motijheel to Gulshan, Shesh Alam reclaims his sovereign ledger!',
+        desc: 'Crumbling corporate tycoon who paralyzes foes with icy ledger blasts and red-tape bindings.'
+    },
+    {
+        id: 'escobar',
+        name: 'Plabon Escobar',
+        banglaName: 'প্লাবন এসকোবার',
+        gender: 'M',
+        title: 'Custom Syndicate Boss',
+        origin: 'Chittagong Port',
+        bodyType: 'heavy',
+        weightClass: 'mid',
+        speed: 5.7,
+        dashSpeed: 13.0,
+        jumpForce: 15.2,
+        maxHp: 112,
+        powerMult: 1.10,
+        range: 4,
+        skinColor: '#b57838',
+        skinShadow: '#84501a',
+        topColor: '#10b981',
+        bottomColor: '#0f172a',
+        accentColor: '#10b981',
+        goldColor: '#34d399',
+        passiveName: 'Customs Cut (+20% Meter on Block)',
+        specialName: 'Takeover Wave',
+        dirSpecialName: 'Contraband Flare Sweep',
+        dirInputHint: 'Fwd + Special',
+        ultiName: 'CHITTAGONG HARBOR MEGA INVASION',
+        projType: 'shock',
+        projColor: '#10b981',
+        weapon: 'smartwatch',
+        weaponName: 'Tactical Smartwatch & Holographic Kit',
+        rivalId: 'borobhai',
+        rivalBanter: '"এই কারবার আমার! কেউ আটকাতে পারবে না!"',
+        introQuote: '"প্লাবন আসছে! সামলাও তোমার গতি!"',
+        quote: '"কাস্টমস ক্লিয়ারেন্স! Clean Sweep!"',
+        endingTitle: 'PORT SINDHUK MASTER!',
+        endingText: 'Securing the trade lanes, Plabon Escobar takes absolute control of the river shipping lines!',
+        desc: 'Custom-fighter proof character brandishing golden flares, tactical sweeps, and relentless pressure.'
+    }
+  ];
+
+const STAGES = [
+    {
+        id: 'goli',
+        name: 'PURAN DHAKA',
+        bangla: 'পুরান ঢাকা',
+        file: 'assets/arenas/stage-1-puran-dhaka.jpg',
+        hazardDesc: 'Rogue high-beam "Bangla Tesla" swerves through + cheering Rickshaw pullers!'
+    },
+    {
+        id: 'sadarghat',
+        name: 'SADARGHAT',
+        bangla: 'সদরঘাট',
+        file: 'assets/arenas/stage-2-sadarghat.jpg',
+        hazardDesc: 'Destructible wooden cargo crates, launch wakes & cheering deck passengers!'
+    },
+    {
+        id: 'tsc',
+        name: 'TSC',
+        bangla: 'টিএসসি',
+        file: 'assets/arenas/stage-3-tsc.jpg',
+        hazardDesc: 'Monsoon lightning strikes, splashing puddles & cheering student adda crowd!'
+    },
+    {
+        id: 'beribadh',
+        name: 'BERIBADH',
+        bangla: 'বেড়িবাঁধ',
+        file: 'assets/arenas/stage-4-beribadh.jpg',
+        hazardDesc: 'Embankment gusts snatch airborne fighters + kite-string swoops over the sunset adda!'
+    },
+    {
+        id: 'diabari',
+        name: 'DIABARI',
+        bangla: 'দিয়াবাড়ি',
+        file: 'assets/arenas/stage-5-diabari.jpg',
+        hazardDesc: 'A low plane\'s shadow & wash sweeps the whole field — brace when the roar builds!'
+    },
+    {
+        id: 'park',
+        name: 'SHAHABUDDIN PARK',
+        bangla: 'শাহাবুদ্দিন পার্ক',
+        file: 'assets/arenas/stage-6-shahabuddin-park.jpg',
+        hazardDesc: 'Stray cricket balls from the park match + joggers looping the rain-tree path!'
+    },
+    {
+        id: 'lalbagh',
+        name: 'LALBAGH FORT',
+        bangla: 'লালবাগ কেল্লা',
+        file: 'assets/arenas/stage-7-lalbagh-fort.jpg',
+        hazardDesc: 'Pigeon bursts explode from the Mughal arches over the red sandstone gardens!'
+    },
+    {
+        id: 'dhanmondi32',
+        name: 'DHANMONDI 32',
+        bangla: 'ধানমন্ডি ৩২',
+        file: 'assets/arenas/stage-8-dhanmondi-32.jpg',
+        hazardDesc: 'Falling plaster dust over the rubble. No crowd. No cheers. Just dust and dusk.'
+    }
+];
+
+
+// Lazy-loaded stage background images (loaded per-match or on arena select, not all 8 at boot)
+const STAGE_BG_IMAGES = {};
+function loadStageImage(stageIndexOrId) {
+    const stage = typeof stageIndexOrId === 'number'
+        ? STAGES[stageIndexOrId]
+        : STAGES.find(s => s.id === stageIndexOrId);
+    if (!stage) return null;
+    if (!STAGE_BG_IMAGES[stage.id]) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = stage.file;
+        STAGE_BG_IMAGES[stage.id] = img;
+    }
+    return STAGE_BG_IMAGES[stage.id];
+}
+
+const STREET_PICKUP_TYPES = {
+    chair:  { label: 'PLASTIC CHAIR', dmg: 13, stun: 22, color: '#ef4444', speed: 12.5, r: 22 },
+    lathi:  { label: 'BAMBOO LATHI',  dmg: 15, stun: 24, color: '#a3e635', speed: 14.0, r: 20 },
+    daab:   { label: 'DAAB (SHIELD)', dmg: 11, stun: 18, color: '#22c55e', speed: 13.0, r: 18, heal: 8 },
+    kettle: { label: 'HOT TEA KETTLE',dmg: 16, stun: 26, color: '#f97316', speed: 11.5, r: 20 }
+};

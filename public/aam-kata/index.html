@@ -1,0 +1,2606 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#08302b" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4c7 5 13 11 13 20a13 13 0 1 1-26 0C11 15 17 9 24 4Z' fill='%23ffb300'/%3E%3Cpath d='M31 10c4-3 8-3 11-1-2 4-6 6-10 5' fill='%2300c853'/%3E%3C/svg%3E" />
+<title>Aam Kata! — আম কাটা!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --teal-950:#06231f; --teal-900:#0b3d3a; --teal-800:#0f4f47; --teal-700:#14665a;
+    --emerald:#00c853; --emerald-bright:#2ee06f; --mango:#ffb300; --mango-deep:#ff8f00;
+    --rickshaw-red:#e53935; --paper:#fff8e1; --ink:#10201c;
+    --hud-bg:rgba(6,35,31,.86); --panel:#0d453e; --panel-line:rgba(255,179,0,.35);
+    --text:#fffdf4; --muted:#bfe3d6;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; overflow:hidden;}
+  body{
+    margin:0; font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,sans-serif; color:var(--text);
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #156a5c 0%, transparent 60%),
+      linear-gradient(180deg,#08302b 0%, var(--teal-950) 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:44px; min-width:44px; transition:transform .12s ease, background .15s ease, border-color .15s ease;}
+  button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var(--mango); outline-offset:2px;}
+  .disp{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;}
+
+  /* Language visibility control (Phase 7) */
+  body.lang-bn .t-en{display:none !important;}
+  body.lang-en .t-bn{display:none !important;}
+  body.lang-bi .t-en{display:inline;}
+
+  /* ---------- One-viewport shell ---------- */
+  #app{height:100dvh; max-width:1060px; margin:0 auto; display:flex; flex-direction:column; padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); gap:7px;}
+
+  header.top{display:flex; align-items:center; gap:10px; flex:0 0 auto;}
+  .brand{display:flex; align-items:center; gap:9px; min-width:0; flex:1 1 auto;}
+  .brand>div{min-width:0;}
+  .brand .mark{width:42px;height:42px;flex:0 0 auto;}
+  .brand h1{margin:0; font-size:clamp(20px,4.2vw,30px); line-height:1; color:var(--mango); letter-spacing:.2px; text-shadow:0 2px 0 rgba(0,0,0,.35);}
+  .brand h1 .en{color:#fff; font-size:.5em; letter-spacing:1.8px; vertical-align:middle;}
+  .brand p{margin:2px 0 0; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .top-actions{display:flex; align-items:center; gap:7px; flex:0 0 auto;}
+  .ver{font-size:11px; font-weight:700; color:#06231f; background:var(--mango); border-radius:999px; padding:4px 10px; white-space:nowrap;}
+  .platform{font-size:11px; color:var(--muted); border:1px solid var(--panel-line); border-radius:999px; padding:4px 10px; white-space:nowrap; text-decoration:none;}
+  .streak-pill{font-size:11px; font-weight:700; color:#ffe082; background:rgba(255,179,0,.16); border:1px solid var(--panel-line); border-radius:999px; padding:4px 9px; white-space:nowrap;}
+  @media (max-width:620px){ .platform{display:none;} }
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex; gap:7px; flex:0 0 auto; flex-wrap:wrap; align-items:center;}
+  .hud .cell{background:var(--hud-bg); border:1px solid var(--panel-line); border-radius:14px; padding:5px 11px; display:flex; align-items:center; gap:8px; min-height:44px;}
+  .hud .lab{font-size:11px; color:var(--muted); line-height:1.15;}
+  .hud .lab b{display:block; color:#fff; font-size:9.5px; letter-spacing:.6px; font-weight:600;}
+  .hud .val{font-family:"Baloo Da 2",sans-serif; font-weight:800; font-size:23px; line-height:1; color:#fff; min-width:2ch; text-align:right;}
+  .hud .val.gold{color:var(--mango);}
+  .hearts{display:flex; gap:3px; align-items:center;}
+  .hearts svg{width:20px;height:20px;}
+  .hearts .off{opacity:.22; filter:grayscale(1);}
+  .nolives{font-size:20px; color:var(--muted); font-weight:700; padding:0 4px; line-height:1;}
+  .timerwrap{flex:1 1 130px; flex-direction:column; align-items:stretch !important; gap:4px !important; justify-content:center;}
+  .timerrow{display:flex; justify-content:space-between; align-items:baseline;}
+  .timerbar{height:8px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden;}
+  .timerbar i{display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--emerald),var(--mango)); border-radius:99px; transition:width .18s linear;}
+  .timerbar.low i{background:linear-gradient(90deg,#ff7043,var(--rickshaw-red));}
+  .iconbtns{margin-left:auto; display:flex; gap:6px;}
+  .iconbtn{width:44px;height:44px; border-radius:13px; border:1px solid var(--panel-line); background:var(--hud-bg); color:#fff; display:grid; place-items:center; padding:0;}
+  .iconbtn svg{width:20px;height:20px;}
+  .iconbtn:active{transform:scale(.95);}
+
+  /* ---------- Barker bar ---------- */
+  .barker{flex:0 0 auto; display:flex; gap:9px; align-items:center; background:linear-gradient(90deg, rgba(255,179,0,.15), rgba(0,200,83,.09)); border:1px dashed var(--panel-line); border-radius:14px; padding:5px 11px; min-height:42px;}
+  .barker .avatar{flex:0 0 auto; width:32px; height:32px; border-radius:50%; overflow:hidden; border:2px solid var(--mango); background:#0d453e;}
+  .barker .avatar svg{width:100%; height:100%; display:block;}
+  .barker .who{font-weight:700; color:var(--mango); font-size:13px; white-space:nowrap;}
+  .barker .line{font-size:13.5px; color:#fff; line-height:1.3; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .barker .line .t-en{color:var(--muted); font-size:12px;}
+
+  /* ---------- Stage ---------- */
+  .stage{position:relative; flex:1 1 auto; min-height:0; border-radius:20px; overflow:hidden; border:2px solid rgba(255,179,0,.45); box-shadow:0 14px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.3); background:#0a3a34;}
+  canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair;}
+
+  .overlay{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:12px; background:rgba(4,26,23,.74); backdrop-filter:blur(4px); z-index:5;}
+  .overlay[hidden]{display:none;}
+  .card{background:linear-gradient(180deg,#0e4a42,#09322d); border:2px solid var(--mango); border-radius:20px; max-width:500px; width:100%; max-height:100%; overflow-y:auto; padding:18px 18px 14px; box-shadow:0 18px 50px rgba(0,0,0,.55); text-align:center;}
+  .card h2{margin:0 0 2px; font-size:clamp(24px,5.5vw,34px); color:var(--mango); line-height:1.1;}
+  .card h2 .en{display:block; font-size:.42em; color:#fff; letter-spacing:2.4px; margin-top:3px;}
+  .card .sub{color:var(--muted); font-size:13.5px; margin:5px 0 10px; line-height:1.4;}
+  .keyart{display:block; width:100%; height:78px; border-radius:14px; margin:0 auto 9px; border:1px solid rgba(255,179,0,.45); background:#ff8f00;}
+
+  /* Clean Start Screen pills (Phase 6) */
+  .hero-pills{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:0 auto 10px;}
+  .hpill{background:rgba(255,255,255,.07); border:1px solid rgba(255,179,0,.28); border-radius:999px; padding:4px 11px; font-size:12px; color:#fff; display:inline-flex; align-items:center; gap:5px;}
+  .hpill b{color:var(--mango);}
+  .hpill.btn{cursor:pointer; min-height:30px;}
+  .hpill.btn:hover{background:rgba(255,179,0,.16);}
+
+  .modegrid{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:0 auto 10px; max-width:460px;}
+  .modebtn{background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.14); color:#fff; border-radius:13px; padding:8px 10px; text-align:left;}
+  .modebtn b{display:block; font-size:15px; color:#fff; line-height:1.15; font-weight:700;}
+  .modebtn b .en{font-size:10px; letter-spacing:1px; color:var(--mango);}
+  .modebtn span{display:block; font-size:11px; color:var(--muted); line-height:1.28; margin-top:2px;}
+  .modebtn.sel{border-color:var(--mango); background:rgba(255,179,0,.16); box-shadow:0 0 0 1px rgba(255,179,0,.25);}
+
+  .xpwrap{max-width:460px; margin:0 auto 10px; text-align:left;}
+  .xprow{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; color:var(--muted); margin-bottom:4px;}
+  .xprow b{color:var(--mango);}
+  .xpbar{height:8px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden;}
+  .xpbar i{display:block; height:100%; background:linear-gradient(90deg,var(--emerald),var(--mango)); border-radius:99px; transition:width .4s;}
+
+  .cta{display:inline-flex; align-items:center; justify-content:center; gap:10px; background:linear-gradient(180deg,var(--mango),var(--mango-deep)); color:#231600; border:none; border-radius:999px; font-weight:800; font-size:18px; padding:11px 28px; box-shadow:0 5px 0 #b25f00, 0 12px 24px rgba(0,0,0,.4);}
+  .cta:active{transform:translateY(3px); box-shadow:0 2px 0 #b25f00;}
+  .ghostbtn{background:rgba(255,255,255,.05); color:#fff; border:1px solid var(--panel-line); border-radius:999px; padding:9px 18px; font-weight:600; font-size:14px;}
+  .btnrow{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;}
+
+  .newbest{display:inline-block; background:linear-gradient(90deg,#ffd54f,#ffb300); color:#231600; font-weight:800; font-size:12.5px; padding:3px 12px; border-radius:999px; margin-bottom:6px; letter-spacing:.5px;}
+  .finalscore{font-family:"Baloo Da 2",sans-serif; font-size:54px; font-weight:800; color:#fff; line-height:1; margin:2px 0 0;}
+  .finalscore small{display:block; font-family:"Hind Siliguri",sans-serif; font-size:12.5px; color:var(--muted); font-weight:500;}
+  .statgrid{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:10px 0;}
+  .statgrid .st{background:rgba(255,255,255,.07); border-radius:12px; padding:7px 12px; min-width:92px;}
+  .statgrid .st b{display:block; font-size:19px; color:var(--mango); font-family:"Baloo Da 2",sans-serif;}
+  .statgrid .st span{font-size:11px; color:var(--muted);}
+  .fineprint{font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.45;}
+  .fineprint b{color:#ffe082;}
+
+  /* ---------- Consolidated 4-Button Bottom Dock (Phase 6) ---------- */
+  footer.dock{flex:0 0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:7px;}
+  .dockbtn{background:var(--hud-bg); color:#fff; border:1px solid var(--panel-line); border-radius:14px; padding:7px 8px; font-size:12.5px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; min-height:42px;}
+  .dockbtn svg{width:16px;height:16px; flex:0 0 auto; color:var(--mango);}
+  .dockbtn:active{transform:scale(.97);}
+
+  /* ---------- Sheets / Modals ---------- */
+  .sheet{position:fixed; inset:0; z-index:20; background:rgba(3,18,16,.80); display:flex; align-items:flex-end; justify-content:center; padding:0; backdrop-filter:blur(2px);}
+  .sheet[hidden]{display:none;}
+  .sheet .box{background:#0b3833; width:100%; max-width:620px; max-height:86dvh; overflow-y:auto; border-radius:22px 22px 0 0; border:2px solid var(--mango); border-bottom:none; padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  @media(min-width:640px){ .sheet{align-items:center; padding:16px;} .sheet .box{border-radius:22px; border-bottom:2px solid var(--mango);} }
+  .sheet h3{margin:0 0 2px; font-size:22px; color:var(--mango);}
+  .sheet h4{margin:14px 0 7px; color:#ffe082; font-size:14.5px; text-align:left;}
+  .sheet .sub{color:var(--muted); font-size:13px; margin:0 0 10px; line-height:1.4;}
+  .sheet .close{width:100%; margin-top:10px;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .tabbtn{flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15); color:var(--muted); border-radius:11px; padding:7px 10px; font-weight:700; font-size:13px; min-height:38px;}
+  .tabbtn.on{background:rgba(255,179,0,.18); border-color:var(--mango); color:#fff;}
+
+  .mlist{display:grid; gap:6px; text-align:left; margin:0 auto 10px;}
+  .mrow{background:rgba(255,255,255,.06); border-radius:10px; padding:7px 10px;}
+  .mrow .mt{display:flex; justify-content:space-between; gap:8px; font-size:13px;}
+  .mrow .mt b{color:#ffe082; font-weight:600;}
+  .mrow .mt span{color:var(--muted); font-size:11.5px; white-space:nowrap;}
+  .mrow .men{font-size:11px; color:var(--muted); line-height:1.3;}
+  .mbar{height:6px; border-radius:99px; background:rgba(255,255,255,.13); overflow:hidden; margin-top:5px;}
+  .mbar i{display:block; height:100%; background:var(--emerald-bright); border-radius:99px;}
+
+  .cosmo{display:flex; gap:10px; align-items:center; width:100%; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:9px 12px; margin-bottom:7px; color:#fff; text-align:left;}
+  .cosmo .sw{width:30px; height:30px; border-radius:9px; flex:0 0 auto; border:1px solid rgba(255,255,255,.25); display:grid; place-items:center; font-size:14px;}
+  .cosmo p{margin:0; font-size:13.5px; flex:1 1 auto; line-height:1.3;}
+  .cosmo p span{display:block; color:var(--muted); font-size:11.5px;}
+  .cosmo .st{font-size:11px; font-weight:700; border-radius:999px; padding:3px 9px; background:rgba(255,255,255,.12); color:var(--muted); white-space:nowrap;}
+  .cosmo.eq{border-color:var(--mango); background:rgba(255,179,0,.09);}
+  .cosmo.eq .st{background:var(--mango); color:#231600;}
+
+  .buckets{display:grid; gap:7px; margin-bottom:10px;}
+  .bucket{display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.06); border-radius:12px; padding:8px 12px; text-align:left;}
+  .bucket .bic{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:0 0 auto;}
+  .bucket .bic svg{width:19px; height:19px;}
+  .bucket p{margin:0; flex:1 1 auto; font-size:14px; line-height:1.3; min-width:0;}
+  .bucket p span{display:block; color:var(--muted); font-size:11px;}
+  .bucket b{font-family:"Baloo Da 2",sans-serif; font-size:21px; color:#fff;}
+  .bucket.tot{border:1px solid var(--panel-line); background:rgba(255,179,0,.10);}
+
+  .prow,.brow,.txnrow{display:flex; justify-content:space-between; align-items:center; gap:8px; background:rgba(255,255,255,.05); border-radius:10px; padding:7px 11px; margin-bottom:6px; font-size:13px; text-align:left;}
+  .prow span,.brow span,.txnrow span{color:var(--muted); font-size:11.5px; white-space:nowrap;}
+  .prow .own{color:var(--emerald-bright); font-weight:700;}
+  .brow b{color:var(--mango); font-family:"Baloo Da 2",sans-serif; font-size:18px;}
+  .txnrow .amt{font-family:"Baloo Da 2",sans-serif; font-size:16px; color:var(--mango); white-space:nowrap;}
+  .txnrow .amt.plus{color:var(--emerald-bright);}
+
+  .actbtn{background:var(--mango); color:#231600; border:none; border-radius:999px; font-weight:700; font-size:12px; padding:7px 12px; min-height:36px; white-space:nowrap;}
+  .actbtn.alt{background:rgba(255,255,255,.14); color:#fff;}
+  .buyrow{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;}
+  .chrow{display:flex; gap:8px; margin-bottom:10px;}
+  .chrow input{flex:1 1 auto; min-width:0; background:rgba(255,255,255,.08); border:1px solid var(--panel-line); border-radius:10px; color:#fff; font-family:inherit; font-size:14px; padding:8px 11px; text-transform:uppercase;}
+
+  .roomcard{background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.14); border-radius:15px; padding:12px 13px; margin-bottom:10px; text-align:left;}
+  .roomcard h5{margin:0 0 3px; font-size:16px; color:#fff;}
+  .roomcard h5 .en{font-size:10px; letter-spacing:1.2px; color:var(--mango);}
+  .roomcard p{margin:0 0 9px; font-size:12.5px; color:var(--muted); line-height:1.45;}
+  .flagchip{display:inline-block; font-size:10.5px; font-weight:700; border-radius:999px; padding:2px 9px; background:rgba(255,255,255,.14); color:var(--muted); white-space:nowrap;}
+  .flagchip.on{background:var(--emerald); color:#03240f;}
+
+  .sharecard{background:linear-gradient(165deg,#ffb300,#ff8f00 52%,#0f4f47 53%,#0b3d3a); border:2px solid #fff3c4; border-radius:18px; padding:16px 14px 13px; margin-bottom:12px; color:#fff; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,.4);}
+  .sharecard .sc-mode{font-size:12.5px; font-weight:700; letter-spacing:1px; color:#3a2400;}
+  .sharecard .sc-score{font-family:"Baloo Da 2",sans-serif; font-size:60px; font-weight:800; line-height:1.05; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.3);}
+  .sharecard .sc-stats{font-size:13px; color:#e8fff3; margin-top:5px;}
+  .sharecard .sc-code{display:inline-block; margin-top:9px; background:rgba(0,0,0,.35); border:1px dashed #ffe082; border-radius:999px; padding:5px 14px; font-weight:700; letter-spacing:1px; font-size:13.5px;}
+
+  .setrow{display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(255,255,255,.06); border-radius:12px; padding:9px 12px; margin-bottom:7px; text-align:left; font-size:13.5px;}
+  .setrow small{display:block; color:var(--muted); font-size:11px;}
+  .segctrl{display:flex; gap:4px;}
+  .segctrl button{min-height:34px; min-width:0; padding:5px 10px; border-radius:9px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:var(--muted); font-size:12px; font-weight:700;}
+  .segctrl button.on{background:var(--mango); color:#231600; border-color:var(--mango);}
+
+  .volrow{display:flex; align-items:center; gap:10px; justify-content:center; margin:10px auto 2px; max-width:360px; font-size:13px; color:var(--muted);}
+  .volrow input[type=range]{flex:1 1 auto; accent-color:var(--mango); height:30px; min-width:0;}
+  .volrow b{color:var(--mango); min-width:3.2ch; text-align:right;}
+
+  .rules{text-align:left; margin:0 auto 12px; display:grid; gap:7px;}
+  .rules .row{display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.06); border-radius:12px; padding:8px 10px;}
+  .rules .dot{flex:0 0 auto; width:28px; height:28px;}
+  .rules p{margin:0; font-size:13.5px; line-height:1.4;}
+  .rules .bad p{color:#ffd9d2;}
+
+  .qa-box{background:rgba(0,200,83,.10); border:1px solid rgba(0,200,83,.45); border-radius:13px; padding:10px 12px; margin:10px 0; text-align:left; font-size:12.5px;}
+  .qa-box.fail{background:rgba(229,57,53,.14); border-color:var(--rickshaw-red);}
+  .qa-item{display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px dashed rgba(255,255,255,.1);}
+  .qa-item:last-child{border-bottom:none;}
+
+  .toast{position:absolute; left:50%; top:12px; transform:translateX(-50%) translateY(-8px); background:var(--mango); color:#231600; font-weight:700; font-size:13.5px; padding:6px 15px; border-radius:999px; opacity:0; pointer-events:none; transition:.22s; z-index:6; white-space:nowrap; max-width:92%; overflow:hidden; text-overflow:ellipsis; box-shadow:0 8px 20px rgba(0,0,0,.35);}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  @media (prefers-reduced-motion: reduce){ .toast{transition:none;} .cta:active{transform:none;} }
+
+  /* ---------- Clean Mobile Ergonomics ---------- */
+  @media (max-width:640px){
+    #app{padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); gap:5px;}
+    .brand .mark{width:34px;height:34px;}
+    .brand h1{font-size:19px;}
+    .brand p{font-size:10.5px;}
+    .ver{font-size:10px; padding:3px 7px;}
+    .streak-pill{font-size:10px; padding:3px 7px;}
+    .hud{gap:5px;}
+    .hud .cell{padding:3px 8px; min-height:36px; border-radius:11px;}
+    .hud .val{font-size:18px;}
+    .hud .timerwrap{flex:1 1 110px; order:10; min-height:32px; padding:3px 8px;}
+    .hearts svg{width:16px;height:16px;}
+    .iconbtn{width:36px;height:36px; min-height:36px; border-radius:11px;}
+    .iconbtns{gap:4px; order:11;}
+    .barker{padding:3px 9px; min-height:34px; gap:7px;}
+    .barker .avatar{width:26px; height:26px;}
+    .barker .who{font-size:11.5px;}
+    .barker .line{font-size:12px;}
+    .overlay{padding:8px;}
+    .card{padding:12px 12px 10px; border-radius:16px;}
+    .keyart{height:54px; margin-bottom:6px;}
+    .modebtn{padding:6px 8px;}
+    .modebtn b{font-size:13px;}
+    .modebtn span{font-size:10px;}
+    .cta{font-size:16px; padding:9px 22px;}
+    .dockbtn{font-size:11px; padding:5px 4px; gap:4px; min-height:38px; flex-direction:column;}
+    .dockbtn svg{width:15px;height:15px;}
+  }
+  @media (max-width:640px) and (max-height:700px){
+    .keyart{display:none;}
+  }
+</style>
+</head>
+<body class="lang-bi">
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c7 5 13 11 13 20a13 13 0 1 1-26 0C11 15 17 9 24 4Z" fill="#ffb300" stroke="#ff8f00" stroke-width="2"/><path d="M24 4c-1 4 1 7 4 9" fill="none" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/><path d="M31 10c4-3 8-3 11-1-2 4-6 6-10 5" fill="#00c853"/><path d="M15 30c2 4 6 7 10 7" fill="none" stroke="#ff8f00" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>
+      <div>
+        <h1 class="disp"><span class="t-bn">আম কাটা!</span> <span class="en t-en">AAM KATA!</span></h1>
+        <p><span class="t-bn">রাজশাহী–চাঁপাইয়ের আমের হাট</span><span class="t-en"> · Rajshahi–Chapai Mango Haat</span></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="streak-pill" id="uiStreak" title="Daily streak">🔥 ১ দিন</span>
+      <a class="platform" href="/" target="_self">← Nostalogic Games</a>
+      <span class="ver">v2.0 · RC</span>
+    </div>
+  </header>
+
+  <!-- HUD -->
+  <div class="hud" role="status" aria-label="Game status">
+    <div class="cell"><div class="lab"><span class="t-bn">স্কোর</span><b class="t-en">SCORE</b></div><div class="val gold" id="uiScore">০</div></div>
+    <div class="cell"><div class="lab"><span class="t-bn">সেরা</span><b class="t-en">BEST</b></div><div class="val" id="uiBest">০</div></div>
+    <div class="cell"><div class="lab"><span class="t-bn">জীবন</span><b class="t-en">LIVES</b></div>
+      <div class="hearts" id="uiLives" aria-label="Lives"></div>
+    </div>
+    <div class="cell timerwrap">
+      <div class="timerrow"><span class="lab"><span class="t-bn">সময় </span><b class="t-en" style="display:inline">TIME</b></span><span class="val" id="uiTime" style="font-size:18px">৬০</span></div>
+      <div class="timerbar" id="timerBar"><i></i></div>
+    </div>
+    <div class="iconbtns">
+      <button class="iconbtn" id="btnSound" aria-label="Sound on or off">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="sw" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sw" d="M18.4 5.6a9 9 0 0 1 0 12.8"/><line class="sx" x1="16" y1="9" x2="22" y2="15" style="display:none"/><line class="sx" x1="22" y1="9" x2="16" y2="15" style="display:none"/></svg>
+      </button>
+      <button class="iconbtn" id="btnPause" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <button class="iconbtn" id="btnRestart" aria-label="Restart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Character barker -->
+  <div class="barker" aria-live="polite">
+    <span class="avatar" id="barkAvatar" aria-hidden="true"></span>
+    <span class="who" id="barkWho">আম মামা</span>
+    <span class="line" id="barkLine"></span>
+  </div>
+
+  <!-- Stage -->
+  <div class="stage" id="stage">
+    <canvas id="game" role="img" aria-label="খেলার মাঠ — ফল ওপরে উড়ছে, টেনে কাটো · Game field — fruit flies up, swipe to slice"></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Start Overlay (Streamlined Phase 6) -->
+    <div class="overlay" id="ovStart">
+      <div class="card">
+        <svg class="keyart" viewBox="0 0 460 96" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Rajshahi mango haat key art">
+          <defs>
+            <linearGradient id="kaSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset=".62" stop-color="#ffb300"/><stop offset="1" stop-color="#ff8f00"/></linearGradient>
+            <linearGradient id="kaGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14665a"/><stop offset="1" stop-color="#08302b"/></linearGradient>
+          </defs>
+          <rect width="460" height="96" fill="url(#kaSky)"/>
+          <circle cx="398" cy="22" r="14" fill="#fff59d"/>
+          <circle cx="398" cy="22" r="22" fill="#fff59d" opacity=".25"/>
+          <path d="M-6 10C40 2 74 8 108 0l0 10C72 18 40 16-6 20z" fill="#2e7d32"/>
+          <g><path d="M0 30h46l-6 10H6z" fill="#e53935"/><path d="M46 30h46l-6 10H40z" fill="#fff8e1"/><path d="M92 30h46l-6 10H86z" fill="#00c853"/><path d="M138 30h46l-6 10h-46z" fill="#fff8e1"/><path d="M184 30h46l-6 10h-46z" fill="#e53935"/><path d="M230 30h46l-6 10h-46z" fill="#fff8e1"/><path d="M276 30h46l-6 10h-46z" fill="#00c853"/><path d="M322 30h46l-6 10h-46z" fill="#fff8e1"/><path d="M368 30h46l-6 10h-46z" fill="#e53935"/><path d="M414 30h46l-6 10h-46z" fill="#fff8e1"/></g>
+          <rect y="72" width="460" height="24" fill="url(#kaGround)"/>
+          <g transform="translate(150 58)">
+            <path d="M0-26c9 7 15 13 15 22a15 15 0 1 1-30 0c0-9 6-15 15-22z" fill="#ffb300" stroke="#ef6c00" stroke-width="2"/>
+            <path d="M10-22c5-4 10-4 14-1-2 5-8 7-13 6" fill="#00c853"/>
+          </g>
+          <g transform="translate(196 66) rotate(24)"><path d="M-13 0a13 15 0 0 1 26 0z" fill="#ffb300"/><path d="M-9 0a9 11 0 0 1 18 0z" fill="#ffe082"/></g>
+          <g transform="translate(112 68) rotate(-28)"><path d="M-13 0a13 15 0 0 1 26 0z" fill="#ffb300"/><path d="M-9 0a9 11 0 0 1 18 0z" fill="#ffe082"/></g>
+          <g transform="translate(52 74)"><path d="M-11 14v-16a11 9 0 0 1 22 0v16z" fill="#14665a"/><circle cx="0" cy="-12" r="8" fill="#c68863"/><rect x="-8" y="-21" width="16" height="4.5" rx="2" fill="#fafafa"/><path d="M-5-6a6 5 0 0 0 10 0l-1 4h-8z" fill="#eceff1"/></g>
+          <g transform="translate(238 76)"><path d="M0-16l8 16h-16z" fill="#e53935"/><circle cx="0" cy="-20" r="6.5" fill="#3e2723"/><circle cx="0" cy="-19" r="5.4" fill="#cf9468"/></g>
+          <g transform="translate(356 66)" stroke="#263238" fill="none" stroke-width="2.4">
+            <circle cx="-34" cy="18" r="13"/><circle cx="38" cy="18" r="13"/>
+            <path d="M-34 18L-6-8h22l22 26M-6-8l8 26M16-8l-4-14" stroke-linecap="round"/>
+            <path d="M-16-22a20 14 0 0 1 40 0" fill="#e53935" stroke="none" opacity=".92"/><path d="M-16-22a20 14 0 0 1 40 0"/>
+          </g>
+          <g transform="translate(300 40)"><rect x="-1.5" y="6" width="3" height="34" fill="#6d4c41"/><ellipse cx="0" cy="0" rx="6" ry="8" fill="#263238"/><circle cx="4" cy="-7" r="4.6" fill="#263238"/><path d="M8-8l8 2.4-8 2z" fill="#ffb300"/></g>
+        </svg>
+        <h2 class="disp"><span class="t-bn">আম কাটা!</span><span class="en t-en">AAM KATA! · SLICE THE HAAT</span></h2>
+        <div class="hero-pills">
+          <span class="hpill" id="pillLevel"><b>লেভেল ১</b> · ০ XP</span>
+          <span class="hpill" id="pillCoins">🪙 <b>০</b></span>
+          <button class="hpill btn" id="btnOpenMissions">🎯 <span class="t-bn">মিশন</span><span class="t-en"> Missions</span> (<b id="pillMisCount">৩</b>)</button>
+        </div>
+        <div class="xpwrap">
+          <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
+        </div>
+        <div class="modegrid" id="modeGrid" role="group" aria-label="Game mode">
+          <button class="modebtn sel" data-mode="classic"><b><span class="t-bn">হাট ক্লাসিক </span><span class="en t-en">CLASSIC</span></b><span><span class="t-bn">৬০ সে. · ৩ জীবন · ওয়েভ হাট</span><span class="t-en">60s · 3 lives · Classic waves</span></span></button>
+          <button class="modebtn" data-mode="jhor"><b><span class="t-bn">ঝড় স্পিড </span><span class="en t-en">JHOR SPEED</span></b><span><span class="t-bn">ঝড়ের বেগে ফল · লাইফ নেই</span><span class="t-en">Storm speed · No lives</span></span></button>
+          <button class="modebtn" data-mode="zen"><b><span class="t-bn">জেন চা স্টল </span><span class="en t-en">ZEN CHA</span></b><span><span class="t-bn">টাইমার নেই · শান্ত কাটাকুটি</span><span class="t-en">No timer · Calm slicing</span></span></button>
+          <button class="modebtn" data-mode="daily"><b><span class="t-bn">আজকের আম </span><span class="en t-en">DAILY AAM</span></b><span><span class="t-bn">সবার জন্য একই সিডেড সাজ</span><span class="t-en">Deterministic daily seed</span></span></button>
+          <button class="modebtn" data-mode="ghost" style="grid-column:1/-1"><b><span class="t-bn">ভূতের পাল্লা </span><span class="en t-en">GHOST RACE</span></b><span><span class="t-bn">রেকর্ড-করা ছায়া-স্কোরের সঙ্গে দৌড় · বোনাস ২০ কয়েন</span><span class="t-en">Race a recorded ghost curve · +20 coin bonus</span></span></button>
+        </div>
+        <button class="cta" id="btnPlay"><span class="t-bn">খেলা শুরু</span> <span class="t-en" style="font-size:.72em; letter-spacing:1px;">START SLICING</span></button>
+        <p class="fineprint" id="modeFine"></p>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div class="overlay" id="ovPause" hidden>
+      <div class="card">
+        <h2 class="disp"><span class="t-bn">বিরতি</span><span class="en t-en">PAUSED</span></h2>
+        <p class="sub"><span class="t-bn">আম মামা চা খাচ্ছেন। তুমিও একটু জিরিয়ে নাও।</span><span class="t-en"><br/>Aam Mama is having tea. Take a breather.</span></p>
+        <div class="btnrow">
+          <button class="cta" id="btnResume"><span class="t-bn">আবার খেলো</span> <span class="t-en" style="font-size:.72em;">RESUME</span></button>
+          <button class="ghostbtn" id="btnRestart2"><span class="t-bn">গোড়া থেকে</span><span class="t-en"> · Restart</span></button>
+          <button class="ghostbtn" id="btnEnd"><span class="t-bn">রান শেষ</span><span class="t-en"> · End Run</span></button>
+        </div>
+        <div class="volrow"><span><span class="t-bn">শব্দ</span><span class="t-en"> · SOUND</span></span><input type="range" id="volRange" min="0" max="100" value="80" aria-label="Volume" /><b id="volVal">৮০%</b></div>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div class="overlay" id="ovOver" hidden>
+      <div class="card">
+        <span class="newbest" id="newBestBadge" hidden>★ নতুন সেরা! NEW BEST! ★</span>
+        <h2 class="disp"><span class="t-bn">খেলা শেষ!</span><span class="en t-en">GAME OVER · HAAT CLOSED</span></h2>
+        <p class="sub" id="overMode" style="margin-bottom:2px"></p>
+        <div class="finalscore"><span id="finalScore">০</span><small><span class="t-bn">তোমার স্কোর</span><span class="t-en"> · YOUR SCORE</span></small></div>
+        <div class="statgrid">
+          <div class="st"><b id="stSliced">০</b><span><span class="t-bn">ফল কাটা</span><span class="t-en"> SLICED</span></span></div>
+          <div class="st"><b id="stCombo">×০</b><span><span class="t-bn">সেরা কম্বো</span><span class="t-en"> COMBO</span></span></div>
+          <div class="st"><b id="stBest">০</b><span><span class="t-bn">মোড সেরা</span><span class="t-en"> BEST</span></span></div>
+        </div>
+        <p class="sub" id="xpLine" style="margin:2px 0 4px"></p>
+        <p class="sub" id="coinLine" style="margin:0 0 8px"></p>
+        <p class="sub" id="overLine" style="color:#ffe082;font-weight:600"></p>
+        <div class="btnrow">
+          <button class="cta" id="btnAgain"><span class="t-bn">আবার খেলো</span> <span class="t-en" style="font-size:.72em;">PLAY AGAIN</span></button>
+          <button class="ghostbtn" id="btnShare"><span class="t-bn">শেয়ার</span><span class="t-en"> Share</span></button>
+          <button class="ghostbtn" id="btnHome"><span class="t-bn">মোড বদলাও</span><span class="t-en"> Modes</span></button>
+        </div>
+        <p class="fineprint"><span class="t-bn">ক্রেডিট শুধু সাজসজ্জার জন্য — স্কোর, জীবন বা পয়েন্ট কখনোই কেনা যায় না।</span> <span class="t-en">Credits are for cosmetics only — never score, lives or points.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Consolidated 4-item Bottom Dock (Phase 6) -->
+  <footer class="dock" role="navigation" aria-label="Main navigation">
+    <button class="dockbtn" id="btnStyle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+      <span><span class="t-bn">সাজঘর</span><span class="t-en"> Style</span></span>
+    </button>
+    <button class="dockbtn" id="btnBoard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-7M10 20V5M15 20v-10M20 20V8"/></svg>
+      <span><span class="t-bn">র‍্যাংক ও রুম</span><span class="t-en"> Ranks</span></span>
+    </button>
+    <button class="dockbtn" id="btnWallet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span><span class="t-bn">ওয়ালেট</span><span class="t-en"> Wallet</span></span>
+    </button>
+    <button class="dockbtn" id="btnMenu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span><span class="t-bn">মেনু ও মিশন</span><span class="t-en"> Menu</span></span>
+    </button>
+  </footer>
+</div>
+
+<!-- Style Sheet (Trails, Blades, Backdrops — Phase 8) -->
+<div class="sheet" id="sheetStyle" hidden role="dialog" aria-modal="true" aria-labelledby="styleTitle">
+  <div class="box">
+    <h3 class="disp" id="styleTitle"><span class="t-bn">সাজঘর</span> <span class="t-en">· Style Room</span></h3>
+    <p class="sub"><span class="t-bn">লেভেল বাড়িয়ে ফ্রি খোলো, নয়তো ক্রেডিট বা হাটের কয়েনে কেনো। ক্রেডিট শুধু সাজসজ্জার জন্য।</span> <span class="t-en">Unlock free by levelling up, or buy with credits or haat coins. Zero pay-to-win.</span></p>
+    <h4><span class="t-bn">ব্লেডের ধরন</span> <span class="t-en">· Blade Style</span></h4>
+    <div id="bladeList"></div>
+    <h4><span class="t-bn">ব্লেড ট্রেইল</span> <span class="t-en">· Blade Trail</span></h4>
+    <div id="trailList"></div>
+    <h4><span class="t-bn">হাটের ব্যাকগ্রাউন্ড</span> <span class="t-en">· Haat Backdrop</span></h4>
+    <div id="bgList"></div>
+    <button class="cta close" data-close>বন্ধ করো · Close</button>
+  </div>
+</div>
+
+<!-- Wallet Sheet -->
+<div class="sheet" id="sheetWallet" hidden role="dialog" aria-modal="true" aria-labelledby="walletTitle">
+  <div class="box">
+    <h3 class="disp" id="walletTitle"><span class="t-bn">ওয়ালেট</span> <span class="t-en">· GRO10X Wallet</span></h3>
+    <p class="sub"><span class="t-bn">১ ক্রেডিট = ৳২। খরচের ক্রম: জেতা → বোনাস → কেনা। ক্যাশ-আউট বা হস্তান্তর নেই।</span> <span class="t-en">1 credit = ৳2. Spend order: Won → Bonus → Purchased. No cash-out or transfers.</span></p>
+    <div id="walletBridgeStatus" class="sub" style="text-align:left;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)" role="status" aria-live="polite">Guest (On-Device) · অফলাইন/গেস্ট মোড — Sign in on Nostalogic Games to sync Won credits.</div>
+    <div class="buckets">
+      <div class="bucket"><span class="bic" style="background:#2e7d32"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg></span><p><span class="t-bn">জেতা ক্রেডিট</span><span class="t-en"> Won Credits</span><span>খরচে সবার আগে · Spent first</span></p><b id="wWon">০</b></div>
+      <div class="bucket"><span class="bic" style="background:#6a1b9a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13"/></svg></span><p><span class="t-bn">বোনাস ক্রেডিট</span><span class="t-en"> Bonus Credits</span><span>স্বাগত উপহার এখানেই · Starter grant bucket</span></p><b id="wBonus">৫০</b></div>
+      <div class="bucket"><span class="bic" style="background:#37474f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></span><p><span class="t-bn">কেনা ক্রেডিট</span><span class="t-en"> Purchased Credits</span><span>খরচে সবার শেষে · Spent last</span></p><b id="wPurchased">০</b></div>
+      <div class="bucket tot"><p><span class="t-bn">মোট ক্রেডিট</span><span class="t-en"> Total Credits</span><span>≈ ৳<span id="wTaka">১০০</span></span></p><b id="wTotal">৫০</b></div>
+      <div class="bucket"><span class="bic" style="background:#b25f00"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span><p><span class="t-bn">হাটের কয়েন</span><span class="t-en"> Haat Coins</span><span>খেলে আয় হয় · Earned by playing</span></p><b id="wCoins">০</b></div>
+    </div>
+    <h4><span class="t-bn">লেনদেন তালিকা</span> <span class="t-en">· Idempotent Ledger</span></h4>
+    <div id="txnRows"></div>
+    <button class="cta close" data-close>বন্ধ করো · Close</button>
+  </div>
+</div>
+
+<!-- Ranks & Rooms Sheet (Consolidated Phase 6) -->
+<div class="sheet" id="sheetBoard" hidden role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+  <div class="box">
+    <h3 class="disp" id="boardTitle"><span class="t-bn">র‍্যাংক ও রুম</span> <span class="t-en">· Ranks &amp; Rooms</span></h3>
+    <div class="tabs" role="tablist">
+      <button class="tabbtn on" data-tab="tabRanks" role="tab" aria-selected="true"><span class="t-bn">লিডারবোর্ড</span><span class="t-en"> Ranks</span></button>
+      <button class="tabbtn" data-tab="tabRooms" role="tab" aria-selected="false"><span class="t-bn">খেলার রুম</span><span class="t-en"> Rooms</span></button>
+    </div>
+    <div id="tabRanks">
+      <h4><span class="t-bn">মোড অনুযায়ী সেরা</span> <span class="t-en">· Best by Mode</span></h4>
+      <div id="boardBest"></div>
+      <h4><span class="t-bn">সাম্প্রতিক রান</span> <span class="t-en">· Recent Runs</span></h4>
+      <div id="boardRuns"></div>
+      <h4><span class="t-bn">বন্ধুর চ্যালেঞ্জ</span> <span class="t-en">· Friend Challenge</span></h4>
+      <p class="sub" id="chStatus" style="text-align:left"></p>
+      <div class="chrow">
+        <input id="chCode" type="text" placeholder="AK4-450-C" aria-label="Challenge code" autocomplete="off" />
+        <button class="actbtn" id="btnSetCh"><span class="t-bn">গ্রহণ</span><span class="t-en"> Accept</span></button>
+      </div>
+    </div>
+    <div id="tabRooms" hidden>
+      <div class="roomcard">
+        <h5><span class="t-bn">ভূতের পাল্লা </span><span class="en t-en">GHOST RACE</span> <span class="flagchip on">এখনই খেলো · LIVE</span></h5>
+        <p><span class="t-bn">তোমার নিজের সেরা রেকর্ড-করা ছায়া (বা চ্যাম্পিয়ন ছায়া)-এর সঙ্গে ৬০ সেকেন্ডের আসল দৌড়। জিতলে +২০ হাটের কয়েন!</span> <span class="t-en">Race your own recorded PB curve (or the champion ghost) over 60 seconds. Win for +20 haat coins!</span></p>
+        <button class="cta" id="btnGhostGo"><span class="t-bn">ছায়ার সঙ্গে দৌড়</span> <span class="t-en">Race Ghost</span></button>
+      </div>
+      <div class="roomcard">
+        <h5><span class="t-bn">লাইভ রুম </span><span class="en t-en">LIVE ROOMS</span> <span class="flagchip">ADAPTER READY · OFF</span></h5>
+        <p><span class="t-bn">প্ল্যাটফর্ম সার্ভার চালু হলেই এখানে হেড-টু-হেড ম্যাচ খুলবে। কোনো ভুয়া বট ম্যাচ দেখানো হয় না।</span> <span class="t-en">Head-to-head rooms unlock when Antigravity wires the platform endpoints. No fake bots.</span></p>
+      </div>
+    </div>
+    <button class="cta close" data-close>বন্ধ করো · Close</button>
+  </div>
+</div>
+
+<!-- Menu, Missions, Settings & QA Hub Sheet -->
+<div class="sheet" id="sheetMenu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="box">
+    <h3 class="disp" id="menuTitle"><span class="t-bn">মেনু, মিশন ও সেটিংস</span> <span class="t-en">· Hub</span></h3>
+    <div class="tabs" role="tablist">
+      <button class="tabbtn on" data-tab="tabMissions" role="tab" aria-selected="true"><span class="t-bn">মিশন</span><span class="t-en"> Missions</span></button>
+      <button class="tabbtn" data-tab="tabSettings" role="tab" aria-selected="false"><span class="t-bn">সেটিংস</span><span class="t-en"> Settings</span></button>
+      <button class="tabbtn" data-tab="tabHow" role="tab" aria-selected="false"><span class="t-bn">নিয়ম ও QA</span><span class="t-en"> Guide &amp; QA</span></button>
+    </div>
+
+    <div id="tabMissions">
+      <h4><span class="t-bn">আজকের মিশন (ঢাকা সময়)</span> <span class="t-en">· Daily Missions</span></h4>
+      <div class="mlist" id="dailyMissionList"></div>
+      <h4><span class="t-bn">মাইলস্টোন মিশন</span> <span class="t-en">· Milestone Missions</span></h4>
+      <div class="mlist" id="missionList"></div>
+    </div>
+
+    <div id="tabSettings" hidden>
+      <div class="setrow">
+        <div><b><span class="t-bn">ভাষা</span><span class="t-en"> · Language</span></b><small>বাংলা / Bilingual / English</small></div>
+        <div class="segctrl" id="langCtrl">
+          <button data-lang="bn">বাংলা</button>
+          <button data-lang="bi" class="on">Both</button>
+          <button data-lang="en">EN</button>
+        </div>
+      </div>
+      <div class="setrow">
+        <div><b><span class="t-bn">ভাইব্রেশন</span><span class="t-en"> · Haptics</span></b><small>মোবাইলে কাটার অনুভূতি · Mobile vibration</small></div>
+        <button class="actbtn" id="btnToggleHaptics">চালু · ON</button>
+      </div>
+      <div class="setrow">
+        <div><b><span class="t-bn">ট্যাপ-টু-স্লাইস</span><span class="t-en"> · Tap-to-Slice</span></b><small>অ্যাক্সেসিবিলিটি: টেনে নয়, ট্যাপ করে কাটো</small></div>
+        <button class="actbtn alt" id="btnToggleTap">বন্ধ · OFF</button>
+      </div>
+      <div class="volrow"><span><span class="t-bn">শব্দ</span><span class="t-en"> · SOUND</span></span><input type="range" id="volRange2" min="0" max="100" value="80" aria-label="Volume" /><b id="volVal2">৮০%</b></div>
+    </div>
+
+    <div id="tabHow" hidden>
+      <div class="rules">
+        <div class="row"><svg class="dot" viewBox="0 0 32 32"><path d="M16 3c4 3.4 7 7 7 11.5A7 7 0 1 1 9 14.5C9 10 12 6.4 16 3Z" fill="#ffb300"/></svg><p><span class="t-bn">আঙুল বা মাউস টেনে আম, কাঁঠাল, তরমুজ, লিচু, জাম ও কলা কাটো। বড় কাঁঠালে বারবার কেটে বোনাস নাও!</span> <span class="t-en">Swipe to slice fruit. Slash Mega Jackfruit multiple times for a burst bonus!</span></p></div>
+        <div class="row"><svg class="dot" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#00c853"/></svg><p><span class="t-bn">২৬০ms-এর মধ্যে ৩+ ফল কাটলেই রোলিং কম্বো বোনাস!</span> <span class="t-en">Slice 3+ fruit within 260ms for an instant rolling combo bonus!</span></p></div>
+        <div class="row bad"><svg class="dot" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#e53935"/></svg><p><span class="t-bn">সাবধান! লাল বিপদ-চিহ্নযুক্ত মরিচের ঝুড়ি, কেরোসিনের টিন ও পচা আম কাটলে জীবন যাবে।</span> <span class="t-en">Dodge hazards marked with dark warning rings and × badges!</span></p></div>
+      </div>
+      <h4><span class="t-bn">স্বয়ংক্রিয় ইনভ্যারিয়েন্ট QA</span> <span class="t-en">· Automated QA Suite</span></h4>
+      <div class="qa-box" id="qaResults"></div>
+      <div class="btnrow">
+        <button class="ghostbtn" id="btnRunQA">আবার যাচাই করো · Re-run QA</button>
+        <a class="ghostbtn" href="/" target="_self" style="text-decoration:none">Nostalogic Games ↗</a>
+      </div>
+    </div>
+    <button class="cta close" data-close>বন্ধ করো · Close</button>
+  </div>
+</div>
+
+<!-- Share Sheet -->
+<div class="sheet" id="sheetShare" hidden role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="box">
+    <h3 class="disp" id="shareTitle"><span class="t-bn">ফলাফল শেয়ার</span> <span class="t-en">· Share Result</span></h3>
+    <div class="sharecard">
+      <div class="sc-mode" id="shMode"></div>
+      <div class="sc-score" id="shScore">০</div>
+      <div class="sc-stats" id="shStats"></div>
+      <div class="sc-code" id="shCode"></div>
+    </div>
+    <div class="btnrow">
+      <button class="cta" id="btnShareNow"><span class="t-bn">শেয়ার করো</span> <span class="t-en">Share</span></button>
+      <button class="ghostbtn" id="btnCardDl"><span class="t-bn">PNG কার্ড</span><span class="t-en"> Download</span></button>
+      <button class="ghostbtn" id="btnCopyCh"><span class="t-bn">কোড কপি</span><span class="t-en"> Copy</span></button>
+    </div>
+    <button class="ghostbtn close" data-close style="width:100%;margin-top:10px">বন্ধ করো · Close</button>
+  </div>
+</div>
+
+<script src="/js/nostalogic-bridge.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================================
+   MODULE 1: PLATFORM CONFIG, PWA MANIFEST & INTEGRITY (Phase 10)
+   ============================================================================ */
+var PLATFORM_CONFIG = {
+  baseUrl: '', /* Antigravity sets e.g. 'https://api.nostalogic.games' */
+  flags: { walletSync:false, liveRooms:false, globalLeaderboard:false, serverDaily:false, analytics:false },
+  endpoints: {
+    authSession:  '/v1/auth/session',
+    walletGet:    '/v1/wallet',
+    walletTxn:    '/v1/wallet/transactions',
+    leaderboard:  '/v1/games/aam-kata/leaderboard',
+    dailySeed:    '/v1/games/aam-kata/daily-seed',
+    roomCreate:   '/v1/games/aam-kata/rooms',
+    roomJoin:     '/v1/games/aam-kata/rooms/join',
+    analytics:    '/v1/analytics/events'
+  },
+  auth: {
+    token: null,
+    header: function(){ return PLATFORM_CONFIG.auth.token ? { 'Authorization':'Bearer '+PLATFORM_CONFIG.auth.token } : {}; }
+  },
+  idemCounter: 0,
+  nextIdemKey: function(kind){
+    PLATFORM_CONFIG.idemCounter++;
+    return 'ak2-'+kind+'-'+Date.now().toString(36)+'-'+PLATFORM_CONFIG.idemCounter;
+  }
+};
+
+/* Inline PWA Manifest for installability without extra server files */
+(function attachManifest(){
+  try{
+    var mf = {
+      name: 'Aam Kata! — আম কাটা!',
+      short_name: 'Aam Kata!',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#06231f',
+      theme_color: '#08302b',
+      orientation: 'portrait'
+    };
+    var blob = new Blob([JSON.stringify(mf)], { type:'application/manifest+json' });
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  }catch(e){}
+})();
+
+function fnv1a(str){
+  var h = 2166136261;
+  for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h>>>0).toString(16);
+}
+
+var analyticsQueue = [];
+function track(ev, data){
+  analyticsQueue.push({ ev:ev, data:data||{}, at:Date.now() });
+  if(analyticsQueue.length>80) analyticsQueue.shift();
+}
+
+function buildRunSummary(run){
+  var payload = [run.mode, run.score, run.sliced, run.combo, run.seed||0, run.dur||0].join('|');
+  return {
+    mode: run.mode, score: run.score, sliced: run.sliced, combo: run.combo,
+    seed: run.seed||0, dur: run.dur||0, checksum: fnv1a('ak2:'+payload)
+  };
+}
+
+var PlatformAdapter = {
+  submitRun: function(summary){
+    if(!PLATFORM_CONFIG.flags.globalLeaderboard || !PLATFORM_CONFIG.baseUrl) return Promise.resolve({ queued:true, localOnly:true, summary:summary });
+    return fetch(PLATFORM_CONFIG.baseUrl + PLATFORM_CONFIG.endpoints.leaderboard, {
+      method:'POST',
+      headers: Object.assign({ 'Content-Type':'application/json' }, PLATFORM_CONFIG.auth.header()),
+      body: JSON.stringify(summary)
+    }).then(function(r){ return r.json(); }).catch(function(){ return { error:true }; });
+  },
+  flushAnalytics: function(){
+    if(!PLATFORM_CONFIG.flags.analytics || !PLATFORM_CONFIG.baseUrl || !analyticsQueue.length) return;
+    var batch = analyticsQueue.splice(0, analyticsQueue.length);
+    fetch(PLATFORM_CONFIG.baseUrl + PLATFORM_CONFIG.endpoints.analytics, {
+      method:'POST',
+      headers: Object.assign({ 'Content-Type':'application/json' }, PLATFORM_CONFIG.auth.header()),
+      body: JSON.stringify({ events:batch })
+    }).catch(function(){});
+  }
+};
+
+/* ============================================================================
+   MODULE 2: LOCALE, DATE (ASIA/DHAKA), RNG & CONSTANTS (Phases 1, 7, 8)
+   ============================================================================ */
+var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var BN = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+function bn(n){
+  var str = String(Math.max(0, Math.round(n)));
+  if(save && save.settings && save.settings.lang === 'en') return str;
+  return str.replace(/\d/g, function(d){ return BN[+d]; });
+}
+function dhakaDateKey(){
+  try{
+    var fmt = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Dhaka', year:'numeric', month:'2-digit', day:'2-digit' });
+    return fmt.format(new Date());
+  }catch(e){
+    var d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+}
+function mulberry32(a){
+  return function(){
+    a|=0; a=a+0x6D2B79F5|0;
+    var t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+var rng = Math.random;
+function rnd(){ return rng(); }
+function dailySeed(dateKey){
+  var s = 'aamkata-v2-'+(dateKey || dhakaDateKey());
+  var h = 2166136261;
+  for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+
+var MODES = {
+  classic:{ bn:'হাট ক্লাসিক', en:'Haat Classic', time:60, lives:3, speed:1.0,  grav:1.0,  descBn:'৬০ সেকেন্ড · ৩ জীবন · কোরিওগ্রাফড ওয়েভ ও বড় কাঁঠাল।', descEn:'60s · 3 lives · Choreographed waves & Mega Jackfruit.' },
+  jhor:   { bn:'ঝড় স্পিড',   en:'Jhor Speed',   time:60, lives:0, speed:1.45, grav:1.22, descBn:'ঝড়ের বেগে ফল! লাইফ নেই — হ্যাজার্ড কাটলে পয়েন্ট কাটা যাবে।', descEn:'Storm-fast fruit! No lives — hazards cost points instead.' },
+  zen:    { bn:'জেন চা স্টল', en:'Zen Cha Stall', time:0, lives:0, speed:0.78, grav:0.92, descBn:'টাইমার নেই, লাইফ নেই — শান্ত কাটাকুটি।', descEn:'No timer, no lives — calm slicing with a cup of cha.' },
+  daily:  { bn:'আজকের আম',   en:'Daily Aam',    time:60, lives:3, speed:1.0,  grav:1.0,  descBn:'আজকের সাজানো চ্যালেঞ্জ — সবার জন্য ১০০% একই ফলের ওয়েভ।', descEn:'Today\u2019s deterministic challenge — 100% identical waves for all.' },
+  ghost:  { bn:'ভূতের পাল্লা', en:'Ghost Race',  time:60, lives:3, speed:1.08, grav:1.0,  descBn:'রেকর্ড-করা ছায়া-স্কোরের সঙ্গে দৌড় — জিতলে +২০ হাটের কয়েন!', descEn:'Race a recorded ghost curve — win for +20 haat coins!' }
+};
+
+/* Curated champion ghost curve (61 checkpoints for 0..60s) when no PB exists */
+var DEFAULT_GHOST_CURVE = (function(){
+  var arr=[], s=0;
+  for(var i=0;i<=60;i++){
+    var pace = (i<10? 3.8 : i<35? 5.4 : i<50? 6.2 : 7.0);
+    if(i>0) s += pace + (i%7===0? 10 : 0);
+    arr.push(Math.round(s));
+  }
+  return arr;
+})();
+
+var BLADES = [
+  { id:'chhuri',   bn:'হাটের ছুরি',  en:'Haat Knife',   lvl:1, icon:'🔪', width:1.0 },
+  { id:'boti',     bn:'বাংলার বঁটি', en:'Bangla Boti',  lvl:2, cr:20, coin:110, icon:'🌙', width:1.3 },
+  { id:'bansh',    bn:'বাঁশের ছুরি', en:'Bamboo Blade', lvl:3, cr:35, coin:210, icon:'🎋', width:1.1 },
+  { id:'rickshaw', bn:'রিকশা আর্ট',  en:'Rickshaw Art', lvl:4, cr:55, coin:360, icon:'🎨', width:1.35 }
+];
+var TRAILS = [
+  { id:'sada',      bn:'সাদা ঝলক',   en:'White Flash', lvl:1, outer:'rgba(255,240,170,', core:'rgba(255,255,255,', sw:'#ffffff' },
+  { id:'pata',      bn:'পাতার সবুজ', en:'Leaf Green',  lvl:2, cr:20, coin:120, outer:'rgba(105,240,174,', core:'rgba(220,255,231,', sw:'#2ee06f' },
+  { id:'sonali',    bn:'সোনালি ঝলক', en:'Golden Trail',lvl:3, cr:35, coin:220, outer:'rgba(255,167,38,',  core:'rgba(255,241,160,', sw:'#ffb300' },
+  { id:'agun',      bn:'আগুন ঝলক',  en:'Fire Trail',  lvl:4, cr:50, coin:350, outer:'rgba(255,87,34,',   core:'rgba(255,213,141,', sw:'linear-gradient(90deg,#ff7043,#e53935)' },
+  { id:'rongdhonu', bn:'রংধনু',     en:'Rainbow',     lvl:5, cr:80, coin:600, rainbow:true, sw:'linear-gradient(90deg,#e53935,#ffb300,#00c853,#00b0ff)' }
+];
+var BGS = [
+  { id:'din',      bn:'দিনের হাট',     en:'Day Haat',      lvl:1, g:['#0e574c','#0a423b','#072e29'], awn:['#e53935','#ffb300'] },
+  { id:'sondha',   bn:'সন্ধ্যার বাজার', en:'Evening Bazaar',lvl:2, cr:25, coin:150, g:['#4a2b5c','#37204a','#1d1030'], awn:['#ff7043','#ffb300'] },
+  { id:'borsha',   bn:'বর্ষার হাট',    en:'Monsoon Haat',  lvl:3, cr:40, coin:260, g:['#274b5c','#1d3a47','#12262f'], awn:['#78909c','#ffb300'], rain:true },
+  { id:'ghat',     bn:'ঘাটের হাট',     en:'Riverside Ghat',lvl:4, cr:60, coin:420, g:['#0e4a5c','#0a3747','#062630'], awn:['#00b0ff','#ffb300'], water:true },
+  { id:'boishakh', bn:'বৈশাখী মেলা',   en:'Boishakhi Mela',lvl:5, cr:75, coin:520, g:['#6b1d1d','#471212','#290a0a'], awn:['#e53935','#fff8e1'], festive:true }
+];
+
+var MISSION_POOL = [
+  { id:'aam15',    bn:'১৫টা আম কাটো',             en:'Slice 15 mangoes',             stat:'aam',        target:15,  xp:40, coin:15 },
+  { id:'slice40',  bn:'মোট ৪০টা ফল কাটো',         en:'Slice 40 fruit total',         stat:'slices',     target:40,  xp:40, coin:15 },
+  { id:'combo4',   bn:'×৪ কম্বো করো',             en:'Land a ×4 combo',              stat:'bestCombo',  target:4,   xp:50, coin:20 },
+  { id:'golden1',  bn:'সোনালি আম কাটো',           en:'Slice a golden aam',           stat:'golden',     target:1,   xp:60, coin:25 },
+  { id:'lichu10',  bn:'১০টা লিচু কাটো',           en:'Slice 10 lychees',             stat:'lichu',      target:10,  xp:40, coin:15 },
+  { id:'kathal5',  bn:'৫টা কাঁঠাল কাটো',          en:'Slice 5 jackfruits',           stat:'kathal',     target:5,   xp:50, coin:20 },
+  { id:'mega1',    bn:'১টা বড় কাঁঠাল ফাটাও',      en:'Burst 1 Mega Jackfruit',       stat:'mega',       target:1,   xp:70, coin:30 },
+  { id:'crit3',    bn:'৩টা ক্রিটিক্যাল স্লাইস',     en:'Land 3 critical slices',       stat:'crits',      target:3,   xp:55, coin:20 },
+  { id:'games3',   bn:'৩টা খেলা শেষ করো',         en:'Finish 3 games',               stat:'games',      target:3,   xp:35, coin:15 },
+  { id:'clean1',   bn:'হ্যাজার্ড ছাড়া ১টা রান',    en:'Finish a clean run (0 hazards)',stat:'cleanGames', target:1,   xp:60, coin:25 },
+  { id:'score300', bn:'এক খেলায় ৩০০ স্কোর',       en:'Score 300 in one game',        stat:'bestScore',  target:300, xp:60, coin:25 },
+  { id:'score600', bn:'এক খেলায় ৬০০ স্কোর',       en:'Score 600 in one game',        stat:'bestScore',  target:600, xp:90, coin:40 }
+];
+
+/* ============================================================================
+   MODULE 3: PERSISTENT STORAGE & ECONOMY (Phases 1, 8, 9)
+   ============================================================================ */
+var SAVE_KEY = 'aam_kata_save_v6';
+var SAVE_VERSION = 6;
+
+function defaultSave(){
+  return {
+    v: SAVE_VERSION,
+    starterGranted: true,
+    credits: { purchased:0, won:0, bonus:50 }, /* Nostalogic rule: starter grant in Bonus bucket */
+    coins: 0,
+    owned: {},
+    bests: { classic:0, jhor:0, zen:0, daily:0, ghost:0 },
+    profile: { xp:0, level:1, trail:'sada', bg:'din', blade:'chhuri' },
+    pstat: { slices:0, aam:0, lichu:0, kathal:0, golden:0, mega:0, crits:0, games:0, cleanGames:0, bestCombo:0, bestScore:0 },
+    missions: [
+      { id:'aam15', start:0, done:false },
+      { id:'slice40', start:0, done:false },
+      { id:'combo4', start:0, done:false }
+    ],
+    missionIdx: 3,
+    dailyDate: dhakaDateKey(),
+    dailyMissions: [],
+    streak: { lastDate: dhakaDateKey(), count: 1 },
+    settings: { vol:0.8, soundOn:true, haptics:true, lang:'bi', tapSlice:false },
+    tutorialDone: false,
+    ghostPB: null,
+    runs: [],
+    challenge: null,
+    txns: [{ key:'ak2-grant-init', kind:'grant', unit:'cr', amount:50, bn:'স্বাগত উপহার — বোনাস বালতি', en:'Welcome starter grant — Bonus', at:Date.now() }]
+  };
+}
+
+function buildDailyMissions(dateKey, pstat){
+  var drng = mulberry32(dailySeed(dateKey) ^ 0x9e3779b9);
+  var picks = [], used = {};
+  var eligible = MISSION_POOL.filter(function(m){ return m.target <= 300; });
+  while(picks.length < 3 && picks.length < eligible.length){
+    var m = eligible[(drng()*eligible.length)|0];
+    if(!used[m.id]){ used[m.id]=true; picks.push({ id:m.id, start:pstat[m.stat]||0, done:false }); }
+  }
+  return picks;
+}
+
+function migrateSave(raw){
+  var d = defaultSave();
+  if(!raw || typeof raw !== 'object'){
+    d.dailyMissions = buildDailyMissions(d.dailyDate, d.pstat);
+    return d;
+  }
+  var c = (raw.credits && typeof raw.credits === 'object') ? raw.credits : {};
+  d.credits.purchased = Math.max(0, Math.floor(+c.purchased||0));
+  d.credits.won       = Math.max(0, Math.floor(+c.won||0));
+  d.credits.bonus     = Math.max(0, Math.floor(+c.bonus||0));
+  d.coins = Math.max(0, Math.floor(+raw.coins||0));
+  d.starterGranted = raw.starterGranted !== false;
+  if(raw.owned && typeof raw.owned === 'object') d.owned = raw.owned;
+  if(raw.bests && typeof raw.bests === 'object'){
+    Object.keys(d.bests).forEach(function(k){ d.bests[k] = Math.max(0, Math.floor(+raw.bests[k]||0)); });
+  }
+  if(raw.profile && typeof raw.profile === 'object'){
+    d.profile.xp = Math.max(0, Math.floor(+raw.profile.xp||0));
+    d.profile.level = Math.max(1, Math.floor(+raw.profile.level||1));
+    if(raw.profile.trail) d.profile.trail = raw.profile.trail;
+    if(raw.profile.bg) d.profile.bg = raw.profile.bg;
+    if(raw.profile.blade) d.profile.blade = raw.profile.blade;
+  }
+  if(raw.pstat && typeof raw.pstat === 'object'){
+    Object.keys(d.pstat).forEach(function(k){ d.pstat[k] = Math.max(0, Math.floor(+raw.pstat[k]||0)); });
+  }
+  if(Array.isArray(raw.missions) && raw.missions.length){
+    d.missions = raw.missions.filter(function(m){ return m && findMissionDef(m.id); }).slice(0,3);
+  }
+  if(typeof raw.missionIdx === 'number') d.missionIdx = raw.missionIdx;
+  var today = dhakaDateKey();
+  if(raw.dailyDate === today && Array.isArray(raw.dailyMissions) && raw.dailyMissions.length){
+    d.dailyDate = today;
+    d.dailyMissions = raw.dailyMissions.filter(function(m){ return m && findMissionDef(m.id); });
+  } else {
+    d.dailyDate = today;
+    d.dailyMissions = buildDailyMissions(today, d.pstat);
+  }
+  if(raw.streak && typeof raw.streak === 'object'){
+    var last = raw.streak.lastDate || today;
+    var cnt = Math.max(1, Math.floor(+raw.streak.count||1));
+    if(last !== today){
+      var diffDays = Math.round((new Date(today) - new Date(last)) / 86400000);
+      cnt = (diffDays === 1) ? cnt + 1 : 1;
+    }
+    d.streak = { lastDate: today, count: cnt };
+  }
+  if(raw.settings && typeof raw.settings === 'object'){
+    d.settings.vol = Math.max(0, Math.min(1, typeof raw.settings.vol==='number' ? raw.settings.vol : 0.8));
+    d.settings.soundOn = raw.settings.soundOn !== false;
+    d.settings.haptics = raw.settings.haptics !== false;
+    d.settings.lang = (['bn','bi','en'].indexOf(raw.settings.lang)>=0) ? raw.settings.lang : 'bi';
+    d.settings.tapSlice = !!raw.settings.tapSlice;
+  }
+  d.tutorialDone = !!raw.tutorialDone;
+  if(Array.isArray(raw.ghostPB) && raw.ghostPB.length >= 10) d.ghostPB = raw.ghostPB;
+  if(Array.isArray(raw.runs)) d.runs = raw.runs.filter(function(r){ return r && typeof r.score==='number' && MODES[r.mode]; }).slice(0,15);
+  if(raw.challenge && typeof raw.challenge.score==='number' && MODES[raw.challenge.mode]) d.challenge = { score:raw.challenge.score, mode:raw.challenge.mode };
+  if(Array.isArray(raw.txns) && raw.txns.length) d.txns = raw.txns.slice(0,30);
+  d.v = SAVE_VERSION;
+  return d;
+}
+
+function findMissionDef(id){
+  for(var i=0;i<MISSION_POOL.length;i++) if(MISSION_POOL[i].id===id) return MISSION_POOL[i];
+  return null;
+}
+
+function loadSave(){
+  try{
+    var txt = localStorage.getItem(SAVE_KEY);
+    return migrateSave(txt ? JSON.parse(txt) : null);
+  }catch(e){
+    return migrateSave(null);
+  }
+}
+var saveTimer = null;
+function persistSave(immediate){
+  function write(){
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+  }
+  if(immediate){ clearTimeout(saveTimer); write(); return; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(write, 250);
+}
+
+var save = loadSave();
+var lastRun = null;
+
+function logTxn(kind, unit, amount, noteBn, noteEn){
+  save.txns.unshift({ key:PLATFORM_CONFIG.nextIdemKey(kind), kind:kind, unit:unit, amount:amount, bn:noteBn, en:noteEn, at:Date.now() });
+  if(save.txns.length > 30) save.txns.length = 30;
+  persistSave();
+}
+function creditTotal(s){
+  var target = s || save;
+  return target.credits.purchased + target.credits.won + target.credits.bonus;
+}
+function spendCredits(n, targetSave){
+  var s = targetSave || save;
+  if(n <= 0 || creditTotal(s) < n) return false;
+  var rest = n, order = ['won','bonus','purchased'];
+  for(var i=0;i<order.length;i++){
+    var take = Math.min(s.credits[order[i]], rest);
+    s.credits[order[i]] -= take;
+    rest -= take;
+  }
+  if(rest === 0 && s === save) logTxn('spend', 'cr', -n, 'সাজ কেনা', 'Cosmetic purchase');
+  return rest === 0;
+}
+function earnWon(credits, noteBn, noteEn, matchKey){
+  if(!credits || credits <= 0) return;
+  save.credits.won += credits;
+  logTxn('earn', 'cr', credits, noteBn, noteEn);
+  if(window.NostalogicBridge && typeof window.NostalogicBridge.claimReward === 'function' && window.NostalogicBridge.getSession()){
+    var key = matchKey || PLATFORM_CONFIG.nextIdemKey('won');
+    Promise.resolve(window.NostalogicBridge.claimReward('aam-kata', credits, key, null, {
+      label: noteEn,
+      mode: (typeof G !== 'undefined' && G) ? G.mode : 'classic',
+      score: (typeof G !== 'undefined' && G) ? G.score : 0
+    })).catch(function(){});
+  }
+}
+function isOwned(item){ return !!save.owned[item.id] || save.profile.level >= item.lvl; }
+function xpNeed(l){ return (l-1)*150; }
+function curTrail(){ for(var i=0;i<TRAILS.length;i++) if(TRAILS[i].id===save.profile.trail) return TRAILS[i]; return TRAILS[0]; }
+function curBG(){ for(var i=0;i<BGS.length;i++) if(BGS[i].id===save.profile.bg) return BGS[i]; return BGS[0]; }
+function curBlade(){ for(var i=0;i<BLADES.length;i++) if(BLADES[i].id===save.profile.blade) return BLADES[i]; return BLADES[0]; }
+
+/* ============================================================================
+   MODULE 4: WEBAUDIO CLOCK-SCHEDULED MUSIC, FOLEY & HAPTICS (Phase 5)
+   ============================================================================ */
+var audioCtx=null, masterGain=null, noiseBuf=null;
+function ac(){
+  if(!audioCtx){
+    try{
+      audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = save.settings.soundOn ? save.settings.vol : 0;
+      masterGain.connect(audioCtx.destination);
+      var len = audioCtx.sampleRate|0;
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = Math.random()*2-1;
+    }catch(e){}
+  }
+  if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+function applyVol(){ if(masterGain) masterGain.gain.value = save.settings.soundOn ? save.settings.vol : 0; }
+function vibe(pattern){
+  if(!save.settings.haptics || REDUCED) return;
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+
+function toneAt(freq, dur, type, gain, t0, slideTo){
+  if(!save.settings.soundOn) return;
+  var a = ac(); if(!a || !masterGain) return;
+  var start = t0 || a.currentTime;
+  var o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, start);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), start+(dur||0.12));
+  g.gain.setValueAtTime(gain||0.08, start);
+  g.gain.exponentialRampToValueAtTime(0.0001, start+(dur||0.12));
+  o.connect(g); g.connect(masterGain);
+  o.start(start); o.stop(start+(dur||0.12)+0.03);
+}
+function noiseHit(dur, fFrom, fTo, gain, type){
+  if(!save.settings.soundOn) return;
+  var a = ac(); if(!a || !masterGain || !noiseBuf) return;
+  var src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  var f = a.createBiquadFilter(); f.type = type || 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(fFrom, a.currentTime);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40, fTo), a.currentTime+dur);
+  var g = a.createGain(); g.gain.setValueAtTime(gain, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime+dur);
+  src.connect(f); f.connect(g); g.connect(masterGain);
+  src.start(); src.stop(a.currentTime+dur+0.03);
+}
+
+/* Escalating pentatonic combo scale & distinct fruit foley */
+var PENTA = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+function sndFruitSlice(fruitId, comboStep){
+  var a = ac(); if(!a) return;
+  var pitch = PENTA[Math.min(PENTA.length-1, Math.max(0, comboStep||0))];
+  noiseHit(0.11, 600, 2600, 0.13);
+  if(fruitId === 'tormuj'){
+    noiseHit(0.20, 750, 160, 0.22, 'lowpass');
+    toneAt(180, 0.12, 'sine', 0.09, a.currentTime, 90);
+  } else if(fruitId === 'kathal' || fruitId === 'megakathal'){
+    toneAt(140, 0.14, 'triangle', 0.12, a.currentTime, 75);
+    noiseHit(0.14, 500, 220, 0.15, 'lowpass');
+  } else if(fruitId === 'lichu' || fruitId === 'jam'){
+    toneAt(pitch*1.5, 0.08, 'sine', 0.08, a.currentTime, pitch*2.1);
+  } else {
+    noiseHit(0.15, 950, 260, 0.14, 'lowpass');
+    toneAt(pitch, 0.09, 'triangle', 0.07, a.currentTime);
+  }
+}
+function sndCombo(n){
+  var a = ac(); if(!a) return;
+  var base = Math.min(3, Math.max(0, n-3));
+  for(var i=0;i<4;i++){
+    toneAt(PENTA[Math.min(PENTA.length-1, base+i)]*2, 0.14, 'triangle', 0.085, a.currentTime+i*0.05);
+  }
+}
+function sndCrit(){
+  var a = ac(); if(!a) return;
+  toneAt(880, 0.16, 'sine', 0.09, a.currentTime, 1760);
+  toneAt(1318, 0.22, 'triangle', 0.07, a.currentTime+0.04);
+}
+function sndHazard(id){
+  var a = ac(); if(!a) return;
+  if(id === 'kerosene'){
+    toneAt(420, 0.24, 'square', 0.08, a.currentTime, 190);
+    toneAt(610, 0.18, 'triangle', 0.06, a.currentTime, 310);
+  } else {
+    toneAt(150, 0.26, 'sawtooth', 0.10, a.currentTime, 68);
+    noiseHit(0.22, 340, 85, 0.16, 'lowpass');
+  }
+}
+function sndMiss(){ var a=ac(); if(a) toneAt(210, 0.15, 'sine', 0.06, a.currentTime, 130); }
+function sndPower(){ var a=ac(); if(a){ toneAt(330, 0.26, 'sine', 0.09, a.currentTime, 990); toneAt(660, 0.22, 'triangle', 0.06, a.currentTime+0.05, 1320); } }
+function sndBell(){ var a=ac(); if(a){ toneAt(1568, 0.42, 'sine', 0.04, a.currentTime); toneAt(2093, 0.28, 'sine', 0.022, a.currentTime); } }
+
+/* Lookahead WebAudio Folk Music Scheduler (Ektara + Tabla + Ambience) */
+var amb = null;
+function startAmbience(){
+  var a = ac(); if(!a || amb || !noiseBuf) return;
+  var nodes = [];
+  var mur = a.createBufferSource(); mur.buffer = noiseBuf; mur.loop = true;
+  var mf = a.createBiquadFilter(); mf.type = 'lowpass'; mf.frequency.value = 390;
+  var mg = a.createGain(); mg.gain.value = 0.013;
+  mur.connect(mf); mf.connect(mg); mg.connect(masterGain); mur.start();
+  nodes.push(mur);
+
+  var nextNoteTime = a.currentTime + 0.08;
+  var step = 0;
+  var schedTimer = setInterval(function(){
+    if(!save.settings.soundOn || !G || G.state!=='playing') return;
+    var urgent = (MODES[G.mode].time && G.time <= 10) || G.boostT > 0;
+    var stepDur = urgent ? 0.18 : 0.24;
+    while(nextNoteTime < a.currentTime + 0.15){
+      /* Soft tabla pulse: bass 'dha' on 0 & 4, treble 'tin' on 2 & 6 */
+      if(step % 4 === 0){
+        toneAt(96, 0.11, 'sine', 0.055, nextNoteTime, 58);
+      } else if(step % 2 === 0){
+        toneAt(290, 0.05, 'triangle', 0.026, nextNoteTime, 210);
+      }
+      /* Ektara / dotara pentatonic pluck */
+      if(step % 2 === 0 && Math.random() < (urgent ? 0.85 : 0.65)){
+        var note = PENTA[(Math.random()*PENTA.length)|0];
+        toneAt(note, 0.36, 'triangle', 0.036, nextNoteTime);
+      }
+      if(step % 24 === 12 && Math.random() < 0.55) sndBell();
+      step++;
+      nextNoteTime += stepDur;
+    }
+  }, 55);
+  amb = { nodes:nodes, timer:schedTimer };
+}
+function stopAmbience(){
+  if(!amb) return;
+  clearInterval(amb.timer);
+  amb.nodes.forEach(function(n){ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+  amb = null;
+}
+
+/* ============================================================================
+   MODULE 5: FRUITS, HAZARDS, WAVES & OBJECT POOLS (Phases 2, 3, 9)
+   ============================================================================ */
+var FRUITS = [
+  { id:'aam',    bn:'আম',     en:'Mango',     r:30, pts:10, color:'#ffb300', flesh:'#ffe082', juice:'#ffca28', w:34 },
+  { id:'tormuj', bn:'তরমুজ',  en:'Watermelon',r:40, pts:20, color:'#2e7d32', flesh:'#ef5350', juice:'#e53935', w:14 },
+  { id:'kathal', bn:'কাঁঠাল', en:'Jackfruit', r:38, pts:20, color:'#7cb342', flesh:'#ffee58', juice:'#f9a825', w:12 },
+  { id:'lichu',  bn:'লিচু',   en:'Lychee',    r:20, pts:15, color:'#e53935', flesh:'#fff3e0', juice:'#ef9a9a', w:16 },
+  { id:'jam',    bn:'জাম',    en:'Jam',       r:18, pts:15, color:'#4a148c', flesh:'#8e24aa', juice:'#7b1fa2', w:12 },
+  { id:'kola',   bn:'কলা',    en:'Banana',    r:26, pts:10, color:'#fdd835', flesh:'#fff9c4', juice:'#ffee58', w:12 }
+];
+var MEGA_KATHAL = { id:'megakathal', bn:'বড় কাঁঠাল', en:'Mega Jackfruit', r:48, pts:15, bonus:60, hp:4, color:'#689f38', flesh:'#fff176', juice:'#fbc02d', boss:true };
+var HAZARDS = [
+  { id:'morich',   bn:'মরিচের ঝুড়ি', en:'Chilli Basket', r:30, w:40 },
+  { id:'kerosene', bn:'কেরোসিনের টিন', en:'Kerosene Tin', r:27, w:30 },
+  { id:'pocha',    bn:'পচা আম',       en:'Rotten Mango',  r:28, w:30 }
+];
+var SPECIALS = [
+  { id:'golden', special:'golden', bn:'সোনালি আম', en:'Golden Aam',   r:30, juice:'#ffd54f' },
+  { id:'mishti', special:'mishti', bn:'মিষ্টি',     en:'Mishti Freeze', r:23, juice:'#b3e5fc' },
+  { id:'cha',    special:'cha',    bn:'চা',         en:'Cha Boost',    r:25, juice:'#ffcc80' }
+];
+function isHazard(d){ return !d.pts && !d.special; }
+function isSpecial(d){ return !!d.special; }
+
+function pickFruitOnly(){
+  var total=0, acc=0, i;
+  for(i=0;i<FRUITS.length;i++) total += FRUITS[i].w;
+  var x = rnd()*total;
+  for(i=0;i<FRUITS.length;i++){ acc += FRUITS[i].w; if(x<=acc) return FRUITS[i]; }
+  return FRUITS[0];
+}
+function pickDef(){
+  if(rnd() < 0.065) return SPECIALS[(rnd()*SPECIALS.length)|0];
+  var diff = Math.min(1, G.elapsed/70);
+  var hFac = (G.mode === 'zen') ? 0 : (0.5 + diff*0.42);
+  if(G.elapsed - G.lastHazardAt < 1.6) hFac = 0;
+  var pool = FRUITS.concat(HAZARDS), total=0, acc=0, i;
+  for(i=0;i<pool.length;i++) total += pool[i].w * (pool[i].pts ? 1 : hFac);
+  var x = rnd()*total;
+  for(i=0;i<pool.length;i++){
+    acc += pool[i].w * (pool[i].pts ? 1 : hFac);
+    if(x <= acc){ if(isHazard(pool[i])) G.lastHazardAt = G.elapsed; return pool[i]; }
+  }
+  return FRUITS[0];
+}
+
+/* Choreographed Wave Director (Phase 3) — 100% deterministic via G.spawnQueue */
+function scheduleLaunch(delay, def, xFrac, vxBias, hFrac){
+  var margin = 48;
+  var x = margin + Math.max(0, Math.min(1, xFrac)) * Math.max(60, W - margin*2);
+  var gv = 1500 * MODES[G.mode].grav;
+  var vy = -(Math.sqrt(2 * gv * H * (hFrac || (0.72 + rnd()*0.18))) + rnd()*70);
+  var vx = (vxBias !== undefined) ? vxBias : ((W/2 - x)*(0.26 + rnd()*0.32) + (rnd()*36 - 18));
+  var at = G.elapsed + delay;
+  /* Hazard telegraph warning 0.45s before launch (Phase 4) */
+  if(isHazard(def)){
+    G.telegraphs.push({ x:x, at:at, life:0.55 });
+    G.crowFlap = 0.5;
+  }
+  G.spawnQueue.push({ at:at, def:def, x:x, vx:vx, vy:vy });
+}
+
+function scheduleNextWave(){
+  var diff = Math.min(1, G.elapsed / 55);
+  var roll = rnd();
+  /* Mega Jackfruit boss fruit every ~22s */
+  if(G.elapsed > 14 && G.elapsed - G.lastMegaAt > 21 && rnd() < 0.42){
+    G.lastMegaAt = G.elapsed;
+    scheduleLaunch(0.2, MEGA_KATHAL, 0.35 + rnd()*0.3, (rnd()*60-30), 0.78);
+    toast('বড় কাঁঠাল! বারবার কাটো! · Mega Jackfruit — slash rapidly!');
+    return 2.0 / MODES[G.mode].speed;
+  }
+  /* Wave 1: Fan Arc (3–5 fruits) */
+  if(roll < 0.24 && G.elapsed > 4){
+    var n = 3 + (diff > 0.45 ? 1 : 0) + (diff > 0.8 ? 1 : 0);
+    for(var i=0;i<n;i++){
+      scheduleLaunch(i*0.09, pickFruitOnly(), 0.12 + (i/(n-1))*0.76, (0.5 - i/(n-1))*110, 0.75 + (i%2)*0.07);
+    }
+    return Math.max(0.95, (1.65 - diff*0.45) / MODES[G.mode].speed);
+  }
+  /* Wave 2: Cross-Stage Volley */
+  if(roll < 0.42 && G.elapsed > 8){
+    scheduleLaunch(0, pickFruitOnly(), 0.1, 160 + rnd()*60, 0.78);
+    scheduleLaunch(0.12, pickFruitOnly(), 0.9, -(160 + rnd()*60), 0.78);
+    if(diff > 0.35) scheduleLaunch(0.24, pickDef(), 0.5, rnd()*40-20, 0.84);
+    return Math.max(0.9, (1.5 - diff*0.4) / MODES[G.mode].speed);
+  }
+  /* Wave 3: Mango Shower */
+  if(roll < 0.54 && G.elapsed > 15){
+    for(var m=0;m<4;m++){
+      var d = (m===3 && rnd()<0.3) ? SPECIALS[0] : FRUITS[0];
+      scheduleLaunch(m*0.14, d, 0.15 + rnd()*0.7, undefined, 0.76 + rnd()*0.12);
+    }
+    return Math.max(1.0, 1.55 / MODES[G.mode].speed);
+  }
+  /* Standard toss (1 or 2 fruits) */
+  var d1 = pickDef();
+  scheduleLaunch(0, d1, rnd(), undefined);
+  if(rnd() < 0.35 + diff*0.25){
+    var d2 = isHazard(d1) ? pickFruitOnly() : pickDef();
+    scheduleLaunch(0.16, d2, rnd(), undefined);
+  }
+  return Math.max(0.42, (1.02 - G.elapsed*0.0075) / MODES[G.mode].speed);
+}
+
+/* Object Pool helper for particles (Phase 9) */
+var partPool = [];
+function allocPart(x,y,vx,vy,r,color){
+  var p = partPool.length ? partPool.pop() : {};
+  p.x=x; p.y=y; p.vx=vx; p.vy=vy; p.r=r; p.color=color; p.life=1;
+  return p;
+}
+function freePart(p){ if(partPool.length < 220) partPool.push(p); }
+
+/* ============================================================================
+   MODULE 6: GAME ENGINE & COLLISION (Phases 1, 2, 3)
+   ============================================================================ */
+var canvas = document.getElementById('game');
+var ctx = canvas.getContext('2d');
+var stage = document.getElementById('stage');
+var W=0, H=0, DPR=1;
+var bgCache = document.createElement('canvas');
+var bgCacheCtx = bgCache.getContext('2d');
+var bgCacheKey = '';
+
+function resize(){
+  var r = stage.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = Math.max(280, r.width); H = Math.max(280, r.height);
+  canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  bgCacheKey = ''; /* invalidate cached static backdrop */
+}
+window.addEventListener('resize', resize);
+
+var curMode = 'classic';
+var G = null;
+
+function newGame(){
+  var m = MODES[curMode];
+  return {
+    state:'ready', mode:curMode, seed:0,
+    score:0, lives:m.lives, time:(m.time||0), sliced:0, bestCombo:0,
+    fruits:[], halves:[], parts:[], floats:[], splashes:[], flashes:[], stains:[], telegraphs:[],
+    spawnQueue:[], spawnT:0.25, elapsed:0, shake:0, hitStop:0,
+    strokes:{}, /* multi-touch map: pointerId -> [{x,y,t}] */
+    comboCount:0, comboTimer:0, comboX:0, comboY:0,
+    mamaCheer:0, mamaToss:0, raniJump:0, crowFlap:0, shockT:0,
+    lastHazardAt:-10, lastMegaAt:-10, freezeT:0, boostT:0, hazardHit:0,
+    ghost:0, ghostCurve: (save.ghostPB || DEFAULT_GHOST_CURVE), ghostRecord:[0], lastGhostSec:0, lastGhostBark:-99,
+    hintStep:0, idleSpawnT:0.4
+  };
+}
+
+function segDist(px,py,x1,y1,x2,y2){
+  var dx=x2-x1, dy=y2-y1, l2=dx*dx+dy*dy;
+  var t = l2 ? ((px-x1)*dx+(py-y1)*dy)/l2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px-(x1+t*dx), py-(y1+t*dy));
+}
+function hitRadius(def){ return isHazard(def) ? Math.max(14, def.r - 4) : (def.r + 8); }
+
+function burst(x,y,color,n,power){
+  for(var i=0;i<n;i++){
+    var a = Math.random()*6.28, v = 45 + Math.random()*power;
+    G.parts.push(allocPart(x, y, Math.cos(a)*v, Math.sin(a)*v-60, 2+Math.random()*4.2, color));
+  }
+}
+function addFloat(x,y,text,color,size){
+  G.floats.push({ x:x, y:y, text:text, color:color||'#fff', life:1, size:size||19 });
+}
+function addStain(x,y,color,r){
+  G.stains.push({ x:x, y:y, color:color, r:r, life:1, seed:Math.random()*10 });
+  if(G.stains.length > 18) G.stains.shift();
+}
+function splash(x,y,color){ G.splashes.push({ x:x, y:y, r:6, life:1, color:color }); }
+function flash(x,y,ang,crit){ G.flashes.push({ x:x, y:y, ang:ang, life:1, crit:!!crit }); }
+
+function triggerComboAward(){
+  if(!G || G.comboCount < 3) { if(G) G.comboCount = 0; return; }
+  var cnt = G.comboCount;
+  G.comboCount = 0;
+  G.comboTimer = 0;
+  if(cnt > G.bestCombo) G.bestCombo = cnt;
+  save.pstat.bestCombo = Math.max(save.pstat.bestCombo, cnt);
+  var bonus = cnt * 6 * (G.boostT > 0 ? 2 : 1);
+  G.score += bonus;
+  sndCombo(cnt);
+  vibe([16, 28, 24]);
+  G.raniJump = 0.95;
+  addFloat(Math.max(90, Math.min(W-90, G.comboX || W/2)), Math.max(90, Math.min(H-100, G.comboY || H*0.35)), 'কম্বো ×'+bn(cnt)+'  +'+bn(bonus), '#ffb300', 28);
+  bark('ছোট রানি','বাহ! '+bn(cnt)+'টা এক টানে! কম্বো!','Wow! '+cnt+' in one window — combo!');
+  toast('কম্বো! Combo ×'+bn(cnt));
+  checkMissions();
+  updateHUD();
+}
+
+function sliceFruit(f, ang){
+  var d = f.def, m = MODES[G.mode];
+  var mult = G.boostT > 0 ? 2 : 1;
+
+  /* Multi-slice Boss Fruit: Mega Jackfruit */
+  if(d.boss && f.hp > 1){
+    f.hp--;
+    f.hitCooldown = 0.08;
+    G.score += d.pts * mult;
+    G.shake = REDUCED ? 0 : 6;
+    if(!REDUCED) G.hitStop = 0.03;
+    sndFruitSlice('megakathal', 4 - f.hp);
+    vibe(15);
+    burst(f.x, f.y, d.juice, 10, 170);
+    flash(f.x, f.y, ang, false);
+    addFloat(f.x, f.y - d.r, '+'+bn(d.pts*mult)+' ('+bn(f.hp)+' বাকি)', '#fff176', 18);
+    updateHUD();
+    return;
+  }
+
+  f.sliced = true;
+
+  if(isHazard(d)){
+    G.hazardHit++; G.comboCount = 0; G.comboTimer = 0;
+    G.shake = REDUCED ? 0 : 15; G.crowFlap = 1.0; G.shockT = 1.1;
+    sndHazard(d.id); vibe([45, 30, 45]);
+    burst(f.x, f.y, '#9e9e9e', 14, 150);
+    if(m.lives){
+      G.lives--; renderLives();
+      addFloat(f.x, f.y-10, '-১ জীবন', '#ff8a80', 22);
+    } else if(G.mode === 'jhor'){
+      var pen = Math.min(30, G.score); G.score -= pen;
+      addFloat(f.x, f.y-10, '-'+bn(pen)+' পয়েন্ট', '#ff8a80', 22);
+    }
+    if(d.id==='morich') bark('কাক তাড়ুয়া','কা-কা! মরিচের ঝুড়ি কাটলে চোখ জ্বলবে!','Caw! The chilli basket burns!');
+    else if(d.id==='kerosene') bark('কাক তাড়ুয়া','কা-কা! কেরোসিনের টিন! সর্বনাশ!','Caw! Kerosene tin — disaster!');
+    else bark('কাক তাড়ুয়া','কা-কা! ওটা পচা আম ছিল!','Caw! That was a rotten mango!');
+    updateHUD();
+    if(m.lives && G.lives <= 0) gameOver();
+    return;
+  }
+
+  if(isSpecial(d)){
+    G.sliced++; save.pstat.slices++;
+    sndPower(); vibe([15, 20, 20]);
+    if(!REDUCED) G.hitStop = 0.05;
+    G.mamaCheer = 1.1;
+    splash(f.x, f.y, d.juice);
+    burst(f.x, f.y, d.juice, 20, 230);
+    if(d.special === 'golden'){
+      var gp = 50 * mult; G.score += gp; save.pstat.golden++;
+      if(m.time) G.time += 2;
+      addFloat(f.x, f.y-d.r, 'সোনালি আম! +'+bn(gp), '#ffd54f', 24);
+      bark('আম মামা','সোনালি আম! রাজশাহীর গর্ব!','Golden aam — the pride of Rajshahi!');
+      toast('সোনালি আম! +'+bn(gp)+(m.time?' · +২ সে.':''));
+    } else if(d.special === 'mishti'){
+      G.freezeT = 5;
+      addFloat(f.x, f.y-d.r, 'মিষ্টি ফ্রিজ!', '#b3e5fc', 24);
+      toast('মিষ্টি ফ্রিজ! ৫ সেকেন্ড সব ধীর · Mishti Freeze!');
+      bark('ছোট রানি','মিষ্টি খেয়ে সব ধীর হয়ে গেল!','Mishti slowed time down!');
+    } else {
+      G.boostT = 8;
+      addFloat(f.x, f.y-d.r, 'চা বুস্ট! ×২', '#ffcc80', 24);
+      toast('চা বুস্ট! ৮ সেকেন্ড ডাবল পয়েন্ট · Cha Boost!');
+      bark('আম মামা','এক কাপ চা! এবার ডাবল জোশ!','A cup of cha — double points!');
+    }
+    checkMissions(); updateHUD();
+    return;
+  }
+
+  /* Normal or Mega Boss final slice */
+  G.sliced++; save.pstat.slices++;
+  if(d.id==='aam') save.pstat.aam++;
+  if(d.id==='lichu') save.pstat.lichu++;
+  if(d.id==='kathal') save.pstat.kathal++;
+  if(d.boss) save.pstat.mega++;
+
+  var isCrit = (!d.boss && Math.random() < 0.08);
+  var pts = (d.boss ? (d.pts + d.bonus) : d.pts) * mult * (isCrit ? 2 : 1);
+  G.score += pts;
+
+  /* Rolling 260ms combo window (Phase 2) */
+  G.comboCount++;
+  G.comboTimer = 0.26;
+  G.comboX = f.x; G.comboY = f.y - d.r;
+
+  if(isCrit){
+    save.pstat.crits++;
+    sndCrit(); vibe([14, 20, 14]);
+    addFloat(f.x, f.y-d.r-14, 'ক্রিটিক্যাল! +'+bn(pts), '#ffd54f', 23);
+  } else if(d.boss){
+    sndCombo(5); vibe([20, 25, 35]);
+    G.mamaCheer = 1.2;
+    addFloat(f.x, f.y-d.r, 'বড় কাঁঠাল! +'+bn(pts), '#fff176', 26);
+  } else {
+    sndFruitSlice(d.id, G.comboCount - 1);
+    vibe(11);
+    addFloat(f.x, f.y-d.r, '+'+bn(pts), '#fff59d', 19);
+  }
+
+  addStain(f.x, f.y, d.juice, d.r * 0.9);
+  splash(f.x, f.y, d.juice);
+  flash(f.x, f.y, ang, isCrit);
+  burst(f.x, f.y, d.juice, d.boss ? 26 : 14, d.boss ? 260 : 200);
+
+  /* Angle-accurate split halves */
+  var nx = -Math.sin(ang), ny = Math.cos(ang);
+  for(var s=-1; s<=1; s+=2){
+    G.halves.push({
+      def:d, x:f.x + nx*6*s, y:f.y + ny*6*s,
+      vx:f.vx + nx*95*s + (Math.random()*24-12),
+      vy:f.vy*0.55 + ny*70*s - 45,
+      rot:ang, vr:f.vr + s*3.2, side:s, life:1
+    });
+  }
+  updateHUD();
+}
+
+/* ============================================================================
+   MODULE 7: CANVAS RENDERER WITH OFFSCREEN CACHING (Phases 2, 4, 7)
+   ============================================================================ */
+function roundRect(c,x,y,w,h,r){
+  c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+
+function rebuildBgCache(){
+  var th = curBG();
+  bgCache.width = Math.round(W*DPR);
+  bgCache.height = Math.round(H*DPR);
+  var c = bgCacheCtx;
+  c.setTransform(DPR,0,0,DPR,0,0);
+  var g = c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, th.g[0]); g.addColorStop(.55, th.g[1]); g.addColorStop(1, th.g[2]);
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+
+  /* Awning stripes */
+  var sw = 46;
+  for(var x=0;x<W+sw;x+=sw){
+    c.fillStyle = (Math.floor(x/sw)%2===0) ? th.awn[0] : th.awn[1];
+    c.beginPath(); c.moveTo(x,0); c.lineTo(x+sw,0); c.lineTo(x+sw-8,24); c.lineTo(x+8,24); c.closePath(); c.fill();
+  }
+  c.fillStyle = 'rgba(0,0,0,.20)'; c.fillRect(0,24,W,5);
+
+  /* Bunting */
+  c.strokeStyle = 'rgba(255,255,255,.24)'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(0,32); c.quadraticCurveTo(W/2,54,W,32); c.stroke();
+  var cols = th.festive ? ['#e53935','#fff8e1','#ffb300','#e53935'] : ['#ffb300','#00c853','#e53935','#00b0ff'];
+  for(var i=1;i<10;i++){
+    var t=i/10, bx=W*t, by=32+Math.sin(t*Math.PI)*18-2;
+    c.fillStyle = cols[i%4];
+    c.beginPath(); c.moveTo(bx-7,by); c.lineTo(bx+7,by); c.lineTo(bx,by+12); c.closePath(); c.fill();
+  }
+
+  /* Hanging bulb glows */
+  c.fillStyle = 'rgba(255,213,79,.10)';
+  c.beginPath(); c.arc(W*0.22,68,44,0,6.29); c.arc(W*0.78,68,44,0,6.29); c.fill();
+
+  /* Side stalls & bottom crates */
+  c.fillStyle = 'rgba(0,0,0,.22)';
+  c.beginPath(); c.moveTo(0,H-34); c.lineTo(0,H*0.52); c.lineTo(15,H*0.52); c.lineTo(21,H-34); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(W,H-34); c.lineTo(W,H*0.52); c.lineTo(W-15,H*0.52); c.lineTo(W-21,H-34); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.26)'; c.fillRect(0,H-34,W,34);
+  for(var cx=8; cx<W-40; cx+=64){
+    c.fillStyle='#6d4c41'; c.fillRect(cx,H-30,54,22);
+    c.fillStyle='#5d4037'; c.fillRect(cx,H-30,54,4);
+  }
+  bgCacheKey = th.id+'_'+Math.round(W)+'_'+Math.round(H);
+}
+
+function drawBackgroundDynamic(){
+  var th = curBG();
+  var key = th.id+'_'+Math.round(W)+'_'+Math.round(H);
+  if(bgCacheKey !== key) rebuildBgCache();
+  ctx.drawImage(bgCache, 0, 0, W, H);
+
+  /* Persistent fading juice stains behind fruits (Phase 4) */
+  for(var s=0; s<G.stains.length; s++){
+    var st = G.stains[s];
+    ctx.save(); ctx.globalAlpha = Math.max(0, st.life * 0.28);
+    ctx.fillStyle = st.color;
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.29); ctx.fill();
+    for(var b=0; b<4; b++){
+      var ba = st.seed + b*1.6;
+      ctx.beginPath(); ctx.arc(st.x+Math.cos(ba)*st.r*0.95, st.y+Math.sin(ba)*st.r*0.95, st.r*0.26, 0, 6.29); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  var now = performance.now();
+  if(th.water){
+    ctx.fillStyle='rgba(79,195,247,.13)'; ctx.fillRect(0,H-64,W,30);
+    ctx.strokeStyle='rgba(179,229,252,.38)'; ctx.lineWidth=1.5;
+    var woff=(now/28)%36;
+    ctx.beginPath();
+    for(var wx=-36;wx<W+36;wx+=36){ ctx.moveTo(wx+woff,H-54); ctx.quadraticCurveTo(wx+woff+9,H-59,wx+woff+18,H-54); ctx.quadraticCurveTo(wx+woff+27,H-49,wx+woff+36,H-54); }
+    ctx.stroke();
+  }
+  if(th.rain){
+    ctx.strokeStyle='rgba(179,229,252,.30)'; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    for(var ri=0;ri<36;ri++){
+      var rx=(ri*59)%(W+20)-10, ry=((ri*97 + now/5)%(H+36))-36;
+      ctx.moveTo(rx,ry); ctx.lineTo(rx-4,ry+15);
+    }
+    ctx.stroke();
+  }
+  /* Drifting petals */
+  var pt = REDUCED ? 0 : now/1000;
+  for(var pi=0; pi<10; pi++){
+    var px2 = ((pi*97)%Math.max(60,W)) + Math.sin(pt*0.9+pi*1.7)*14;
+    var py2 = 44 + ((pi*67 + pt*13) % Math.max(60,H-120));
+    ctx.save(); ctx.translate(px2,py2); ctx.rotate(pt*(0.6+(pi%3)*0.3)+pi);
+    ctx.fillStyle = pi%3===0 ? 'rgba(255,183,77,.30)' : 'rgba(105,240,174,.20)';
+    ctx.beginPath(); ctx.ellipse(0,0,5,2.4,0,0,6.29); ctx.fill(); ctx.restore();
+  }
+
+  /* Hazard launch telegraphs along bottom edge (Phase 4) */
+  for(var ti=0; ti<G.telegraphs.length; ti++){
+    var tg = G.telegraphs[ti];
+    var pulse = Math.max(0, tg.life / 0.55);
+    ctx.save();
+    var grad = ctx.createRadialGradient(tg.x, H-12, 4, tg.x, H-12, 46);
+    grad.addColorStop(0, 'rgba(229,57,53,'+(0.75*pulse)+')');
+    grad.addColorStop(1, 'rgba(229,57,53,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(tg.x, H-12, 46, 0, 6.29); ctx.fill();
+    ctx.fillStyle = 'rgba(255,235,238,'+pulse+')';
+    ctx.font = '800 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('⚠', tg.x, H-10);
+    ctx.restore();
+  }
+}
+
+function drawCharacters(){
+  var base = H - 34, t = performance.now()/1000;
+  var blink = (t % 4.2) > 4.08;
+  var shocked = G.shockT > 0;
+
+  /* Aam Mama (bottom-left) */
+  (function(){
+    var cheer = G.mamaCheer > 0, toss = G.mamaToss > 0;
+    var bob = REDUCED ? 0 : Math.sin(t*2.1)*1.3;
+    ctx.save(); ctx.translate(52, base + bob);
+    ctx.fillStyle='#14665a'; roundRect(ctx,-17,-38,34,38,9); ctx.fill();
+    ctx.fillStyle='#0f4f47'; roundRect(ctx,-17,-38,34,10,5); ctx.fill();
+    ctx.strokeStyle='#14665a'; ctx.lineWidth=7; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-14,-30); ctx.lineTo(cheer?-25:-19, cheer?-49:-14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14,-30); ctx.lineTo((cheer||toss)?26:19, (cheer||toss)?-48:-14); ctx.stroke();
+    ctx.fillStyle='#c68863';
+    ctx.beginPath(); ctx.arc(cheer?-25:-19, cheer?-51:-13, 4, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc((cheer||toss)?26:19, (cheer||toss)?-50:-13, 4, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(0,-48,13,0,6.29); ctx.fillStyle='#c68863'; ctx.fill();
+    ctx.fillStyle='#fafafa'; ctx.beginPath(); ctx.arc(0,-52,13,Math.PI,0); ctx.fill(); ctx.fillRect(-13,-53,26,4);
+    ctx.fillStyle='#eceff1'; ctx.beginPath(); ctx.arc(0,-40,9,0.5,Math.PI-0.5); ctx.fill();
+    ctx.fillStyle='#263238';
+    if(!blink){
+      ctx.beginPath(); ctx.arc(-4.5,-49,shocked?2.1:1.4,0,6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(4.5,-49,shocked?2.1:1.4,0,6.29); ctx.fill();
+    } else {
+      ctx.fillRect(-6.5,-49.5,4,1.3); ctx.fillRect(2.5,-49.5,4,1.3);
+    }
+    ctx.strokeStyle='#263238'; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    if(shocked) ctx.arc(0,-44,2.8,0,6.29);
+    else ctx.arc(0,-45,4,0.3,Math.PI-0.3);
+    ctx.stroke();
+    ctx.restore();
+  })();
+
+  /* Chhoto Rani (bottom-right) */
+  (function(){
+    var jump = (G.raniJump>0 && !REDUCED) ? Math.abs(Math.sin((0.95-G.raniJump)/0.95*Math.PI))*18 : 0;
+    ctx.save(); ctx.translate(W-50, base - jump);
+    ctx.fillStyle='#e53935';
+    ctx.beginPath(); ctx.moveTo(0,-34); ctx.lineTo(13,0); ctx.lineTo(-13,0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffb300'; ctx.fillRect(-13,-3,26,3);
+    ctx.strokeStyle='#cf9468'; ctx.lineWidth=4.5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-4,-28); ctx.lineTo(-13, G.raniJump>0?-43:-36); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4,-28); ctx.lineTo(13, G.raniJump>0?-43:-36); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,-45,10.5,0,6.29); ctx.fillStyle='#3e2723'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0,-43,9,0,6.29); ctx.fillStyle='#cf9468'; ctx.fill();
+    ctx.beginPath(); ctx.arc(6,-53,4,0,6.29); ctx.fillStyle='#3e2723'; ctx.fill();
+    ctx.beginPath(); ctx.arc(6,-53,1.8,0,6.29); ctx.fillStyle='#e53935'; ctx.fill();
+    ctx.fillStyle='#263238';
+    if(!blink){
+      ctx.beginPath(); ctx.arc(-3.2,-44,1.2,0,6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(3.2,-44,1.2,0,6.29); ctx.fill();
+    }
+    ctx.strokeStyle='#263238'; ctx.lineWidth=1.3;
+    ctx.beginPath();
+    if(shocked) ctx.arc(0,-39,2.2,0,6.29);
+    else ctx.arc(0,-41,3.4,0.3,Math.PI-0.3);
+    ctx.stroke();
+    ctx.restore();
+  })();
+
+  /* Kak Tarua (top-right perch) */
+  (function(){
+    var px=W-26, topY=66, flap=G.crowFlap>0;
+    ctx.strokeStyle='#6d4c41'; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(px,topY+16); ctx.lineTo(px,H-34); ctx.stroke();
+    ctx.save(); ctx.translate(px,topY);
+    var wf = (flap && !REDUCED) ? Math.sin(t*42)*0.75 : 0;
+    ctx.fillStyle='#263238';
+    ctx.beginPath(); ctx.moveTo(-2,6); ctx.lineTo(-12,16); ctx.lineTo(-4,17); ctx.lineTo(2,8); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.translate(-2,0); ctx.rotate(-0.3-wf*0.5);
+    ctx.beginPath(); ctx.ellipse(-7,2,9,4.5,-0.5,0,6.29); ctx.fillStyle='#37474f'; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0,2,8,10,-0.3,0,6.29); ctx.fillStyle='#263238'; ctx.fill();
+    ctx.beginPath(); ctx.arc(5,-8,6,0,6.29); ctx.fill();
+    ctx.fillStyle='#ffb300';
+    ctx.beginPath(); ctx.moveTo(10,-9); ctx.lineTo(18,-6.5); ctx.lineTo(10,-4.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(6.5,-9,1.7,0,6.29); ctx.fill();
+    ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(7,-9,0.9,0,6.29); ctx.fill();
+    ctx.restore();
+  })();
+}
+
+function drawMangoShape(x,y,r,rot,flesh,skin,side){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.beginPath();
+  if(side===0){
+    ctx.ellipse(0,0,r*0.82,r,0,0,6.29);
+    ctx.fillStyle=skin; ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.30)'; ctx.beginPath(); ctx.ellipse(-r*0.3,-r*0.35,r*0.22,r*0.34,-.5,0,6.29); ctx.fill();
+    ctx.strokeStyle='#2e7d32'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-r); ctx.quadraticCurveTo(3,-r-6,8,-r-6); ctx.stroke();
+    ctx.fillStyle='#00c853'; ctx.beginPath(); ctx.ellipse(r*0.42,-r*0.92,r*0.34,r*0.16,-.4,0,6.29); ctx.fill();
+  } else {
+    ctx.arc(0,0,r*0.92, side>0 ? 0 : Math.PI, side>0 ? Math.PI : 6.29);
+    ctx.closePath(); ctx.fillStyle=skin; ctx.fill();
+    ctx.beginPath(); ctx.arc(0,0,r*0.72, side>0 ? 0 : Math.PI, side>0 ? Math.PI : 6.29);
+    ctx.closePath(); ctx.fillStyle=flesh; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, side*4, r*0.28, r*0.16, 0, 0, 6.29); ctx.fillStyle='#e6a93c'; ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawFruit(f){
+  var d=f.def, x=f.x, y=f.y, r=d.r, rot=f.rot;
+  ctx.save(); ctx.translate(x,y);
+
+  /* Colorblind-safe high-contrast danger aura for hazards (Phase 7) */
+  if(isHazard(d)){
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,0,0,0.45)';
+    ctx.beginPath(); ctx.arc(0,0,r+9,0,6.29); ctx.fill();
+    ctx.strokeStyle = '#ff5252'; ctx.lineWidth = 2.5;
+    ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.arc(0,0,r+8,0,6.29); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  ctx.rotate(rot);
+  ctx.shadowColor = d.boss ? 'rgba(255,241,118,.75)' : 'rgba(0,0,0,.35)';
+  ctx.shadowBlur = d.boss ? 18 : 8;
+  ctx.shadowOffsetY = 4;
+
+  switch(d.id){
+    case 'aam': ctx.restore(); drawMangoShape(x,y,r,rot,d.flesh,d.color,0); return;
+    case 'golden':
+      ctx.restore(); ctx.save(); ctx.shadowColor='rgba(255,213,79,.95)'; ctx.shadowBlur=22;
+      drawMangoShape(x,y,r,rot,'#fff59d','#ffd54f',0); ctx.restore(); return;
+    case 'mishti':
+      ctx.fillStyle='#8d6e63'; ctx.beginPath(); ctx.ellipse(0,r*0.38,r*0.98,r*0.52,0,0,6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(0,-r*0.08,r*0.64,0,6.29); ctx.fillStyle='#fff8e1'; ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(-r*0.22,-r*0.3,r*0.18,0,6.29); ctx.fill();
+      break;
+    case 'cha':
+      ctx.beginPath(); ctx.moveTo(-r*0.78,-r*0.55); ctx.lineTo(r*0.78,-r*0.55); ctx.lineTo(r*0.56,r*0.62); ctx.lineTo(-r*0.56,r*0.62); ctx.closePath();
+      ctx.fillStyle='#b5651d'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0,-r*0.55,r*0.78,r*0.2,0,0,6.29); ctx.fillStyle='#8d5524'; ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-r*0.24,-r*0.85); ctx.quadraticCurveTo(-r*0.38,-r*1.05,-r*0.24,-r*1.25); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r*0.24,-r*0.85); ctx.quadraticCurveTo(r*0.1,-r*1.05,r*0.24,-r*1.25); ctx.stroke();
+      break;
+    case 'tormuj':
+      ctx.beginPath(); ctx.arc(0,0,r,0,6.29); ctx.fillStyle='#2e7d32'; ctx.fill();
+      ctx.strokeStyle='#1b5e20'; ctx.lineWidth=4;
+      for(var i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(i*r*0.36,-r*0.92); ctx.quadraticCurveTo(i*r*0.5,0,i*r*0.36,r*0.92); ctx.stroke(); }
+      ctx.fillStyle='rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(-r*0.35,-r*0.4,r*0.18,r*0.3,-.5,0,6.29); ctx.fill();
+      break;
+    case 'kathal':
+    case 'megakathal':
+      ctx.beginPath(); ctx.ellipse(0,0,r*0.82,r,0,0,6.29); ctx.fillStyle=d.color; ctx.fill();
+      ctx.fillStyle='#33691e';
+      for(var a=0;a<14;a++){ var an=a/14*6.28; ctx.beginPath(); ctx.arc(Math.cos(an)*r*0.56,Math.sin(an)*r*0.72,d.boss?4:3,0,6.29); ctx.fill(); }
+      if(d.boss){
+        ctx.strokeStyle='#fff176'; ctx.lineWidth=3; ctx.stroke();
+        ctx.rotate(-rot);
+        ctx.fillStyle='#231600'; ctx.beginPath(); ctx.arc(0,0,15,0,6.29); ctx.fill();
+        ctx.fillStyle='#ffd54f'; ctx.font='800 15px "Baloo Da 2",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('×'+bn(f.hp), 0, 1);
+      }
+      break;
+    case 'lichu':
+      ctx.beginPath(); ctx.arc(0,0,r,0,6.29); ctx.fillStyle='#e53935'; ctx.fill();
+      ctx.fillStyle='#c62828'; for(var c=0;c<9;c++){ var ca=c/9*6.28; ctx.beginPath(); ctx.arc(Math.cos(ca)*r*0.55,Math.sin(ca)*r*0.55,3,0,6.29); ctx.fill(); }
+      ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(-r*0.3,-r*0.35,r*0.2,0,6.29); ctx.fill();
+      break;
+    case 'jam':
+      ctx.beginPath(); ctx.ellipse(0,0,r*0.8,r,0,0,6.29); ctx.fillStyle='#4a148c'; ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.42)'; ctx.beginPath(); ctx.ellipse(-r*0.3,-r*0.38,r*0.2,r*0.3,-.5,0,6.29); ctx.fill();
+      break;
+    case 'kola':
+      ctx.strokeStyle='#fdd835'; ctx.lineWidth=r*0.62; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(0,-r*0.2,r*0.95, 0.35, 2.5); ctx.stroke();
+      ctx.strokeStyle='#c17900'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(r*0.78,-r*0.5); ctx.lineTo(r*0.95,-r*0.72); ctx.stroke();
+      break;
+    case 'pocha':
+      ctx.beginPath(); ctx.ellipse(0,0,r*0.82,r,0,0,6.29); ctx.fillStyle='#6d4c41'; ctx.fill();
+      ctx.fillStyle='#3e2723'; [[-8,-6,5],[7,4,6],[0,12,4]].forEach(function(s){ ctx.beginPath(); ctx.arc(s[0],s[1],s[2],0,6.29); ctx.fill(); });
+      break;
+    case 'morich':
+      ctx.fillStyle='#8d6e63'; ctx.fillRect(-r,-2,r*2,r*0.85);
+      ctx.strokeStyle='#e53935'; ctx.lineWidth=5; ctx.lineCap='round';
+      [[-0.6,-0.5],[-0.2,-0.75],[0.25,-0.6],[0.62,-0.42]].forEach(function(p){
+        ctx.beginPath(); ctx.moveTo(p[0]*r,0); ctx.quadraticCurveTo(p[0]*r+4,p[1]*r,p[0]*r+9,p[1]*r-8); ctx.stroke();
+      });
+      break;
+    case 'kerosene':
+      ctx.fillStyle='#78909c'; roundRect(ctx,-r*0.72,-r*0.85,r*1.44,r*1.7,6); ctx.fill();
+      ctx.fillStyle='#37474f'; roundRect(ctx,-7,-r*0.85-9,14,9,3); ctx.fill();
+      ctx.fillStyle='#ffb300'; ctx.beginPath(); ctx.arc(0,r*0.15,r*0.34,0,6.29); ctx.fill();
+      ctx.fillStyle='#bf360c'; ctx.beginPath(); ctx.moveTo(0,r*0.02); ctx.quadraticCurveTo(r*0.14,r*0.2,0,r*0.3); ctx.quadraticCurveTo(-r*0.14,r*0.2,0,r*0.02); ctx.fill();
+      break;
+  }
+  ctx.restore();
+
+  /* High-contrast × danger badge on hazards */
+  if(isHazard(d)){
+    ctx.save(); ctx.translate(x + r*0.65, y - r*0.65);
+    ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(0,0,10,0,6.29); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-4,-4); ctx.lineTo(4,4); ctx.moveTo(4,-4); ctx.lineTo(-4,4); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawHalf(hf){
+  var d = hf.def;
+  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, hf.life*1.4));
+  if(d.id === 'aam'){
+    ctx.restore(); ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, hf.life*1.4));
+    drawMangoShape(hf.x, hf.y, d.r, hf.rot, d.flesh, d.color, hf.side);
+    ctx.restore(); return;
+  }
+  ctx.translate(hf.x, hf.y); ctx.rotate(hf.rot);
+  if(d.id === 'kola'){
+    ctx.strokeStyle = '#fdd835'; ctx.lineWidth = d.r*0.58; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, d.r*0.72, hf.side>0 ? 0.2 : 1.5, hf.side>0 ? 1.3 : 2.6); ctx.stroke();
+    ctx.restore(); return;
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, d.r, hf.side>0 ? 0 : Math.PI, hf.side>0 ? Math.PI : 6.29);
+  ctx.closePath(); ctx.fillStyle = d.color || '#999'; ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, 0, d.r*0.78, hf.side>0 ? 0 : Math.PI, hf.side>0 ? Math.PI : 6.29);
+  ctx.closePath(); ctx.fillStyle = d.flesh || '#fff'; ctx.fill();
+  if(d.id === 'tormuj'){
+    ctx.fillStyle='#263238';
+    [[-12,hf.side*8],[0,hf.side*14],[12,hf.side*8]].forEach(function(s){
+      ctx.beginPath(); ctx.ellipse(s[0],s[1],2.4,3.4,.3,0,6.29); ctx.fill();
+    });
+  }
+  ctx.restore();
+}
+
+/* Tapered Multi-Touch Ribbon Blade (Phase 2) */
+function drawBlades(){
+  var now = performance.now();
+  var tr = curTrail(), bl = curBlade();
+  Object.keys(G.strokes).forEach(function(pid){
+    var pts = G.strokes[pid].filter(function(p){ return now - p.t < 125; });
+    G.strokes[pid] = pts;
+    if(pts.length < 2) return;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for(var i=1; i<pts.length; i++){
+      var p0 = pts[i-1], p1 = pts[i];
+      var frac = i / (pts.length - 1);
+      var age = 1 - Math.min(1, (now - p1.t)/125);
+      var wOuter = (2 + 13 * frac) * bl.width * age;
+      var wCore  = (1 + 4.5 * frac) * bl.width * age;
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+      if(tr.rainbow){
+        var hue = (now/3 + i*14) % 360;
+        ctx.strokeStyle = 'hsla('+hue+',100%,65%,'+(0.42*age)+')';
+      } else {
+        ctx.strokeStyle = tr.outer + (0.42*age) + ')';
+      }
+      ctx.lineWidth = wOuter; ctx.stroke();
+      ctx.strokeStyle = tr.rainbow ? 'hsla('+((now/3+50)%360)+',100%,88%,'+(0.92*age)+')' : (tr.core + (0.92*age) + ')');
+      ctx.lineWidth = wCore; ctx.stroke();
+    }
+    ctx.restore();
+  });
+}
+
+/* On-Canvas Power-Up & Ghost Race HUD Bars (Phase 3) */
+function drawStageOverlays(){
+  if(G.state !== 'playing') return;
+  var y = 36;
+  /* Ghost Race live side-by-side progress bar */
+  if(G.mode === 'ghost'){
+    var bw = Math.min(280, W - 40), bx = (W - bw)/2;
+    ctx.save();
+    ctx.fillStyle = 'rgba(6,35,31,.78)';
+    roundRect(ctx, bx, y, bw, 26, 13); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,179,0,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+    var lead = G.score >= G.ghost;
+    ctx.font = '700 12px "Hind Siliguri",sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = lead ? '#2ee06f' : '#ffb300'; ctx.textAlign = 'left';
+    ctx.fillText('তুমি: '+bn(G.score), bx + 12, y + 13);
+    ctx.fillStyle = '#e1bee7'; ctx.textAlign = 'right';
+    ctx.fillText('👻 ছায়া: '+bn(G.ghost), bx + bw - 12, y + 13);
+    ctx.restore();
+    y += 32;
+  }
+  /* Active Power-Up pills */
+  if(G.freezeT > 0 || G.boostT > 0){
+    ctx.save();
+    var px = W/2;
+    if(G.freezeT > 0){
+      ctx.fillStyle = 'rgba(13,71,161,.82)'; roundRect(ctx, px-76, y, 152, 22, 11); ctx.fill();
+      ctx.fillStyle = '#e1f5fe'; ctx.font = '700 11.5px "Hind Siliguri",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('❄ ফ্রিজ · '+bn(Math.ceil(G.freezeT))+'s', px, y+11);
+      y += 26;
+    }
+    if(G.boostT > 0){
+      ctx.fillStyle = 'rgba(230,81,0,.86)'; roundRect(ctx, px-76, y, 152, 22, 11); ctx.fill();
+      ctx.fillStyle = '#fff8e1'; ctx.font = '700 11.5px "Hind Siliguri",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('☕ চা বুস্ট ×২ · '+bn(Math.ceil(G.boostT))+'s', px, y+11);
+    }
+    ctx.restore();
+  }
+}
+
+/* ============================================================================
+   MODULE 8: MAIN RAF LOOP (Battery-aware, Smooth Idle — Phase 1)
+   ============================================================================ */
+var lastT = 0, rafId = null;
+
+function startLoop(){
+  if(rafId) return;
+  lastT = 0;
+  rafId = requestAnimationFrame(loop);
+}
+function stopLoop(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+}
+
+function loop(ts){
+  rafId = requestAnimationFrame(loop);
+  if(!lastT) lastT = ts;
+  var dt = Math.min(0.033, (ts - lastT)/1000);
+  lastT = ts;
+
+  /* Smooth Idle Background Fruit on Start Screen (Phase 1 fix) */
+  if(G.state === 'ready'){
+    G.idleSpawnT -= dt;
+    if(G.idleSpawnT <= 0 && G.fruits.length < 4){
+      G.idleSpawnT = 1.15;
+      var def = FRUITS[(Math.random()*FRUITS.length)|0];
+      G.fruits.push({ def:def, x:60+Math.random()*Math.max(60,W-120), y:H+def.r, vx:(Math.random()*60-30), vy:-(440+Math.random()*140), rot:Math.random()*6, vr:(Math.random()*2-1)*1.8, sliced:false });
+    }
+    for(var ii=G.fruits.length-1; ii>=0; ii--){
+      var rf = G.fruits[ii];
+      rf.vy += 520*dt; rf.x += rf.vx*dt; rf.y += rf.vy*dt; rf.rot += rf.vr*dt;
+      if(rf.y - rf.def.r > H + 40) G.fruits.splice(ii, 1);
+    }
+  }
+
+  if(G.state === 'playing'){
+    if(G.hitStop > 0) G.hitStop -= dt;
+    var pdt = (G.hitStop > 0 ? 0 : dt) * (G.freezeT > 0 ? 0.38 : 1);
+    if(G.freezeT > 0) G.freezeT -= dt;
+    if(G.boostT > 0) G.boostT -= dt;
+
+    var MD = MODES[G.mode], GV = 1500 * MD.grav;
+    G.elapsed += pdt;
+
+    /* Rolling combo window expiration */
+    if(G.comboTimer > 0){
+      G.comboTimer -= dt;
+      if(G.comboTimer <= 0) triggerComboAward();
+    }
+
+    /* Guided first-run hints */
+    if(!save.tutorialDone){
+      if(G.hintStep===0 && G.elapsed>1.0){ G.hintStep=1; toast('আঙুল টেনে ফল কাটো! · Swipe to slice!'); }
+      else if(G.hintStep===1 && G.elapsed>6.5){ G.hintStep=2; toast('দ্রুত ৩+ ফল = কম্বো! · 3+ quick slices = combo!'); }
+      else if(G.hintStep===2 && G.elapsed>12.5){ G.hintStep=3; save.tutorialDone=true; persistSave(); toast('লাল × চিহ্নিত বিপদ থেকে বাঁচো! · Dodge × hazards!'); }
+    }
+
+    /* Record 1s ghost checkpoints & update Ghost Race opponent */
+    var sec = Math.floor(G.elapsed);
+    if(sec > G.lastGhostSec && sec <= 60){
+      G.lastGhostSec = sec;
+      G.ghostRecord[sec] = G.score;
+    }
+    if(G.mode === 'ghost'){
+      var idx = Math.min(G.ghostCurve.length - 1, sec);
+      var nxt = Math.min(G.ghostCurve.length - 1, idx + 1);
+      var frac = G.elapsed - sec;
+      G.ghost = Math.round(G.ghostCurve[idx] + (G.ghostCurve[nxt] - G.ghostCurve[idx]) * frac);
+      if(G.elapsed - G.lastGhostBark >= 15 && G.elapsed < 57){
+        G.lastGhostBark = G.elapsed;
+        if(G.score >= G.ghost) bark('ছোট রানি','তুমি ছায়ার আগে! ছায়া: '+bn(G.ghost),'You lead the ghost! Ghost: '+G.ghost);
+        else bark('কাক তাড়ুয়া','কা-কা! ছায়া এগিয়ে: '+bn(G.ghost)+' — তাড়া করো!','Caw! Ghost leads at '+G.ghost+' — chase!');
+      }
+    }
+
+    if(MD.time) G.time -= pdt; else G.time += pdt;
+
+    /* Wave Director & deterministic spawnQueue */
+    G.spawnT -= pdt;
+    if(G.spawnT <= 0) G.spawnT = scheduleNextWave();
+
+    for(var qi=G.spawnQueue.length-1; qi>=0; qi--){
+      if(G.elapsed >= G.spawnQueue[qi].at){
+        var q = G.spawnQueue.splice(qi, 1)[0];
+        G.mamaToss = 0.25;
+        G.fruits.push({
+          def:q.def, x:q.x, y:H+q.def.r+8, vx:q.vx, vy:q.vy,
+          rot:rnd()*6.28, vr:(rnd()*2-1)*2.4, sliced:false,
+          hp: q.def.hp || 1, hitCooldown:0
+        });
+      }
+    }
+
+    if(MD.time && G.time <= 0){ G.time = 0; triggerComboAward(); updateHUD(); gameOver(); return; }
+
+    /* Physics */
+    var i, f;
+    for(i=G.fruits.length-1; i>=0; i--){
+      f = G.fruits[i];
+      if(f.hitCooldown > 0) f.hitCooldown -= dt;
+      f.vy += GV*pdt; f.x += f.vx*pdt; f.y += f.vy*pdt; f.rot += f.vr*pdt;
+      if(f.y - f.def.r > H + 32){
+        G.fruits.splice(i, 1);
+        if(!f.sliced && !isHazard(f.def) && !isSpecial(f.def) && !f.def.boss && MD.lives){
+          G.lives--; sndMiss(); renderLives();
+          addFloat(Math.max(40, Math.min(W-40, f.x)), H-56, 'মিস! -১ জীবন', '#ffccbc', 18);
+          bark('আম মামা','আরে! '+f.def.bn+'টা পড়ে গেল!','Oh no! The '+f.def.en.toLowerCase()+' got away!');
+          if(G.lives <= 0){ updateHUD(); gameOver(); return; }
+        }
+      }
+    }
+    for(i=G.halves.length-1; i>=0; i--){ var hf=G.halves[i]; hf.vy+=GV*pdt; hf.x+=hf.vx*pdt; hf.y+=hf.vy*pdt; hf.rot+=hf.vr*pdt; if(hf.y>H-42) hf.life-=pdt*2.2; if(hf.life<=0) G.halves.splice(i,1); }
+    for(i=G.parts.length-1; i>=0; i--){ var p=G.parts[i]; p.vy+=GV*0.55*pdt; p.x+=p.vx*pdt; p.y+=p.vy*pdt; p.life-=pdt*1.5; if(p.life<=0){ freePart(p); G.parts.splice(i,1); } }
+    for(i=G.splashes.length-1; i>=0; i--){ var sp=G.splashes[i]; sp.r+=170*pdt; sp.life-=pdt*2.6; if(sp.life<=0) G.splashes.splice(i,1); }
+    for(i=G.flashes.length-1; i>=0; i--){ G.flashes[i].life-=pdt*3.4; if(G.flashes[i].life<=0) G.flashes.splice(i,1); }
+    for(i=G.stains.length-1; i>=0; i--){ G.stains[i].life-=dt*0.16; if(G.stains[i].life<=0) G.stains.splice(i,1); }
+    for(i=G.telegraphs.length-1; i>=0; i--){ G.telegraphs[i].life-=pdt; if(G.telegraphs[i].life<=0) G.telegraphs.splice(i,1); }
+    for(i=G.floats.length-1; i>=0; i--){ var fl=G.floats[i]; fl.y-=46*pdt; fl.life-=pdt*0.92; if(fl.life<=0) G.floats.splice(i,1); }
+    if(G.shake>0) G.shake=Math.max(0,G.shake-dt*38);
+    if(G.mamaCheer>0) G.mamaCheer-=dt;
+    if(G.mamaToss>0) G.mamaToss-=dt;
+    if(G.raniJump>0) G.raniJump-=dt;
+    if(G.crowFlap>0) G.crowFlap-=dt;
+    if(G.shockT>0) G.shockT-=dt;
+    updateHUD();
+  }
+
+  /* Draw */
+  ctx.save();
+  if(G.shake > 0) ctx.translate((Math.random()*2-1)*G.shake, (Math.random()*2-1)*G.shake);
+  drawBackgroundDynamic();
+  drawCharacters();
+  if(G.freezeT > 0){ ctx.fillStyle='rgba(179,229,252,.11)'; ctx.fillRect(0,0,W,H); }
+  if(G.boostT > 0){ ctx.fillStyle='rgba(255,143,0,.07)'; ctx.fillRect(0,0,W,H); }
+
+  var j;
+  for(j=0;j<G.parts.length;j++){ var pp=G.parts[j]; ctx.globalAlpha=Math.max(0,pp.life); ctx.fillStyle=pp.color; ctx.beginPath(); ctx.arc(pp.x,pp.y,pp.r,0,6.29); ctx.fill(); }
+  ctx.globalAlpha=1;
+  for(j=0;j<G.splashes.length;j++){ var sq=G.splashes[j]; ctx.globalAlpha=Math.max(0,sq.life)*0.8; ctx.strokeStyle=sq.color; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(sq.x,sq.y,sq.r,0,6.29); ctx.stroke(); }
+  ctx.globalAlpha=1;
+  for(j=0;j<G.flashes.length;j++){
+    var fq=G.flashes[j]; ctx.save(); ctx.globalAlpha=Math.max(0,fq.life)*0.9; ctx.translate(fq.x,fq.y); ctx.rotate(fq.ang);
+    ctx.strokeStyle = fq.crit ? '#ffd54f' : '#ffffff'; ctx.lineWidth = fq.crit ? 5.5 : 3.5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-38,0); ctx.lineTo(38,0); ctx.stroke(); ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  for(j=0;j<G.halves.length;j++) drawHalf(G.halves[j]);
+  for(j=0;j<G.fruits.length;j++) if(!G.fruits[j].sliced) drawFruit(G.fruits[j]);
+  G.fruits = G.fruits.filter(function(fr){ return !fr.sliced; });
+
+  for(j=0;j<G.floats.length;j++){
+    var fo=G.floats[j];
+    var pop = Math.min(1, (1 - fo.life)*8 + 0.55);
+    ctx.save(); ctx.globalAlpha=Math.max(0,fo.life); ctx.translate(fo.x, fo.y); ctx.scale(pop, pop);
+    ctx.font='700 '+(fo.size||19)+'px "Hind Siliguri",sans-serif'; ctx.textAlign='center';
+    ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.52)'; ctx.strokeText(fo.text,0,0);
+    ctx.fillStyle=fo.color; ctx.fillText(fo.text,0,0); ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  drawBlades();
+  drawStageOverlays();
+  ctx.restore();
+}
+
+/* Multi-touch & Tap-to-Slice Input (Phases 2 & 7) */
+function pos(e){ var r=canvas.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+canvas.addEventListener('pointerdown', function(e){
+  if(G.state !== 'playing') return;
+  ac();
+  var p = pos(e);
+  G.strokes[e.pointerId] = [{ x:p.x, y:p.y, t:performance.now() }];
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  if(save.settings.tapSlice){
+    for(var i=0; i<G.fruits.length; i++){
+      var f = G.fruits[i];
+      if(!f.sliced && f.hitCooldown<=0 && Math.hypot(f.x-p.x, f.y-p.y) < hitRadius(f.def)+10){
+        sliceFruit(f, -0.4);
+        if(G.state !== 'playing') break;
+      }
+    }
+  }
+});
+canvas.addEventListener('pointermove', function(e){
+  if(G.state !== 'playing' || !G.strokes[e.pointerId]) return;
+  var arr = G.strokes[e.pointerId];
+  var p = pos(e), now = performance.now();
+  var prev = arr[arr.length-1];
+  arr.push({ x:p.x, y:p.y, t:now });
+  if(prev && Math.hypot(p.x-prev.x, p.y-prev.y) > 4){
+    var ang = Math.atan2(p.y-prev.y, p.x-prev.x);
+    for(var i=0; i<G.fruits.length; i++){
+      var f = G.fruits[i];
+      if(!f.sliced && f.hitCooldown<=0 && segDist(f.x, f.y, prev.x, prev.y, p.x, p.y) < hitRadius(f.def)){
+        sliceFruit(f, ang);
+        if(G.state !== 'playing') break;
+      }
+    }
+  }
+});
+function pointerEnd(e){
+  if(G && G.strokes[e.pointerId]) delete G.strokes[e.pointerId];
+  if(G && Object.keys(G.strokes).length === 0 && G.comboCount >= 3) triggerComboAward();
+}
+canvas.addEventListener('pointerup', pointerEnd);
+canvas.addEventListener('pointercancel', pointerEnd);
+
+/* ============================================================================
+   MODULE 9: UI, SHEETS, ACCESSIBILITY & FOCUS TRAPPING (Phases 6, 7, 8)
+   ============================================================================ */
+var ui = {
+  score:document.getElementById('uiScore'), best:document.getElementById('uiBest'),
+  lives:document.getElementById('uiLives'), time:document.getElementById('uiTime'),
+  bar:document.getElementById('timerBar'), toast:document.getElementById('toast'),
+  who:document.getElementById('barkWho'), line:document.getElementById('barkLine'),
+  streak:document.getElementById('uiStreak')
+};
+var HEART = '<svg viewBox="0 0 24 24" fill="#e53935" stroke="#b71c1c" stroke-width="1.4"><path d="M12 20.5C6 16.5 3 13.2 3 9.6 3 6.9 5 5 7.5 5c1.7 0 3.4 1 4.5 2.6C13.1 6 14.8 5 16.5 5 19 5 21 6.9 21 9.6c0 3.6-3 6.9-9 10.9Z"/></svg>';
+var AV_MAMA = '<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#0e574c"/><circle cx="20" cy="22" r="10" fill="#c68863"/><rect x="10" y="12" width="20" height="5" rx="2.5" fill="#fafafa"/><path d="M13 28a8 7 0 0 0 14 0l-1.5 5h-11z" fill="#eceff1"/><circle cx="16.5" cy="21" r="1.3" fill="#263238"/><circle cx="23.5" cy="21" r="1.3" fill="#263238"/></svg>';
+var AV_RANI = '<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#5c2e35"/><circle cx="28" cy="8" r="4.5" fill="#3e2723"/><circle cx="20" cy="19" r="11" fill="#3e2723"/><circle cx="20" cy="20.5" r="9.5" fill="#cf9468"/><path d="M7 40l4.5-8h17L33 40z" fill="#e53935"/></svg>';
+var AV_CROW = '<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#1d3a47"/><ellipse cx="17" cy="24" rx="9" ry="11" fill="#263238"/><circle cx="21" cy="15" r="8" fill="#263238"/><path d="M28 12l10 3-10 3.4z" fill="#ffb300"/><circle cx="23.4" cy="13.4" r="1.9" fill="#fff"/></svg>';
+
+function renderLives(){
+  if(!MODES[G.mode||curMode].lives){ ui.lives.innerHTML = '<span class="nolives">∞</span>'; return; }
+  var s=''; for(var i=0;i<3;i++) s += '<span class="'+(i<G.lives?'':'off')+'">'+HEART+'</span>';
+  ui.lives.innerHTML = s;
+}
+function bark(who, bnLine, enLine){
+  ui.who.textContent = who;
+  var av = document.getElementById('barkAvatar');
+  if(av) av.innerHTML = who.indexOf('রানি')>=0 ? AV_RANI : (who.indexOf('কাক')>=0 ? AV_CROW : AV_MAMA);
+  ui.line.innerHTML = '<span class="t-bn"></span><span class="t-en"></span>';
+  ui.line.querySelector('.t-bn').textContent = bnLine;
+  ui.line.querySelector('.t-en').textContent = (save.settings.lang==='bi' ? ' — ' : '') + enLine;
+}
+var toastT = null;
+function toast(msg){
+  ui.toast.textContent = msg; ui.toast.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(function(){ ui.toast.classList.remove('show'); }, 1500);
+}
+function updateHUD(){
+  ui.score.textContent = bn(G.score);
+  ui.best.textContent = bn(Math.max(save.bests[G.mode]||0, G.score));
+  var m = MODES[G.mode];
+  if(m.time){
+    ui.time.textContent = bn(Math.ceil(G.time));
+    ui.bar.querySelector('i').style.width = Math.max(0, (G.time/m.time)*100)+'%';
+    ui.bar.classList.toggle('low', G.time<=10);
+  } else {
+    ui.time.textContent = bn(Math.floor(G.time));
+    ui.bar.querySelector('i').style.width = '100%';
+    ui.bar.classList.remove('low');
+  }
+}
+
+function applyLanguage(){
+  document.body.classList.remove('lang-bn','lang-bi','lang-en');
+  document.body.classList.add('lang-'+save.settings.lang);
+  document.querySelectorAll('#langCtrl button').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-lang') === save.settings.lang);
+  });
+  ui.streak.textContent = '🔥 '+bn(save.streak.count)+(save.settings.lang==='en'?'d':' দিন');
+  renderProfile();
+  if(G) updateHUD();
+}
+
+function renderProfile(){
+  var pl = document.getElementById('pillLevel'), pc = document.getElementById('pillCoins'), fl = document.getElementById('xpFill');
+  if(pl) pl.innerHTML = '<b>'+(save.settings.lang==='en'?'LVL ':'লেভেল ')+bn(save.profile.level)+'</b> · '+bn(save.profile.xp)+' XP';
+  if(pc) pc.innerHTML = '🪙 <b>'+bn(save.coins)+'</b>';
+  var cur = xpNeed(save.profile.level), nxt = xpNeed(save.profile.level+1);
+  if(fl) fl.style.width = Math.max(0, Math.min(100, (save.profile.xp-cur)/(nxt-cur)*100))+'%';
+  var mc = document.getElementById('pillMisCount');
+  if(mc){
+    var activeDaily = save.dailyMissions.filter(function(m){ return !m.done; }).length;
+    mc.textContent = bn(activeDaily + save.missions.length);
+  }
+}
+
+function addXp(n){
+  if(n<=0){ renderProfile(); return; }
+  save.profile.xp += n;
+  var up = false;
+  while(save.profile.xp >= xpNeed(save.profile.level+1)){ save.profile.level++; up = true; }
+  if(up){
+    toast('লেভেল '+bn(save.profile.level)+'! নতুন সাজ খুলেছে · Level up!');
+    renderCosmetics();
+  }
+  persistSave();
+  renderProfile();
+}
+
+function renderMissionGroup(el, list){
+  if(!el) return;
+  el.innerHTML = list.map(function(mn){
+    var def = findMissionDef(mn.id); if(!def) return '';
+    var p = mn.done ? def.target : Math.min(def.target, Math.max(0, (save.pstat[def.stat]||0) - mn.start));
+    return '<div class="mrow"><div class="mt"><b>'+def.bn+'</b><span>'+(mn.done?'✓ সম্পন্ন':(bn(p)+'/'+bn(def.target)+' · +'+bn(def.xp)+' XP · +'+bn(def.coin)+'🪙'))+'</span></div>'
+      + '<div class="men">'+def.en+'</div>'
+      + '<div class="mbar"><i style="width:'+(p/def.target*100)+'%"></i></div></div>';
+  }).join('');
+}
+
+function checkMissions(){
+  var changed = false;
+  save.dailyMissions.forEach(function(mn){
+    var def = findMissionDef(mn.id);
+    if(def && !mn.done && ((save.pstat[def.stat]||0) - mn.start) >= def.target){
+      mn.done = true; changed = true;
+      save.coins += def.coin;
+      logTxn('earn', 'coin', def.coin, 'দৈনিক মিশন: '+def.bn, 'Daily mission: '+def.en);
+      earnWon(3, 'দৈনিক মিশন: '+def.bn, 'Daily mission: '+def.en, 'aam_kata_dm_'+todayDhaka()+'_'+mn.id);
+      addXp(def.xp);
+      toast('দৈনিক মিশন শেষ! +'+bn(def.xp)+' XP · +'+bn(def.coin)+'🪙');
+    }
+  });
+  save.missions.forEach(function(mn, idx){
+    var def = findMissionDef(mn.id);
+    if(def && !mn.done && ((save.pstat[def.stat]||0) - mn.start) >= def.target){
+      changed = true;
+      save.coins += def.coin;
+      logTxn('earn', 'coin', def.coin, 'মিশন: '+def.bn, 'Mission: '+def.en);
+      addXp(def.xp);
+      toast('মিশন শেষ! +'+bn(def.xp)+' XP · +'+bn(def.coin)+'🪙');
+      /* rotate in next milestone */
+      var nextDef = MISSION_POOL[save.missionIdx % MISSION_POOL.length];
+      save.missionIdx++;
+      save.missions[idx] = { id:nextDef.id, start:save.pstat[nextDef.stat]||0, done:false };
+    }
+  });
+  if(changed) persistSave();
+  renderMissionGroup(document.getElementById('dailyMissionList'), save.dailyMissions);
+  renderMissionGroup(document.getElementById('missionList'), save.missions);
+  renderProfile();
+}
+
+function findItem(arr, id){ for(var i=0;i<arr.length;i++) if(arr[i].id===id) return arr[i]; return null; }
+function buyItem(item, kind, cur){
+  if(!item || isOwned(item)) return;
+  if(cur === 'cr'){
+    if(!spendCredits(item.cr)){ toast('ক্রেডিট কম আছে · Not enough credits'); return; }
+  } else {
+    if(save.coins < item.coin){ toast('কয়েন কম আছে · Not enough haat coins'); return; }
+    save.coins -= item.coin;
+    logTxn('spend', 'coin', -item.coin, 'সাজ কেনা: '+item.bn, 'Cosmetic purchase: '+item.en);
+  }
+  save.owned[item.id] = true;
+  if(kind==='trail') save.profile.trail = item.id;
+  else if(kind==='bg'){ save.profile.bg = item.id; bgCacheKey=''; }
+  else save.profile.blade = item.id;
+  persistSave(true);
+  track('purchase', { item:item.id, currency:cur });
+  toast(item.bn+' সাজানো হয়েছে! · Unlocked & equipped!');
+  renderCosmetics(); renderWallet(); renderProfile();
+}
+function cosmoRow(item, kind){
+  var owned = isOwned(item);
+  var eq = (kind==='trail' ? save.profile.trail===item.id : kind==='bg' ? save.profile.bg===item.id : save.profile.blade===item.id);
+  var sw = kind==='trail' ? 'background:'+item.sw : kind==='bg' ? 'background:linear-gradient(180deg,'+item.g[0]+','+item.g[2]+')' : 'background:rgba(255,255,255,.1)';
+  var h = '<div class="cosmo'+(eq?' eq':'')+'">'
+    + '<span class="sw" style="'+sw+'">'+(item.icon||'')+'</span>'
+    + '<p>'+item.bn+'<span>'+item.en+' · লেভেল '+bn(item.lvl)+'-এ ফ্রি</span></p>';
+  if(eq) h += '<span class="st">সাজানো · ON</span>';
+  else if(owned) h += '<button class="actbtn" data-eq="'+kind+':'+item.id+'">বেছে নাও · USE</button>';
+  else h += '<span class="buyrow"><button class="actbtn" data-buy="cr:'+kind+':'+item.id+'">'+bn(item.cr)+' ক্রেডিট</button>'
+    + '<button class="actbtn alt" data-buy="coin:'+kind+':'+item.id+'">'+bn(item.coin)+'🪙</button></span>';
+  return h + '</div>';
+}
+function renderCosmetics(){
+  document.getElementById('bladeList').innerHTML = BLADES.map(function(b){ return cosmoRow(b,'blade'); }).join('');
+  document.getElementById('trailList').innerHTML = TRAILS.map(function(t){ return cosmoRow(t,'trail'); }).join('');
+  document.getElementById('bgList').innerHTML    = BGS.map(function(g){ return cosmoRow(g,'bg'); }).join('');
+  document.querySelectorAll('[data-eq]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = btn.getAttribute('data-eq').split(':');
+      if(parts[0]==='trail') save.profile.trail = parts[1];
+      else if(parts[0]==='bg'){ save.profile.bg = parts[1]; bgCacheKey=''; }
+      else save.profile.blade = parts[1];
+      persistSave(); renderCosmetics();
+    });
+  });
+  document.querySelectorAll('[data-buy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = btn.getAttribute('data-buy').split(':');
+      var arr = parts[1]==='trail' ? TRAILS : parts[1]==='bg' ? BGS : BLADES;
+      buyItem(findItem(arr, parts[2]), parts[1], parts[0]);
+    });
+  });
+}
+
+function renderWallet(){
+  var session = (window.NostalogicBridge && typeof window.NostalogicBridge.getSession === 'function') ? window.NostalogicBridge.getSession() : null;
+  var bridgeEl = document.getElementById('walletBridgeStatus');
+  if(bridgeEl){
+    if(session && session.user){
+      bridgeEl.innerHTML = '<b>Nostalogic One Wallet Connected</b> (' + (session.user.email || 'Account') + ') · Won credits sync to your account.';
+    } else {
+      bridgeEl.innerHTML = '<b>Guest (On-Device)</b> · অফলাইন/গেস্ট মোড — Sign in on Nostalogic Games to sync Won credits.';
+    }
+  }
+  document.getElementById('wWon').textContent = bn(save.credits.won);
+  document.getElementById('wBonus').textContent = bn(save.credits.bonus);
+  document.getElementById('wPurchased').textContent = bn(save.credits.purchased);
+  document.getElementById('wTotal').textContent = bn(creditTotal());
+  document.getElementById('wTaka').textContent = bn(creditTotal()*2);
+  document.getElementById('wCoins').textContent = bn(save.coins);
+  var tx = document.getElementById('txnRows');
+  if(!save.txns.length) tx.innerHTML = '<p class="sub">এখনো কোনো লেনদেন হয়নি।</p>';
+  else tx.innerHTML = save.txns.slice(0,12).map(function(t){
+    var unit = t.unit==='cr' ? 'ক্রেডিট' : '🪙';
+    var sign = t.amount>0 ? '+' : '−';
+    return '<div class="txnrow"><div>'+t.bn+'<br/><span>'+t.key+'</span></div><span class="amt'+(t.amount>0?' plus':'')+'">'+sign+bn(Math.abs(t.amount))+' '+unit+'</span></div>';
+  }).join('');
+}
+
+function renderBoard(){
+  document.getElementById('boardBest').innerHTML = Object.keys(MODES).map(function(k){
+    return '<div class="brow"><div>'+MODES[k].bn+'<br/><span>'+MODES[k].en+'</span></div><b>'+bn(save.bests[k]||0)+'</b></div>';
+  }).join('');
+  var rr = document.getElementById('boardRuns');
+  if(!save.runs.length) rr.innerHTML = '<p class="sub">এখনো কোনো রান শেষ হয়নি। No finished runs yet.</p>';
+  else rr.innerHTML = save.runs.slice(0,10).map(function(r){
+    var d = new Date(r.when);
+    return '<div class="brow"><div>'+MODES[r.mode].bn+'<br/><span>'+d.toLocaleDateString('bn-BD')+' · কম্বো ×'+bn(Math.max(0,r.combo))+'</span></div><b>'+bn(r.score)+'</b></div>';
+  }).join('');
+  var cs = document.getElementById('chStatus');
+  if(save.challenge) cs.textContent = 'চলমান চ্যালেঞ্জ: '+MODES[save.challenge.mode].bn+' মোডে '+bn(save.challenge.score)+' স্কোর টপকাও!';
+  else cs.textContent = 'কোনো চ্যালেঞ্জ চলছে না। বন্ধুর কোড বসাও। No active challenge.';
+}
+
+/* Modal open/close with Focus Trap & Return Focus (Phase 7) */
+var activeSheet = null, lastOpener = null;
+function openSheet(el, opener){
+  closeAllSheets();
+  activeSheet = el; lastOpener = opener || document.activeElement;
+  el.hidden = false;
+  var firstBtn = el.querySelector('button, input, a');
+  if(firstBtn) firstBtn.focus();
+}
+function closeAllSheets(){
+  document.querySelectorAll('.sheet').forEach(function(s){ s.hidden = true; });
+  if(lastOpener && typeof lastOpener.focus === 'function') lastOpener.focus();
+  activeSheet = null; lastOpener = null;
+}
+document.querySelectorAll('.sheet').forEach(function(sh){
+  sh.addEventListener('click', function(e){ if(e.target === sh) closeAllSheets(); });
+  sh.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', closeAllSheets); });
+});
+document.addEventListener('keydown', function(e){
+  if(activeSheet && e.key === 'Tab'){
+    var focusables = activeSheet.querySelectorAll('button:not([hidden]), input:not([hidden]), a[href]');
+    if(focusables.length){
+      var first = focusables[0], last = focusables[focusables.length-1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+    return;
+  }
+  if(e.key === 'Escape'){
+    if(activeSheet) closeAllSheets();
+    else if(G && G.state === 'playing') pauseGame();
+  }
+  if((e.key===' '||e.key==='p'||e.key==='P') && !activeSheet && document.activeElement.tagName!=='INPUT'){
+    e.preventDefault();
+    if(G.state==='playing') pauseGame(); else if(G.state==='paused') resumeGame();
+  }
+});
+
+/* Tabs inside sheets */
+document.querySelectorAll('.tabs').forEach(function(bar){
+  var btns = bar.querySelectorAll('.tabbtn');
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      btns.forEach(function(x){
+        var on = (x===b);
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+        var panel = document.getElementById(x.getAttribute('data-tab'));
+        if(panel) panel.hidden = !on;
+      });
+    });
+  });
+});
+
+/* ============================================================================
+   MODULE 10: FLOW, SHARE & AUTOMATED QA SUITE (Phases 6, 9, 10)
+   ============================================================================ */
+var ovStart = document.getElementById('ovStart');
+var ovPause = document.getElementById('ovPause');
+var ovOver  = document.getElementById('ovOver');
+function showOverlay(el){
+  ovStart.hidden = (el !== ovStart);
+  ovPause.hidden = (el !== ovPause);
+  ovOver.hidden  = (el !== ovOver);
+}
+
+function startGame(){
+  var seed = (curMode === 'daily') ? dailySeed() : ((Date.now() ^ (Math.random()*1e9))>>>0);
+  rng = (curMode === 'daily') ? mulberry32(seed) : Math.random;
+  G = newGame(); G.seed = seed; G.state = 'playing';
+  track('game_start', { mode:curMode, seed:seed });
+  startAmbience();
+  renderLives(); updateHUD(); showOverlay(null);
+  bark('আম মামা', MODES[curMode].bn+' শুরু! ফল উড়লেই কাটো!', MODES[curMode].en+' started — slice as it flies!');
+  toast(MODES[curMode].bn+' · '+MODES[curMode].en);
+}
+function pauseGame(){ if(G.state!=='playing') return; G.state='paused'; stopAmbience(); showOverlay(ovPause); }
+function resumeGame(){ if(G.state!=='paused') return; G.state='playing'; startAmbience(); showOverlay(null); }
+
+function animateScore(el, target){
+  if(REDUCED || target <= 0){ el.textContent = bn(target); return; }
+  var t0 = performance.now(), dur = 580;
+  function step(now){
+    var p = Math.min(1, (now - t0)/dur);
+    var ease = 1 - Math.pow(1-p, 3);
+    el.textContent = bn(Math.round(target * ease));
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function gameOver(){
+  if(G.state === 'over') return;
+  G.state = 'over'; stopAmbience(); G.strokes = {};
+  var prevBest = save.bests[G.mode] || 0;
+  var isNewBest = G.score > prevBest && G.score > 0;
+  if(isNewBest) save.bests[G.mode] = G.score;
+
+  /* Save recorded Ghost PB curve if beating Ghost/Classic PB */
+  if((G.mode === 'ghost' || G.mode === 'classic') && G.score > 0 && G.ghostRecord.length > 20){
+    var prevGhostEnd = save.ghostPB ? save.ghostPB[save.ghostPB.length-1] : 0;
+    if(G.score > prevGhostEnd){
+      for(var k=1; k<=60; k++){ if(G.ghostRecord[k]===undefined) G.ghostRecord[k] = G.ghostRecord[k-1]||0; }
+      save.ghostPB = G.ghostRecord.slice(0, 61);
+    }
+  }
+
+  save.pstat.games++;
+  if(G.hazardHit === 0 && G.sliced > 0) save.pstat.cleanGames++;
+  save.pstat.bestScore = Math.max(save.pstat.bestScore, G.score);
+  save.pstat.bestCombo = Math.max(save.pstat.bestCombo, G.bestCombo);
+
+  var coinsEarned = Math.floor(G.score / 8) + ((G.hazardHit===0 && G.sliced>0) ? 5 : 0);
+  var ghostWon = false;
+  if(G.mode === 'ghost'){
+    ghostWon = G.score > G.ghost;
+    if(ghostWon){
+      coinsEarned += 20;
+      earnWon(5, 'ছায়া দৌড় জয়', 'Ghost Race win', 'aam_kata_ghost_'+todayDhaka()+'_'+G.score);
+    }
+  }
+  save.coins += coinsEarned;
+  if(coinsEarned > 0) logTxn('earn', 'coin', coinsEarned, 'খেলে আয় করা কয়েন', 'Coins earned playing');
+
+  lastRun = { mode:G.mode, score:G.score, combo:G.bestCombo, sliced:G.sliced, seed:G.seed, dur:Math.round(G.elapsed) };
+  var summary = buildRunSummary(lastRun);
+  save.runs.unshift({ mode:G.mode, score:G.score, combo:G.bestCombo, when:Date.now(), checksum:summary.checksum });
+  if(save.runs.length > 15) save.runs.length = 15;
+  PlatformAdapter.submitRun(summary);
+
+  var chBeaten = false;
+  if(save.challenge && save.challenge.mode===G.mode && G.score>save.challenge.score){ chBeaten=true; save.challenge=null; }
+
+  var runXp = Math.round(G.score / 10);
+  addXp(runXp);
+  checkMissions();
+  persistSave(true);
+  track('game_over', summary);
+
+  document.getElementById('newBestBadge').hidden = !isNewBest;
+  document.getElementById('overMode').textContent = MODES[G.mode].bn+' · '+MODES[G.mode].en.toUpperCase();
+  animateScore(document.getElementById('finalScore'), G.score);
+  document.getElementById('stSliced').textContent = bn(G.sliced);
+  document.getElementById('stCombo').textContent  = '×'+bn(G.bestCombo>=3 ? G.bestCombo : 0);
+  document.getElementById('stBest').textContent   = bn(save.bests[G.mode]);
+  document.getElementById('xpLine').textContent   = '+'+bn(runXp)+' XP · লেভেল '+bn(save.profile.level);
+  document.getElementById('coinLine').textContent = '+'+bn(coinsEarned)+' 🪙 (মোট '+bn(save.coins)+' 🪙)'+(chBeaten?' · চ্যালেঞ্জ জিতেছো!':'');
+  document.getElementById('overLine').textContent = G.mode==='ghost'
+    ? (ghostWon ? 'ছায়াকে টপকালে! +২০ বোনাস কয়েন!' : 'ছায়া জিতলো ('+bn(G.ghost)+') — আরেকবার দৌড়াও!')
+    : (G.score>=350 ? 'অসাধারণ! রাজশাহীর সেরা কাটার!' : G.score>=150 ? 'দারুণ কেটেছো! আম মামা খুশি।' : 'ভালো শুরু! আরেকবার চেষ্টা করো।');
+  showOverlay(ovOver);
+}
+
+/* Share & Copy with iframe-safe execCommand fallback */
+var MODE_CODE = { classic:'C', jhor:'J', zen:'Z', daily:'D', ghost:'G' };
+var CODE_MODE = { C:'classic', J:'jhor', Z:'zen', D:'daily', G:'ghost' };
+function challengeCode(r){ return 'AK4-'+r.score+'-'+(MODE_CODE[r.mode]||'C'); }
+function shareText(r){
+  return 'আম কাটা! (Aam Kata!) — '+MODES[r.mode].en+' স্কোর '+r.score+'! সেরা কম্বো ×'+Math.max(0,r.combo)+'। চ্যালেঞ্জ কোড: '+challengeCode(r)+' · Nostalogic Games';
+}
+function copyText(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  if(ok){ toast('কপি হয়েছে! · Copied!'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast('কপি হয়েছে! · Copied!'); }, function(){ toast('কপি করা যায়নি'); });
+  }
+}
+function downloadCard(){
+  if(!lastRun) return;
+  var c = document.createElement('canvas'); c.width = 840; c.height = 560;
+  var x = c.getContext('2d');
+  var g = x.createLinearGradient(0,0,0,560);
+  g.addColorStop(0,'#ffb300'); g.addColorStop(.52,'#ff8f00'); g.addColorStop(.53,'#0f4f47'); g.addColorStop(1,'#06231f');
+  x.fillStyle=g; x.fillRect(0,0,840,560);
+  x.textAlign='center';
+  x.fillStyle='#3a2400'; x.font='800 38px "Baloo Da 2",sans-serif'; x.fillText('আম কাটা! · AAM KATA!', 420, 72);
+  x.font='700 24px "Hind Siliguri",sans-serif'; x.fillText(MODES[lastRun.mode].en.toUpperCase()+' · '+MODES[lastRun.mode].bn, 420, 120);
+  x.fillStyle='#ffffff'; x.font='800 118px "Baloo Da 2",sans-serif'; x.fillText(String(lastRun.score), 420, 250);
+  x.fillStyle='#bfe3d6'; x.font='600 24px "Hind Siliguri",sans-serif';
+  x.fillText('Sliced '+lastRun.sliced+' · Best Combo ×'+Math.max(0,lastRun.combo)+' · Best '+(save.bests[lastRun.mode]||0), 420, 390);
+  x.fillStyle='#ffe082'; x.font='700 26px "Hind Siliguri",sans-serif';
+  x.fillText('Challenge: '+challengeCode(lastRun)+' · Nostalogic Games', 420, 465);
+  var a = document.createElement('a'); a.download='aam-kata-result.png'; a.href=c.toDataURL('image/png'); a.click();
+}
+
+/* Built-in Automated Invariant QA Suite (Phase 9) */
+var AamKataQA = {
+  run: function(){
+    var tests = [];
+    function check(name, pass){ tests.push({ name:name, pass:!!pass }); }
+
+    /* 1. Wallet spend order: Won -> Bonus -> Purchased */
+    var mock = { credits:{ won:10, bonus:20, purchased:30 } };
+    var ok1 = spendCredits(25, mock) && mock.credits.won===0 && mock.credits.bonus===5 && mock.credits.purchased===30;
+    check('Wallet spend order (Won→Bonus→Purchased)', ok1);
+
+    /* 2. Starter grant lands in Bonus bucket, never Won */
+    var defS = defaultSave();
+    check('Starter grant in Bonus bucket (50 Bonus, 0 Won)', defS.credits.bonus===50 && defS.credits.won===0);
+
+    /* 3. Corrupt save migration safety */
+    var mig = migrateSave({ credits:{ won:-99, bonus:'bad' }, coins:-5, runs:[null,{mode:'invalid',score:10}] });
+    check('Save migration sanitizes corrupt input', mig.credits.won===0 && mig.credits.bonus===0 && mig.coins===0 && mig.runs.length===0);
+
+    /* 4. Daily Aam RNG determinism */
+    var r1 = mulberry32(dailySeed('2026-12-12')), r2 = mulberry32(dailySeed('2026-12-12'));
+    var same = true; for(var i=0;i<10;i++) if(r1() !== r2()) same = false;
+    check('Daily Aam seeded RNG determinism', same);
+
+    /* 5. Hitbox fairness (Fruit generous, Hazard tight) */
+    check('Hitbox fairness (Fruit r+8, Hazard r-4)', hitRadius(FRUITS[0])===FRUITS[0].r+8 && hitRadius(HAZARDS[0])===HAZARDS[0].r-4);
+
+    /* 6. Idempotency key uniqueness */
+    var k1 = PLATFORM_CONFIG.nextIdemKey('qa'), k2 = PLATFORM_CONFIG.nextIdemKey('qa');
+    check('Idempotency keys are strictly unique', k1 !== k2);
+
+    /* 7. Run summary integrity checksum */
+    var s1 = buildRunSummary({ mode:'classic', score:250, sliced:22, combo:4, seed:123, dur:60 });
+    var s2 = buildRunSummary({ mode:'classic', score:251, sliced:22, combo:4, seed:123, dur:60 });
+    check('Run integrity checksum detects tampering', s1.checksum && s1.checksum !== s2.checksum);
+
+    var passed = tests.filter(function(t){ return t.pass; }).length;
+    var box = document.getElementById('qaResults');
+    if(box){
+      box.className = 'qa-box' + (passed===tests.length ? '' : ' fail');
+      box.innerHTML = '<b>QA: '+bn(passed)+'/'+bn(tests.length)+' PASSED</b>' + tests.map(function(t){
+        return '<div class="qa-item"><span>'+t.name+'</span><b>'+(t.pass?'✓':'✗')+'</b></div>';
+      }).join('');
+    }
+    return { passed:passed, total:tests.length, tests:tests };
+  }
+};
+window.AamKataQA = AamKataQA;
+
+/* ============================================================================
+   EVENT WIRING & BOOT
+   ============================================================================ */
+document.getElementById('btnPlay').addEventListener('click', function(){ ac(); startGame(); });
+document.getElementById('btnAgain').addEventListener('click', function(){ ac(); startGame(); });
+document.getElementById('btnHome').addEventListener('click', function(){ G = newGame(); renderLives(); updateHUD(); showOverlay(ovStart); });
+document.getElementById('btnResume').addEventListener('click', resumeGame);
+document.getElementById('btnRestart2').addEventListener('click', startGame);
+document.getElementById('btnEnd').addEventListener('click', function(){ if(G.state==='playing'||G.state==='paused') gameOver(); });
+document.getElementById('btnPause').addEventListener('click', function(){ if(G.state==='playing') pauseGame(); else if(G.state==='paused') resumeGame(); });
+document.getElementById('btnRestart').addEventListener('click', function(){ if(G.state!=='ready') startGame(); });
+
+var modeFine = document.getElementById('modeFine');
+function syncModeFine(){
+  modeFine.innerHTML = '<span class="t-bn"></span><span class="t-en"></span>';
+  modeFine.querySelector('.t-bn').textContent = MODES[curMode].descBn;
+  modeFine.querySelector('.t-en').textContent = ' ' + MODES[curMode].descEn;
+}
+document.querySelectorAll('.modebtn').forEach(function(b){
+  b.addEventListener('click', function(){
+    curMode = b.getAttribute('data-mode');
+    document.querySelectorAll('.modebtn').forEach(function(x){ x.classList.toggle('sel', x===b); });
+    syncModeFine();
+    if(G.state==='ready'){ G = newGame(); renderLives(); updateHUD(); }
+  });
+});
+
+/* Dock & Sheet triggers */
+document.getElementById('btnStyle').addEventListener('click', function(e){ renderCosmetics(); openSheet(document.getElementById('sheetStyle'), e.currentTarget); });
+document.getElementById('btnWallet').addEventListener('click', function(e){ renderWallet(); openSheet(document.getElementById('sheetWallet'), e.currentTarget); });
+document.getElementById('btnBoard').addEventListener('click', function(e){ renderBoard(); openSheet(document.getElementById('sheetBoard'), e.currentTarget); });
+document.getElementById('btnMenu').addEventListener('click', function(e){ checkMissions(); AamKataQA.run(); openSheet(document.getElementById('sheetMenu'), e.currentTarget); });
+document.getElementById('btnOpenMissions').addEventListener('click', function(e){ checkMissions(); openSheet(document.getElementById('sheetMenu'), e.currentTarget); });
+document.getElementById('btnRunQA').addEventListener('click', function(){ AamKataQA.run(); toast('QA যাচাই সম্পন্ন · QA complete'); });
+
+document.getElementById('btnGhostGo').addEventListener('click', function(){
+  closeAllSheets();
+  curMode = 'ghost';
+  document.querySelectorAll('.modebtn').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-mode')==='ghost'); });
+  syncModeFine(); ac(); startGame();
+});
+
+document.getElementById('btnShare').addEventListener('click', function(e){
+  if(!lastRun) return;
+  document.getElementById('shMode').textContent = MODES[lastRun.mode].bn+' · '+MODES[lastRun.mode].en.toUpperCase();
+  document.getElementById('shScore').textContent = bn(lastRun.score);
+  document.getElementById('shStats').textContent = 'ফল কাটা '+bn(lastRun.sliced)+' · কম্বো ×'+bn(Math.max(0,lastRun.combo));
+  document.getElementById('shCode').textContent = 'চ্যালেঞ্জ কোড · '+challengeCode(lastRun);
+  openSheet(document.getElementById('sheetShare'), e.currentTarget);
+});
+document.getElementById('btnShareNow').addEventListener('click', function(){
+  if(!lastRun) return;
+  var t = shareText(lastRun);
+  if(navigator.share) navigator.share({ title:'Aam Kata!', text:t }).catch(function(){ copyText(t); });
+  else copyText(t);
+});
+document.getElementById('btnCardDl').addEventListener('click', downloadCard);
+document.getElementById('btnCopyCh').addEventListener('click', function(){ if(lastRun) copyText(shareText(lastRun)); });
+
+document.getElementById('btnSetCh').addEventListener('click', function(){
+  var v = (document.getElementById('chCode').value||'').trim().toUpperCase();
+  var m = v.match(/^AK4-(\d+)-([CJZDG])$/);
+  if(!m){ toast('কোডটা ঠিক নেই · Invalid code'); return; }
+  save.challenge = { score:+m[1], mode:CODE_MODE[m[2]] };
+  persistSave(); renderBoard();
+  toast('চ্যালেঞ্জ গৃহীত! · Challenge accepted!');
+});
+
+/* Settings: Sound, Volume, Language, Haptics, Tap-to-Slice */
+var btnSound = document.getElementById('btnSound');
+function syncSoundUI(){
+  btnSound.querySelectorAll('.sw').forEach(function(el){ el.style.display = save.settings.soundOn ? '' : 'none'; });
+  btnSound.querySelectorAll('.sx').forEach(function(el){ el.style.display = save.settings.soundOn ? 'none' : ''; });
+  var pct = Math.round(save.settings.vol * 100);
+  ['volRange','volRange2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value = pct; });
+  ['volVal','volVal2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent = bn(pct)+'%'; });
+}
+btnSound.addEventListener('click', function(){
+  save.settings.soundOn = !save.settings.soundOn;
+  applyVol(); syncSoundUI(); persistSave();
+  if(save.settings.soundOn) sndCombo(3);
+});
+['volRange','volRange2'].forEach(function(id){
+  var el = document.getElementById(id);
+  if(el) el.addEventListener('input', function(){
+    save.settings.vol = el.value / 100;
+    if(save.settings.vol > 0 && !save.settings.soundOn) save.settings.soundOn = true;
+    applyVol(); syncSoundUI(); persistSave();
+  });
+});
+
+document.querySelectorAll('#langCtrl button').forEach(function(b){
+  b.addEventListener('click', function(){
+    save.settings.lang = b.getAttribute('data-lang');
+    applyLanguage(); persistSave();
+  });
+});
+
+var btnHaptics = document.getElementById('btnToggleHaptics');
+var btnTap = document.getElementById('btnToggleTap');
+function syncToggleBtns(){
+  btnHaptics.textContent = save.settings.haptics ? 'চালু · ON' : 'বন্ধ · OFF';
+  btnHaptics.className = 'actbtn' + (save.settings.haptics ? '' : ' alt');
+  btnTap.textContent = save.settings.tapSlice ? 'চালু · ON' : 'বন্ধ · OFF';
+  btnTap.className = 'actbtn' + (save.settings.tapSlice ? '' : ' alt');
+}
+btnHaptics.addEventListener('click', function(){ save.settings.haptics = !save.settings.haptics; syncToggleBtns(); persistSave(); if(save.settings.haptics) vibe(18); });
+btnTap.addEventListener('click', function(){ save.settings.tapSlice = !save.settings.tapSlice; syncToggleBtns(); persistSave(); });
+
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){
+    if(G && G.state === 'playing') pauseGame();
+    stopLoop();
+  } else {
+    startLoop();
+  }
+});
+
+window.addEventListener('load', function(){
+  G = newGame();
+  resize();
+  applyLanguage();
+  syncSoundUI();
+  syncToggleBtns();
+  syncModeFine();
+  renderLives();
+  updateHUD();
+  renderCosmetics();
+  checkMissions();
+  AamKataQA.run();
+  bark('আম মামা','হাট বসেছে! ফল উড়লেই কাটো!','The haat is open. Slice the fruit as it flies!');
+  startLoop();
+});
+})();
+</script>
+</body>
+</html>

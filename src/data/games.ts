@@ -27,6 +27,8 @@ export const INTERN_TO_CEO_URL = '/intern-to-ceo/'
 export const GRID_RACING_URL = '/grid-racing/'
 export const MAYOR_OF_DHAKA_URL = '/mayor-of-dhaka/'
 export const GRAMER_BARI_URL = '/gramer-bari/'
+export const BAARI_JAI_URL = '/baari-jai/'
+export const AAM_KATA_URL = '/aam-kata/'
 
 export const GAMES_SLATE: readonly GameEntry[] = [
   {
@@ -169,5 +171,29 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     playUrl: GRAMER_BARI_URL,
     launchTarget: '_self',
     imageUrl: '/cards/gramer-bari.jpg',
+  },
+  {
+    id: 'baari-jai',
+    indexLabel: '13',
+    title: 'BAARI JAI! THE GREAT DHAKA RUN',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      'Rafi has the jewel-topped tiffin — Boro Khalu wants it back. Sprint Dhaka zones, dodge rickshaws, and earn Won credits.',
+    playUrl: BAARI_JAI_URL,
+    launchTarget: '_self',
+    imageUrl: '/cards/baari-jai.webp',
+  },
+  {
+    id: 'aam-kata',
+    indexLabel: '14',
+    title: 'AAM KATA!',
+    status: 'LIVE',
+    statusTone: 'live',
+    description:
+      'Rajshahi mango haat showdown — pluck ripe Langra & Fazli, outscore rival ghosts, and earn Won credits.',
+    playUrl: AAM_KATA_URL,
+    launchTarget: '_self',
+    imageUrl: '/cards/aam-kata.png',
   },
 ] as const

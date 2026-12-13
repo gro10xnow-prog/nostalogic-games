@@ -44,12 +44,51 @@
       "source": "/grid-racing",
       "destination": "/grid-racing/",
       "statusCode": 308
+    },
+    {
+      "source": "/baari-jai",
+      "destination": "/baari-jai/",
+      "statusCode": 308
+    },
+    {
+      "source": "/aam-kata",
+      "destination": "/aam-kata/",
+      "statusCode": 308
     }
   ],
   "rewrites": [
     {
       "source": "/api/leads",
       "destination": "https://gro10x-ai.vercel.app/api/leads"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/goli-fighter/sprites/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/goli-fighter/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/goli-fighter/music/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }
