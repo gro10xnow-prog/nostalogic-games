@@ -51,6 +51,10 @@ class Fighter {
         this.strideDistance = 0;
         this.blockSnapTimer = 0;
         this.victoryTimer = 0;
+        this.bufferedAttack = null;
+        this.bufferTimer = 0;
+        this.guardMeter = 100;
+        this.maxGuard = 100;
     }
 
     getWeightConfig() {
@@ -92,6 +96,10 @@ class Fighter {
         this.strideDistance = 0;
         this.blockSnapTimer = 0;
         this.victoryTimer = 0;
+        this.bufferedAttack = null;
+        this.bufferTimer = 0;
+        this.guardMeter = 100;
+        this.maxGuard = 100;
     }
 
     isRageActive() {
@@ -142,7 +150,13 @@ class Fighter {
     }
 
     triggerAttack(type) {
-        if (['hit', 'knockdown', 'ko', 'win', 'ulti', 'roll'].includes(this.state)) return;
+        if (['ko', 'win', 'ulti'].includes(this.state)) return;
+
+        if (['hit', 'knockdown', 'knockdown_arc', 'wakeup', 'prejump', 'landing', 'roll', 'grab_slam', 'grabbed'].includes(this.state)) {
+            this.bufferedAttack = type;
+            this.bufferTimer = 8;
+            return;
+        }
 
         // v0.7 GATLING CHAIN CANCEL RULES:
         // Allow canceling Punch -> Kick / Sweep / Launcher -> Special / Directional Special -> Ulti!
@@ -151,7 +165,13 @@ class Fighter {
             const isChainableToKick = this.state === 'punch' && ['kick', 'sweep', 'launcher'].includes(type) && this.canCancel;
             const isChainableToSpecial = ['punch', 'kick', 'sweep', 'launcher'].includes(this.state) && ['special', 'dir_special_fwd', 'dir_special_down', 'ulti'].includes(type) && this.canCancel;
             const isChainableToUlti = ['special', 'dir_special'].includes(this.state) && type === 'ulti' && this.canCancel;
-            if (!isChainableToKick && !isChainableToSpecial && !isChainableToUlti) return;
+            if (!isChainableToKick && !isChainableToSpecial && !isChainableToUlti) {
+                if (!this.canCancel) {
+                    this.bufferedAttack = type;
+                    this.bufferTimer = 8;
+                }
+                return;
+            }
         }
 
         this.armorActive = false;
@@ -198,6 +218,18 @@ class Fighter {
                 this.armorActive = true;
                 this.vx = this.facing * 11.5;
                 this.vy = -7.5;  // Armored Chanda Gold Slam!
+            } else {
+                if (this.weightClass === 'nimble') {
+                    this.vx = this.facing * 13.0;
+                    this.vy = type === 'dir_special_down' ? -10.5 : -4.0;
+                } else if (this.weightClass === 'heavy') {
+                    this.armorActive = true;
+                    this.vx = this.facing * 10.0;
+                    this.vy = -6.0;
+                } else {
+                    this.vx = this.facing * 11.2;
+                    this.vy = type === 'dir_special_down' ? -9.5 : -3.0;
+                }
             }
             sfx.play('special');
             spawnFloatingText(this.x, this.y - 142, `★ ${this.char.dirSpecialName.toUpperCase()}!`, '#38bdf8', 15);
@@ -707,6 +739,23 @@ class Fighter {
             }
         }
 
+        // Guard Meter Regeneration when not blocking
+        if (!this.isBlocking && this.state !== 'block' && this.guardMeter < this.maxGuard) {
+            this.guardMeter = Math.min(this.maxGuard, this.guardMeter + 0.35);
+        }
+
+        // 8-Frame Input Buffer resolution
+        if (this.bufferTimer > 0) this.bufferTimer--;
+        if (this.bufferedAttack && (['idle', 'walk', 'crouch', 'jump'].includes(this.state) || this.canCancel)) {
+            const queued = this.bufferedAttack;
+            this.bufferedAttack = null;
+            this.bufferTimer = 0;
+            this.triggerAttack(queued);
+        }
+        if (this.bufferTimer === 0) {
+            this.bufferedAttack = null;
+        }
+
         // Prevent players from overlapping each other horizontally
         if (!isBonusStage && this.state !== 'grab_slam' && this.state !== 'grabbed') {
             const dist = Math.abs(this.x - opponent.x);
@@ -833,6 +882,13 @@ class Fighter {
                             this.comboCount++;
                             this.comboDamage += dealtDmg;
                             this.comboResetTimer = 45;
+                            if (this.comboCount === 3) {
+                                spawnFloatingText(this.x, this.y - 165, '3-HIT COMBO!', '#38bdf8', 16);
+                            } else if (this.comboCount === 5) {
+                                spawnFloatingText(this.x, this.y - 165, '5-HIT DHAKA FURY!', '#fbbf24', 18);
+                            } else if (this.comboCount === 8) {
+                                spawnFloatingText(this.x, this.y - 165, '8-HIT UNSTOPPABLE!', '#f43f5e', 20);
+                            }
                             if (this.comboCount >= 2) crowdCheerTimer = 90;
                             if (this.playerNum === 1) addScore(dealtDmg * 25 + this.comboCount * 50);
                         }
@@ -922,6 +978,20 @@ class Fighter {
             this.hp = Math.max(1, this.hp - chip);
             this.vx = attackerDir * 4.2;
             this.josh = Math.min(this.maxJosh, this.josh + 6);
+            this.guardMeter -= Math.max(8, Math.round(amount * 1.4));
+            if (this.guardMeter <= 0) {
+                this.guardMeter = this.maxGuard;
+                this.state = 'hit';
+                this.stateTimer = 28;
+                this.actionTick = 0;
+                this.hitTier = 'heavy';
+                this.isBlocking = false;
+                hitStopFrames = Math.max(hitStopFrames, 6);
+                addTrauma(0.45);
+                sfx.play('special');
+                spawnFloatingText(this.x, this.y - 145, '💥 GUARD CRUSH!', '#f43f5e', 18);
+                return;
+            }
             sfx.play('block');
             triggerHitConfirm(attacker, this, 'block', this.x + this.facing * 20, this.y - 75, attackerDir, 0);
             spawnFloatingText(this.x, this.y - 120, '🛡️ ঠেকাইছে! BLOCKED', '#38bdf8', 14);
@@ -936,6 +1006,11 @@ class Fighter {
             triggerHitConfirm(attacker, this, 'block', this.x, this.y - 80, attackerDir, 0);
             spawnFloatingText(this.x, this.y - 135, '💪 দেশি ঘি আর্মার! ARMOR!', '#fde047', 16);
             return;
+        }
+
+        const isCounterHit = ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special', 'grab'].includes(this.state) && !this.hasDealtHit;
+        if (isCounterHit) {
+            amount = Math.round(amount * 1.2);
         }
 
         const isKO = (this.hp - amount <= 0);
@@ -1004,6 +1079,11 @@ class Fighter {
 
         // Item 5: Unified Hit-Confirm event!
         triggerHitConfirm(attacker, this, tier, this.x, this.y - 75, attackerDir, (this.vy < 0 ? -0.4 : 0));
+        if (isCounterHit) {
+            hitStopFrames = Math.min(8, hitStopFrames + 2);
+            addTrauma(0.35);
+            spawnFloatingText(this.x, this.y - 150, '⚡ COUNTER HIT!', '#fbbf24', 17);
+        }
 
         if (tier === 'heavy' || tier === 'special' || tier === 'ko') crowdCheerTimer = 75;
 

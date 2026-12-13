@@ -129,9 +129,14 @@ function computeAIInput(ai, target) {
     const input = { left: false, right: false, up: false, down: false };
     if (matchState !== 'FIGHT' || isBonusStage || gameMode === 'TRAINING') return input;
 
+    const aiState = ai._ai || (ai._ai = { mode: 'neutral', timer: 0, guardCool: 0 });
+    if (aiState.timer > 0) aiState.timer--;
+    if (aiState.guardCool > 0) aiState.guardCool--;
+
     const dx = target.x - ai.x;
     const absDist = Math.abs(dx);
     const isBoss = ai.char.id === 'borobhai';
+    const isLateOrBoss = isBoss || (isCampaignMode() && arcadeStageNum >= 5);
     const difficultyScale = isCampaignMode()
         ? Math.min(1.55, 0.78 + arcadeStageNum * 0.14 + (isBoss ? 0.2 : 0))
         : (isBoss ? 1.25 : 1.0);
@@ -152,6 +157,55 @@ function computeAIInput(ai, target) {
         return input;
     }
 
+    // Gatling Combo Chains while active cancel window is open
+    if (ai.canCancel && absDist < 140) {
+        if (ai.state === 'punch' && Math.random() < 0.35 * difficultyScale) {
+            ai.triggerAttack('kick');
+            return input;
+        }
+        if ((ai.state === 'kick' || ai.state === 'launcher') && Math.random() < 0.28 * difficultyScale) {
+            const chainMove = (ai.josh >= 33 ? Math.random() < 0.55 : Math.random() < 0.35) ? 'special' : 'dir_special_fwd';
+            ai.triggerAttack(chainMove);
+            return input;
+        }
+    }
+
+    // Reactive Blocking / Parry against close-range attacks (hold plan across frames)
+    const targetAttacking = ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special'].includes(target.state);
+    const targetRecoveringWhiff = !target.hasDealtHit && target.stateTimer > 0 && target.stateTimer < 10 &&
+        ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special', 'grab'].includes(target.state);
+
+    if (targetAttacking && absDist < 155) {
+        if (aiState.mode === 'guard' && aiState.timer > 0) {
+            input.down = true;
+            return input;
+        }
+        if (!targetRecoveringWhiff && aiState.guardCool <= 0) {
+            if (isLateOrBoss && Math.random() < 0.16 * difficultyScale) {
+                ai.triggerParry();
+                aiState.mode = 'neutral';
+                aiState.guardCool = 12;
+                return input;
+            }
+            if (Math.random() < Math.min(0.68, 0.22 + 0.12 * difficultyScale)) {
+                aiState.mode = 'guard';
+                aiState.timer = 10 + Math.floor(Math.random() * 6);
+                input.down = true;
+                return input;
+            }
+            aiState.guardCool = 10;
+        }
+    } else if (aiState.mode === 'guard') {
+        aiState.mode = 'neutral';
+        aiState.timer = 0;
+    }
+
+    // Anti-Air against jump-ins
+    if (target.y < GROUND_Y - 45 && absDist < 130 && ai.y >= GROUND_Y - 6 && Math.random() < 0.14 * difficultyScale) {
+        ai.triggerAttack(Math.random() < 0.55 ? 'launcher' : 'dir_special_fwd');
+        return input;
+    }
+
     // Move toward nearby Aloo/Borhani pickup if close
     const nearPickup = pickups[0];
     if (nearPickup && Math.abs(nearPickup.x - ai.x) < 150) {
@@ -160,7 +214,7 @@ function computeAIInput(ai, target) {
         return input;
     }
 
-    if (absDist > 82) {
+    if (absDist >= 185) {
         if (dx > 0) input.right = true;
         else input.left = true;
 
@@ -169,14 +223,45 @@ function computeAIInput(ai, target) {
             ai.triggerDash(Math.sign(dx));
         }
         // Unleash 3-Bar Ultimate, Directional Special, or 1-Bar Special
-        if (ai.josh >= 100 && absDist > 110 && Math.random() < 0.045 * difficultyScale) {
+        if (ai.josh >= 100 && Math.random() < 0.045 * difficultyScale) {
             ai.triggerAttack('ulti');
         } else if (absDist < 195 && Math.random() < 0.025 * difficultyScale) {
             ai.triggerAttack('dir_special_fwd');
-        } else if (ai.josh >= 33 && absDist > 165 && Math.random() < 0.038 * difficultyScale) {
+        } else if (ai.josh >= 33 && Math.random() < 0.038 * difficultyScale) {
             ai.triggerAttack('special');
         }
+    } else if (absDist > 95) {
+        // Footsie Spacing & Whiff Punish (95 < absDist < 185)
+        if (targetRecoveringWhiff && Math.random() < 0.45 * difficultyScale) {
+            const punishMove = absDist > 135 ? 'dir_special_fwd' : (Math.random() < 0.5 ? 'sweep' : 'kick');
+            ai.triggerAttack(punishMove);
+            return input;
+        }
+
+        if (aiState.timer <= 0 || (aiState.mode !== 'advance' && aiState.mode !== 'shimmy')) {
+            aiState.mode = aiState.mode === 'advance' ? 'shimmy' : 'advance';
+            aiState.timer = 12 + Math.floor(Math.random() * 11); // 12-22 frames
+        }
+        if (aiState.mode === 'advance') {
+            if (dx > 0) input.right = true;
+            else input.left = true;
+        } else {
+            if (dx > 0) input.left = true;
+            else input.right = true;
+        }
+
+        if (ai.josh >= 100 && absDist > 110 && Math.random() < 0.03 * difficultyScale) {
+            ai.triggerAttack('ulti');
+        } else if (absDist < 135 && Math.random() < 0.024 * difficultyScale) {
+            ai.triggerAttack(Math.random() < 0.5 ? 'sweep' : 'kick');
+        } else if (Math.random() < 0.02 * difficultyScale) {
+            ai.triggerAttack('dir_special_fwd');
+        }
     } else {
+        if (targetRecoveringWhiff && Math.random() < 0.5 * difficultyScale) {
+            ai.triggerAttack(Math.random() < 0.5 ? 'kick' : 'sweep');
+            return input;
+        }
         const roll = Math.random();
         if (target.isBlocking && roll < 0.06 * difficultyScale) {
             ai.triggerAttack('grab'); // Break player's turtle guard!
@@ -2701,6 +2786,26 @@ function drawHUD(ctx) {
             ctx.stroke();
         }
     }
+
+    // Slim Guard Meter Indicator underneath health bar when depleted below max
+    const drawGuardBar = (fighter, x, y, width, isLeft) => {
+        const maxGuard = fighter.maxGuard ?? 100;
+        const guardMeter = fighter.guardMeter ?? 100;
+        if (!(guardMeter < maxGuard) || maxGuard <= 0) return;
+        const ratio = Math.max(0, Math.min(1, guardMeter / maxGuard));
+        const fillW = ratio * (width - 4);
+        const hue = Math.round(190 + (1 - ratio) * 160);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x, y, width, 4);
+        ctx.fillStyle = `hsl(${hue}, 90%, 58%)`;
+        if (isLeft) ctx.fillRect(x + 2, y + 1, fillW, 2);
+        else ctx.fillRect(x + width - 2 - fillW, y + 1, fillW, 2);
+        ctx.strokeStyle = ratio < 0.3 ? '#f43f5e' : '#38bdf8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, width, 4);
+    };
+    drawGuardBar(p1, 35, 49, 375, true);
+    if (!isBonusStage) drawGuardBar(p2, 550, 49, 375, false);
 
     // Center Timer Badge
     ctx.fillStyle = '#006a4e';
