@@ -418,6 +418,13 @@ const FIGHTER_SPRITE_REGISTRY = {
         loaded: false,
         image: null,
         manifest: null
+    },
+    baba_dewan: {
+        sheetSrc: 'sprites/baba_dewan/baba_dewan_sheet.png',
+        manifestSrc: 'sprites/baba_dewan/baba_dewan_manifest.json',
+        loaded: false,
+        image: null,
+        manifest: null
     }
 };
 
