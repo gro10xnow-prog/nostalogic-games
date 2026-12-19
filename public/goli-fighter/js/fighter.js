@@ -556,6 +556,25 @@ class Fighter {
                     screenShake = 11;
                     spawnParticles(this.x + this.facing * 108, GROUND_Y - 36, '#fde047', 24);
                     spawnFloatingText(this.x, this.y - 300, '💰 সিন্ডিকেট চাঁদা স্ল্যাম! CHANDA SLAM!', '#fde047', 15);
+                } else if (this.char.id === 'game_baba') {
+                    // Game BABA's Neon Drone Blitz launches a fast cyber drone!
+                    this.hasDealtHit = true;
+                    this.canCancel = true;
+                    projectiles.push({
+                        owner: this.playerNum,
+                        x: this.x + this.facing * 125,
+                        y: this.y - 165,
+                        vx: this.facing * 12.5,
+                        vy: 0,
+                        radius: 68,
+                        damage: Math.round(15 * this.getDamageMultiplier()),
+                        type: 'drone',
+                        color: '#38bdf8',
+                        isUlti: false,
+                        isLow: false,
+                        tick: 0
+                    });
+                    spawnParticles(this.x + this.facing * 125, this.y - 165, '#38bdf8', 20);
                 }
             }
 
@@ -933,7 +952,7 @@ class Fighter {
     }
 
     // hitProperty: 'mid', 'low', 'overhead', 'launch', 'knockdown'
-    takeDamage(amount, attackerDir, isHeavy, hitProperty = 'mid', attacker = null) {
+    takeDamage(amount, attackerDir, isHeavy, hitProperty = 'mid', attacker = null, isSpecialProj = false) {
         if (matchState !== 'FIGHT' && matchState !== 'ULTI_FREEZE') return;
         if (this.invulnTimer > 0) return;
         this.lastHitTime = performance.now();
@@ -1076,6 +1095,11 @@ class Fighter {
 
         this.hp = Math.max(0, this.hp - amount);
         this.josh = Math.min(this.maxJosh, this.josh + 9);
+
+        // Passive: Game BABA "Overclocked Reflex" (+4 Josh on Air/Special Hit)
+        if (attacker && attacker.char && attacker.char.id === 'game_baba' && (isSpecialProj || ['special', 'dir_special', 'air_punch', 'air_kick'].includes(attacker.state))) {
+            attacker.josh = Math.min(attacker.maxJosh, attacker.josh + 4);
+        }
 
         // Item 5: Unified Hit-Confirm event!
         triggerHitConfirm(attacker, this, tier, this.x, this.y - 75, attackerDir, (this.vy < 0 ? -0.4 : 0));

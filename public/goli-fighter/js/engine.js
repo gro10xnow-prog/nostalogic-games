@@ -676,7 +676,7 @@ function updateProjectilesAndEffects() {
             const box = target.getHurtbox();
             if (rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, box.x, box.y, box.w, box.h)) {
                 const prop = p.isLow ? 'low' : 'mid';
-                target.takeDamage(p.damage, Math.sign(p.vx), true, prop, attacker);
+                target.takeDamage(p.damage, Math.sign(p.vx), true, prop, attacker, !p.isUlti);
                 // v1.0 Aparajita Agni Shakti: +3 burn damage & ember burst on special hits
                 if (p.isBurn && target.hp > 0 && target.state !== 'ko') {
                     target.hp = Math.max(1, target.hp - 3);
@@ -1499,6 +1499,72 @@ function drawProjectilesAndEffects(ctx) {
             ctx.fillStyle = '#cbd5e1';
             ctx.beginPath(); ctx.arc(-15, 11, 2.2, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(19, 11, 2.2, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === 'drone') {
+            // Game BABA's Tactical Quad-Rotor Cyber Drone
+            ctx.rotate(-p.tick * 0.22);
+            const dir = p.vx >= 0 ? 1 : -1;
+            const scale = p.isUlti ? 1.3 : 1.0;
+            ctx.scale(dir * scale, scale);
+
+            // Trailing cyan speed lines
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = 2;
+            for (let i = -1; i <= 1; i++) {
+                const len = 18 + ((p.tick + Math.abs(i) * 5) % 10);
+                ctx.beginPath();
+                ctx.moveTo(-22, i * 8);
+                ctx.lineTo(-22 - len, i * 8);
+                ctx.stroke();
+            }
+
+            // Quad-rotor arms
+            const rotors = [[-19, -11], [19, -11], [-14, 9], [14, 9]];
+            ctx.strokeStyle = '#0ea5e9';
+            ctx.lineWidth = 2.5;
+            rotors.forEach(([rx, ry]) => {
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(rx, ry);
+                ctx.stroke();
+            });
+
+            // Sleek black-and-electric-blue chassis
+            ctx.fillStyle = '#090d16';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-17, -7, 34, 14, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Electric-blue top trim
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fillRect(-10, -5, 18, 3);
+
+            // Glowing cyan core & front optic lens
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(0, 1, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(11, 0, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Spinning cyan rotor blades
+            const spinW = 11 * Math.sin(p.tick * 0.9);
+            rotors.forEach(([rx, ry]) => {
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(rx, ry, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(rx - spinW, ry);
+                ctx.lineTo(rx + spinW, ry);
+                ctx.stroke();
+            });
         } else {
             ctx.strokeStyle = '#22d3ee';
             ctx.lineWidth = 4;

@@ -425,6 +425,13 @@ const FIGHTER_SPRITE_REGISTRY = {
         loaded: false,
         image: null,
         manifest: null
+    },
+    game_baba: {
+        sheetSrc: 'sprites/game_baba/game_baba_sheet.png',
+        manifestSrc: 'sprites/game_baba/game_baba_manifest.json',
+        loaded: false,
+        image: null,
+        manifest: null
     }
 };
 
