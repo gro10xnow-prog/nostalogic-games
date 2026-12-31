@@ -12,7 +12,7 @@ import { downloadShareCard } from './share-card.js';
 import { sfx } from './sound.js';
 import { GoliEvents, safeGetStorage, safeSetStorage, safeGetSession, safeSetSession, isReducedMotion, getReducedShake, setReducedShake, announceA11y } from './utils.js';
 
-export function initUI({ session, renderer, resetGameLoopClock }) {
+export function initUI({ session, renderer, resetGameLoopClock, platform }) {
     let _showScreenFn = () => {};
     let _showVsScreenFn = () => {};
     let _renderCharacterCardsFn = () => {};
@@ -2472,134 +2472,68 @@ btnMute.addEventListener('click', () => {
 })();
 
 /********************************************************************
- * NOSTALOGIC PLATFORM BRIDGE, WALLET PILL & REWARD CLAIMS
+ * NOSTALOGIC PLATFORM CLIENT, WALLET PILL & REWARD CLAIMS
  ********************************************************************/
 (function () {
     const authLabelEl = document.getElementById('hubAuthLabel');
     const wonBadgeEl = document.getElementById('hubWonVal');
-    const claimedKeys = new Set();
     let currentWon = null;
-
-    function emitHost(type, payload) {
-        try {
-            const bridge = window.NostalogicBridge;
-            if (bridge && typeof bridge.emitHostEvent === 'function') {
-                bridge.emitHostEvent(type, payload);
-            } else if (window.parent && window.parent !== window) {
-                window.parent.postMessage({ source: 'nostalogic-game', type, payload }, window.location.origin);
-            }
-        } catch (e) {}
-    }
+    let pulseTimer = null;
 
     async function refreshBridgeStatus() {
-        const bridge = window.NostalogicBridge;
-        if (!bridge) {
+        if (!platform) {
             if (authLabelEl) authLabelEl.textContent = 'GUEST';
             return;
         }
-        const session = bridge.getSession ? bridge.getSession() : null;
-        if (!session || !session.user) {
+        const status = await platform.getAuthStatus();
+        if (!status.signedIn) {
             if (authLabelEl) authLabelEl.textContent = 'GUEST';
             if (wonBadgeEl) wonBadgeEl.textContent = '— WON';
             return;
         }
-        const email = session.user.email || 'PLAYER';
-        const shortName = email.split('@')[0].slice(0, 14).toUpperCase();
-        if (authLabelEl) authLabelEl.textContent = shortName;
-
-        if (typeof bridge.getBalance === 'function') {
-            try {
-                const bal = await bridge.getBalance();
-                const resolvedWon = typeof bal === 'number'
-                    ? bal
-                    : (bal && typeof bal.total_credits === 'number'
-                        ? bal.total_credits
-                        : (bal && typeof bal.won_credits === 'number' ? bal.won_credits : null));
-                if (typeof resolvedWon === 'number') {
-                    currentWon = resolvedWon;
-                    if (wonBadgeEl) wonBadgeEl.textContent = `${resolvedWon} WON`;
-                }
-            } catch (e) {}
+        if (authLabelEl) authLabelEl.textContent = status.shortName || 'PLAYER';
+        if (typeof status.wonCredits === 'number') {
+            currentWon = status.wonCredits;
+            if (wonBadgeEl) wonBadgeEl.textContent = `${status.wonCredits} WON`;
         } else if (wonBadgeEl && currentWon === null) {
             wonBadgeEl.textContent = 'SIGNED IN';
         }
     }
 
+    function pulseWonBadge() {
+        if (!wonBadgeEl || isReducedMotion()) return;
+        wonBadgeEl.classList.add('won-pulse');
+        if (pulseTimer) clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => {
+            wonBadgeEl.classList.remove('won-pulse');
+            pulseTimer = null;
+        }, 1200);
+    }
+
     refreshBridgeStatus();
 
     GoliEvents.on('matchComplete', async (info) => {
-        const bridge = window.NostalogicBridge;
-        if (!bridge || !info) return;
-
-        const rankObj = typeof getDhakaStreetRank === 'function'
-            ? getDhakaStreetRank(info.score || 0)
-            : { grade: 'E' };
-
-        // Submit leaderboard score when signed in
-        if (typeof bridge.submitLeaderboardScore === 'function') {
-            try {
-                await bridge.submitLeaderboardScore('goli-fighter', {
-                    score: info.score || 0,
-                    street_rank: rankObj.grade,
-                    arcade_clear: info.state === 'ARCADE_ENDING',
-                    won: !!info.p1Won
-                });
-            } catch (e) {}
-        }
-
-        let credits = 0;
-        if (info.state === 'ARCADE_ENDING') credits = 50;
-        else if (info.state === 'STAGE_CLEAR') credits = 10;
-        else if (info.state === 'MATCH_OVER' && info.p1Won) credits = 15;
-
-        if (credits <= 0) return;
-
-        const matchKey = `gf_${info.mode}_${info.state}_s${info.stageNum}_${Math.floor(Date.now() / 5000)}`;
-        if (claimedKeys.has(matchKey)) return;
-        claimedKeys.add(matchKey);
-
-        const summary = {
-            mode: info.mode,
-            stage: info.stageNum,
-            state: info.state,
-            score: info.score || 0
-        };
-
+        if (!platform || !info) return;
         try {
-            let res = null;
-            if (typeof bridge.claimValidatedReward === 'function') {
-                res = await bridge.claimValidatedReward('goli-fighter', {
-                    matchKey,
-                    mode: String(info.mode || 'arcade').toLowerCase(),
-                    stage: info.stageNum || 1,
-                    score: info.score || 0,
-                    won: !!info.p1Won,
-                    credits,
-                    street_rank: rankObj.grade,
-                    arcade_clear: info.state === 'ARCADE_ENDING',
-                    duration_ms: info.durationMs || 5000
-                });
-            } else if (typeof bridge.claimReward === 'function') {
-                res = await bridge.claimReward('goli-fighter', credits, matchKey, null, summary);
-            }
+            const res = await platform.reportMatchComplete(info);
             if (res && res.awarded > 0) {
                 if (typeof currentWon === 'number') {
                     currentWon += res.awarded;
                     if (wonBadgeEl) wonBadgeEl.textContent = `${currentWon} WON`;
                 }
-                emitHost('WALLET_DELTA', { delta: res.awarded, gameId: 'goli-fighter', state: info.state });
+                pulseWonBadge();
                 if (typeof announceA11y === 'function') {
                     announceA11y(`Earned ${res.awarded} Won credits!`);
                 }
             }
         } catch (err) {
-            console.warn('[GoliFighter] Bridge reward claim failed:', err);
+            console.warn('[GoliFighter] Platform match report failed:', err);
         }
     });
 })();
 
 /********************************************************************
- * IN-GAME LEADERBOARD MODAL (NostalogicBridge.getLeaderboard)
+ * IN-GAME LEADERBOARD MODAL (GoliPlatformClient.getLeaderboard)
  ********************************************************************/
 (function () {
     const modal = document.getElementById('leaderboardModal');
@@ -2610,6 +2544,14 @@ btnMute.addEventListener('click', () => {
     const btnRefresh = document.getElementById('btnRefreshLeaderboard');
     if (!modal || !bodyEl) return;
 
+    if (modal.parentElement !== document.body) {
+        modal.classList.remove('absolute');
+        modal.style.position = 'fixed';
+        modal.style.inset = '0';
+        modal.style.zIndex = '70';
+        document.body.appendChild(modal);
+    }
+
     function escapeHtml(str) {
         return String(str || '').replace(/[&<>"']/g, function (c) {
             return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -2618,39 +2560,38 @@ btnMute.addEventListener('click', () => {
 
     async function loadLeaderboard() {
         bodyEl.innerHTML = '<p class="gf-lb-empty">Loading Dhaka Showdown rankings...</p>';
-        const bridge = window.NostalogicBridge;
-        if (!bridge || typeof bridge.getLeaderboard !== 'function') {
-            bodyEl.innerHTML = '<p class="gf-lb-empty">Leaderboard unavailable offline. Connect to Nostalogic Hub to view rankings.</p>';
+        if (!platform) {
+            bodyEl.innerHTML = '<p class="gf-lb-empty">Leaderboard unreachable offline. Check your connection and click REFRESH.</p>';
             return;
         }
-        try {
-            const rows = await bridge.getLeaderboard('goli-fighter', 20);
-            if (!Array.isArray(rows) || rows.length === 0) {
-                bodyEl.innerHTML = '<p class="gf-lb-empty">No scores recorded yet. Be the first Dhaka Ostaad!</p>';
-                return;
-            }
-            const html = [
-                '<table class="gf-lb-table"><thead><tr>',
-                '<th>#</th><th>PLAYER</th><th>RANK</th><th>TOP SCORE</th><th>CLEARS</th><th>WINS</th>',
-                '</tr></thead><tbody>'
-            ];
-            rows.forEach(function (r, idx) {
-                html.push(
-                    '<tr>' +
-                    '<td>' + (idx + 1) + '</td>' +
-                    '<td>' + escapeHtml(r.display_name || 'Player') + '</td>' +
-                    '<td><span class="gf-lb-rank">' + escapeHtml(r.best_street_rank || '—') + '</span></td>' +
-                    '<td class="gf-lb-score">' + String(r.top_arcade_score || 0).padStart(6, '0') + '</td>' +
-                    '<td>' + (r.arcade_clears || 0) + '</td>' +
-                    '<td>' + (r.matches_won || 0) + '</td>' +
-                    '</tr>'
-                );
-            });
-            html.push('</tbody></table>');
-            bodyEl.innerHTML = html.join('');
-        } catch (err) {
-            bodyEl.innerHTML = '<p class="gf-lb-empty">Could not load leaderboard: ' + escapeHtml(err.message) + '</p>';
+        const res = await platform.getLeaderboard(20);
+        if (!res.ok) {
+            bodyEl.innerHTML = '<p class="gf-lb-empty">Leaderboard unreachable offline. Check your connection and click REFRESH.</p>';
+            return;
         }
+        if (!Array.isArray(res.rows) || res.rows.length === 0) {
+            bodyEl.innerHTML = '<p class="gf-lb-empty">No scores recorded yet. Be the first Dhaka Ostaad!</p>';
+            return;
+        }
+        const html = [
+            '<table class="gf-lb-table"><thead><tr>',
+            '<th>#</th><th>PLAYER</th><th>RANK</th><th>TOP SCORE</th><th>CLEARS</th><th>WINS</th>',
+            '</tr></thead><tbody>'
+        ];
+        res.rows.forEach(function (r, idx) {
+            html.push(
+                '<tr>' +
+                '<td>' + (idx + 1) + '</td>' +
+                '<td>' + escapeHtml(r.display_name || 'Player') + '</td>' +
+                '<td><span class="gf-lb-rank">' + escapeHtml(r.best_street_rank || '—') + '</span></td>' +
+                '<td class="gf-lb-score">' + String(r.top_arcade_score || 0).padStart(6, '0') + '</td>' +
+                '<td>' + (r.arcade_clears || 0) + '</td>' +
+                '<td>' + (r.matches_won || 0) + '</td>' +
+                '</tr>'
+            );
+        });
+        html.push('</tbody></table>');
+        bodyEl.innerHTML = html.join('');
     }
 
     function openLeaderboard() {

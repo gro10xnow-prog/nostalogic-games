@@ -132,6 +132,17 @@
     }
   }
 
+  const STREET_RANK_ORDER = { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1, ROOKIE: 0 };
+
+  function pickBestStreetRank(existingRank, incomingRank) {
+    const a = String(existingRank || '').trim().toUpperCase();
+    const b = String(incomingRank || '').trim().toUpperCase();
+    const sa = Object.prototype.hasOwnProperty.call(STREET_RANK_ORDER, a) ? STREET_RANK_ORDER[a] : -1;
+    const sb = Object.prototype.hasOwnProperty.call(STREET_RANK_ORDER, b) ? STREET_RANK_ORDER[b] : -1;
+    if (sa < 0 && sb < 0) return 'ROOKIE';
+    return sa >= sb ? a : b;
+  }
+
   async function submitLeaderboardScore(gameId, payload) {
     const session = getSession();
     if (!session || !session.user) {
@@ -163,16 +174,15 @@
         Math.floor(Number(opts.top_arcade_score != null ? opts.top_arcade_score : opts.score) || 0),
       );
       const topArcadeScore = Math.max(existing ? Number(existing.top_arcade_score) || 0 : 0, incomingScore);
-      const bestStreetRank =
-        String(
-          opts.best_street_rank ||
-            opts.street_rank ||
-            opts.rank ||
-            (existing && existing.best_street_rank) ||
-            'ROOKIE',
-        )
-          .trim()
-          .slice(0, 32) || 'ROOKIE';
+      const incomingRank = String(
+        opts.best_street_rank ||
+          opts.street_rank ||
+          opts.rank ||
+          '',
+      )
+        .trim()
+        .slice(0, 32);
+      const bestStreetRank = pickBestStreetRank(existing && existing.best_street_rank, incomingRank);
       const arcadeClears =
         opts.arcade_clears != null
           ? Math.max(existing ? Number(existing.arcade_clears) || 0 : 0, Math.max(0, Math.floor(Number(opts.arcade_clears) || 0)))
@@ -205,7 +215,7 @@
     }
   }
 
-  async function getLeaderboard(gameId, limit) {
+  async function getLeaderboard(gameId, limit, options) {
     const max = Math.max(1, Math.min(Math.floor(Number(limit) || 10), 100));
     try {
       const rows = await rest(
@@ -213,7 +223,8 @@
           max,
       );
       return Array.isArray(rows) ? rows : [];
-    } catch {
+    } catch (err) {
+      if (options && options.throwOnError) throw err;
       return [];
     }
   }

@@ -13,6 +13,7 @@ import { GoliEvents, safeGetStorage, isReducedMotion, getReducedShake } from './
 import { initUI } from './ui.js';
 import { initCustomFighter } from './custom-fighter.js';
 import { initGuide } from './guide.js';
+import { createGoliPlatformClient } from './platform-client.js';
 
 const FIXED_STEP_MS = 1000 / 60;
 
@@ -23,6 +24,10 @@ const session = createMatchSession({
     savedBestRank: safeGetStorage('goli_best_street_rank', '') || null,
     isReducedMotion,
     isReducedShake: getReducedShake
+});
+
+const platform = createGoliPlatformClient({
+    getSavedBestRank: () => session.savedBestRank
 });
 
 const canvas = document.getElementById('gameCanvas');
@@ -253,11 +258,12 @@ function bindInputs() {
 
 function boot() {
     initFighterSprites();
-    uiApi = initUI({ session, renderer, resetGameLoopClock });
+    uiApi = initUI({ session, renderer, resetGameLoopClock, platform });
     initCustomFighter({
         session,
         showScreen: uiApi.showScreen,
-        onRosterUpdated: uiApi.renderCharacterCards
+        onRosterUpdated: uiApi.renderCharacterCards,
+        platform
     });
     initGuide({ session });
     uiApi.renderCharacterCards();
@@ -271,20 +277,8 @@ function boot() {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
-    // Emit GAME_READY host event when embedded or via NostalogicBridge
-    try {
-        const bridge = window.NostalogicBridge;
-        if (bridge && typeof bridge.emitHostEvent === 'function') {
-            bridge.emitHostEvent('GAME_READY', { gameId: 'goli-fighter' });
-        } else if (window.parent && window.parent !== window) {
-            window.parent.postMessage(
-                { source: 'nostalogic-game', type: 'GAME_READY', payload: { gameId: 'goli-fighter' } },
-                window.location.origin
-            );
-        }
-    } catch {
-        // Ignore cross-origin postMessage restrictions
-    }
+    // Emit GAME_READY host event via GoliPlatformClient
+    platform.emitHostEvent('GAME_READY', { gameId: 'goli-fighter' });
 }
 
 // Read-only debug snapshot hook (gated strictly to localhost / 127.0.0.1 / ?debug=1)

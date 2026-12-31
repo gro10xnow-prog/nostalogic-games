@@ -1680,10 +1680,22 @@ body.playing-focus #fightTouch { display: block; }
 body.playing-focus #hubStatusBar {
     display: none;
 }
-#forgeModal {
+#forgeModal,
+#leaderboardModal {
     position: fixed;
     inset: 0;
     z-index: 70;
+}
+.hub-won-badge.won-pulse {
+    background: linear-gradient(90deg, #fbbf24, #34d399);
+    color: #020617;
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.75);
+    transition: background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .hub-won-badge.won-pulse {
+        transition: none;
+    }
 }
 .hub-pill {
     display: inline-flex;

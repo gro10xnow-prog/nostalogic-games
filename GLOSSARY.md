@@ -27,3 +27,5 @@ Canonical terms for the Goli Fighter domain. Pure vocabulary — no implementati
 **CombatProfile**: Declarative combat parameters for a Fighter (special projectile speed, lunge, burn flag, armor states, directional special kinematics/projectile/hitbox).
 
 **PassiveTrait**: A declarative always-on combat rule attached to a Fighter that alters mechanics and triggers throttled visual feedback when activated.
+
+**GoliPlatformClient**: The single client-side seam managing auth status, mode normalization, Edge-first reward claims, monotonic leaderboard updates, and tournament fighter cloud sync.

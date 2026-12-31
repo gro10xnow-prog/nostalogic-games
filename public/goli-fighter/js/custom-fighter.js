@@ -11,6 +11,7 @@ import { safeGetStorage, safeSetStorage, announceA11y } from './utils.js';
 let _sessionRef = null;
 let _showScreenFn = null;
 let _onRosterUpdatedFn = null;
+let _platformRef = null;
 let _customFighterApi = null;
 const global = window;
 
@@ -272,10 +273,9 @@ const global = window;
     async function resolveSlugIntoRoster(slug, applyFn) {
         if (!slug) return;
         if (applyFn(slug)) return;
-        const bridge = global.NostalogicBridge;
-        if (bridge && typeof bridge.getTournamentFighterBySlug === 'function') {
+        if (_platformRef && typeof _platformRef.getTournamentFighterBySlug === 'function') {
             try {
-                const row = await bridge.getTournamentFighterBySlug(slug);
+                const row = await _platformRef.getTournamentFighterBySlug(slug);
                 if (row) {
                     registerCustomFighter(row, false);
                     applyFn(slug);
@@ -291,11 +291,10 @@ const global = window;
         const localList = readLocalCustomFighters();
         localList.forEach(item => registerCustomFighter(item, false));
 
-        // 2. Load remote tournament fighters from NostalogicBridge (guarded)
-        const bridge = global.NostalogicBridge;
-        if (bridge && typeof bridge.listTournamentFighters === 'function') {
+        // 2. Load remote tournament fighters via GoliPlatformClient (guarded)
+        if (_platformRef && typeof _platformRef.listTournamentFighters === 'function') {
             try {
-                const remoteList = await bridge.listTournamentFighters(50, isPreviewEnabled());
+                const remoteList = await _platformRef.listTournamentFighters(50, isPreviewEnabled());
                 if (Array.isArray(remoteList)) {
                     remoteList.forEach(row => registerCustomFighter(row, false));
                 }
@@ -479,10 +478,9 @@ const global = window;
                     statusEl.textContent = `Saved locally as ?challenger=${registered.slug}. Syncing to Nostalogic...`;
                 }
 
-                const bridge = global.NostalogicBridge;
-                if (bridge && typeof bridge.saveTournamentFighter === 'function') {
+                if (_platformRef && typeof _platformRef.saveTournamentFighter === 'function') {
                     try {
-                        const res = await bridge.saveTournamentFighter({
+                        const res = await _platformRef.saveTournamentFighter({
                             slug: registered.slug,
                             fighter_name: registered.name,
                             bangla_name: registered.banglaName,
@@ -594,10 +592,11 @@ const global = window;
     }
 
     _customFighterApi = {
-        initCustomFighter({ session, showScreen, onRosterUpdated } = {}) {
+        initCustomFighter({ session, showScreen, onRosterUpdated, platform } = {}) {
             _sessionRef = session || null;
             _showScreenFn = showScreen || null;
             _onRosterUpdatedFn = onRosterUpdated || null;
+            _platformRef = platform || null;
             applyStreamMode();
             initForgeUI();
             hydrateCustomFighters();
