@@ -1677,7 +1677,9 @@ body.playing-focus #fightTouch { display: block; }
     gap: 6px;
     pointer-events: auto;
 }
-body.playing-focus #hubStatusBar {
+body.playing-focus #hubStatusBar,
+body[data-screen="select"] #hubStatusBar,
+body[data-screen="moves"] #hubStatusBar {
     display: none;
 }
 #forgeModal,

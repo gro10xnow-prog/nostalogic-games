@@ -171,9 +171,7 @@ function bindInputs() {
             if (titleScreen && titleScreen.classList.contains('active')) {
                 e.preventDefault();
                 if (typeof sfx.init === 'function') sfx.init();
-                const btnPlay = document.getElementById('btnPlay');
-                if (btnPlay) btnPlay.click();
-                else if (uiApi) uiApi.showScreen('mode');
+                if (uiApi) uiApi.showScreen('mode');
                 return;
             }
         }
@@ -188,8 +186,7 @@ function bindInputs() {
         }
 
         if (e.code === 'Tab' && (fightActive || movesActive)) {
-            const modal = uiApi ? uiApi.getMoveListModal() : document.getElementById('moveListModal');
-            if (modal) modal.classList.toggle('hidden');
+            if (uiApi && typeof uiApi.toggleMoves === 'function') uiApi.toggleMoves();
             return;
         }
 
@@ -213,9 +210,12 @@ function bindInputs() {
                 return;
             }
             if (session.matchState === 'ARCADE_ENDING') {
-                const selectOverlay = uiApi ? uiApi.getSelectOverlay() : document.getElementById('selectOverlay');
-                if (selectOverlay) selectOverlay.classList.remove('hidden');
-                session.setMatchState('SELECT');
+                if (uiApi && uiApi.screenFlow) uiApi.screenFlow.openSelect();
+                else {
+                    const selectOverlay = uiApi ? uiApi.getSelectOverlay() : document.getElementById('selectOverlay');
+                    if (selectOverlay) selectOverlay.classList.remove('hidden');
+                    session.setMatchState('SELECT');
+                }
                 return;
             }
         }

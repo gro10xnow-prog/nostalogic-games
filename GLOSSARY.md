@@ -29,3 +29,5 @@ Canonical terms for the Goli Fighter domain. Pure vocabulary — no implementati
 **PassiveTrait**: A declarative always-on combat rule attached to a Fighter that alters mechanics and triggers throttled visual feedback when activated.
 
 **GoliPlatformClient**: The single client-side seam managing auth status, mode normalization, Edge-first reward claims, monotonic leaderboard updates, and tournament fighter cloud sync.
+
+**ScreenFlow**: The pure DOM-free state machine owning screen transitions (`title`, `mode`, `select`, `fight`, `moves`), direct mode selection, fighter/arena select step, move-list return stack, and gameplay focus mode.
