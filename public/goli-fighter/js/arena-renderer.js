@@ -1,554 +1,12 @@
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const GROUND_Y = 465;
-const GRAVITY = 0.72;
-
-const keys = {};
-const lastKeyTapTime = {};
-
-// Modes: 'ARCADE' (8-Stage Story Campaign), 'TOURNAMENT' (8-Stage Seeded Gauntlet, No Continues), '1P' (Quick CPU Match), '2P' (Local Versus), 'BONUS' (Wreck Bangla Tesla), 'TRAINING' (Dojo)
-const GAME_MODES = ['ARCADE', 'TOURNAMENT', '1P', '2P', 'BONUS', 'TRAINING'];
-let modeIndex = 0;
-let gameMode = GAME_MODES[modeIndex];
-let matchStartTime = performance.now();
-
-function isCampaignMode() {
-    return gameMode === 'ARCADE' || gameMode === 'TOURNAMENT';
-}
-
-let selectedP1Index = 0;
-let selectedP2Index = 1;
-let currentSelectSlot = 'P1';
-let selectedStageIndex = 0;
-let hazardsEnabled = true;
-let showHitboxes = false;
-
-// v0.8 8-Stage Arcade Story Campaign State (Living Arenas Dhaka tour)
-// Stage 1: Rival 1 | Stage 2: Rival 2 | Stage 3: Arch-Rival (with Banter) | Stages 4-6: Rival 3-5 | Stage 7: BONUS (Wreck Bangla Tesla!) | Stage 8: FINAL BOSS (Don Boro Bhai)
-let arcadeStageNum = 1;
-let arcadeOpponents = [];
-let isBonusStage = false;
-let arcadeScore = 0;
-let continueTimer = 10;
-let lastContinueTick = 0;
-
-// Match States: 'SELECT', 'LADDER_MAP', 'VS_INTRO', 'INTRO', 'FIGHT', 'ROUND_OVER', 'MATCH_OVER', 'ULTI_FREEZE', 'CONTINUE', 'ARCADE_ENDING'
-let matchState = 'SELECT';
-let stateTimer = 0;
-let vsTimer = 0;
-let roundNumber = 1;
-let roundTimeLeft = 99;
-let lastSecondTick = 0;
-let hitStopFrames = 0;
-let screenShake = 0;
-let trauma = 0;
-let shakeTime = 0;
-let superFlashTimer = 0;
-let superFlashCaster = null;
-let hitSparks = [];
-let announceText = '';
-let announceSubText = '';
-
-// Cinematic Goli Finisher Freeze State
-let ultiCaster = null;
-let ultiFreezeTimer = 0;
-
-// Dynamic Interactive Entities
-let particles = [];
-let debrisList = [];    // Flying shattered parts from the Bangla Tesla (mirrors, VIP glass, solar panel, wheels, batteries!)
-let projectiles = [];
-let floatingTexts = [];
-let pickups = [];       // Biriyani Ustad's Aloo & Borhani buffs
-let streetPickups = []; // v1.0 Throwable Dhaka street objects (chair / lathi / daab / kettle)
-let streetSpawnTimer = 260;
-let clashCooldown = 0;  // v1.0 Weapon Clash debounce
-let stageCrates = [];   // Sadarghat destructible cargo crates
-let bonusTesla = null;  // v0.8 Breakable "Bangla Tesla" Easybike with 4 destruction tiers!
-let stageHazard = { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [] };
-let lightningAlpha = 0;
-let bgTick = 0;
-let cameraPanX = 0;       // v0.9 3-Layer Parallax Camera Pan Offset
-let crowdCheerTimer = 0;  // v0.9 Reactive Spectators Jump/Wave Timer when big hits land!
-
-function addScore(points) {
-    arcadeScore += points;
-    const el = document.getElementById('scoreReadout');
-    if (el) el.textContent = String(arcadeScore).padStart(6, '0');
-    persistRecords();
-}
-
-function setMatchState(nextState) {
-    const prev = matchState;
-    if (prev === nextState) return;
-    matchState = nextState;
-    if (typeof GoliEvents !== 'undefined') {
-        GoliEvents.emit('matchStateChange', { state: nextState, prev });
-    }
-}
-
-function getDhakaStreetRank(score) {
-    if (score >= 28000) return { grade: 'S', title: 'GOLI LEGEND (গলির সম্রাট!)', color: '#fde047' };
-    if (score >= 20000) return { grade: 'A', title: 'PURAN DHAKA OSTAAD (ওস্তাদ)', color: '#38bdf8' };
-    if (score >= 13000) return { grade: 'B', title: 'RASTAR MASTAN (মাস্তান)', color: '#10b981' };
-    if (score >= 7500)  return { grade: 'C', title: 'RICKSHAW DRIVER (রিকশাওয়ালা)', color: '#f97316' };
-    if (score >= 3500)  return { grade: 'D', title: 'CHAYER DOKAN ADDA (আড্ডাবাজ)', color: '#cbd5e1' };
-    return { grade: 'E', title: 'FOKIR (ফকির)', color: '#f43f5e' };
-}
-
-// Saved Records: top arcade score & best Dhaka Street Rank persist safely
-let savedTopScore = parseInt(safeGetStorage('goli_top_arcade_score', '0'), 10) || 0;
-let savedBestRank = safeGetStorage('goli_best_street_rank', null);
-function persistRecords() {
-    if (arcadeScore > savedTopScore) {
-        savedTopScore = arcadeScore;
-        safeSetStorage('goli_top_arcade_score', String(savedTopScore));
-    }
-    const order = ['E', 'D', 'C', 'B', 'A', 'S'];
-    const cur = getDhakaStreetRank(arcadeScore).grade;
-    if (!savedBestRank || order.indexOf(cur) > order.indexOf(savedBestRank)) {
-        savedBestRank = cur;
-        safeSetStorage('goli_best_street_rank', savedBestRank);
-    }
-    refreshBestLine();
-    if (typeof GoliEvents !== 'undefined') {
-        GoliEvents.emit('scoreChange', { arcadeScore, savedTopScore, savedBestRank });
-    }
-}
-function refreshBestLine() {
-    const a = document.getElementById('bestRecordsLine');
-    if (a) a.textContent = 'BEST: ' + String(savedTopScore).padStart(6, '0') + ' · RANK ' + (savedBestRank || '—');
-    const b = document.getElementById('titleRecords');
-    if (b) b.textContent = '🏆 TOP SCORE: ' + String(savedTopScore).padStart(6, '0') + ' · BEST DHAKA STREET RANK: ' + (savedBestRank || '—');
-}
-
-
 /********************************************************************
- * 5. ENHANCED v0.8 CPU AI CONTROLLER (Escalating Ladder & Boss AI)
+ * Goli Fighter — Stateless Canvas 2D ArenaRenderer (ES Module)
+ * Renders MatchSession snapshots. Zero simulation mutations.
  ********************************************************************/
-function computeAIInput(ai, target) {
-    const input = { left: false, right: false, up: false, down: false };
-    if (matchState !== 'FIGHT' || isBonusStage || gameMode === 'TRAINING') return input;
 
-    const aiState = ai._ai || (ai._ai = { mode: 'neutral', timer: 0, guardCool: 0 });
-    if (aiState.timer > 0) aiState.timer--;
-    if (aiState.guardCool > 0) aiState.guardCool--;
-
-    const dx = target.x - ai.x;
-    const absDist = Math.abs(dx);
-    const isBoss = ai.char.id === 'borobhai';
-    const isLateOrBoss = isBoss || (isCampaignMode() && arcadeStageNum >= 5);
-    const difficultyScale = isCampaignMode()
-        ? Math.min(1.55, 0.78 + arcadeStageNum * 0.14 + (isBoss ? 0.2 : 0))
-        : (isBoss ? 1.25 : 1.0);
-
-    // Jump over or Parry rogue "Bangla Tesla" stage hazard!
-    if (stageHazard.active && Math.abs(stageHazard.x - ai.x) < 165 && ai.y >= GROUND_Y) {
-        if (isBoss && Math.random() < 0.35) ai.triggerParry();
-        else input.up = true;
-        return input;
-    }
-
-    // Defend or Parry incoming projectiles
-    const incomingProj = projectiles.find(p => p.owner !== ai.playerNum && Math.abs(p.x - ai.x) < 135);
-    if (incomingProj) {
-        if (isBoss && Math.random() < 0.28) ai.triggerParry();
-        else if (Math.random() < 0.55) input.down = true;
-        else if (ai.y >= GROUND_Y) input.up = true;
-        return input;
-    }
-
-    // Gatling Combo Chains while active cancel window is open
-    if (ai.canCancel && absDist < 140) {
-        if (ai.state === 'punch' && Math.random() < 0.35 * difficultyScale) {
-            ai.triggerAttack('kick');
-            return input;
-        }
-        if ((ai.state === 'kick' || ai.state === 'launcher') && Math.random() < 0.28 * difficultyScale) {
-            const chainMove = (ai.josh >= 33 ? Math.random() < 0.55 : Math.random() < 0.35) ? 'special' : 'dir_special_fwd';
-            ai.triggerAttack(chainMove);
-            return input;
-        }
-    }
-
-    // Reactive Blocking / Parry against close-range attacks (hold plan across frames)
-    const targetAttacking = ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special'].includes(target.state);
-    const targetRecoveringWhiff = !target.hasDealtHit && target.stateTimer > 0 && target.stateTimer < 10 &&
-        ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special', 'grab'].includes(target.state);
-
-    if (targetAttacking && absDist < 155) {
-        if (aiState.mode === 'guard' && aiState.timer > 0) {
-            input.down = true;
-            return input;
-        }
-        if (!targetRecoveringWhiff && aiState.guardCool <= 0) {
-            if (isLateOrBoss && Math.random() < 0.16 * difficultyScale) {
-                ai.triggerParry();
-                aiState.mode = 'neutral';
-                aiState.guardCool = 12;
-                return input;
-            }
-            if (Math.random() < Math.min(0.68, 0.22 + 0.12 * difficultyScale)) {
-                aiState.mode = 'guard';
-                aiState.timer = 10 + Math.floor(Math.random() * 6);
-                input.down = true;
-                return input;
-            }
-            aiState.guardCool = 10;
-        }
-    } else if (aiState.mode === 'guard') {
-        aiState.mode = 'neutral';
-        aiState.timer = 0;
-    }
-
-    // Anti-Air against jump-ins
-    if (target.y < GROUND_Y - 45 && absDist < 130 && ai.y >= GROUND_Y - 6 && Math.random() < 0.14 * difficultyScale) {
-        ai.triggerAttack(Math.random() < 0.55 ? 'launcher' : 'dir_special_fwd');
-        return input;
-    }
-
-    // Move toward nearby Aloo/Borhani pickup if close
-    const nearPickup = pickups[0];
-    if (nearPickup && Math.abs(nearPickup.x - ai.x) < 150) {
-        if (nearPickup.x > ai.x) input.right = true;
-        else input.left = true;
-        return input;
-    }
-
-    if (absDist >= 185) {
-        if (dx > 0) input.right = true;
-        else input.left = true;
-
-        // Occasional forward dash
-        if (absDist > 190 && Math.random() < 0.018 * difficultyScale) {
-            ai.triggerDash(Math.sign(dx));
-        }
-        // Unleash 3-Bar Ultimate, Directional Special, or 1-Bar Special
-        if (ai.josh >= 100 && Math.random() < 0.045 * difficultyScale) {
-            ai.triggerAttack('ulti');
-        } else if (absDist < 195 && Math.random() < 0.025 * difficultyScale) {
-            ai.triggerAttack('dir_special_fwd');
-        } else if (ai.josh >= 33 && Math.random() < 0.038 * difficultyScale) {
-            ai.triggerAttack('special');
-        }
-    } else if (absDist > 95) {
-        // Footsie Spacing & Whiff Punish (95 < absDist < 185)
-        if (targetRecoveringWhiff && Math.random() < 0.45 * difficultyScale) {
-            const punishMove = absDist > 135 ? 'dir_special_fwd' : (Math.random() < 0.5 ? 'sweep' : 'kick');
-            ai.triggerAttack(punishMove);
-            return input;
-        }
-
-        if (aiState.timer <= 0 || (aiState.mode !== 'advance' && aiState.mode !== 'shimmy')) {
-            aiState.mode = aiState.mode === 'advance' ? 'shimmy' : 'advance';
-            aiState.timer = 12 + Math.floor(Math.random() * 11); // 12-22 frames
-        }
-        if (aiState.mode === 'advance') {
-            if (dx > 0) input.right = true;
-            else input.left = true;
-        } else {
-            if (dx > 0) input.left = true;
-            else input.right = true;
-        }
-
-        if (ai.josh >= 100 && absDist > 110 && Math.random() < 0.03 * difficultyScale) {
-            ai.triggerAttack('ulti');
-        } else if (absDist < 135 && Math.random() < 0.024 * difficultyScale) {
-            ai.triggerAttack(Math.random() < 0.5 ? 'sweep' : 'kick');
-        } else if (Math.random() < 0.02 * difficultyScale) {
-            ai.triggerAttack('dir_special_fwd');
-        }
-    } else {
-        if (targetRecoveringWhiff && Math.random() < 0.5 * difficultyScale) {
-            ai.triggerAttack(Math.random() < 0.5 ? 'kick' : 'sweep');
-            return input;
-        }
-        const roll = Math.random();
-        if (target.isBlocking && roll < 0.06 * difficultyScale) {
-            ai.triggerAttack('grab'); // Break player's turtle guard!
-        } else if (roll < 0.06 * difficultyScale) {
-            ai.triggerAttack('punch');
-        } else if (roll < 0.095 * difficultyScale) {
-            ai.triggerAttack('kick');
-        } else if (roll < 0.12 * difficultyScale) {
-            ai.triggerAttack('launcher');
-        } else if (roll < 0.145 * difficultyScale) {
-            ai.triggerAttack('sweep');
-        } else if (roll < 0.17 * difficultyScale) {
-            ai.triggerAttack('dir_special_fwd');
-        } else if (roll < 0.19 && ai.josh >= 100) {
-            ai.triggerAttack('ulti');
-        } else if (roll < 0.23) {
-            input.down = true;
-        }
-    }
-
-    return input;
-}
-
-/********************************************************************
- * 6. BANGLA TESLA 4-TIER DESTRUCTION, PROJECTILES & STREET HAZARDS
- ********************************************************************/
-// Item 2: Canvas single-line shrink-to-fit text helper
-
-function addTrauma(amount) {
-    if (getReducedShake()) {
-        trauma = 0;
-        return;
-    }
-    trauma = Math.min(1.0, trauma + amount);
-}
-
-// Item 9: Special Activation Cue Hook (silent hook prepared for Phase 5C)
-function triggerSpecialCue(charId) {
-    if (typeof sfx !== 'undefined' && typeof sfx.playSpecialCue === 'function') {
-        sfx.playSpecialCue(charId);
-    }
-}
-
-// Item 7: Additive Directional Sparks at Contact Point (above sprites, largest frame 1)
-function spawnDirectionalSparks(cx, cy, isBlock, attackVecX = 1, attackVecY = 0) {
-    const count = isBlock ? 10 : 16;
-    const baseAngle = Math.atan2(attackVecY, attackVecX);
-    const palette = isBlock
-        ? ['#38bdf8', '#bae6fd', '#e0f2fe', '#ffffff'] // distinct cooler guard sparks
-        : ['#fde047', '#f59e0b', '#ef4444', '#ffffff']; // warm hit sparks
-    for (let i = 0; i < count; i++) {
-        const spread = (Math.random() - 0.5) * 1.5;
-        const spd = 4.0 + Math.random() * 8.0;
-        const angle = baseAngle + spread;
-        hitSparks.push({
-            x: cx,
-            y: cy,
-            vx: Math.cos(angle) * spd,
-            vy: Math.sin(angle) * spd,
-            maxLife: 6 + Math.floor(Math.random() * 5),
-            age: 0,
-            size: i === 0 ? 10 : (4 + Math.random() * 4), // largest shape on frame 1
-            color: palette[Math.floor(Math.random() * palette.length)],
-            isBlock: isBlock
-        });
-    }
-}
-
-function drawHitSparks(ctx) {
-    if (hitSparks.length === 0) return;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = hitSparks.length - 1; i >= 0; i--) {
-        const s = hitSparks[i];
-        s.age++;
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vx *= 0.88;
-        s.vy *= 0.88;
-        const prog = s.age / s.maxLife;
-        if (prog >= 1.0) {
-            hitSparks.splice(i, 1);
-            continue;
-        }
-        const alpha = 1.0 - prog;
-        ctx.fillStyle = s.color;
-        ctx.globalAlpha = alpha;
-        const len = Math.max(s.size * (1.0 - prog * 0.45), 2.5);
-        const angle = Math.atan2(s.vy, s.vx);
-        ctx.save();
-        ctx.translate(s.x, s.y);
-        ctx.rotate(angle);
-        ctx.beginPath();
-        ctx.moveTo(len * 1.8, 0);
-        ctx.lineTo(0, s.size * 0.45);
-        ctx.lineTo(-len * 0.8, 0);
-        ctx.lineTo(0, -s.size * 0.45);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-    }
-    ctx.restore();
-}
-
-// Item 5: Tiered hit-stop on ONE shared hit-confirm event
-// projectile 2F (1-2F) · jab/block 2-3F · kick 4F (3-4F) · heavy 5F (5-6F) · special/grab 6F · KO 7F (cap 7F)
-function triggerHitConfirm(attacker, defender, tier, cx, cy, vecX = 1, vecY = 0) {
-    let hitStop = 3;
-    let traumaAmount = 0;
-    let flashFrames = 0;
-    const isBlock = (tier === 'block');
-
-    switch (tier) {
-        case 'projectile':
-            hitStop = 2; // 1-2F
-            traumaAmount = 0;
-            flashFrames = 2;
-            break;
-        case 'block':
-            hitStop = 2; // 2-3F
-            traumaAmount = 0; // ZERO shake on blocks
-            flashFrames = 0; // No white hit-flash on block
-            break;
-        case 'jab':
-            hitStop = 3; // 2-3F
-            traumaAmount = 0; // ZERO shake on jabs
-            flashFrames = 2;
-            break;
-        case 'kick':
-            hitStop = 4; // 3-4F
-            traumaAmount = 0; // ZERO shake on normal kicks
-            flashFrames = 3;
-            break;
-        case 'heavy':
-            hitStop = 5; // 5-6F
-            traumaAmount = 0.55; // capped ~1.5px
-            flashFrames = 3;
-            break;
-        case 'grab':
-        case 'special':
-            hitStop = 6; // 6-7F
-            traumaAmount = 0.95; // capped <= 4px
-            flashFrames = 3;
-            break;
-        case 'ko':
-            hitStop = 7; // strictly capped at 7F, never above 7F
-            traumaAmount = 1.0; // hard cap 4.0px
-            flashFrames = 3;
-            break;
-        default:
-            hitStop = 3;
-            break;
-    }
-
-    hitStopFrames = Math.min(7, hitStop);
-
-    if (traumaAmount > 0) {
-        addTrauma(traumaAmount);
-    }
-
-    if (defender && flashFrames > 0) {
-        defender.hitFlashFrames = flashFrames;
-    }
-
-    if (cx !== undefined && cy !== undefined) {
-        spawnDirectionalSparks(cx, cy, isBlock, vecX, vecY);
-    }
-}
-
-function rectsOverlap(x1, y1, w1, h1, x2, y2, w2, h2) {
-    return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
-}
-
-const MAX_PARTICLES = 180;
-const MAX_DEBRIS = 40;
-const MAX_FLOATING_TEXTS = 30;
-const MAX_PROJECTILES = 24;
-
-function spawnParticles(x, y, color, count = 12) {
-    for (let i = 0; i < count; i++) {
-        if (particles.length >= MAX_PARTICLES) particles.shift();
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 2 + Math.random() * 6.5;
-        particles.push({
-            x, y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 1.5,
-            size: 3 + Math.random() * 5,
-            color,
-            alpha: 1
-        });
-    }
-}
-
-function spawnDebrisPart(x, y, label, color, w = 26, h = 16) {
-    if (debrisList.length >= MAX_DEBRIS) debrisList.shift();
-    debrisList.push({
-        x, y,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -8 - Math.random() * 7,
-        rot: 0,
-        vRot: (Math.random() - 0.5) * 0.35,
-        w, h, color, label,
-        life: 95
-    });
-}
-
-function spawnFloatingText(x, y, text, color = '#fbbf24', size = 16) {
-    if (floatingTexts.length >= MAX_FLOATING_TEXTS) floatingTexts.shift();
-    floatingTexts.push({ x, y, text, color, size, vy: -1.7, alpha: 1, life: 46 });
-}
-
-// Handles damaging the Bonus Stage "Bangla Tesla" Easybike & triggering its 4 cathartic destruction milestones!
-function damageBonusBanglaTesla(dmg, attacker) {
-    if (!bonusTesla || bonusTesla.hp <= 0) return;
-    const prevPct = bonusTesla.hp / bonusTesla.maxHp;
-    bonusTesla.hp = Math.max(0, bonusTesla.hp - dmg);
-    const newPct = bonusTesla.hp / bonusTesla.maxHp;
-    bonusTesla.shake = 14;
-
-    if (attacker) {
-        attacker.josh = Math.min(attacker.maxJosh, attacker.josh + 12);
-        attacker.comboCount++;
-        attacker.comboDamage += dmg;
-        attacker.comboResetTimer = 95;
-    }
-    addScore(dmg * 45);
-    screenShake = 8;
-    sfx.play('kick');
-    spawnParticles(bonusTesla.x + (Math.random() - 0.5) * 90, bonusTesla.y - 60, '#38bdf8', 18);
-
-    // Milestone 1 (<= 75% HP): Mirrors & "TESLA - VIP" Windshield Shatter!
-    if (prevPct > 0.75 && newPct <= 0.75 && !bonusTesla.stage75) {
-        bonusTesla.stage75 = true;
-        sfx.play('glass_break');
-        screenShake = 12;
-        spawnDebrisPart(bonusTesla.x - 55, bonusTesla.y - 80, 'VIP GLASS', '#38bdf8', 32, 20);
-        spawnDebrisPart(bonusTesla.x - 70, bonusTesla.y - 75, 'MIRROR', '#eab308', 18, 14);
-        spawnParticles(bonusTesla.x - 55, bonusTesla.y - 80, '#bae6fd', 28);
-        spawnFloatingText(bonusTesla.x, bonusTesla.y - 145, '💥 75%: VIP WINDSHIELD & LED MIRRORS SHATTERED!', '#38bdf8', 17);
-        addScore(1500);
-    }
-
-    // Milestone 2 (<= 50% HP): Roof & Solar Panel Collapse!
-    if (prevPct > 0.50 && newPct <= 0.50 && !bonusTesla.stage50) {
-        bonusTesla.stage50 = true;
-        sfx.play('glass_break');
-        screenShake = 14;
-        spawnDebrisPart(bonusTesla.x, bonusTesla.y - 115, 'SOLAR PANEL', '#1d4ed8', 58, 14);
-        spawnDebrisPart(bonusTesla.x + 25, bonusTesla.y - 105, 'TIN ROOF', '#dc2626', 46, 14);
-        spawnParticles(bonusTesla.x, bonusTesla.y - 110, '#f59e0b', 30);
-        spawnFloatingText(bonusTesla.x, bonusTesla.y - 150, '🔥 50%: SOLAR ROOF & CANOPY COLLAPSED!', '#f97316', 18);
-        addScore(2000);
-    }
-
-    // Milestone 3 (<= 25% HP): Wheels Pop Off & Electric Sparks Fly!
-    if (prevPct > 0.25 && newPct <= 0.25 && !bonusTesla.stage25) {
-        bonusTesla.stage25 = true;
-        sfx.play('tesla_horn');
-        screenShake = 15;
-        spawnDebrisPart(bonusTesla.x - 60, bonusTesla.y - 22, 'WHEEL', '#0f172a', 26, 26);
-        spawnDebrisPart(bonusTesla.x + 60, bonusTesla.y - 22, 'WHEEL', '#0f172a', 26, 26);
-        spawnParticles(bonusTesla.x, bonusTesla.y - 30, '#fde047', 35);
-        spawnFloatingText(bonusTesla.x, bonusTesla.y - 155, '⚡ 25%: WHEELS POPPED! BATTERIES EXPOSED!', '#fde047', 18);
-        addScore(2500);
-    }
-
-    // Milestone 4 (0% HP): All 4 Lead-Acid Batteries Detonate in an Electric Blue Shockwave!
-    if (bonusTesla.hp <= 0 && !bonusTesla.stage0) {
-        bonusTesla.stage0 = true;
-        bonusTesla.explosionRing = 10;
-        sfx.play('battery_boom');
-        screenShake = 24;
-        for (let b = 1; b <= 4; b++) {
-            spawnDebrisPart(bonusTesla.x + (b - 2.5) * 25, bonusTesla.y - 45, `12V BAT #${b}`, '#22d3ee', 28, 22);
-        }
-        spawnParticles(bonusTesla.x, bonusTesla.y - 55, '#38bdf8', 55);
-        spawnParticles(bonusTesla.x, bonusTesla.y - 55, '#fde047', 40);
-        spawnFloatingText(bonusTesla.x, bonusTesla.y - 165, '⚡ CHALAN CANCELLED! RASTA CLEAR! +5000 PTS!', '#10b981', 20);
-        addScore(5000 + roundTimeLeft * 100);
-        triggerRoundEnd();
-    } else if (bonusTesla.hp > 0) {
-        spawnFloatingText(bonusTesla.x, bonusTesla.y - 125, '⚡ ভাঙো বাংলা টেসলা! WRECK IT!', '#fde047', 15);
-    }
-}
-
-// v1.0 Street Pickup catalogue
+import { CHARACTERS, STAGES, STREET_PICKUP_TYPES, loadStageImage } from './data.js';
+import { FIGHTER_SPRITE_REGISTRY, drawArticulatedLimb } from './sprites.js';
+import { drawFitText, getReducedShake } from './utils.js';
+import { getDhakaStreetRank } from './match-session.js';
 
 function drawPickupShape(c, type, s) {
     c.save();
@@ -582,337 +40,1113 @@ function drawPickupShape(c, type, s) {
     c.restore();
 }
 
-function throwHeldPickup(fighter) {
-    const meta = STREET_PICKUP_TYPES[fighter.heldPickup];
-    if (!meta) { fighter.heldPickup = null; return; }
-    projectiles.push({
-        owner: fighter.playerNum,
-        x: fighter.x + fighter.facing * 110,
-        y: fighter.y - 230,
-        vx: fighter.facing * 11,
-        vy: -4.5,
-        radius: 48,
-        damage: Math.round(meta.dmg * fighter.getDamageMultiplier()),
-        type: 'thrown',
-        color: meta.color,
-        isUlti: false,
-        isLow: false,
-        isPickup: true,
-        pickupType: fighter.heldPickup,
-        tick: 0
-    });
-    spawnFloatingText(fighter.x, fighter.y - 310, meta.emoji + ' ' + meta.label.toUpperCase() + ' THROW!', '#fbbf24', 14);
-    fighter.heldPickup = null;
-    sfx.play('sweep');
-}
-
-// v1.0 Weapon Clash: simultaneous heavy weapon hits spark, freeze & push both fighters apart
-function checkWeaponClash() {
-    if (isBonusStage || matchState !== 'FIGHT' || clashCooldown > 0) return;
-    const heavy = ['kick', 'air_kick', 'launcher', 'sweep', 'dir_special'];
-    if (!heavy.includes(p1.state) || !heavy.includes(p2.state)) return;
-    if (p1.hasDealtHit || p2.hasDealtHit) return;
-    const b1 = p1.getAttackHitbox(), b2 = p2.getAttackHitbox();
-    if (!b1 || !b2) return;
-    if (!rectsOverlap(b1.x, b1.y, b1.w, b1.h, b2.x, b2.y, b2.w, b2.h)) return;
-    p1.hasDealtHit = true; p2.hasDealtHit = true;
-    p1.canCancel = true; p2.canCancel = true;
-    const midX = (p1.x + p2.x) / 2, midY = Math.min(p1.y, p2.y) - 85;
-    p1.vx = p1.x < p2.x ? -7.5 : 7.5;
-    p2.vx = p2.x < p1.x ? -7.5 : 7.5;
-    hitStopFrames = Math.max(hitStopFrames, 7);
-    screenShake = Math.max(screenShake, 10);
-    clashCooldown = 45;
-    sfx.play('parry');
-    spawnParticles(midX, midY, '#fde047', 26);
-    spawnParticles(midX, midY, '#38bdf8', 18);
-    spawnFloatingText(midX, midY - 42, '⚔️ অস্ত্র সংঘর্ষ! WEAPON CLASH!', '#fde047', 20);
-    crowdCheerTimer = 80;
-}
-
-function updateProjectilesAndEffects() {
-    // 1. Update Special & Ultimate Projectiles
-    for (let i = projectiles.length - 1; i >= 0; i--) {
-        const p = projectiles[i];
-        p.x += p.vx;
-        p.y += (p.vy || 0);
-        p.tick++;
-
-        // v1.0 Thrown street pickups arc under gravity & shatter on the ground
-        if (p.isPickup) {
-            p.vy = (p.vy || 0) + 0.42;
-            if (p.y >= GROUND_Y - 12) {
-                spawnParticles(p.x, GROUND_Y - 10, p.color, 14);
-                spawnFloatingText(p.x, GROUND_Y - 60, '💥 CRASH!', '#fbbf24', 13);
-                projectiles.splice(i, 1);
-                continue;
-            }
-        }
-
-        if (p.tick % 2 === 0) {
-            particles.push({
-                x: p.x,
-                y: p.y + (Math.random() - 0.5) * 16,
-                vx: -p.vx * 0.2,
-                vy: (Math.random() - 0.5) * 2,
-                size: p.isUlti ? 6 : 4,
-                color: p.color,
-                alpha: 0.85
-            });
-        }
-
-        // Check Bonus Stage "Bangla Tesla" collision
-        if (isBonusStage && bonusTesla && bonusTesla.hp > 0) {
-            if (rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, bonusTesla.x - 95, bonusTesla.y - 118, 190, 118)) {
-                damageBonusBanglaTesla(p.damage, p.owner === 1 ? p1 : p2);
-                projectiles.splice(i, 1);
-                continue;
-            }
-        }
-
-        if (!isBonusStage) {
-            const target = p.owner === 1 ? p2 : p1;
-            const attacker = p.owner === 1 ? p1 : p2;
-            const box = target.getHurtbox();
-            if (rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, box.x, box.y, box.w, box.h)) {
-                const prop = p.isLow ? 'low' : 'mid';
-                target.takeDamage(p.damage, Math.sign(p.vx), true, prop, attacker, !p.isUlti);
-                // v1.0 Aparajita Agni Shakti: +3 burn damage & ember burst on special hits
-                if (p.isBurn && target.hp > 0 && target.state !== 'ko') {
-                    target.hp = Math.max(1, target.hp - 3);
-                    spawnParticles(p.x, p.y, '#f97316', 12);
-                    spawnParticles(p.x, p.y, '#fde047', 6);
-                    spawnFloatingText(target.x, target.y - 152, '🔥 অগ্নি শক্তি! AGNI BURN +3!', '#fb923c', 13);
-                }
-                if (p.owner === 1) addScore(p.damage * 30);
-                spawnParticles(p.x, p.y, p.color, 22);
-                projectiles.splice(i, 1);
-                continue;
-            }
-        }
-
-        if (p.x < -70 || p.x > canvas.width + 70 || p.y < -70 || p.y > canvas.height + 70) {
-            projectiles.splice(i, 1);
-        }
-    }
-
-    // 2. Update Biriyani Ustad's Aloo & Borhani Pickups
-    for (let i = pickups.length - 1; i >= 0; i--) {
-        const pk = pickups[i];
-        pk.y += pk.vy;
-        if (pk.y < GROUND_Y - 14) pk.vy += 0.45;
-        else {
-            pk.y = GROUND_Y - 14;
-            pk.vy = 0;
-        }
-        pk.life--;
-
-        [p1, p2].forEach(fighter => {
-            if (isBonusStage && fighter.playerNum === 2) return;
-            if (Math.abs(fighter.x - pk.x) < 42 && Math.abs(fighter.y - pk.y) < 55) {
-                if (pk.type === 'aloo') {
-                    fighter.hp = Math.min(fighter.maxHp, fighter.hp + 16);
-                    spawnFloatingText(fighter.x, fighter.y - 130, '🥔 ALOO BUFF! +16 HP!', '#10b981', 15);
-                } else {
-                    fighter.josh = Math.min(fighter.maxJosh, fighter.josh + 34);
-                    spawnFloatingText(fighter.x, fighter.y - 130, '🥛 BORHANI SPICE! +1 BAR JOSH!', '#38bdf8', 15);
-                }
-                sfx.play('bell');
-                spawnParticles(pk.x, pk.y, '#fbbf24', 15);
-                pk.life = 0;
-            }
+export function renderFighterRig(ctx, f, opts = {}) {
+    if (!f) return;
+    const _groundY = opts.GROUND_Y ?? 465;
+    const _matchState = opts.matchState ?? 'FIGHT';
+    const _gameMode = opts.gameMode ?? '1P';
+    const _showHitboxes = !!opts.showHitboxes;
+    const _hitStopFrames = opts.hitStopFrames ?? 0;
+        // 1. Silhouette Afterimages (Dash / Roll / Ulti / Directional Special)
+        f.afterimages.forEach(ghost => {
+            ctx.save();
+            ctx.globalAlpha = ghost.alpha * 0.4;
+            ctx.translate(ghost.x, ghost.y);
+            ctx.scale(ghost.facing, 1);
+            ctx.fillStyle = ghost.color;
+            ctx.beginPath();
+            ctx.moveTo(-18, 0);
+            ctx.lineTo(-24, -95);
+            ctx.lineTo(0, -124);
+            ctx.lineTo(24, -95);
+            ctx.lineTo(18, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
         });
 
-        if (pk.life <= 0) pickups.splice(i, 1);
-    }
+        ctx.save();
 
-    // 2b. v1.0 Street Pickups: spawn on stage during fights, expire after a while
-    if (matchState === 'FIGHT') {
-        streetSpawnTimer--;
-        if (streetSpawnTimer <= 0 && streetPickups.length < 2) {
-            const types = Object.keys(STREET_PICKUP_TYPES);
-            const t = types[Math.floor(Math.random() * types.length)];
-            streetPickups.push({ x: 130 + Math.random() * (canvas.width - 260), y: GROUND_Y - 14, type: t, life: 900, bob: Math.random() * 6 });
-            spawnFloatingText(canvas.width / 2, 150, '🧺 STREET PICKUP: ' + STREET_PICKUP_TYPES[t].label.toUpperCase() + '! GRAB IT!', '#fbbf24', 14);
-            streetSpawnTimer = 380 + Math.floor(Math.random() * 240);
+        // 2. Dynamic Ground Shadow
+        const isKnockdown = (f.state === 'ko' || f.state === 'knockdown');
+        const shadowScale = isKnockdown ? 1.4 : Math.max(0.38, 1 - (_groundY - f.y) / 260);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.beginPath();
+        ctx.ellipse(f.x, _groundY + 4, (isKnockdown ? 125 : 90 * shadowScale), (isKnockdown ? 28 : 24 * shadowScale), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const drawY = isKnockdown ? _groundY : f.y;
+        let jitterX = 0;
+        let jitterY = 0;
+        if (_hitStopFrames > 0 && (f.state === 'hit' || f.state === 'knockdown')) {
+            jitterX = (Math.random() - 0.5) * 6; // Item 6: visual-only jitter during hit-stop (±3px)
+            jitterY = (Math.random() - 0.5) * 4;
         }
-    }
-    for (let i = streetPickups.length - 1; i >= 0; i--) {
-        streetPickups[i].life--;
-        if (streetPickups[i].life <= 0) streetPickups.splice(i, 1);
-    }
+        ctx.translate(f.x + jitterX, drawY + jitterY);
+        ctx.scale(f.facing, 1);
 
-    // 3. Update Rogue Speeding "Bangla Tesla" Stage Hazard (in Puran Dhaka Goli)
-    if (hazardsEnabled && !isBonusStage && matchState === 'FIGHT' && STAGES[selectedStageIndex].id === 'goli') {
-        if (!stageHazard.active) {
-            stageHazard.timer--;
-            if (stageHazard.timer === 75) {
-                stageHazard.warnTimer = 75;
-                sfx.play('tesla_horn');
-                spawnFloatingText(canvas.width / 2, 160, '⚡ পিঁপ-পিঁপ! ROGUE BANGLA TESLA NO-BRAKE SWERVE! JUMP/PARRY!', '#fde047', 17);
+        // 3. Auras (Kader Rage, 3-Bar Josh Aura, or Golden Fakiri Parry Shield)
+        if (f.isRageActive() && f.state !== 'ko') {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 4;
+            ctx.globalAlpha = 0.55 + Math.sin(f.animTick * 0.3) * 0.25;
+            ctx.beginPath();
+            ctx.arc(0, -158, 144 + Math.sin(f.animTick * 0.25) * 14, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        if (f.josh >= 33 && f.state !== 'ko') {
+            ctx.save();
+            ctx.strokeStyle = f.josh >= 100 ? '#fde047' : f.char.projColor;
+            ctx.lineWidth = f.josh >= 100 ? 3.5 : 2;
+            ctx.globalAlpha = 0.28 + Math.sin(f.animTick * 0.2) * 0.15;
+            ctx.beginPath();
+            ctx.arc(0, -154, 125 + Math.sin(f.animTick * 0.15) * 10, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+
+        // ---- VOIDLESS SPRITE BLIT (If certified sprite sheet is loaded) ----
+        const charId = f.char.id;
+        const spriteEntry = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY[charId] : null;
+        if (spriteEntry && spriteEntry.loaded && spriteEntry.image && spriteEntry.manifest) {
+            let frameKey = 'idle';
+            const isAir = (f.y < _groundY - 2);
+            
+            // Determine frameKey
+            if (f.state === 'win' || (typeof _matchState !== 'undefined' && (_matchState === 'VICTORY' || _matchState === 'MATCH_OVER' || _matchState === 'ROUND_OVER') && (f.hp > 0 && f.state !== 'ko'))) {
+                // Victory sequence: settle (0-15F) -> flourish (16-45F) -> held pose (46F+)
+                frameKey = (f.victoryTimer < 15) ? 'idle' : 'victory';
+            } else if (f.state === 'ko' || f.state === 'knockdown' || f.state === 'knockdown_arc') {
+                frameKey = 'knockdown';
+            } else if (f.state === 'wakeup' || f.state === 'prejump' || f.state === 'landing') {
+                frameKey = 'idle';
+            } else if (f.state === 'grab_slam') {
+                frameKey = 'heavy';
+            } else if (f.state === 'grabbed') {
+                frameKey = 'hit';
+            } else if (f.state === 'hit') {
+                frameKey = 'hit';
+            } else if (f.state === 'special' || f.state === 'dir_special' || f.state === 'launcher' || f.state === 'ulti') {
+                frameKey = 'special';
+            } else if (f.state === 'grab' || f.state === 'heavy') {
+                frameKey = 'heavy';
+            } else if (f.state === 'kick' || f.state === 'air_kick' || f.state === 'sweep') {
+                frameKey = 'kick';
+            } else if (f.state === 'punch' || f.state === 'air_punch') {
+                frameKey = 'jab';
+            } else if (f.state === 'crouch' || f.state === 'parry' || f.state === 'block') {
+                frameKey = 'block';
+            } else if (isAir || f.state === 'jump') {
+                frameKey = 'jump';
+            } else if (f.state === 'walk' || f.state === 'dash' || f.state === 'roll') {
+                frameKey = 'walk';
+            } else {
+                frameKey = 'idle';
             }
-            if (stageHazard.timer <= 0) {
-                stageHazard.active = true;
-                stageHazard.kind = 'tesla';
-                stageHazard.x = canvas.width + 110;
-                stageHazard.vx = -13.5;
-                sfx.play('tesla_horn');
+
+            const fMeta = spriteEntry.manifest.frames[frameKey] || spriteEntry.manifest.frames['idle'];
+            if (fMeta) {
+                ctx.save();
+
+                // ---- Phase 5B Timing & Procedural Motion Transforms ----
+                let squashX = 1.0;
+                let squashY = 1.0;
+                if (f.takeoffSquashTimer > 0) {
+                    squashY = 1.15;
+                    squashX = 0.88;
+                } else if (f.state === 'prejump') {
+                    squashY = 0.88;
+                    squashX = 1.10;
+                } else if (f.state === 'landing') {
+                    if (f.isHardLanding) {
+                        squashY = 0.85;
+                        squashX = 1.15;
+                    } else {
+                        squashY = 0.92;
+                        squashX = 1.08;
+                    }
+                }
+
+                let recoilX = 0;
+                let recoilRot = 0;
+                const isAttacking = (f.state === 'punch' || f.state === 'kick' || f.state === 'heavy' || f.state === 'special' || f.state === 'grab');
+                if (isAttacking && f.actionTick < (f.startupF || 4)) {
+                    const recProgress = f.actionTick / Math.max(1, f.startupF || 4);
+                    const recCurve = Math.sin(recProgress * Math.PI);
+                    recoilX = -recCurve * 6;
+                    recoilRot = -recCurve * 0.035;
+                }
+
+                let breathY = 0;
+                if (frameKey === 'idle' && !isAir && f.state !== 'prejump' && f.state !== 'landing') {
+                    const breathCycle = (f.animTick % 38);
+                    if (breathCycle < 7) {
+                        breathY = (breathCycle / 7) * -2.8;
+                    } else if (breathCycle < 11) {
+                        breathY = -2.8;
+                    } else if (breathCycle < 30) {
+                        breathY = -2.8 * (1 - (breathCycle - 11) / 19);
+                    } else {
+                        breathY = 0;
+                    }
+                }
+
+                let hitOffsetX = 0;
+                let hitOffsetY = 0;
+                let hitRot = 0;
+                if (f.state === 'hit') {
+                    if (f.hitTier === 'heavy') {
+                        const prog = Math.min(1, f.actionTick / Math.max(1, f.heavyStaggerF || 18));
+                        const curve = Math.sin(prog * Math.PI);
+                        hitOffsetX = -curve * 10;
+                        hitOffsetY = curve * 4;
+                        hitRot = -curve * 0.07;
+                    } else {
+                        const prog = Math.min(1, f.actionTick / Math.max(1, f.lightFlinchF || 11));
+                        const curve = Math.sin(prog * Math.PI);
+                        hitOffsetX = -curve * 4;
+                        hitRot = -curve * 0.025;
+                    }
+                }
+
+                let blockSnapX = 0;
+                if (f.state === 'block' && f.blockSnapTimer <= 2) {
+                    blockSnapX = (2 - f.blockSnapTimer) * -2.5;
+                }
+
+                let walkBobY = 0;
+                let walkTilt = 0;
+                if (f.state === 'walk') {
+                    walkBobY = Math.abs(Math.sin(f.strideDistance * 2)) * 3;
+                    walkTilt = Math.sin(f.strideDistance * 2) * (f.isBackWalk ? -0.025 : 0.025);
+                }
+
+                let grabRot = 0;
+                if (f.state === 'grabbed') {
+                    if (f.actionTick >= 8 && f.actionTick < 16) {
+                        const gt = (f.actionTick - 8) / 8;
+                        grabRot = gt * Math.PI;
+                    } else if (f.actionTick >= 16) {
+                        grabRot = -Math.PI / 2;
+                    }
+                }
+
+                ctx.translate(recoilX + hitOffsetX + blockSnapX, breathY + hitOffsetY - walkBobY);
+                ctx.rotate(recoilRot + hitRot + walkTilt + grabRot);
+                ctx.scale(squashX, squashY);
+                
+                // DEFECT NOTE #11 (D1): Fighter scale derives strictly from height-constrained stage dimension (drawn height = physics height = 300, 55.5% of 540 stage height)
+                const BASE_PHYSICS_HEIGHT = f.height || 300;
+                let renderScale = BASE_PHYSICS_HEIGHT / 395;
+                const isSpecialActive = (f.state === 'special' || f.state === 'dir_special' || f.state === 'launcher');
+                const isUltiActive = (f.state === 'ulti');
+
+                if (isUltiActive) {
+                    renderScale = (BASE_PHYSICS_HEIGHT / 395) * 1.25;
+                    // Fast radial impact aura for Ulti (avoids per-frame ctx.filter/shadowBlur)
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    const ug = ctx.createRadialGradient(0, -140 * renderScale, 12, 0, -140 * renderScale, 170 * renderScale);
+                    ug.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+                    ug.addColorStop(0.6, 'rgba(245, 158, 11, 0.18)');
+                    ug.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                    ctx.fillStyle = ug;
+                    ctx.beginPath();
+                    ctx.arc(0, -140 * renderScale, 170 * renderScale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else if (isSpecialActive) {
+                    renderScale = (BASE_PHYSICS_HEIGHT / 395) * 1.12;
+                    // Fast radial aura for Special
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    const sg = ctx.createRadialGradient(0, -140 * renderScale, 10, 0, -140 * renderScale, 140 * renderScale);
+                    sg.addColorStop(0, 'rgba(0, 240, 255, 0.35)');
+                    sg.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                    ctx.fillStyle = sg;
+                    ctx.beginPath();
+                    ctx.arc(0, -140 * renderScale, 140 * renderScale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                const doHitFlash = (f.hitFlashFrames > 0) || (f.state === 'hit' && (f.stateTimer % 2 === 0));
+                if (f.hitFlashFrames > 0) f.hitFlashFrames--;
+
+                // Knockdown grounding across all fighters.
+                // Upright frames align at pivot row 480 (feet on the curb).
+                // In knockdown/ko, the body lies horizontally; each character's lowest non-transparent
+                // pixel row in their 512x512 frame is mapped below so the downed body lies directly ON the ground strip.
+                const KNOCKDOWN_BODY_BOTTOM = {
+                    kader: 454,
+                    haji: 472, // authentic bottom row after removing navy background plate
+                    bagh: 426,
+                    jamuna: 441,
+                    baul: 511,
+                    rupa: 433,
+                    aparajita: 413,
+                    borobhai: 444,
+                    phatakeshto: 400,
+                    shesh_alam: 425,
+                    escobar: 438
+                };
+                const isKnockdown = (f.state === 'ko' || f.state === 'knockdown' || frameKey === 'knockdown');
+                const pivotX = 256 * renderScale;
+                const pivotY = isKnockdown
+                    ? ((KNOCKDOWN_BODY_BOTTOM[charId] || 450) * renderScale - 4)
+                    : (480 * renderScale);
+
+                let drawW = fMeta.w;
+                // Clip out baked-in dark rectangular placeholder smear panels from Chunnu special
+                if (charId === 'kader' && frameKey === 'special') {
+                    drawW = 344;
+                }
+
+                ctx.drawImage(
+                    spriteEntry.image,
+                    fMeta.x, fMeta.y, drawW, fMeta.h,
+                    -pivotX, -pivotY,
+                    drawW * renderScale, 512 * renderScale
+                );
+                if (doHitFlash) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.globalAlpha = 0.55;
+                    ctx.drawImage(
+                        spriteEntry.image,
+                        fMeta.x, fMeta.y, drawW, fMeta.h,
+                        -pivotX, -pivotY,
+                        drawW * renderScale, 512 * renderScale
+                    );
+                    ctx.restore();
+                }
+                ctx.restore();
+
+                // RESTORE the single outer ctx.save() from line 4225
+                ctx.restore();
+
+                // Player Indicator Tag above head (only in actual combat matches)
+                if (typeof _matchState !== 'undefined' && (_matchState === 'FIGHT' || _matchState === 'ROUND_OVER' || _matchState === 'VICTORY')) {
+                    ctx.save();
+                    ctx.font = 'bold 11px Rajdhani';
+                    ctx.textAlign = 'center';
+                    const tagY = (f.state === 'ko' || f.state === 'knockdown') ? (_groundY - 60) : (f.y - f.height - 18);
+                    ctx.fillStyle = f.playerNum === 1 ? '#f42a41' : '#06b6d4';
+                    const p1Badge = f.isRageActive() ? '🔥 P1 (RAGE!)' : '▼ P1';
+                    const p2Badge = (typeof _gameMode !== 'undefined' && _gameMode === '2P') ? '▼ P2' : '▼ CPU';
+                    ctx.fillText(f.playerNum === 1 ? p1Badge : p2Badge, f.x, tagY);
+                    ctx.restore();
+                }
+                return;
             }
+        }
+        // ---- END VOIDLESS SPRITE BLIT (Falls through to procedural vector rig if not loaded) ----
+
+        ctx.scale(1.0, 1.0);
+        // Knockdown / KO / Tech Roll Transformations
+        if (f.state === 'ko' || f.state === 'knockdown') {
+            ctx.translate(0, 0); // v1.1.8: Downed fighter grounded directly on the ground strip
+            ctx.rotate(-Math.PI / 2);
+        } else if (f.state === 'roll') {
+            ctx.translate(0, -45);
+            ctx.rotate(f.animTick * 0.55);
+            ctx.translate(0, 45);
+        }
+
+        const isCrouch = f.state === 'crouch' || f.state === 'sweep';
+        const breathe = Math.sin(f.animTick * 0.12) * 2.5;
+        const stride = (f.state === 'walk' || f.state === 'dash') ? Math.sin(f.animTick * 0.34) * 18 : 0;
+        const crouchY = isCrouch ? 30 : 0;
+        const isHitFlash = f.state === 'hit' && f.stateTimer % 2 === 0;
+
+        // v0.9 Anatomical Proportions per Archetype (Dedicated Feminine & Acrobat Silhouettes!)
+        const bt = f.char.bodyType;
+        const isFem = f.char.gender === 'F';
+        const shoulderW = bt === 'colossus' ? 28 : (bt === 'stout' || bt === 'boss' ? 25 : (bt === 'prowler' ? 24 : (isFem ? 17 : 20)));
+        const waistW = bt === 'stout' ? 26 : (bt === 'colossus' || bt === 'boss' ? 20 : (isFem ? 10.5 : 14));
+        const hipW = isFem ? 17.5 : waistW;
+        const limbThick = bt === 'colossus' ? 14 : (bt === 'stout' || bt === 'boss' ? 12 : (isFem ? 8.5 : 11));
+        const isClawChar = f.char.id === 'bagh';
+
+        const hipY = -56 + crouchY + breathe * 0.5;
+        const shoulderY = -102 + crouchY + breathe;
+        const headY = shoulderY - 19;
+
+        // ---- LAYER 1: FLOWING SECONDARY CLOTH, HAIR BRAIDS & TAIL PHYSICS (BEHIND BODY) ----
+        ctx.save();
+        const wave1 = Math.sin(f.animTick * 0.18 - f.vx * 0.2) * 10;
+        const wave2 = Math.cos(f.animTick * 0.15) * 8;
+        if (f.char.id === 'bagh') {
+            // Sundarbans Bagh Segmented Whipping Tiger Tail
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 11;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-12, hipY + 4);
+            ctx.quadraticCurveTo(-38, hipY - 12 + wave1, -52, hipY - 32 + wave2);
+            ctx.stroke();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 7;
+            ctx.stroke();
+        } else if (isFem) {
+            // 1A. Flowing Multi-Segment Hair (Braided Beni or Wavy Folk/Jatra Locks) for all 4 Heroines!
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineCap = 'round';
+            ctx.lineWidth = f.char.id === 'baul' || f.char.id === 'aparajita' ? 12 : 7;
+            ctx.beginPath();
+            ctx.moveTo(-8, headY + 2);
+            ctx.quadraticCurveTo(-28, headY + 22 + wave1 * 0.7, -42, headY + 48 + wave2);
+            ctx.stroke();
+            // Decorative Tassel (Paranda / Ribbon) at the tip of the braid
+            ctx.fillStyle = f.char.goldColor;
+            ctx.beginPath();
+            ctx.arc(-42, headY + 48 + wave2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 1B. Fluttering Sharee Anchol / Orna / Manipuri Sash Drape
+            ctx.fillStyle = f.char.bottomColor;
+            ctx.strokeStyle = f.char.goldColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-6, shoulderY + 4);
+            ctx.quadraticCurveTo(-36, shoulderY + 16 + wave1, -56, shoulderY + 40 + wave2);
+            ctx.lineTo(-36, shoulderY + 54 + wave1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else if (f.char.id === 'kader') {
+            // Kader Mama Whipping Checkered Red Gamcha Tail
+            ctx.fillStyle = '#f42a41';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-10, headY - 10);
+            ctx.quadraticCurveTo(-34, headY - 4 + wave1, -46, headY + 12 + wave2);
+            ctx.lineTo(-34, headY + 18 + wave1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // ---- LAYER 2: SHADED BACK ARM & BACK LEG (3D FIGHTING DEPTH) ----
+        const backLegKneeX = -10 - stride * 0.4;
+        const backLegKneeY = hipY + 26 - crouchY * 0.3;
+        const backFootX = -16 - stride * 0.85;
+        const backFootY = -4;
+        drawArticulatedLimb(
+            ctx,
+            -8, hipY,
+            backLegKneeX, backLegKneeY,
+            backFootX, backFootY,
+            limbThick + 2, limbThick,
+            f.char.bottomColor, f.char.skinShadow, '#1e293b',
+            false, true
+        );
+
+        // Back Guard/Support Arm
+        const backElbowX = -14;
+        const backElbowY = shoulderY + 20;
+        const backHandX = f.state === 'idle' ? 16 : -4;
+        const backHandY = shoulderY + 12 + breathe;
+        drawArticulatedLimb(
+            ctx,
+            -10, shoulderY + 6,
+            backElbowX, backElbowY,
+            backHandX, backHandY,
+            limbThick, limbThick - 1,
+            f.char.skinShadow, f.char.skinShadow, f.char.accentColor,
+            isClawChar, false
+        );
+
+        // ---- LAYER 3: SCULPTED CEL-SHADED TORSO & CULTURAL GARMENTS ----
+        ctx.save();
+        const torsoTilt = (['punch', 'kick', 'dash', 'dir_special'].includes(f.state)) ? 0.14 : (f.state === 'hit' ? -0.18 : 0);
+        ctx.translate(0, hipY);
+        ctx.rotate(torsoTilt);
+        ctx.translate(0, -hipY);
+
+        // Pelvis / Lungi / Salwar / Sharee / Dhoti Wrap
+        ctx.fillStyle = isHitFlash ? '#ffffff' : f.char.bottomColor;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-hipW, hipY - 8, hipW * 2, 24, isFem ? 11 : 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sculpted Torso Polygon (Hourglass Kameez/Sharee Silhouette for Heroines vs Masculine V-Taper/Barrel)
+        ctx.fillStyle = isHitFlash ? '#ffffff' : f.char.topColor;
+        ctx.beginPath();
+        if (isFem) {
+            const waistY = (shoulderY + hipY) * 0.54;
+            ctx.moveTo(-hipW, hipY + 2);
+            ctx.quadraticCurveTo(-waistW, waistY, -shoulderW, shoulderY + 5);
+            ctx.quadraticCurveTo(0, shoulderY - 3, shoulderW, shoulderY + 5);
+            ctx.quadraticCurveTo(waistW + 3, waistY - 4, hipW, hipY + 2);
+            ctx.closePath();
         } else {
-            stageHazard.x += stageHazard.vx;
-            [p1, p2].forEach(f => {
-                if (Math.abs(f.x - stageHazard.x) < 58 && f.y > GROUND_Y - 62 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
-                    f.takeDamage(15, -1, true, 'mid', null);
-                    spawnFloatingText(f.x, f.y - 135, '⚡ বাংলা টেসলা ধাক্কা! NO BRAKES!', '#38bdf8', 17);
+            ctx.moveTo(-waistW, hipY);
+            ctx.lineTo(-shoulderW, shoulderY + 4);
+            ctx.quadraticCurveTo(0, shoulderY - 4, shoulderW, shoulderY + 4);
+            ctx.lineTo(waistW, hipY);
+            ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        // Cel-Shaded Chest & Muscle/Garment Details
+        if (f.char.id === 'kader') {
+            // Red Gamcha Cross-Scarf & Lungi Checkered Belt
+            ctx.fillStyle = '#f42a41';
+            ctx.beginPath();
+            ctx.moveTo(-shoulderW + 4, shoulderY + 4);
+            ctx.lineTo(8, shoulderY + 24);
+            ctx.lineTo(16, shoulderY + 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(-waistW, hipY - 4, waistW * 2, 5);
+        } else if (f.char.id === 'haji') {
+            // Master Chef Crimson Apron + Golden Spice Buttons
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(-waistW + 2, shoulderY + 18, (waistW - 2) * 2, 30);
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(6, shoulderY + 12, 3, 0, Math.PI * 2);
+            ctx.arc(6, shoulderY + 24, 3, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (f.char.id === 'bagh') {
+            // Royal Bengal Tiger Stripes on Torso
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-shoulderW + 3, shoulderY + 10, 14, 4);
+            ctx.fillRect(6, shoulderY + 16, 15, 4);
+            ctx.fillRect(-12, shoulderY + 24, 12, 4);
+        } else if (isFem) {
+            // Diagonal Sharee / Orna Drape with Golden Zari Border & Waist Kamarbandh
+            ctx.fillStyle = f.char.bottomColor;
+            ctx.strokeStyle = f.char.goldColor;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-shoulderW + 3, shoulderY + 4);
+            ctx.lineTo(hipW - 2, hipY - 3);
+            ctx.lineTo(hipW - 11, hipY + 1);
+            ctx.lineTo(-shoulderW, shoulderY + 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Golden Necklace & Waist Kamarbandh Chain
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(2, shoulderY + 5, 9, 0.1, Math.PI - 0.1);
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-hipW + 2, hipY - 5, (hipW - 2) * 2, 3.5);
+        } else if (f.char.id === 'jashim') {
+            // Sculpted Pectoral Lines + Jobbarer Boli Championship Gold Belt
+            ctx.strokeStyle = f.char.skinShadow;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-12, shoulderY + 18);
+            ctx.lineTo(2, shoulderY + 18);
+            ctx.lineTo(6, shoulderY + 8);
+            ctx.stroke();
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(-waistW - 1, hipY - 9, (waistW + 1) * 2, 11);
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(4, hipY - 3.5, 5, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (f.char.id === 'baul') {
+            // Baul Patchwork Vest & Rudraksha/Bead Mala
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(2, shoulderY + 6, 12, 0, Math.PI);
+            ctx.stroke();
+        } else if (f.char.id === 'borobhai') {
+            // Syndicate Don "Boro Bhai": White Panjabi Collar, Gold-Trimmed Waistcoat & Heavy 24K Gold Chains!
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(-5, shoulderY + 2, 12, 34);
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(2, shoulderY + 8, 13, 0.1, Math.PI - 0.1);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(2, shoulderY + 13, 16, 0.15, Math.PI - 0.15);
+            ctx.stroke();
+            // Gold pocket square
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(7, shoulderY + 14, 7, 5);
+        }
+        ctx.restore();
+
+        // ---- LAYER 4: FRONT LEG (HIGH KICK, LOW SWEEP, AIR KICK, OR STANCE) ----
+        let frontKneeX = 10 + stride * 0.45;
+        let frontKneeY = hipY + 26 - crouchY * 0.3;
+        let frontFootX = 14 + stride * 0.9;
+        let frontFootY = -4;
+
+        if (f.state === 'kick' || (f.state === 'dir_special' && (f.char.id === 'jamuna' || f.char.id === 'rupa'))) {
+            frontKneeX = 28;
+            frontKneeY = hipY - 6;
+            frontFootX = 76;
+            frontFootY = hipY - 22;
+        } else if (f.state === 'air_kick') {
+            frontKneeX = 26;
+            frontKneeY = hipY + 8;
+            frontFootX = 72;
+            frontFootY = hipY + 22;
+        } else if (f.state === 'sweep') {
+            frontKneeX = 32;
+            frontKneeY = -16;
+            frontFootX = 78;
+            frontFootY = -8;
+        }
+
+        drawArticulatedLimb(
+            ctx,
+            6, hipY,
+            frontKneeX, frontKneeY,
+            frontFootX, frontFootY,
+            limbThick + 3, limbThick + 1,
+            f.char.bottomColor, f.char.skinColor, '#fbbf24',
+            false, true
+        );
+
+        // ---- LAYER 5: EXPRESSIVE HEAD, FACE & HEADGEAR ----
+        ctx.save();
+        ctx.translate(2, headY);
+
+        // Neck
+        ctx.fillStyle = f.char.skinShadow;
+        ctx.fillRect(isFem ? -4.5 : -6, 8, isFem ? 9 : 12, 12);
+
+        // Sculpted Head & Jawline (Softer tapered chin for Heroines vs broad jaw for Male fighters)
+        ctx.fillStyle = isHitFlash ? '#ffffff' : f.char.skinColor;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        if (isFem) {
+            ctx.moveTo(-15.5, -4);
+            ctx.quadraticCurveTo(-16, -18, 0, -18);
+            ctx.quadraticCurveTo(16, -18, 15.5, -4);
+            ctx.quadraticCurveTo(14, 14, 2, 16.5);
+            ctx.quadraticCurveTo(-13, 14, -15.5, -4);
+        } else {
+            ctx.arc(0, 0, 17.5, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        // Dynamic Facial Expressions (Idle/Attack Fierce vs Hit Shock vs KO X-Eyes)
+        if (f.state === 'ko' || f.state === 'knockdown') {
+            // X Eyes on K.O.
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(4, -5); ctx.lineTo(11, 2);
+            ctx.moveTo(11, -5); ctx.lineTo(4, 2);
+            ctx.stroke();
+        } else if (f.state === 'hit') {
+            // Wide Shocked Eye + Flying Sweat Drop
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(8, -2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(9, -2, 2, 0, Math.PI * 2);
+            ctx.fill();
+            // Open Pain Mouth
+            ctx.fillStyle = '#7f1d1d';
+            ctx.fillRect(4, 6, 8, 5);
+        } else {
+            // Fierce Fighting Eye (Glows when 3-Bar Ultimate is ready!)
+            ctx.fillStyle = f.josh >= 100 ? '#fde047' : '#ffffff';
+            ctx.fillRect(4, -5, 8, 4.5);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(8, -5, 4, 4.5);
+            // Eyebrow + Feminine Winged Eyelash, Bindi, Nose-Pin & Jhumka Earring
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.3;
+            ctx.beginPath();
+            if (isFem) {
+                ctx.moveTo(2, -7);
+                ctx.quadraticCurveTo(8, -11, 13, -6);
+                // Winged Eyelash
+                ctx.moveTo(4, -5);
+                ctx.lineTo(0, -8);
+            } else {
+                ctx.moveTo(2, -8);
+                ctx.lineTo(13, -5);
+            }
+            ctx.stroke();
+
+            if (isFem) {
+                // Red Tip (Bindi) on forehead
+                ctx.fillStyle = '#f42a41';
+                ctx.beginPath();
+                ctx.arc(12, -8, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+                // Golden Nose-Pin (Nath)
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(11, 1, 1.6, 0, Math.PI * 2);
+                ctx.fill();
+                // Golden Jhumka Earring with dangling pearl
+                ctx.fillStyle = '#fbbf24';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(-5, 4, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                // Rose/Crimson Lip
+                if (!['punch', 'kick', 'launcher', 'sweep', 'special', 'dir_special', 'ulti'].includes(f.state)) {
+                    ctx.fillStyle = '#e11d48';
+                    ctx.fillRect(5, 7, 6, 2.5);
                 }
-            });
-            if (stageHazard.x < -140) {
-                stageHazard.active = false;
-                stageHazard.kind = '';
-                stageHazard.timer = 540;
+            }
+
+            // Gritted Teeth on Attack
+            if (['punch', 'kick', 'launcher', 'sweep', 'special', 'dir_special', 'ulti'].includes(f.state)) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(3, 6, 9, 4);
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(3, 6, 9, 4);
             }
         }
-    }
 
-    // 3b. Living Arenas Stage Hazards — same warn → sweep pattern as the
-    // Goli Tesla above: Diabari plane wash, Shahabuddin Park stray cricket
-    // ball, Lalbagh pigeon burst, Dhanmondi 32 falling plaster dust
-    // (quiet — dust trickle warning only, no callout, no joke text).
-    if (hazardsEnabled && !isBonusStage && matchState === 'FIGHT' && ['diabari', 'park', 'lalbagh', 'dhanmondi32'].includes(STAGES[selectedStageIndex].id)) {
-        const hid = STAGES[selectedStageIndex].id;
-        if (stageHazard.warnTimer > 0) stageHazard.warnTimer--;
-        if (!stageHazard.active) {
-            stageHazard.timer--;
-            if (hid === 'diabari' && stageHazard.timer === 90) {
-                spawnFloatingText(canvas.width / 2, 160, '✈️ LOW PLANE INBOUND! BRACE FOR THE WASH!', '#bae6fd', 17);
-                sfx.play('tesla_horn');
-            }
-            if (hid === 'park' && stageHazard.timer === 75) {
-                stageHazard.warnTimer = 75;
-                spawnFloatingText(canvas.width / 2, 160, '🏏 STRAY BALL FROM THE PARK MATCH! HEADS UP!', '#bbf7d0', 16);
-            }
-            if (hid === 'lalbagh' && stageHazard.timer === 75) {
-                stageHazard.warnTimer = 75;
-                spawnFloatingText(canvas.width / 2, 160, '🕊️ PIGEON BURST FROM THE ARCHES! DUCK!', '#fecdd3', 16);
-            }
-            if (hid === 'dhanmondi32' && stageHazard.timer === 70) {
-                stageHazard.warnTimer = 70;
-                stageHazard.warnX = 130 + Math.random() * (canvas.width - 260);
-            }
-            if (stageHazard.timer <= 0) {
-                stageHazard.active = true;
-                if (hid === 'diabari') {
-                    stageHazard.kind = 'plane';
-                    stageHazard.x = canvas.width + 190;
-                    stageHazard.vx = -12;
-                } else if (hid === 'park') {
-                    stageHazard.kind = 'ball';
-                    const fromLeft = Math.random() < 0.5;
-                    stageHazard.x = fromLeft ? -24 : canvas.width + 24;
-                    stageHazard.vx = fromLeft ? 7.2 : -7.2;
-                    stageHazard.y = GROUND_Y - 165;
-                    stageHazard.vy = -2.6;
-                } else if (hid === 'lalbagh') {
-                    stageHazard.kind = 'pigeons';
-                    stageHazard.x = canvas.width + 90;
-                    stageHazard.vx = -9;
-                    stageHazard.birds = [];
-                    for (let b = 0; b < 7; b++) {
-                        stageHazard.birds.push({ dx: b * 26 + (b % 3) * 9, dy: (b % 3) * 26 - 22, flap: b * 1.7 });
-                    }
-                } else if (hid === 'dhanmondi32') {
-                    stageHazard.kind = 'plaster';
-                    stageHazard.x = stageHazard.warnX || 480;
-                    stageHazard.y = 96;
-                    stageHazard.vy = 1.5;
-                }
-            }
-        } else if (stageHazard.kind === 'plane') {
-            stageHazard.x += stageHazard.vx;
-            [p1, p2].forEach(f => {
-                if (Math.abs(f.x - stageHazard.x) < 78 && f.y >= GROUND_Y - 4 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
-                    f.takeDamage(6, -1, true, 'mid', null);
-                    f.x = Math.max(55, Math.min(canvas.width - 55, f.x + stageHazard.vx * 2.4));
-                    spawnFloatingText(f.x, f.y - 135, '✈️ PLANE WASH! SHOVED BY THE SLIPSTREAM!', '#bae6fd', 15);
-                }
+        // Character Headgear & Hair Details
+        if (f.char.id === 'kader') {
+            ctx.fillStyle = '#f42a41';
+            ctx.fillRect(-17, -14, 34, 8);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-11, -14, 5, 8);
+            ctx.fillRect(3, -14, 5, 8);
+        } else if (f.char.id === 'haji') {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, -10, 17, Math.PI, 0);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(2, 5, 13, 0, Math.PI);
+            ctx.fill();
+        } else if (f.char.id === 'bagh') {
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(-17, -14, 34, 7);
+            ctx.beginPath();
+            ctx.arc(-8, -16, 6, 0, Math.PI * 2);
+            ctx.arc(8, -16, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        } else if (f.char.id === 'jamuna') {
+            // Sleek feminine hair crown + Cyan headband
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-2, -6, 16.5, Math.PI * 0.82, Math.PI * 1.96);
+            ctx.fill();
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(-14, -15, 28, 4.5);
+        } else if (f.char.id === 'jashim') {
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-17, -14, 34, 7);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(2, 4, 13, 4);
+        } else if (f.char.id === 'baul') {
+            // Wavy folk hair + Marigold (Genda Phool) garland crown
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-2, -6, 16.5, Math.PI * 0.82, Math.PI * 1.98);
+            ctx.fill();
+            [-10, -4, 2, 8].forEach((mx, idx) => {
+                ctx.fillStyle = idx % 2 === 0 ? '#f97316' : '#facc15';
+                ctx.beginPath();
+                ctx.arc(mx, -14, 3.8, 0, Math.PI * 2);
+                ctx.fill();
             });
-            if (stageHazard.x < -220) { stageHazard.active = false; stageHazard.kind = ''; stageHazard.timer = 640; }
-        } else if (stageHazard.kind === 'ball') {
-            stageHazard.x += stageHazard.vx;
-            stageHazard.y += stageHazard.vy;
-            stageHazard.vy += 0.24;
-            if (stageHazard.y > GROUND_Y - 12) { stageHazard.y = GROUND_Y - 12; stageHazard.vy *= -0.45; stageHazard.vx *= 0.8; }
-            let ballDone = stageHazard.x < -40 || stageHazard.x > canvas.width + 40;
-            [p1, p2].forEach(f => {
-                if (!ballDone && Math.abs(f.x - stageHazard.x) < 34 && Math.abs((f.y - 92) - stageHazard.y) < 58 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
-                    f.takeDamage(9, stageHazard.vx > 0 ? 1 : -1, true, 'mid', null);
-                    spawnFloatingText(f.x, f.y - 135, '🏏 STRAY CRICKET BALL! BONK!', '#bbf7d0', 15);
-                    ballDone = true;
-                }
-            });
-            if (ballDone) { stageHazard.active = false; stageHazard.kind = ''; stageHazard.timer = 560; }
-        } else if (stageHazard.kind === 'pigeons') {
-            stageHazard.x += stageHazard.vx;
-            [p1, p2].forEach(f => {
-                if (f.state === 'knockdown' || f.state === 'ko' || f.invulnTimer > 0) return;
-                for (const bd of stageHazard.birds) {
-                    const bx = stageHazard.x + bd.dx;
-                    const by = 318 + bd.dy + Math.sin(bgTick * 0.3 + bd.flap) * 7;
-                    if (Math.abs(f.x - bx) < 36 && Math.abs((f.y - 118) - by) < 52) {
-                        f.takeDamage(7, -1, true, 'mid', null);
-                        spawnFloatingText(f.x, f.y - 135, '🕊️ PIGEON BURST! STARTLED!', '#fecdd3', 15);
-                        break;
-                    }
-                }
-            });
-            if (stageHazard.x < -240) { stageHazard.active = false; stageHazard.kind = ''; stageHazard.timer = 600; }
-        } else if (stageHazard.kind === 'plaster') {
-            stageHazard.vy += 0.35;
-            stageHazard.y += stageHazard.vy;
-            if (stageHazard.y >= GROUND_Y - 8) {
-                spawnParticles(stageHazard.x, GROUND_Y - 6, '#a8a29e', 10);
-                [p1, p2].forEach(f => {
-                    if (Math.abs(f.x - stageHazard.x) < 40 && f.y >= GROUND_Y - 4 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
-                        f.takeDamage(8, 1, true, 'mid', null);
-                    }
+        } else if (f.char.id === 'rupa') {
+            // Rupa Bibi: High Ninja Bun + Sylheti Emerald & Magenta Woven Headband
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-8, -21, 8, 0, Math.PI * 2);
+            ctx.arc(-2, -6, 16.5, Math.PI * 0.82, Math.PI * 1.96);
+            ctx.fill();
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(-15, -15, 30, 5.5);
+            ctx.fillStyle = '#db2777';
+            ctx.fillRect(-15, -12, 30, 2.2);
+        } else if (f.char.id === 'aparajita') {
+            // Aparajita: Royal Sonargaon Golden Mukut Crown
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-2, -6, 16.5, Math.PI * 0.82, Math.PI * 1.96);
+            ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.strokeStyle = '#991b1b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-14, -12);
+            ctx.lineTo(-10, -23);
+            ctx.lineTo(-3, -15);
+            ctx.lineTo(2, -26);
+            ctx.lineTo(7, -15);
+            ctx.lineTo(13, -22);
+            ctx.lineTo(14, -12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else if (f.char.id === 'borobhai') {
+            // Syndicate Don Boro Bhai: Slick Back Boss Hair, Gold Aviator Sunglasses & Gold Toothpick
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-2, -6, 18, Math.PI * 0.9, Math.PI * 2.05);
+            ctx.fill();
+            // Dark Aviator Shades
+            ctx.fillStyle = '#020617';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.fillRect(1, -8, 14, 7);
+            ctx.strokeRect(1, -8, 14, 7);
+            // Gold Toothpick sticking out of smirk
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(8, 6);
+            ctx.lineTo(20, 9);
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // ---- LAYER 6: FRONT ARTICULATED ARM & MOTION SMEAR SLASH ARCS ----
+        let frontElbowX = 6;
+        let frontElbowY = shoulderY + 24;
+        let frontHandX = 28;
+        let frontHandY = shoulderY + 12 + breathe;
+
+        if (f.isBlocking || f.state === 'parry') {
+            frontElbowX = 14;
+            frontElbowY = shoulderY + 18;
+            frontHandX = 22;
+            frontHandY = shoulderY - 6;
+        } else if (['punch', 'air_punch', 'grab', 'special', 'ulti'].includes(f.state)) {
+            frontElbowX = 32;
+            frontElbowY = shoulderY + 8;
+            frontHandX = 68;
+            frontHandY = f.state === 'air_punch' ? shoulderY + 24 : shoulderY + 6;
+        } else if (f.state === 'launcher' || (f.state === 'dir_special' && f.char.id === 'kader')) {
+            // Skyward Uppercut Launcher Pose!
+            frontElbowX = 24;
+            frontElbowY = shoulderY - 8;
+            frontHandX = 42;
+            frontHandY = shoulderY - 48;
+        } else if (f.state === 'dir_special') {
+            frontElbowX = 30;
+            frontElbowY = shoulderY + 10;
+            frontHandX = 64;
+            frontHandY = shoulderY + 14;
+        }
+
+        drawArticulatedLimb(
+            ctx,
+            4, shoulderY + 8,
+            frontElbowX, frontElbowY,
+            frontHandX, frontHandY,
+            limbThick + 1, limbThick,
+            f.char.skinColor, f.char.skinColor,
+            (f.state === 'special' || f.state === 'ulti') ? f.char.projColor : f.char.accentColor,
+            isClawChar, false
+        );
+
+        // Reshmi Churi (Glass Bangles) on Wrist for all 4 Heroines!
+        if (isFem) {
+            ctx.save();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc((frontElbowX + frontHandX) * 0.5, (frontElbowY + frontHandY) * 0.5, 5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // ---- v1.0 DESHI SIGNATURE WEAPONS: drawn in hand, swung on heavy / weapon attacks ----
+        {
+            const wKey = f.char.weapon || 'crank';
+            const swinging = ['kick', 'air_kick', 'launcher', 'sweep', 'special', 'dir_special', 'ulti', 'grab'].includes(f.state);
+            const swingA = swinging ? Math.sin(Math.max(0, f.stateTimer) * 0.55) * 0.9 - 0.4 : Math.sin(f.animTick * 0.1) * 0.08;
+            const hx = frontHandX, hy = frontHandY;
+            ctx.save();
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            if (wKey === 'crank') {
+                // Kader Mama: iron rickshaw crank & chain whip
+                ctx.save(); ctx.translate(hx, hy); ctx.rotate(swingA);
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, -4); ctx.stroke();
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, -4); ctx.stroke();
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(20, -6, 7, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(24, -8);
+                ctx.quadraticCurveTo(38, swinging ? -16 : 4, 48, swinging ? -4 : 14); ctx.stroke();
+                ctx.restore();
+            } else if (wKey === 'khunti') {
+                // Biriyani Ustad: degchi-lid shield on back arm + cast-iron khunti spatula
+                ctx.save(); ctx.translate(backHandX, backHandY);
+                ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                ctx.save(); ctx.translate(hx, hy); ctx.rotate(swingA);
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(15, -3); ctx.stroke();
+                ctx.strokeStyle = '#44403c'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(15, -3); ctx.stroke();
+                ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(14, -11, 13, 17, 3); ctx.fill(); ctx.stroke(); ctx.restore();
+            } else if (wKey === 'claws') {
+                // Sundarbans Bagh: twin baagh-nakh claws on both fists
+                [[hx, hy], [backHandX, backHandY]].forEach(function (pt) {
+                    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+                    for (let c = -1; c <= 1; c++) { ctx.beginPath(); ctx.moveTo(pt[0] + 3, pt[1] + c * 4); ctx.lineTo(pt[0] + 14, pt[1] + c * 6 + (swinging ? -3 : 0)); ctx.stroke(); }
                 });
-                stageHazard.active = false; stageHazard.kind = ''; stageHazard.timer = 580;
+            } else if (wKey === 'shuttle') {
+                // Jamuna Express: electrified loom shuttle-dagger & anchol whip
+                ctx.save(); ctx.translate(hx, hy); ctx.rotate(swingA);
+                ctx.fillStyle = '#164e63'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(10, -4); ctx.lineTo(22, 0); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#a5f3fc'; ctx.lineWidth = 1.8; ctx.beginPath();
+                ctx.moveTo(22, 0); ctx.lineTo(27, -5); ctx.lineTo(30, 1); ctx.lineTo(35, -3); ctx.stroke(); ctx.restore();
+                ctx.strokeStyle = '#be185d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, -56 + crouchY);
+                ctx.quadraticCurveTo(-26, -40 + (swinging ? -14 : 0), -40, -22 + Math.sin(f.animTick * 0.2) * 4); ctx.stroke();
+            } else if (wKey === 'mugur') {
+                // Pahalwan Jashim: twin wooden mugur clubs
+                [[hx, hy, 1], [backHandX, backHandY, 0.8]].forEach(function (pt) {
+                    ctx.save(); ctx.translate(pt[0], pt[1]); ctx.rotate(swingA * pt[2]);
+                    ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(-3, -4, 7, 10, 3); ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.roundRect(-5, 4, 11, 15, 5); ctx.fill(); ctx.stroke(); ctx.restore();
+                });
+            } else if (wKey === 'ektara') {
+                // Lalon Maya: ektara staff & kartal cymbals
+                ctx.save(); ctx.translate(hx, hy); ctx.rotate(swingA * 0.5);
+                ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(4, -26); ctx.stroke();
+                ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, 12, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(1, 5); ctx.lineTo(4, -25); ctx.stroke(); ctx.restore();
+                ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(backHandX, backHandY - 3, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(backHandX, backHandY + 4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (wKey === 'cane') {
+                // Don Boro Bhai: gold cane-sword (blade slides out on attacks)
+                ctx.save(); ctx.translate(hx, hy); ctx.rotate(swingA);
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, 14); ctx.stroke();
+                ctx.strokeStyle = '#eab308'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, 14); ctx.stroke();
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(2, -4, 5, -0.4, Math.PI * 0.9); ctx.stroke();
+                if (swinging) { ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(10, 14); ctx.lineTo(30, 26); ctx.stroke(); }
+                ctx.restore();
+            } else if (wKey === 'sickle') {
+                // Rupa Bibi: twin cha-kachi sickles & bamboo darts
+                [[hx, hy, 1], [backHandX, backHandY, -0.6]].forEach(function (pt) {
+                    ctx.save(); ctx.translate(pt[0], pt[1]); ctx.rotate(swingA * pt[2]);
+                    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(6, 3); ctx.stroke();
+                    ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(10, -2, 9, -2.4, 0.5); ctx.stroke();
+                    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.8;
+                    ctx.beginPath(); ctx.moveTo(2, -4); ctx.lineTo(12, -9); ctx.moveTo(2, -7); ctx.lineTo(11, -13); ctx.stroke();
+                    ctx.restore();
+                });
+            } else if (wKey === 'dhunuchi') {
+                // Aparajita: flaming dhunuchi censer swung on a chain
+                const chainLen = swinging ? 20 : 13;
+                const tipX = hx + 8 + Math.cos(swingA) * chainLen, tipY = hy + 6 + Math.sin(swingA) * chainLen;
+                ctx.strokeStyle = '#78716c'; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
+                ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tipX, tipY); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(tipX, tipY + 3, 6.5, 0, Math.PI); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(tipX, tipY - 2 + Math.sin(f.animTick * 0.4) * 1.5, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(tipX, tipY - 1, 2.4, 0, Math.PI * 2); ctx.fill();
             }
+            ctx.restore();
+            // Held street pickup rides above the front hand, ready to hurl
+            if (f.heldPickup) { ctx.save(); ctx.translate(hx + 4, hy - 16); drawPickupShape(ctx, f.heldPickup, 0.8); ctx.restore(); }
         }
-    }
 
-    // 4. Update Flying Bangla Tesla Debris & Particles
-    for (let i = debrisList.length - 1; i >= 0; i--) {
-        const d = debrisList[i];
-        d.x += d.vx;
-        d.y += d.vy;
-        d.vy += 0.48;
-        d.rot += d.vRot;
-        if (d.y > GROUND_Y - 8) {
-            d.y = GROUND_Y - 8;
-            d.vy *= -0.45;
-            d.vx *= 0.75;
+        // Guard / Fakiri Parry Energy Shield Arc
+        if (f.isBlocking || f.state === 'parry') {
+            ctx.strokeStyle = f.state === 'parry' ? '#fde047' : '#38bdf8';
+            ctx.lineWidth = f.state === 'parry' ? 5 : 3;
+            ctx.beginPath();
+            ctx.arc(24, shoulderY + 12, 32, -Math.PI / 2.1, Math.PI / 2.1);
+            ctx.stroke();
         }
-        d.life--;
-        if (d.life <= 0) debrisList.splice(i, 1);
+
+        // Crescent Anime / Arcade Motion Smear Arcs on Active Attacks!
+        if (['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'dir_special'].includes(f.state) && f.stateTimer > 4) {
+            ctx.save();
+            ctx.strokeStyle = f.char.projColor;
+            ctx.lineWidth = 5;
+            ctx.globalAlpha = 0.75;
+            ctx.beginPath();
+            if (f.state === 'launcher' || (f.state === 'dir_special' && f.char.id === 'kader')) {
+                ctx.arc(26, shoulderY - 10, 48, -Math.PI * 0.85, 0.2);
+            } else if (f.state === 'sweep') {
+                ctx.arc(38, -14, 44, -0.35, 0.55);
+            } else {
+                ctx.arc(36, shoulderY + 10, 42, -0.65, 0.65);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Live Hitbox / Hurtbox Frame Viewer (for Training Dojo or toggle)
+        if (_showHitboxes) {
+            const hurt = f.getHurtbox();
+            ctx.save();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(hurt.x, hurt.y, hurt.w, hurt.h);
+            const atk = f.getAttackHitbox();
+            if (atk) {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                ctx.fillRect(atk.x, atk.y, atk.w, atk.h);
+                ctx.strokeStyle = '#ef4444';
+                ctx.strokeRect(atk.x, atk.y, atk.w, atk.h);
+            }
+            ctx.restore();
+        }
+
+        // Player Indicator Tag above head
+        ctx.save();
+        ctx.font = 'bold 11px Rajdhani';
+        ctx.textAlign = 'center';
+        const tagY = f.y - f.height - 18;
+        ctx.fillStyle = f.playerNum === 1 ? '#f42a41' : '#06b6d4';
+        const p1Badge = f.isRageActive() ? '🔥 P1 (RAGE!)' : '▼ P1';
+        ctx.fillText(f.playerNum === 1 ? p1Badge : (_gameMode === '2P' ? '▼ P2' : '▼ CPU'), f.x, tagY);
+        ctx.restore();
+}
+
+export function createArenaRenderer(canvas) {
+    const ctx = canvas.getContext('2d');
+
+    // Snapshot-scoped read bindings refreshed on every render(snapshot) call
+    let GROUND_Y = 465;
+    let tick = 0;
+    let bgTick = 0;
+    let cameraPanX = 0;
+    let crowdCheerTimer = 0;
+    let lightningAlpha = 0;
+    let gameMode = 'ARCADE';
+    let matchState = 'SELECT';
+    let selectedP1Index = 0;
+    let selectedStageIndex = 0;
+    let hitStopFrames = 0;
+    let arcadeStageNum = 1;
+    let arcadeOpponents = [];
+    let isBonusStage = false;
+    let arcadeScore = 0;
+    let continueTimer = 10;
+    let roundTimeLeft = 99;
+    let screenShake = 0;
+    let showHitboxes = false;
+    let hazardsEnabled = true;
+    let announceText = '';
+    let announceSubText = '';
+    let ultiCaster = null;
+    let p1 = null;
+    let p2 = null;
+    let bonusTesla = null;
+    let stageHazard = { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [] };
+    let stageCrates = [];
+    let projectiles = [];
+    let particles = [];
+    let debrisList = [];
+    let hitSparks = [];
+    let floatingTexts = [];
+    let pickups = [];
+    let streetPickups = [];
+
+    function isCampaignMode() {
+        return gameMode === 'ARCADE' || gameMode === 'TOURNAMENT';
     }
 
-    for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.2;
-        pt.alpha -= 0.032;
-        if (pt.alpha <= 0) particles.splice(i, 1);
+    function syncSnapshot(snap) {
+        GROUND_Y = snap.GROUND_Y;
+        tick = snap.tick;
+        bgTick = snap.bgTick;
+        cameraPanX = snap.cameraPanX;
+        crowdCheerTimer = snap.crowdCheerTimer;
+        lightningAlpha = snap.lightningAlpha;
+        gameMode = snap.gameMode;
+        matchState = snap.matchState;
+        selectedP1Index = snap.selectedP1Index;
+        selectedStageIndex = snap.selectedStageIndex;
+        hitStopFrames = snap.hitStopFrames;
+        arcadeStageNum = snap.arcadeStageNum;
+        arcadeOpponents = snap.arcadeOpponents;
+        isBonusStage = snap.isBonusStage;
+        arcadeScore = snap.arcadeScore;
+        continueTimer = snap.continueTimer;
+        roundTimeLeft = snap.roundTimeLeft;
+        screenShake = snap.screenShake;
+        showHitboxes = snap.showHitboxes;
+        hazardsEnabled = snap.hazardsEnabled;
+        announceText = snap.announceText;
+        announceSubText = snap.announceSubText;
+        ultiCaster = snap.ultiCaster;
+        p1 = snap.p1;
+        p2 = snap.p2;
+        bonusTesla = snap.bonusTesla;
+        stageHazard = snap.stageHazard;
+        stageCrates = snap.stageCrates;
+        projectiles = snap.projectiles;
+        particles = snap.particles;
+        debrisList = snap.debrisList;
+        hitSparks = snap.hitSparks;
+        floatingTexts = snap.floatingTexts;
+        pickups = snap.pickups;
+        streetPickups = snap.streetPickups;
     }
 
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        const ft = floatingTexts[i];
-        ft.y += ft.vy;
-        ft.life--;
-        if (ft.life < 15) ft.alpha = ft.life / 15;
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
+    function renderFighter(targetCtx, f) {
+        renderFighterRig(targetCtx, f, { GROUND_Y, matchState, gameMode, showHitboxes, hitStopFrames });
     }
+
+function drawHitSparks(ctx) {
+    if (hitSparks.length === 0) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = hitSparks.length - 1; i >= 0; i--) {
+        const s = hitSparks[i];
+        // particle motion stepped in MatchSession
+        const prog = s.age / s.maxLife;
+        if (prog >= 1.0) {
+            
+            continue;
+        }
+        const alpha = 1.0 - prog;
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = alpha;
+        const len = Math.max(s.size * (1.0 - prog * 0.45), 2.5);
+        const angle = Math.atan2(s.vy, s.vx);
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(len * 1.8, 0);
+        ctx.lineTo(0, s.size * 0.45);
+        ctx.lineTo(-len * 0.8, 0);
+        ctx.lineTo(0, -s.size * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+    ctx.restore();
 }
 
 function drawProjectilesAndEffects(ctx) {
@@ -2866,9 +3100,18 @@ function drawHUD(ctx) {
         ctx.fillStyle = `hsl(${hue}, 90%, 58%)`;
         if (isLeft) ctx.fillRect(x + 2, y + 1, fillW, 2);
         else ctx.fillRect(x + width - 2 - fillW, y + 1, fillW, 2);
-        ctx.strokeStyle = ratio < 0.3 ? '#f43f5e' : '#38bdf8';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x, y, width, 4);
+        if (ratio < 0.25) {
+            const pulse = 0.55 + 0.45 * Math.sin(tick * 0.35);
+            ctx.save();
+            ctx.strokeStyle = `rgba(244, 63, 94, ${pulse.toFixed(2)})`;
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(x - 1, y - 1, width + 2, 6);
+            ctx.restore();
+        } else {
+            ctx.strokeStyle = ratio < 0.3 ? '#f43f5e' : '#38bdf8';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, width, 4);
+        }
     };
     drawGuardBar(p1, 35, 49, 375, true);
     if (!isBonusStage) drawGuardBar(p2, 550, 49, 375, false);
@@ -3166,678 +3409,105 @@ function drawHUD(ctx) {
     ctx.restore();
 }
 
-
-let p1 = new Fighter(1, CHARACTERS[0], 240, 1);
-let p2 = new Fighter(2, CHARACTERS[1], 720, -1);
-
-function buildArcadeLadder(p1Idx) {
-    const bossIdx = CHARACTERS.findIndex(c => c.id === 'borobhai');
-    const rupaIdx = CHARACTERS.findIndex(c => c.id === 'rupa');
-    const mayaIdx = CHARACTERS.findIndex(c => c.id === 'aparajita');
-    
-    // Available 9 pool fighters (11 minus p1 minus Dorbesh Baba)
-    const pool = CHARACTERS.map((_, i) => i).filter(i => i !== p1Idx && i !== bossIdx);
-    
-    // Guaranteed fighters if in pool
-    const guaranteed = [];
-    if (pool.includes(rupaIdx)) guaranteed.push(rupaIdx);
-    if (pool.includes(mayaIdx)) guaranteed.push(mayaIdx);
-    
-    const remaining = pool.filter(i => !guaranteed.includes(i));
-    // Deterministic/seeded shuffle
-    for (let i = remaining.length - 1; i > 0; i--) {
-        const j = (p1Idx * 7 + i * 3) % (i + 1);
-        const temp = remaining[i];
-        remaining[i] = remaining[j];
-        remaining[j] = temp;
-    }
-    
-    // Pick needed to make exactly 7
-    const stage1to7 = [...guaranteed, ...remaining.slice(0, 7 - guaranteed.length)];
-    // Mix guaranteed across stages
-    for (let i = stage1to7.length - 1; i > 0; i--) {
-        const j = (p1Idx * 5 + i * 11) % (i + 1);
-        const temp = stage1to7[i];
-        stage1to7[i] = stage1to7[j];
-        stage1to7[j] = temp;
-    }
-    
-    // Stages 1-7 opponents + Stage 8 locked to boss Dorbesh Baba
-    arcadeOpponents = [
-        ...stage1to7,
-        bossIdx
-    ];
-    const challIdx = typeof window !== 'undefined' ? window.__GOLI_CHALLENGER_INDEX__ : undefined;
-    if (typeof challIdx === 'number' && challIdx >= 0 && challIdx < CHARACTERS.length && challIdx !== p1Idx) {
-        arcadeOpponents[0] = challIdx;
-    }
-}
-
-function buildTournamentLadder(p1Idx) {
-    // Standardized 8-stage seeded gauntlet (same opponent sequence for all tournament entrants)
-    const bossIdx = CHARACTERS.findIndex(c => c.id === 'borobhai');
-    const fixedSeedIds = ['kader', 'haji', 'bagh', 'jamuna', 'baul', 'rupa', 'aparajita', 'phatakeshto', 'shesh_alam', 'escobar'];
-    const seededIndices = fixedSeedIds
-        .map(id => CHARACTERS.findIndex(c => c.id === id))
-        .filter(i => i >= 0 && i !== p1Idx && i !== bossIdx);
-
-    const stage1to7 = seededIndices.slice(0, 7);
-    while (stage1to7.length < 7) {
-        const fallback = CHARACTERS.findIndex((_, i) => i !== p1Idx && i !== bossIdx && !stage1to7.includes(i));
-        if (fallback < 0) break;
-        stage1to7.push(fallback);
+    function drawCrates(targetCtx) {
+        stageCrates.forEach(crate => {
+            if (crate.hp <= 0) return;
+            targetCtx.save();
+            targetCtx.fillStyle = '#92400e';
+            targetCtx.fillRect(crate.x - 26, crate.y - 52, 52, 52);
+            targetCtx.strokeStyle = '#fbbf24';
+            targetCtx.lineWidth = 2.5;
+            targetCtx.strokeRect(crate.x - 26, crate.y - 52, 52, 52);
+            targetCtx.beginPath();
+            targetCtx.moveTo(crate.x - 26, crate.y - 52);
+            targetCtx.lineTo(crate.x + 26, crate.y);
+            targetCtx.stroke();
+            targetCtx.fillStyle = '#fef3c7';
+            targetCtx.font = 'bold 10px Rajdhani';
+            targetCtx.textAlign = 'center';
+            targetCtx.fillText('চাঁদপুর কার্গো', crate.x, crate.y - 24);
+            targetCtx.restore();
+        });
     }
 
-    arcadeOpponents = [...stage1to7, bossIdx >= 0 ? bossIdx : 0];
-    const challIdx = typeof window !== 'undefined' ? window.__GOLI_CHALLENGER_INDEX__ : undefined;
-    if (typeof challIdx === 'number' && challIdx >= 0 && challIdx < CHARACTERS.length && challIdx !== p1Idx) {
-        arcadeOpponents[0] = challIdx;
-    }
-}
+    function render(snap) {
+        if (!snap || !p1 && !snap.p1) return;
+        syncSnapshot(snap);
 
-function updateLadderBadge() {
-    const badge = document.getElementById('ladderStatusBadge');
-    if (!badge) return;
-    if (isBonusStage) {
-        badge.textContent = '⚡ BONUS: WRECK BANGLA TESLA!';
-    } else if (gameMode === 'TOURNAMENT') {
-        badge.textContent = `🏆 TOURNAMENT ${arcadeStageNum} / 8 · NO CONT`;
-    } else if (gameMode === 'ARCADE') {
-        badge.textContent = `CAMPAIGN STAGE ${arcadeStageNum} / 8`;
-    } else {
-        badge.textContent = `MODE: ${gameMode}`;
-    }
-}
-
-function startBonusTeslaStage() {
-    isBonusStage = true;
-    selectedStageIndex = 0; // Puran Dhaka Goli
-    p1 = new Fighter(1, CHARACTERS[selectedP1Index], 220, 1);
-    p1.josh = 100;
-    bonusTesla = {
-        x: 665,
-        y: GROUND_Y,
-        hp: 200,
-        maxHp: 200,
-        shake: 0,
-        stage75: false,
-        stage50: false,
-        stage25: false,
-        stage0: false,
-        explosionRing: 0
-    };
-    projectiles = [];
-    particles = [];
-    debrisList = [];
-    pickups = [];
-    stageCrates = [];
-    streetPickups = [];
-    streetSpawnTimer = 200;
-    roundTimeLeft = 35;
-    setMatchState('INTRO');
-    stateTimer = 90;
-    preloadMatchSprites(p1.char.id, p1.char.id);
-    loadStageImage(selectedStageIndex);
-    announceText = 'BONUS: WRECK THE BANGLA TESLA!';
-    announceSubText = 'ভাঙো বাংলা টেসলা! • Shatter VIP Glass (75%), Roof (50%), Wheels (25%) & 4x Batteries (0%)!';
-    sfx.play('tesla_horn');
-    updateLadderBadge();
-}
-
-function showLadderProgressionMap() {
-    setMatchState('LADDER_MAP');
-    stateTimer = 175;
-    announceText = '';
-    announceSubText = '';
-    sfx.play('bell');
-    updateLadderBadge();
-}
-
-function launchCurrentCampaignStage() {
-    isBonusStage = false;
-    bonusTesla = null;
-
-    if (gameMode === 'BONUS') {
-        startBonusTeslaStage();
-        return;
-    }
-
-    if (isCampaignMode()) {
-        selectedP2Index = arcadeOpponents[arcadeStageNum - 1] ?? 7;
-        // Fixed 8-stop tour matches the 8 arenas in strict order
-        const stageMap = [0, 1, 2, 3, 4, 5, 6, 7];
-        selectedStageIndex = stageMap[arcadeStageNum - 1] ?? 0;
-    }
-
-    p1 = new Fighter(1, CHARACTERS[selectedP1Index], 240, 1);
-    p2 = new Fighter(2, CHARACTERS[selectedP2Index], 720, -1);
-    preloadMatchSprites(p1.char.id, p2.char.id);
-    loadStageImage(selectedStageIndex);
-    roundNumber = 1;
-    updateLadderBadge();
-    // Versus launches (ARCADE stages, 1P, 2P) pass through the VS
-    // face-off beat first; TRAINING keeps its instant entry.
-    if (gameMode === 'TRAINING') {
-        startRound();
-    } else {
-        beginVsIntro();
-    }
-}
-
-// VS Face-Off beat (screen 5): shown after a versus matchup is created,
-// before the INTRO announcements. The round timer and all match state
-// stay frozen while matchState is 'VS_INTRO'; finishVsIntro() hands
-// over to the existing startRound() flow unchanged. Tap / click / any
-// key skips instantly. The BONUS Tesla stage never comes through here
-// (it enters INTRO directly from startBonusTeslaStage()).
-const VS_INTRO_FRAMES = 132;        // ~2.2 seconds at 60fps
-const VS_INTRO_FRAMES_REDUCED = 48; // shortened beat under reduced motion
-function beginVsIntro() {
-    setMatchState('VS_INTRO');
-    vsTimer = isReducedMotion()
-        ? VS_INTRO_FRAMES_REDUCED
-        : VS_INTRO_FRAMES;
-    announceText = '';
-    announceSubText = '';
-    if (typeof window.showVsScreen === 'function') window.showVsScreen();
-}
-
-function finishVsIntro() {
-    if (matchState !== 'VS_INTRO') return;
-    const ov = document.getElementById('vsOverlay');
-    if (ov) ov.classList.remove('vs-on');
-    startRound();
-}
-
-function startNewMatch() {
-    // WO-GOLI-PHASE4-V113 Item 4: Synchronously bind p1 to selected fighter before showing ladder map
-    matchStartTime = performance.now();
-    p1 = new Fighter(1, CHARACTERS[selectedP1Index], 240, 1);
-    if (isCampaignMode()) {
-        if (arcadeStageNum === 1) {
-            arcadeScore = 0;
-            addScore(0);
-            if (gameMode === 'TOURNAMENT') buildTournamentLadder(selectedP1Index);
-            else buildArcadeLadder(selectedP1Index);
-        }
-        showLadderProgressionMap();
-    } else {
-        launchCurrentCampaignStage();
-    }
-}
-
-function startRound() {
-    p1.resetForRound(240, 1);
-    p2.resetForRound(720, -1);
-    projectiles = [];
-    particles = [];
-    debrisList = [];
-    floatingTexts = [];
-    pickups = [];
-    stageHazard = { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [] };
-    streetPickups = [];
-    streetSpawnTimer = gameMode === 'TRAINING' ? 50 : 260;
-
-    // Spawn destructible cargo crates on Sadarghat stage
-    if (hazardsEnabled && STAGES[selectedStageIndex].id === 'sadarghat' && !isBonusStage) {
-        stageCrates = [
-            { x: 105, y: GROUND_Y, hp: 30 },
-            { x: 855, y: GROUND_Y, hp: 30 }
-        ];
-    } else {
-        stageCrates = [];
-    }
-
-    roundTimeLeft = 99;
-    setMatchState('INTRO');
-    stateTimer = 105;
-
-    if (gameMode === 'TRAINING') {
-        hazardsEnabled = false;
-        stageHazard.active = false;
-        stageHazard.timer = 999999;
-        p1.hp = p1.maxHp; p1.displayHp = p1.maxHp;
-        p2.hp = p2.maxHp; p2.displayHp = p2.maxHp;
-        p2.lastHitTime = 0;
-        announceText = 'TRAINING DOJO';
-        announceSubText = `${p1.char.name}: ${p1.char.introQuote}`;
-    } else if (isCampaignMode() && arcadeStageNum === 3 && roundNumber === 1) {
-        announceText = `ARCH-RIVAL: ${p2.char.name.toUpperCase()}!`;
-        announceSubText = `${p1.char.name}: ${p1.char.rivalBanter}`;
-    } else if (isCampaignMode() && arcadeStageNum === 8 && roundNumber === 1) {
-        announceText = '👑 FINAL BOSS: DON BORO BHAI! 👑';
-        announceSubText = `${p2.char.name}: ${p2.char.introQuote}`;
-    } else {
-        announceText = `ROUND ${roundNumber}`;
-        announceSubText = `${p1.char.name}: ${p1.char.introQuote}`;
-    }
-    sfx.play('bell');
-}
-
-function triggerArcadeContinue() {
-    sfx.play('bell');
-    launchCurrentCampaignStage();
-}
-
-function triggerRoundEnd() {
-    if (matchState === 'ROUND_OVER' || matchState === 'MATCH_OVER') return;
-    setMatchState('ROUND_OVER');
-    stateTimer = 150;
-
-    if (isBonusStage) {
-        const smashed = bonusTesla && bonusTesla.hp <= 0;
-        announceText = smashed ? 'CHALAN CANCELLED! RASTA CLEAR!' : 'TIME UP!';
-        announceSubText = smashed
-            ? 'সাবাশ ওস্তাদ! All 4 Lead-Acid Batteries detonated! Zero Bangla Teslas left!'
-            : 'The rogue Bangla Tesla escaped! Hit harder next time!';
-        p1.state = 'win';
-        return;
-    }
-
-    let winner = null;
-    if (p1.hp > p2.hp) {
-        winner = p1;
-        p1.roundsWon++;
-        p1.state = 'win';
-        const isPerfect = p1.hp === p1.maxHp;
-        addScore(1500 + roundTimeLeft * 30 + (isPerfect ? 2500 : 0));
-    } else if (p2.hp > p1.hp) {
-        winner = p2;
-        p2.roundsWon++;
-        p2.state = 'win';
-    }
-
-    announceText = (p1.hp <= 0 || p2.hp <= 0)
-        ? (winner === p1 && p1.hp === p1.maxHp ? 'PERFECT K.O.! (নিখুঁত জয়!)' : 'K.O.! (কুপোকাত!)')
-        : 'TIME OVER!';
-    announceSubText = winner ? `${winner.char.name}: ${winner.char.quote}` : 'DRAW ROUND! সেয়ানে সেয়ানে লড়াই!';
-}
-
-
-const FIXED_STEP_MS = 1000 / 60;
-let _lastFrameTime = 0;
-let _frameAccumulator = 0;
-
-function isFightLoopActive() {
-    if (document.hidden) return false;
-    const fightEl = document.getElementById('screen-fight');
-    return !fightEl || fightEl.classList.contains('active');
-}
-
-function resetGameLoopClock() {
-    _lastFrameTime = 0;
-    _frameAccumulator = 0;
-}
-
-function gameLoop(timestamp) {
-    requestAnimationFrame(gameLoop);
-
-    // Pause simulation & rendering when tab is hidden or #screen-fight is inactive
-    if (!isFightLoopActive()) {
-        _lastFrameTime = 0;
-        _frameAccumulator = 0;
-        return;
-    }
-
-    if (!_lastFrameTime) {
-        _lastFrameTime = timestamp;
-        _frameAccumulator = FIXED_STEP_MS;
-    } else {
-        // Clamp delta to max 3 frames (50ms) to avoid spiral of death
-        const dtMs = Math.min(Math.max(0, timestamp - _lastFrameTime), FIXED_STEP_MS * 3);
-        _lastFrameTime = timestamp;
-        _frameAccumulator += dtMs;
-    }
-
-    if (_frameAccumulator < FIXED_STEP_MS) {
-        return;
-    }
-
-    // Synthesized Tabla/Dhol percussion loop during fights
-    sfx.updateDholLoop(timestamp, matchState === 'FIGHT');
-
-    let didStep = false;
-    let earlyRendered = false;
-
-    while (_frameAccumulator >= FIXED_STEP_MS) {
-        _frameAccumulator -= FIXED_STEP_MS;
-        didStep = true;
-
-        // Handle 3-Bar Goli Finisher Dramatic Freeze-Frame
-        if (matchState === 'ULTI_FREEZE') {
-            ultiFreezeTimer--;
-            if (ultiFreezeTimer <= 0) {
-                setMatchState('FIGHT');
-            }
-            if (_frameAccumulator < FIXED_STEP_MS) {
-                drawStageBackground(ctx);
-                stageCrates.forEach(crate => {
-                    if (crate.hp <= 0) return;
-                    ctx.save();
-                    ctx.fillStyle = '#92400e';
-                    ctx.fillRect(crate.x - 26, crate.y - 52, 52, 52);
-                    ctx.strokeStyle = '#fbbf24';
-                    ctx.lineWidth = 2.5;
-                    ctx.strokeRect(crate.x - 26, crate.y - 52, 52, 52);
-                    ctx.beginPath();
-                    ctx.moveTo(crate.x - 26, crate.y - 52);
-                    ctx.lineTo(crate.x + 26, crate.y);
-                    ctx.stroke();
-                    ctx.fillStyle = '#fef3c7';
-                    ctx.font = 'bold 10px Rajdhani';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('চাঁদপুর কার্গো', crate.x, crate.y - 24);
-                    ctx.restore();
-                });
-                p1.draw(ctx);
-                if (!isBonusStage) p2.draw(ctx);
-                drawProjectilesAndEffects(ctx);
-                drawHUD(ctx);
-                earlyRendered = true;
-            }
-            continue;
+        if (matchState === 'LADDER_MAP' || matchState === 'CONTINUE') {
+            drawStageBackground(ctx);
+            drawHUD(ctx);
+            return;
         }
 
-        if (hitStopFrames > 0) {
-            hitStopFrames--;
-            if (_frameAccumulator < FIXED_STEP_MS) {
-                ctx.save();
-                let hsShakeX = 0, hsShakeY = 0;
-                const hsReduced = getReducedShake();
-                if (trauma > 0 && !hsReduced) {
-                    shakeTime += 0.05;
-                    trauma = Math.max(0, trauma - 0.045);
-                    const shakeMag = Math.min(4.0, trauma * trauma * 4.0);
-                    hsShakeX = (Math.sin(shakeTime * 42.0) + 0.5 * Math.sin(shakeTime * 87.0)) * 0.67 * shakeMag;
-                    hsShakeY = (Math.cos(shakeTime * 35.0) + 0.5 * Math.cos(shakeTime * 79.0)) * 0.67 * shakeMag;
-                    ctx.translate(hsShakeX, hsShakeY);
-                }
-                drawStageBackground(ctx);
-                p1.draw(ctx);
-                if (!isBonusStage) p2.draw(ctx);
-                drawProjectilesAndEffects(ctx);
-                drawHitSparks(ctx);
-                ctx.restore();
-                drawHUD(ctx);
-                earlyRendered = true;
-            }
-            continue;
-        }
-
-        // Super Flash 14F global world pause on peak wind-up
-        if (superFlashTimer > 0) {
-            superFlashTimer--;
-            if (_frameAccumulator < FIXED_STEP_MS) {
-                ctx.save();
-                drawStageBackground(ctx);
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.40)';
-                ctx.fillRect(-10, -10, canvas.width + 20, canvas.height + 20);
-                if (superFlashCaster) {
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    const burstGrad = ctx.createRadialGradient(
-                        superFlashCaster.x, superFlashCaster.y - 120, 10,
-                        superFlashCaster.x, superFlashCaster.y - 120, 240
-                    );
-                    burstGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
-                    burstGrad.addColorStop(0.35, 'rgba(251, 191, 36, 0.5)');
-                    burstGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-                    ctx.fillStyle = burstGrad;
-                    ctx.beginPath();
-                    ctx.arc(superFlashCaster.x, superFlashCaster.y - 120, 240, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-                p1.draw(ctx);
-                if (!isBonusStage) p2.draw(ctx);
-                drawProjectilesAndEffects(ctx);
-                drawHitSparks(ctx);
-                ctx.restore();
-                drawHUD(ctx);
-                earlyRendered = true;
-            }
-            continue;
-        }
-
-        // Handle 8-Stage Arcade Ladder Progression Map Screen
-        if (matchState === 'LADDER_MAP') {
-            stateTimer--;
-            if (stateTimer <= 0) {
-                launchCurrentCampaignStage();
-            }
-            if (_frameAccumulator < FIXED_STEP_MS) {
-                drawStageBackground(ctx);
-                drawHUD(ctx);
-                earlyRendered = true;
-            }
-            continue;
-        }
-
-        // Handle VS Face-Off beat
-        if (matchState === 'VS_INTRO') {
-            vsTimer--;
-            if (vsTimer <= 0) finishVsIntro();
-            if (_frameAccumulator < FIXED_STEP_MS) {
-                drawStageBackground(ctx);
-                p1.draw(ctx);
-                if (!isBonusStage) p2.draw(ctx);
-                earlyRendered = true;
-            }
-            continue;
-        }
-
-        // Handle 10-Second Arcade Continue Screen
-        if (matchState === 'CONTINUE') {
-            if (timestamp - lastContinueTick >= 1000) {
-                lastContinueTick = timestamp;
-                continueTimer--;
-                sfx.play('punch');
-                if (typeof GoliEvents !== 'undefined') {
-                    GoliEvents.emit('continueTick', continueTimer);
-                }
-                if (continueTimer < 0) {
-                    setMatchState('SELECT');
-                    const selEl = document.getElementById('selectOverlay');
-                    if (selEl) selEl.classList.remove('hidden');
-                }
-            }
-            if (_frameAccumulator < FIXED_STEP_MS) {
-                drawStageBackground(ctx);
-                drawHUD(ctx);
-                earlyRendered = true;
-            }
-            continue;
-        }
-
-        // Handle Character Story Ending & Rank Screen
         if (matchState === 'ARCADE_ENDING') {
-            if (_frameAccumulator < FIXED_STEP_MS) {
-                drawStageBackground(ctx);
-                p1.draw(ctx);
-                drawHUD(ctx);
-                earlyRendered = true;
-            }
-            continue;
+            drawStageBackground(ctx);
+            renderFighter(ctx, p1);
+            drawHUD(ctx);
+            return;
         }
 
-        // Update Match State Machine
-        if (matchState === 'INTRO') {
-            stateTimer--;
-            if (stateTimer === 35) {
-                announceText = isBonusStage ? 'WRECK THAT TESLA!' : 'KHELA HOBE!';
-                announceSubText = isBonusStage ? 'ভাঙো বাংলা টেসলা! • SMASH ALL 4 BATTERIES!' : 'FIGHT! • শুরু হোক লড়াই!';
-            }
-            if (stateTimer <= 0) {
-                setMatchState('FIGHT');
-                announceText = '';
-                announceSubText = '';
-                lastSecondTick = timestamp;
-            }
-        } else if (matchState === 'FIGHT') {
-            if (gameMode !== 'TRAINING' && timestamp - lastSecondTick >= 1000) {
-                lastSecondTick = timestamp;
-                if (roundTimeLeft > 0) {
-                    roundTimeLeft--;
-                    if (roundTimeLeft === 0) triggerRoundEnd();
-                }
-            }
-        } else if (matchState === 'ROUND_OVER') {
-            stateTimer--;
-            if (stateTimer <= 0) {
-                if (isBonusStage) {
-                    if (isCampaignMode()) {
-                        if (typeof GoliEvents !== 'undefined') {
-                            GoliEvents.emit('matchComplete', {
-                                mode: gameMode,
-                                stageNum: 7,
-                                score: arcadeScore,
-                                p1Won: true,
-                                durationMs: Math.round(performance.now() - matchStartTime),
-                                state: 'STAGE_CLEAR'
-                            });
-                        }
-                        arcadeStageNum = 8; // Proceed to Stage 8 Final Boss at Dhanmondi 32: Don Boro Bhai!
-                        showLadderProgressionMap();
-                    } else {
-                        startBonusTeslaStage();
-                    }
-                } else if (p1.roundsWon >= 2 || p2.roundsWon >= 2) {
-                    if (isCampaignMode()) {
-                        if (p1.roundsWon >= 2) {
-                            if (arcadeStageNum < 8) {
-                                if (typeof GoliEvents !== 'undefined') {
-                                    GoliEvents.emit('matchComplete', {
-                                        mode: gameMode,
-                                        stageNum: arcadeStageNum,
-                                        score: arcadeScore,
-                                        p1Won: true,
-                                        durationMs: Math.round(performance.now() - matchStartTime),
-                                        state: 'STAGE_CLEAR'
-                                    });
-                                }
-                                arcadeStageNum++;
-                                showLadderProgressionMap();
-                            } else {
-                                // Defeated Stage 8 Final Boss Don Boro Bhai! Unlock Story Ending & Street Rank!
-                                addScore(5000);
-                                setMatchState('ARCADE_ENDING');
-                                announceText = '';
-                                announceSubText = '';
-                                sfx.play('ulti');
-                                if (typeof GoliEvents !== 'undefined') {
-                                    GoliEvents.emit('matchComplete', {
-                                        mode: gameMode,
-                                        stageNum: 8,
-                                        score: arcadeScore,
-                                        p1Won: true,
-                                        durationMs: Math.round(performance.now() - matchStartTime),
-                                        state: 'ARCADE_ENDING'
-                                    });
-                                }
-                            }
-                        } else if (gameMode === 'TOURNAMENT') {
-                            // Tournament mode: NO continues — run ends immediately
-                            setMatchState('MATCH_OVER');
-                            announceText = 'ELIMINATED!';
-                            announceSubText = 'NO CONTINUES IN TOURNAMENT MODE • DOWNLOAD SHARE CARD OR TRY AGAIN!';
-                            sfx.play('bell');
-                            if (typeof GoliEvents !== 'undefined') {
-                                GoliEvents.emit('matchComplete', {
-                                    mode: 'TOURNAMENT',
-                                    stageNum: arcadeStageNum,
-                                    score: arcadeScore,
-                                    p1Won: false,
-                                    durationMs: Math.round(performance.now() - matchStartTime),
-                                    state: 'MATCH_OVER'
-                                });
-                            }
-                        } else {
-                            // Player lost in Arcade Campaign -> Trigger 10-Second Continue Countdown!
-                            setMatchState('CONTINUE');
-                            continueTimer = 10;
-                            lastContinueTick = timestamp;
-                            announceText = '';
-                            announceSubText = '';
-                        }
-                    } else {
-                        setMatchState('MATCH_OVER');
-                        const champ = p1.roundsWon >= 2 ? p1 : p2;
-                        announceText = `${champ.char.name.toUpperCase()} WINS!`;
-                        announceSubText = `${champ.char.quote} • Click REMATCH or ROSTER!`;
-                        sfx.play('bell');
-                        if (typeof GoliEvents !== 'undefined') {
-                            GoliEvents.emit('matchComplete', {
-                                mode: gameMode,
-                                stageNum: selectedStageIndex + 1,
-                                score: arcadeScore,
-                                p1Won: p1.roundsWon >= 2,
-                                durationMs: Math.round(performance.now() - matchStartTime),
-                                state: 'MATCH_OVER'
-                            });
-                        }
-                    }
-                } else {
-                    roundNumber++;
-                    startRound();
-                }
+        if (matchState === 'VS_INTRO') {
+            drawStageBackground(ctx);
+            renderFighter(ctx, p1);
+            if (!isBonusStage && p2) renderFighter(ctx, p2);
+            return;
+        }
+
+        if (matchState === 'ULTI_FREEZE') {
+            drawStageBackground(ctx);
+            drawCrates(ctx);
+            renderFighter(ctx, p1);
+            if (!isBonusStage && p2) renderFighter(ctx, p2);
+            drawProjectilesAndEffects(ctx);
+            drawHUD(ctx);
+            return;
+        }
+
+        ctx.save();
+        if (snap.trauma > 0 && !getReducedShake()) {
+            const shakeMag = Math.min(4.0, snap.trauma * snap.trauma * 4.0);
+            const sx = (Math.sin(snap.shakeTime * 42.0) + 0.5 * Math.sin(snap.shakeTime * 87.0)) * 0.67 * shakeMag;
+            const sy = (Math.cos(snap.shakeTime * 35.0) + 0.5 * Math.cos(snap.shakeTime * 79.0)) * 0.67 * shakeMag;
+            ctx.translate(sx, sy);
+        }
+
+        drawStageBackground(ctx);
+
+        if (snap.superFlashTimer > 0) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.40)';
+            ctx.fillRect(-10, -10, canvas.width + 20, canvas.height + 20);
+            if (snap.superFlashCaster) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const burstGrad = ctx.createRadialGradient(
+                    snap.superFlashCaster.x, snap.superFlashCaster.y - 120, 10,
+                    snap.superFlashCaster.x, snap.superFlashCaster.y - 120, 240
+                );
+                burstGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+                burstGrad.addColorStop(0.35, 'rgba(251, 191, 36, 0.5)');
+                burstGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = burstGrad;
+                ctx.beginPath();
+                ctx.arc(snap.superFlashCaster.x, snap.superFlashCaster.y - 120, 240, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
             }
         }
 
-        // Gather Player 1 Input
-        const p1Input = {
-            left: !!keys['KeyA'],
-            right: !!keys['KeyD'],
-            up: !!keys['KeyW'],
-            down: !!keys['KeyS']
-        };
+        renderFighter(ctx, p1);
+        if (!isBonusStage && p2) renderFighter(ctx, p2);
+        drawProjectilesAndEffects(ctx);
+        drawHitSparks(ctx);
+        ctx.restore();
 
-        // Gather Player 2 or Smart CPU Input
-        const p2Input = gameMode === '2P'
-            ? {
-                left: !!keys['ArrowLeft'],
-                right: !!keys['ArrowRight'],
-                up: !!keys['ArrowUp'],
-                down: !!keys['ArrowDown']
-            }
-            : computeAIInput(p2, p1);
-
-        if (clashCooldown > 0) clashCooldown--;
-        checkWeaponClash();
-        p1.update(p2, p1Input);
-        if (!isBonusStage) p2.update(p1, p2Input);
-        updateProjectilesAndEffects();
-
-        // Cap dynamic entity arrays
-        if (projectiles.length > MAX_PROJECTILES) projectiles.length = MAX_PROJECTILES;
-        if (hitSparks.length > 40) hitSparks.splice(0, hitSparks.length - 40);
+        drawHUD(ctx);
     }
 
-    if (!didStep || earlyRendered) return;
-
-    // Render Frame with Screen Shake (Trauma-decay with cached reduced-shake check)
-    ctx.save();
-    let shakeX = 0;
-    let shakeY = 0;
-    const isReducedShake = getReducedShake();
-    if (trauma > 0 && !isReducedShake) {
-        shakeTime += 0.05;
-        trauma = Math.max(0, trauma - 0.045);
-        const shakeMag = Math.min(4.0, trauma * trauma * 4.0);
-        shakeX = (Math.sin(shakeTime * 42.0) + 0.5 * Math.sin(shakeTime * 87.0)) * 0.67 * shakeMag;
-        shakeY = (Math.cos(shakeTime * 35.0) + 0.5 * Math.cos(shakeTime * 79.0)) * 0.67 * shakeMag;
-        ctx.translate(shakeX, shakeY);
-    } else {
-        trauma = 0;
+    function renderStage(targetCtx, snap) {
+        if (snap) syncSnapshot(snap);
+        drawStageBackground(targetCtx);
     }
 
-    drawStageBackground(ctx);
-    p1.draw(ctx);
-    if (!isBonusStage) p2.draw(ctx);
-    drawProjectilesAndEffects(ctx);
-    drawHitSparks(ctx);
-
-    ctx.restore();
-
-    drawHUD(ctx);
+    return { render, renderStage, renderFighter };
 }
-

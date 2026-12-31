@@ -1,8 +1,10 @@
+import { GoliEvents } from './utils.js';
+
 /********************************************************************
  * 4. CEL-SHADED 14-JOINTED CHARACTER RIG & v0.7 COMBO ENGINE
  ********************************************************************/
 // Helper to draw a cel-shaded anatomical limb (Upper + Lower + Hand/Foot) with dark comic ink outlines
-function drawArticulatedLimb(ctx, x1, y1, x2, y2, x3, y3, w1, w2, color1, color2, handColor, isClaw = false, isFoot = false) {
+export function drawArticulatedLimb(ctx, x1, y1, x2, y2, x3, y3, w1, w2, color1, color2, handColor, isClaw = false, isFoot = false) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -66,7 +68,7 @@ function drawArticulatedLimb(ctx, x1, y1, x2, y2, x3, y3, w1, w2, color1, color2
 }
 
 // Vector Bust Portrait Renderer for Character Select Cards & VS Banners
-function renderFighterPortraitToDataURL(char) {
+export function renderFighterPortraitToDataURL(char) {
     if (!char) return '';
     const pCanvas = document.createElement('canvas');
     pCanvas.width = 160;
@@ -341,7 +343,7 @@ function renderFighterPortraitToDataURL(char) {
 // ====================================================================
 // VOIDLESS SPRITE ENGINE — FIGHTER SPRITE SHEET & MANIFEST SUBSYSTEM
 // ====================================================================
-const FIGHTER_SPRITE_REGISTRY = {
+export const FIGHTER_SPRITE_REGISTRY = {
     kader: {
         sheetSrc: 'sprites/chunnu/chunnu_sheet.png',
         manifestSrc: 'sprites/chunnu/chunnu_manifest.json',
@@ -436,7 +438,8 @@ const FIGHTER_SPRITE_REGISTRY = {
 };
 
 
-function loadFighterSprite(charId) {
+export function loadFighterSprite(charId) {
+    if (typeof Image === 'undefined') return Promise.resolve(null);
     const entry = FIGHTER_SPRITE_REGISTRY[charId];
     if (!entry) return Promise.resolve(null);
     if (entry.loaded) return Promise.resolve(entry);
@@ -475,7 +478,7 @@ function loadFighterSprite(charId) {
                 .then(m => {
                     entry.manifest = m;
                     entry.loaded = true;
-                    if (typeof GoliEvents !== 'undefined') GoliEvents.emit('spriteLoaded', charId);
+                    if (GoliEvents) GoliEvents.emit('spriteLoaded', charId);
                     resolve(entry);
                 })
                 .catch(err => {
@@ -492,14 +495,14 @@ function loadFighterSprite(charId) {
     return entry.loadingPromise;
 }
 
-function preloadMatchSprites(p1Id, p2Id) {
+export function preloadMatchSprites(p1Id, p2Id) {
     return Promise.all([
         loadFighterSprite(p1Id),
         loadFighterSprite(p2Id)
     ]);
 }
 
-function initFighterSprites() {
+export function initFighterSprites() {
     // Lazy-loaded per-match; preload only Title Hero face-off pair
     loadFighterSprite('kader');
     loadFighterSprite('borobhai');

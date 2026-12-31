@@ -1,22 +1,162 @@
 /********************************************************************
- * Goli Fighter — Input Handling, Boot & Platform Lifecycle
+ * Goli Fighter — Single ES Module Entry Point & Browser Adapter
+ * Connects MatchSession (headless simulation), ArenaRenderer (Canvas),
+ * audio, UI screens, Fighter Forge, Guide, inputs, and platform bridge.
  ********************************************************************/
 
-(function (global) {
-    'use strict';
+import { createMatchSession, GROUND_Y } from './match-session.js';
+import { createArenaRenderer } from './arena-renderer.js';
+import { initFighterSprites, preloadMatchSprites } from './sprites.js';
+import { loadStageImage } from './data.js';
+import { sfx } from './sound.js';
+import { GoliEvents, safeGetStorage, isReducedMotion, getReducedShake } from './utils.js';
+import { initUI } from './ui.js';
+import { initCustomFighter } from './custom-fighter.js';
+import { initGuide } from './guide.js';
 
-    function isTextInputFocused() {
-        const el = document.activeElement;
-        if (!el) return false;
-        const tag = el.tagName;
-        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+const FIXED_STEP_MS = 1000 / 60;
+
+const keys = Object.create(null);
+
+const session = createMatchSession({
+    savedTopScore: parseInt(safeGetStorage('goli_top_arcade_score', '0'), 10) || 0,
+    savedBestRank: safeGetStorage('goli_best_street_rank', '') || null,
+    isReducedMotion,
+    isReducedShake: getReducedShake
+});
+
+const canvas = document.getElementById('gameCanvas');
+const renderer = createArenaRenderer(canvas);
+
+// Bridge headless session events to browser adapters
+session.on('sfx', (type) => sfx.play(type));
+session.on('specialCue', (charId) => {
+    if (typeof sfx.playSpecialCue === 'function') sfx.playSpecialCue(charId);
+});
+session.on('preloadAssets', ({ p1Id, p2Id, stageIndex }) => {
+    preloadMatchSprites(p1Id, p2Id);
+    loadStageImage(stageIndex);
+});
+['matchStateChange', 'scoreChange', 'matchComplete', 'continueTick'].forEach((eventName) => {
+    session.on(eventName, (payload) => GoliEvents.emit(eventName, payload));
+});
+
+let lastFrameTime = 0;
+let accumulator = 0;
+
+function resetGameLoopClock() {
+    lastFrameTime = performance.now();
+    accumulator = 0;
+}
+
+function isTextInputFocused() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+}
+
+function isFightScreenActive() {
+    const fightEl = document.getElementById('screen-fight');
+    return !!(fightEl && fightEl.classList.contains('active'));
+}
+
+function gameLoop(now) {
+    requestAnimationFrame(gameLoop);
+
+    if (document.hidden || !isFightScreenActive()) {
+        lastFrameTime = now;
+        accumulator = 0;
+        return;
     }
 
-    function isFightScreenActive() {
-        const fightEl = document.getElementById('screen-fight');
-        return !!(fightEl && fightEl.classList.contains('active'));
+    if (!lastFrameTime) lastFrameTime = now;
+    const dt = Math.min(now - lastFrameTime, FIXED_STEP_MS * 3);
+    lastFrameTime = now;
+    accumulator += dt;
+
+    while (accumulator >= FIXED_STEP_MS) {
+        const p1Input = {
+            left: !!keys['KeyA'],
+            right: !!keys['KeyD'],
+            up: !!keys['KeyW'],
+            down: !!keys['KeyS']
+        };
+        const p2Input = session.gameMode === '2P'
+            ? {
+                left: !!keys['ArrowLeft'],
+                right: !!keys['ArrowRight'],
+                up: !!keys['ArrowUp'],
+                down: !!keys['ArrowDown']
+            }
+            : null;
+        session.step(p1Input, p2Input);
+        accumulator -= FIXED_STEP_MS;
     }
 
+    renderer.render(session.getSnapshot());
+}
+
+function handleDoubleTapDash(code) {
+    if (code === 'KeyA') session.checkDoubleTapDash(1, -1);
+    else if (code === 'KeyD') session.checkDoubleTapDash(1, 1);
+    else if (code === 'ArrowLeft' && session.gameMode === '2P') session.checkDoubleTapDash(2, -1);
+    else if (code === 'ArrowRight' && session.gameMode === '2P') session.checkDoubleTapDash(2, 1);
+}
+
+function handleDiscreteAttackInput(code) {
+    if (session.matchState !== 'FIGHT') return;
+
+    // Player 1 Attack & Parry Triggers
+    if (code === 'KeyR') session.dispatchAction(1, 'parry');
+    if (code === 'KeyF') {
+        if (keys['KeyG']) session.dispatchAction(1, 'grab');
+        else if (keys['KeyS'] && session.p1.y >= GROUND_Y) session.dispatchAction(1, 'launcher');
+        else session.dispatchAction(1, 'punch');
+    }
+    if (code === 'KeyG') {
+        if (keys['KeyF']) session.dispatchAction(1, 'grab');
+        else if (keys['KeyS'] && session.p1.y >= GROUND_Y) session.dispatchAction(1, 'sweep');
+        else session.dispatchAction(1, 'kick');
+    }
+    if (code === 'KeyT') session.dispatchAction(1, 'grab');
+    if (code === 'KeyH') {
+        const p1Fwd = (session.p1.facing === 1 && keys['KeyD']) || (session.p1.facing === -1 && keys['KeyA']);
+        const p1Down = !!keys['KeyS'];
+        if (p1Fwd) session.dispatchAction(1, 'dir_special_fwd');
+        else if (p1Down) session.dispatchAction(1, 'dir_special_down');
+        else session.dispatchAction(1, 'special');
+    }
+    if (code === 'KeyY') session.dispatchAction(1, 'ulti');
+
+    // Player 2 Attack & Parry Triggers (in 2P mode)
+    if (session.gameMode === '2P') {
+        if (code === 'KeyI') session.dispatchAction(2, 'parry');
+        if (code === 'KeyJ' || code === 'Numpad1') {
+            if (keys['KeyK']) session.dispatchAction(2, 'grab');
+            else if (keys['ArrowDown'] && session.p2.y >= GROUND_Y) session.dispatchAction(2, 'launcher');
+            else session.dispatchAction(2, 'punch');
+        }
+        if (code === 'KeyK' || code === 'Numpad2') {
+            if (keys['KeyJ']) session.dispatchAction(2, 'grab');
+            else if (keys['ArrowDown'] && session.p2.y >= GROUND_Y) session.dispatchAction(2, 'sweep');
+            else session.dispatchAction(2, 'kick');
+        }
+        if (code === 'KeyO') session.dispatchAction(2, 'grab');
+        if (code === 'KeyL' || code === 'Numpad3') {
+            const p2Fwd = (session.p2.facing === 1 && keys['ArrowRight']) || (session.p2.facing === -1 && keys['ArrowLeft']);
+            const p2Down = !!keys['ArrowDown'];
+            if (p2Fwd) session.dispatchAction(2, 'dir_special_fwd');
+            else if (p2Down) session.dispatchAction(2, 'dir_special_down');
+            else session.dispatchAction(2, 'special');
+        }
+        if (code === 'KeyP') session.dispatchAction(2, 'ulti');
+    }
+}
+
+let uiApi = null;
+
+function bindInputs() {
     window.addEventListener('keydown', (e) => {
         if (isTextInputFocused()) return;
 
@@ -25,20 +165,17 @@
             const titleScreen = document.getElementById('screen-title');
             if (titleScreen && titleScreen.classList.contains('active')) {
                 e.preventDefault();
-                if (typeof sfx !== 'undefined' && sfx.init) sfx.init();
+                if (typeof sfx.init === 'function') sfx.init();
                 const btnPlay = document.getElementById('btnPlay');
-                if (btnPlay) {
-                    btnPlay.click();
-                } else if (typeof __goliShowScreen === 'function') {
-                    __goliShowScreen('mode');
-                }
+                if (btnPlay) btnPlay.click();
+                else if (uiApi) uiApi.showScreen('mode');
                 return;
             }
         }
 
-        // Scope preventDefault strictly to active fight screen (and Tab on moves screen)
         const fightActive = isFightScreenActive();
-        const movesActive = !!(document.getElementById('screen-moves') && document.getElementById('screen-moves').classList.contains('active'));
+        const movesEl = document.getElementById('screen-moves');
+        const movesActive = !!(movesEl && movesEl.classList.contains('active'));
         if (fightActive && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'Enter'].includes(e.code)) {
             e.preventDefault();
         } else if (movesActive && e.code === 'Tab') {
@@ -46,31 +183,34 @@
         }
 
         if (e.code === 'Tab' && (fightActive || movesActive)) {
-            moveListModalEl.classList.toggle('hidden');
+            const modal = uiApi ? uiApi.getMoveListModal() : document.getElementById('moveListModal');
+            if (modal) modal.classList.toggle('hidden');
             return;
         }
 
         if (!fightActive) return;
 
         // Any keypress skips the VS face-off beat straight into the intro
-        if (matchState === 'VS_INTRO') {
+        if (session.matchState === 'VS_INTRO') {
             keys[e.code] = true;
-            finishVsIntro();
+            session.finishVsIntro();
             return;
         }
 
-        // Allow pressing Enter or Space on Ladder Map, Continue Screen, or Ending Screen
+        // Enter / Space shortcuts on Ladder Map, Continue Screen, or Arcade Ending
         if (e.code === 'Enter' || e.code === 'Space') {
-            if (matchState === 'LADDER_MAP') {
-                stateTimer = 1;
+            if (session.matchState === 'LADDER_MAP') {
+                session.stateTimer = 1;
                 return;
-            } else if (matchState === 'CONTINUE') {
-                triggerArcadeContinue();
+            }
+            if (session.matchState === 'CONTINUE') {
+                session.triggerContinue();
                 return;
-            } else if (matchState === 'ARCADE_ENDING') {
-                selectOverlayEl.classList.remove('hidden');
-                if (typeof setMatchState === 'function') setMatchState('SELECT');
-                else matchState = 'SELECT';
+            }
+            if (session.matchState === 'ARCADE_ENDING') {
+                const selectOverlay = uiApi ? uiApi.getSelectOverlay() : document.getElementById('selectOverlay');
+                if (selectOverlay) selectOverlay.classList.remove('hidden');
+                session.setMatchState('SELECT');
                 return;
             }
         }
@@ -79,7 +219,7 @@
         keys[e.code] = true;
 
         if (isFreshPress) {
-            checkDoubleTapDash(e.code);
+            handleDoubleTapDash(e.code);
             handleDiscreteAttackInput(e.code);
         }
     });
@@ -88,27 +228,12 @@
         keys[e.code] = false;
     });
 
-    // Double-Tap Detection for Dash & Backstep
-    function checkDoubleTapDash(code) {
-        if (matchState !== 'FIGHT') return;
-        const now = performance.now();
-        const prev = lastKeyTapTime[code] || 0;
-        lastKeyTapTime[code] = now;
-
-        if (now - prev < 260) {
-            if (code === 'KeyA') p1.triggerDash(-1);
-            else if (code === 'KeyD') p1.triggerDash(1);
-            else if (code === 'ArrowLeft' && gameMode === '2P') p2.triggerDash(-1);
-            else if (code === 'ArrowRight' && gameMode === '2P') p2.triggerDash(1);
-        }
-    }
-
     // Virtual On-Screen Arcade Buttons Support
-    document.querySelectorAll('.virtual-key').forEach(btn => {
+    document.querySelectorAll('.virtual-key').forEach((btn) => {
         const code = btn.getAttribute('data-key');
         const press = (e) => {
             e.preventDefault();
-            checkDoubleTapDash(code);
+            handleDoubleTapDash(code);
             keys[code] = true;
             btn.classList.add('active-press');
             handleDiscreteAttackInput(code);
@@ -124,104 +249,60 @@
         btn.addEventListener('touchstart', press, { passive: false });
         btn.addEventListener('touchend', release, { passive: false });
     });
+}
 
-    function handleDiscreteAttackInput(code) {
-        if (matchState !== 'FIGHT') return;
-
-        // Player 1 Attack & Parry Triggers
-        if (code === 'KeyR') p1.triggerParry();
-        if (code === 'KeyF') {
-            if (keys['KeyG']) p1.triggerAttack('grab');
-            else if (keys['KeyS'] && p1.y >= GROUND_Y) p1.triggerAttack('launcher');
-            else p1.triggerAttack('punch');
-        }
-        if (code === 'KeyG') {
-            if (keys['KeyF']) p1.triggerAttack('grab');
-            else if (keys['KeyS'] && p1.y >= GROUND_Y) p1.triggerAttack('sweep');
-            else p1.triggerAttack('kick');
-        }
-        if (code === 'KeyT') p1.triggerAttack('grab');
-        if (code === 'KeyH') {
-            const p1Fwd = (p1.facing === 1 && keys['KeyD']) || (p1.facing === -1 && keys['KeyA']);
-            const p1Down = !!keys['KeyS'];
-            if (p1Fwd) p1.triggerAttack('dir_special_fwd');
-            else if (p1Down) p1.triggerAttack('dir_special_down');
-            else p1.triggerAttack('special');
-        }
-        if (code === 'KeyY') p1.triggerAttack('ulti');
-
-        // Player 2 Attack & Parry Triggers (in 2P mode)
-        if (gameMode === '2P') {
-            if (code === 'KeyI') p2.triggerParry();
-            if (code === 'KeyJ' || code === 'Numpad1') {
-                if (keys['KeyK']) p2.triggerAttack('grab');
-                else if (keys['ArrowDown'] && p2.y >= GROUND_Y) p2.triggerAttack('launcher');
-                else p2.triggerAttack('punch');
-            }
-            if (code === 'KeyK' || code === 'Numpad2') {
-                if (keys['KeyJ']) p2.triggerAttack('grab');
-                else if (keys['ArrowDown'] && p2.y >= GROUND_Y) p2.triggerAttack('sweep');
-                else p2.triggerAttack('kick');
-            }
-            if (code === 'KeyO') p2.triggerAttack('grab');
-            if (code === 'KeyL' || code === 'Numpad3') {
-                const p2Fwd = (p2.facing === 1 && keys['ArrowRight']) || (p2.facing === -1 && keys['ArrowLeft']);
-                const p2Down = !!keys['ArrowDown'];
-                if (p2Fwd) p2.triggerAttack('dir_special_fwd');
-                else if (p2Down) p2.triggerAttack('dir_special_down');
-                else p2.triggerAttack('special');
-            }
-            if (code === 'KeyP') p2.triggerAttack('ulti');
-        }
-    }
-
-    // Boot on DOMContentLoaded (never blocked by external CDN or 8 arena JPGs)
-    document.addEventListener('DOMContentLoaded', () => {
-        if (typeof initFighterSprites === 'function') initFighterSprites();
-        if (typeof renderCharacterCards === 'function') renderCharacterCards();
-        if (typeof refreshBestLine === 'function') refreshBestLine();
-        if (typeof updateLadderBadge === 'function') updateLadderBadge();
-        requestAnimationFrame(gameLoop);
-
-        // Register PWA Service Worker
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js').catch(() => {});
-        }
-
-        // Emit GAME_READY host event when embedded or via NostalogicBridge
-        try {
-            const bridge = global.NostalogicBridge;
-            if (bridge && typeof bridge.emitHostEvent === 'function') {
-                bridge.emitHostEvent('GAME_READY', { gameId: 'goli-fighter' });
-            } else if (global.parent && global.parent !== global) {
-                global.parent.postMessage({ source: 'nostalogic-game', type: 'GAME_READY', payload: { gameId: 'goli-fighter' } }, global.location.origin);
-            }
-        } catch (e) {}
+function boot() {
+    initFighterSprites();
+    uiApi = initUI({ session, renderer, resetGameLoopClock });
+    initCustomFighter({
+        session,
+        showScreen: uiApi.showScreen,
+        onRosterUpdated: uiApi.renderCharacterCards
     });
+    initGuide({ session });
+    uiApi.renderCharacterCards();
+    uiApi.refreshBestLine();
+    uiApi.updateLadderBadge();
+    bindInputs();
+    requestAnimationFrame(gameLoop);
 
-    // Development & Automated Test Harness Hook (gated to localhost or ?debug=1)
-    const isDebugHost = Boolean(
-        global.location && (
-            global.location.hostname === 'localhost' ||
-            global.location.hostname === '127.0.0.1' ||
-            (global.location.search && new URLSearchParams(global.location.search).get('debug') === '1')
-        )
-    );
-    if (isDebugHost) {
-        global.__GF_CORE__ = {
-            Fighter,
-            CHARACTERS,
-            STAGES,
-            getP1: () => p1,
-            getP2: () => p2,
-            setP1: (f) => { p1 = f; },
-            setP2: (f) => { p2 = f; },
-            getState: () => ({ gameMode, matchState, roundTimeLeft, stageHazard, trauma, hitStopFrames }),
-            setGameMode: (m) => { gameMode = m; },
-            setMatchState: (s) => { if (typeof setMatchState === 'function') setMatchState(s); else matchState = s; },
-            setArenaIndex: (idx) => { selectedStageIndex = idx; },
-            startRound: () => startRound(),
-            triggerHitConfirm
-        };
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
-})(window);
+
+    // Emit GAME_READY host event when embedded or via NostalogicBridge
+    try {
+        const bridge = window.NostalogicBridge;
+        if (bridge && typeof bridge.emitHostEvent === 'function') {
+            bridge.emitHostEvent('GAME_READY', { gameId: 'goli-fighter' });
+        } else if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+                { source: 'nostalogic-game', type: 'GAME_READY', payload: { gameId: 'goli-fighter' } },
+                window.location.origin
+            );
+        }
+    } catch {
+        // Ignore cross-origin postMessage restrictions
+    }
+}
+
+// Read-only debug snapshot hook (gated strictly to localhost / 127.0.0.1 / ?debug=1)
+const isDebugHost = Boolean(
+    window.location && (
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        (window.location.search && new URLSearchParams(window.location.search).get('debug') === '1')
+    )
+);
+if (isDebugHost) {
+    window.__GOLI_DEBUG__ = Object.freeze({
+        getSnapshot: () => session.getSnapshot()
+    });
+}
+
+if (document.readyState !== 'loading') {
+    boot();
+} else {
+    document.addEventListener('DOMContentLoaded', boot);
+}

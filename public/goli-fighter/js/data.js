@@ -1,7 +1,7 @@
 /********************************************************************
  * 2. BANGLADESHI FIGHTER ROSTER (11 Active Fighters)
  ********************************************************************/
-const HIDDEN_POOL = [
+export const HIDDEN_POOL = [
     {
         id: 'jashim',
         name: 'Pahalwan Jashim',
@@ -43,7 +43,7 @@ const HIDDEN_POOL = [
 // ====================================================================
 // PHASE 5B: ENGINE FEEL & TIMING MODEL (WEIGHT CLASS SCALARS)
 // ====================================================================
-const WEIGHT_CLASS_CONFIG = {
+export const WEIGHT_CLASS_CONFIG = {
     nimble: {
         class: 'nimble',
         preJumpF: 3,
@@ -82,7 +82,7 @@ const WEIGHT_CLASS_CONFIG = {
     }
 };
 
-const CHARACTERS = [
+export const CHARACTERS = [
     {
         id: 'kader',
         name: 'Chunnu Mama',
@@ -580,7 +580,7 @@ const CHARACTERS = [
     }
   ];
 
-const STAGES = [
+export const STAGES = [
     {
         id: 'goli',
         name: 'PURAN DHAKA',
@@ -641,8 +641,9 @@ const STAGES = [
 
 
 // Lazy-loaded stage background images (loaded per-match or on arena select, not all 8 at boot)
-const STAGE_BG_IMAGES = {};
-function loadStageImage(stageIndexOrId) {
+export const STAGE_BG_IMAGES = {};
+export function loadStageImage(stageIndexOrId) {
+    if (typeof Image === 'undefined') return null;
     const stage = typeof stageIndexOrId === 'number'
         ? STAGES[stageIndexOrId]
         : STAGES.find(s => s.id === stageIndexOrId);
@@ -656,7 +657,7 @@ function loadStageImage(stageIndexOrId) {
     return STAGE_BG_IMAGES[stage.id];
 }
 
-const STREET_PICKUP_TYPES = {
+export const STREET_PICKUP_TYPES = {
     chair:  { label: 'PLASTIC CHAIR', dmg: 13, stun: 22, color: '#ef4444', speed: 12.5, r: 22 },
     lathi:  { label: 'BAMBOO LATHI',  dmg: 15, stun: 24, color: '#a3e635', speed: 14.0, r: 20 },
     daab:   { label: 'DAAB (SHIELD)', dmg: 11, stun: 18, color: '#22c55e', speed: 13.0, r: 18, heal: 8 },

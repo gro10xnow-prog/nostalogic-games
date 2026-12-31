@@ -1,7 +1,7 @@
 /********************************************************************
  * 1. WEB AUDIO SYNTHESIZER & DESHI TABLA/DHOL PERCUSSION LOOP
  ********************************************************************/
-class SoundEngine {
+export class SoundEngine {
     constructor() {
         this.ctx = null;
         this.muted = false;
@@ -11,6 +11,7 @@ class SoundEngine {
     }
 
     init() {
+        if (typeof window === 'undefined') return;
         if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) this.ctx = new AudioCtx();
@@ -292,5 +293,5 @@ class SoundEngine {
     }
 }
 
-const sfx = new SoundEngine();
+export const sfx = new SoundEngine();
 

@@ -1,10 +1,19 @@
-/********************************************************************
- * Goli Fighter — Custom Fighter Forge & Challenger Loader
- * Curated intake: gated behind ?forge=1 or localhost for internal team;
- * ?preview=1 loads pending fighters; ?challenger=<slug> loads rival.
- ********************************************************************/
+import { CHARACTERS } from './data.js';
+import { Fighter } from './fighter.js';
+import { renderFighterRig } from './arena-renderer.js';
+import { GROUND_Y } from './match-session.js';
+import { safeGetStorage, safeSetStorage, announceA11y } from './utils.js';
 
-(function (global) {
+/********************************************************************
+ * Goli Fighter — Custom Fighter Forge & Challenger Loader (ESM)
+ ********************************************************************/
+let _sessionRef = null;
+let _showScreenFn = null;
+let _onRosterUpdatedFn = null;
+let _customFighterApi = null;
+const global = window;
+
+(function () {
     'use strict';
 
     const STORAGE_KEY = 'goli_custom_fighters_v1';
@@ -170,9 +179,7 @@
 
     function readLocalCustomFighters() {
         try {
-            const raw = typeof safeGetStorage === 'function'
-                ? safeGetStorage(STORAGE_KEY, '[]')
-                : global.localStorage.getItem(STORAGE_KEY);
+            const raw = safeGetStorage(STORAGE_KEY, '[]');
             const arr = JSON.parse(raw || '[]');
             return Array.isArray(arr) ? arr : [];
         } catch (e) {
@@ -183,11 +190,7 @@
     function writeLocalCustomFighters(list) {
         try {
             const json = JSON.stringify(list);
-            if (typeof safeSetStorage === 'function') {
-                return safeSetStorage(STORAGE_KEY, json);
-            }
-            global.localStorage.setItem(STORAGE_KEY, json);
-            return true;
+            return safeSetStorage(STORAGE_KEY, json);
         } catch (e) {
             return false;
         }
@@ -231,8 +234,8 @@
             writeLocalCustomFighters(list);
         }
 
-        if (typeof renderCharacterCards === 'function') {
-            renderCharacterCards();
+        if (typeof _onRosterUpdatedFn === 'function') {
+            _onRosterUpdatedFn();
         }
         return charObj;
     }
@@ -245,12 +248,9 @@
     function applyP1BySlug(slug) {
         const idx = findFighterIndexBySlug(slug);
         if (idx < 0) return false;
-        global.__GOLI_P1_SLUG__ = slug;
-        if (typeof selectedP1Index !== 'undefined') {
-            selectedP1Index = idx;
-        }
-        if (typeof renderCharacterCards === 'function') {
-            renderCharacterCards();
+        if (_sessionRef) _sessionRef.setSelection({ p1Index: idx });
+        if (typeof _onRosterUpdatedFn === 'function') {
+            _onRosterUpdatedFn();
         }
         return true;
     }
@@ -258,13 +258,9 @@
     function applyChallengerBySlug(slug) {
         const idx = findFighterIndexBySlug(slug);
         if (idx < 0) return false;
-        global.__GOLI_CHALLENGER_SLUG__ = slug;
-        global.__GOLI_CHALLENGER_INDEX__ = idx;
-        if (typeof selectedP2Index !== 'undefined') {
-            selectedP2Index = idx;
-        }
-        if (typeof renderCharacterCards === 'function') {
-            renderCharacterCards();
+        if (_sessionRef) _sessionRef.setSelection({ p2Index: idx, challengerIndex: idx });
+        if (typeof _onRosterUpdatedFn === 'function') {
+            _onRosterUpdatedFn();
         }
         const c = CHARACTERS[idx];
         const banner = document.getElementById('challengerBanner');
@@ -333,6 +329,11 @@
         if (btnOpen) btnOpen.hidden = false;
         if (btnTitleOpen) btnTitleOpen.hidden = false;
         if (!modal) return;
+        if (modal.parentElement !== document.body) {
+            modal.classList.remove('absolute');
+            modal.classList.add('fixed');
+            document.body.appendChild(modal);
+        }
 
         const previewCanvas = document.getElementById('forgePreviewCanvas');
         const pctx = previewCanvas ? previewCanvas.getContext('2d') : null;
@@ -429,7 +430,7 @@
 
                 const draft = readDraft();
                 try {
-                    const f = new Fighter(1, draft, 480, 1);
+                    const f = new Fighter(1, draft, 480, 1, _sessionRef);
                     f.josh = 0;
                     f.height = 400;
                     f.state = previewPose;
@@ -438,8 +439,8 @@
                     pctx.save();
                     const scale = 1.15;
                     pctx.scale(scale, scale);
-                    pctx.translate((W / 2) / scale - 480, (H - 34) / scale - (typeof GROUND_Y !== 'undefined' ? GROUND_Y : 465));
-                    f.draw(pctx);
+                    pctx.translate((W / 2) / scale - 480, (H - 34) / scale - GROUND_Y);
+                    renderFighterRig(pctx, f, { GROUND_Y, matchState: 'FIGHT', gameMode: '1P', showHitboxes: false });
                     pctx.restore();
                 } catch (e) {}
             }
@@ -584,24 +585,26 @@
                 const draft = readDraft();
                 const registered = registerCustomFighter(draft, true);
                 const idx = CHARACTERS.findIndex(c => c.id === registered.id);
-                if (idx >= 0 && typeof selectedP1Index !== 'undefined') {
-                    selectedP1Index = idx;
+                if (idx >= 0 && _sessionRef) {
+                    _sessionRef.setSelection({ p1Index: idx });
                 }
                 closeForge();
-                if (typeof __goliShowScreen === 'function') {
-                    __goliShowScreen('select');
+                if (typeof _showScreenFn === 'function') {
+                    _showScreenFn('select');
                 }
             });
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        applyStreamMode();
-        initForgeUI();
-        hydrateCustomFighters();
-    });
-
-    global.GoliCustomFighter = {
+    _customFighterApi = {
+        initCustomFighter({ session, showScreen, onRosterUpdated } = {}) {
+            _sessionRef = session || null;
+            _showScreenFn = showScreen || null;
+            _onRosterUpdatedFn = onRosterUpdated || null;
+            applyStreamMode();
+            initForgeUI();
+            hydrateCustomFighters();
+        },
         isForgeEnabled,
         isPreviewEnabled,
         isStreamMode,
@@ -613,4 +616,9 @@
         applyChallengerBySlug,
         hydrateCustomFighters
     };
-})(window);
+})();
+
+export function initCustomFighter(ctx) {
+    return _customFighterApi.initCustomFighter(ctx);
+}
+export { _customFighterApi as customFighterApi };

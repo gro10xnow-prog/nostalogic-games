@@ -1,16 +1,17 @@
+import { GoliEvents, safeGetStorage, safeSetStorage } from './utils.js';
+import { CHARACTERS, STAGES } from './data.js';
+import { sfx } from './sound.js';
+
 /********************************************************************
  * Goli Fighter — Narrative Guide & Dhaka Street Fixer ("Nadia")
  * Non-blocking comms overlay hooked into GoliEvents.
  ********************************************************************/
-(function (global) {
-    'use strict';
+let _sessionRef = null;
+const params = new URLSearchParams((typeof window !== 'undefined' && window.location.search) || '');
 
-    const params = new URLSearchParams(global.location.search || '');
-    if (params.get('guide') === '0') return;
-
-    const GUIDE_MUTE_KEY = 'goli_guide_muted';
-    let hideTimer = null;
-    let lastBeatKey = '';
+const GUIDE_MUTE_KEY = 'goli_guide_muted';
+let hideTimer = null;
+let lastBeatKey = '';
 
     const STAGE_BRIEFS = {
         goli: 'Puran Dhaka — watch out for rogue Bangla Teslas swerving through the lane.',
@@ -24,22 +25,17 @@
     };
 
     function isMuted() {
-        if (typeof safeStorage !== 'undefined' && safeStorage.get) {
-            return safeStorage.get(GUIDE_MUTE_KEY, '0') === '1';
-        }
-        return false;
+        return safeGetStorage(GUIDE_MUTE_KEY, '0') === '1';
     }
 
     function setMuted(val) {
-        if (typeof safeStorage !== 'undefined' && safeStorage.set) {
-            safeStorage.set(GUIDE_MUTE_KEY, val ? '1' : '0');
-        }
+        safeSetStorage(GUIDE_MUTE_KEY, val ? '1' : '0');
     }
 
     function playCommsChirp() {
         if (isMuted()) return;
         try {
-            if (typeof sfx !== 'undefined' && sfx.ctx && !sfx.muted) {
+            if (sfx && sfx.ctx && !sfx.muted) {
                 const ctx = sfx.ctx;
                 const now = ctx.currentTime;
                 const osc = ctx.createOscillator();
@@ -102,16 +98,18 @@
     }
 
     function getActiveFighters() {
-        const list = typeof CHARACTERS !== 'undefined' ? CHARACTERS : [];
-        const p1Idx = typeof selectedP1Index !== 'undefined' ? selectedP1Index : 0;
-        const p2Idx = typeof selectedP2Index !== 'undefined' ? selectedP2Index : 1;
+        const snap = _sessionRef ? _sessionRef.getSnapshot() : null;
+        const p1Idx = snap ? snap.selectedP1Index : 0;
+        const p2Idx = snap ? snap.selectedP2Index : 1;
         return {
-            p1: list[p1Idx] || { name: 'Challenger', weaponName: 'Street Style' },
-            p2: list[p2Idx] || { name: 'Rival', weaponName: 'Street Style' }
+            p1: CHARACTERS[p1Idx] || { name: 'Challenger', weaponName: 'Street Style' },
+            p2: CHARACTERS[p2Idx] || { name: 'Rival', weaponName: 'Street Style' }
         };
     }
 
-    function initGuide() {
+    export function initGuide({ session } = {}) {
+        _sessionRef = session || null;
+        if (params.get('guide') === '0') return;
         const els = getElements();
         if (!els.wrap) return;
 
@@ -173,9 +171,8 @@
             if (!payload || !payload.state) return;
             const state = payload.state;
             if (state === 'LADDER_MAP') {
-                const stList = typeof STAGES !== 'undefined' ? STAGES : [];
-                const stIdx = typeof selectedStageIndex !== 'undefined' ? selectedStageIndex : 0;
-                const stage = stList[stIdx];
+                const stIdx = _sessionRef ? _sessionRef.selectedStageIndex : 0;
+                const stage = STAGES[stIdx];
                 const brief = (stage && STAGE_BRIEFS[stage.id]) || 'Stay sharp—every Dhaka arena has its own street hazard.';
                 showComms(brief, {
                     mood: 'warning',
@@ -222,11 +219,4 @@
         });
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initGuide);
-    } else {
-        initGuide();
-    }
-
-    global.GoliGuide = { showComms, hideComms };
-})(window);
+    export { showComms, hideComms };

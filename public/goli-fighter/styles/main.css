@@ -1680,6 +1680,9 @@ body.playing-focus #fightTouch { display: block; }
 body.playing-focus #hubStatusBar {
     display: none;
 }
+#forgeModal {
+    z-index: 70;
+}
 .hub-pill {
     display: inline-flex;
     align-items: center;

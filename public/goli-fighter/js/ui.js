@@ -1,3 +1,55 @@
+/********************************************************************
+ * Goli Fighter — UI Screens, Modals & Bridge Hooks (ES Module)
+ * Internal screen IIFEs preserved until Phase 4 (ScreenFlow).
+ ********************************************************************/
+
+import { CHARACTERS, STAGES, loadStageImage } from './data.js';
+import { Fighter } from './fighter.js';
+import { FIGHTER_SPRITE_REGISTRY, renderFighterPortraitToDataURL } from './sprites.js';
+import { renderFighterRig } from './arena-renderer.js';
+import { GAME_MODES, GROUND_Y, getDhakaStreetRank } from './match-session.js';
+import { downloadShareCard } from './share-card.js';
+import { sfx } from './sound.js';
+import { GoliEvents, safeGetStorage, safeSetStorage, safeGetSession, safeSetSession, isReducedMotion, getReducedShake, setReducedShake, announceA11y } from './utils.js';
+
+export function initUI({ session, renderer, resetGameLoopClock }) {
+    let _showScreenFn = () => {};
+    let _showVsScreenFn = () => {};
+    let _renderCharacterCardsFn = () => {};
+    let _refreshBestLineFn = () => {};
+    let _updateLadderBadgeFn = () => {};
+
+    const startNewMatch = () => session.startMatch();
+    const startRound = () => session.startRound();
+    const finishVsIntro = () => session.finishVsIntro();
+    const triggerArcadeContinue = () => session.triggerContinue();
+    const startBonusTeslaStage = () => session.startBonusTeslaStage();
+    const setMatchState = (s) => session.setMatchState(s);
+
+    function refreshBestLine() {
+        const a = document.getElementById('bestRecordsLine');
+        if (a) a.textContent = 'BEST: ' + String(session.savedTopScore).padStart(6, '0') + ' · RANK ' + (session.savedBestRank || '—');
+        const b = document.getElementById('titleRecords');
+        if (b) b.textContent = '🏆 TOP SCORE: ' + String(session.savedTopScore).padStart(6, '0') + ' · BEST DHAKA STREET RANK: ' + (session.savedBestRank || '—');
+    }
+
+    function updateLadderBadge() {
+        const badge = document.getElementById('ladderStatusBadge');
+        if (!badge) return;
+        if (session.isBonusStage) {
+            badge.textContent = '⚡ BONUS: WRECK BANGLA TESLA!';
+        } else if (session.gameMode === 'TOURNAMENT') {
+            badge.textContent = `🏆 TOURNAMENT ${session.arcadeStageNum} / 8 · NO CONT`;
+        } else if (session.gameMode === 'ARCADE') {
+            badge.textContent = `CAMPAIGN STAGE ${session.arcadeStageNum} / 8`;
+        } else {
+            badge.textContent = `MODE: ${session.gameMode}`;
+        }
+    }
+
+    _refreshBestLineFn = refreshBestLine;
+    _updateLadderBadgeFn = updateLadderBadge;
+
 const charGridEl = document.getElementById('charGrid');
 const selectOverlayEl = document.getElementById('selectOverlay');
 const moveListModalEl = document.getElementById('moveListModal');
@@ -5,7 +57,7 @@ const btnModeToggle = document.getElementById('btnModeToggle');
 const btnSelectSlotP1 = document.getElementById('btnSelectSlotP1');
 const btnSelectSlotP2 = document.getElementById('btnSelectSlotP2');
 
-function renderCharacterCards() {
+let renderCharacterCards = function () {
     const isPort = window.innerHeight > window.innerWidth;
     charGridEl.innerHTML = '';
 
@@ -49,8 +101,8 @@ function renderCharacterCards() {
         };
 
         CHARACTERS.forEach((c, idx) => {
-            const isP1 = idx === selectedP1Index;
-            const isP2 = idx === selectedP2Index;
+            const isP1 = idx === session.selectedP1Index;
+            const isP2 = idx === session.selectedP2Index;
             const portraitUrl = renderFighterPortraitToDataURL(c);
             const shortOrigin = SHORT_ORIGIN[c.id] || c.origin.split(',')[0];
             const shortSpecial = SHORT_SPECIAL[c.id] || c.specialName.split(' ')[0];
@@ -72,7 +124,7 @@ function renderCharacterCards() {
                         <span class="card-origin text-amber-300 font-bold">${shortOrigin}</span>
                         <div class="flex gap-0.5 shrink-0">
                             ${isP1 ? '<span class="card-slot-badge font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
-                            ${isP2 ? `<span class="card-slot-badge font-arcade rounded bg-cyan-500 text-slate-950">${gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
+                            ${isP2 ? `<span class="card-slot-badge font-arcade rounded bg-cyan-500 text-slate-950">${session.gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
                         </div>
                     </div>
                     <div class="card-thumb mb-0.5 relative overflow-hidden" style="background-image: url('${portraitUrl}'); background-size: cover; background-position: center; border: 1px solid ${c.projColor};"></div>
@@ -85,16 +137,16 @@ function renderCharacterCards() {
 
             card.addEventListener('click', () => {
                 sfx.play('punch');
-                if (currentSelectSlot === 'P1') {
-                    selectedP1Index = idx;
-                    currentSelectSlot = 'P2';
+                if (session.currentSelectSlot === 'P1') {
+                    session.selectedP1Index = idx;
+                    session.currentSelectSlot = 'P2';
                 } else {
-                    selectedP2Index = idx;
-                    currentSelectSlot = 'P1';
+                    session.selectedP2Index = idx;
+                    session.currentSelectSlot = 'P1';
                 }
                 updateSlotToggleUI();
                 renderCharacterCards();
-                updateFighterPreview(CHARACTERS[currentSelectSlot === 'P1' ? selectedP1Index : selectedP2Index]);
+                GoliEvents.emit('selectChange');
             });
 
             charGridEl.appendChild(card);
@@ -132,8 +184,8 @@ function renderCharacterCards() {
         row2El.className = 'grid grid-cols-6 gap-1.5 w-[85.7%] mx-auto';
 
         CHARACTERS.forEach((c, idx) => {
-            const isP1 = idx === selectedP1Index;
-            const isP2 = idx === selectedP2Index;
+            const isP1 = idx === session.selectedP1Index;
+            const isP2 = idx === session.selectedP2Index;
             const portraitUrl = renderFighterPortraitToDataURL(c);
 
             const card = document.createElement('div');
@@ -155,7 +207,7 @@ function renderCharacterCards() {
                         </span>
                         <div class="flex gap-1 shrink-0">
                             ${isP1 ? '<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
-                            ${isP2 ? `<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-cyan-500 text-slate-950">${gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
+                            ${isP2 ? `<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-cyan-500 text-slate-950">${session.gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
                         </div>
                     </div>
 
@@ -176,12 +228,12 @@ function renderCharacterCards() {
 
             card.addEventListener('click', () => {
                 sfx.play('punch');
-                if (currentSelectSlot === 'P1') {
-                    selectedP1Index = idx;
-                    currentSelectSlot = 'P2';
+                if (session.currentSelectSlot === 'P1') {
+                    session.selectedP1Index = idx;
+                    session.currentSelectSlot = 'P2';
                 } else {
-                    selectedP2Index = idx;
-                    currentSelectSlot = 'P1';
+                    session.selectedP2Index = idx;
+                    session.currentSelectSlot = 'P1';
                 }
                 updateSlotToggleUI();
                 renderCharacterCards();
@@ -232,7 +284,7 @@ function renderCharacterCards() {
 }
 
 function updateSlotToggleUI() {
-    if (currentSelectSlot === 'P1') {
+    if (session.currentSelectSlot === 'P1') {
         btnSelectSlotP1.className = 'px-2 py-0.5 rounded text-xs font-bold bg-rose-600 text-white shadow';
         btnSelectSlotP2.className = 'px-2 py-0.5 rounded text-xs font-bold bg-slate-800 text-cyan-300';
     } else {
@@ -241,12 +293,12 @@ function updateSlotToggleUI() {
     }
 }
 
-btnSelectSlotP1.addEventListener('click', () => { currentSelectSlot = 'P1'; updateSlotToggleUI(); });
-btnSelectSlotP2.addEventListener('click', () => { currentSelectSlot = 'P2'; updateSlotToggleUI(); });
+btnSelectSlotP1.addEventListener('click', () => { session.currentSelectSlot = 'P1'; updateSlotToggleUI(); });
+btnSelectSlotP2.addEventListener('click', () => { session.currentSelectSlot = 'P2'; updateSlotToggleUI(); });
 
 document.querySelectorAll('.stage-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-        selectedStageIndex = parseInt(btn.getAttribute('data-stage'), 10);
+        session.selectedStageIndex = parseInt(btn.getAttribute('data-stage'), 10);
         sfx.play('block');
         document.querySelectorAll('.stage-btn').forEach(b => {
             var on = b === btn;
@@ -259,15 +311,15 @@ document.querySelectorAll('.stage-btn').forEach(btn => {
 // Hazard Toggle
 const btnHazardToggle = document.getElementById('btnHazardToggle');
 btnHazardToggle.addEventListener('click', () => {
-    hazardsEnabled = !hazardsEnabled;
-    btnHazardToggle.textContent = hazardsEnabled ? '⚡ TESLA HAZARD: ON' : '⚡ TESLA HAZARD: OFF';
+    session.hazardsEnabled = !session.hazardsEnabled;
+    btnHazardToggle.textContent = session.hazardsEnabled ? '⚡ TESLA HAZARD: ON' : '⚡ TESLA HAZARD: OFF';
 });
 
 // Hitbox Viewer Toggle
 const btnHitboxToggle = document.getElementById('btnHitboxToggle');
 btnHitboxToggle.addEventListener('click', () => {
-    showHitboxes = !showHitboxes;
-    btnHitboxToggle.textContent = showHitboxes ? 'HITBOX VIEW: ON' : 'HITBOX VIEW: OFF';
+    session.showHitboxes = !session.showHitboxes;
+    btnHitboxToggle.textContent = session.showHitboxes ? 'HITBOX VIEW: ON' : 'HITBOX VIEW: OFF';
 });
 
 // Reduced Shake Settings Toggle
@@ -295,7 +347,7 @@ document.getElementById('btnCloseMoves').addEventListener('click', () => moveLis
 // Start Fight & Bonus Bangla Tesla Buttons
 document.getElementById('btnStartFight').addEventListener('click', () => {
     selectOverlayEl.classList.add('hidden');
-    arcadeStageNum = 1;
+    session.arcadeStageNum = 1;
     startNewMatch();
 });
 
@@ -308,27 +360,27 @@ document.getElementById('btnStartBonusDirect').addEventListener('click', launchB
 document.getElementById('btnBonusTest').addEventListener('click', launchBonusStageDirect);
 
 document.getElementById('btnOpenSelect').addEventListener('click', () => {
-    matchState = 'SELECT';
+    session.matchState = 'SELECT';
     selectOverlayEl.classList.remove('hidden');
     renderCharacterCards();
 });
 
 document.getElementById('btnResetMatch').addEventListener('click', () => {
     selectOverlayEl.classList.add('hidden');
-    if (matchState === 'CONTINUE') {
+    if (session.matchState === 'CONTINUE') {
         triggerArcadeContinue();
-    } else if (isBonusStage) {
+    } else if (session.isBonusStage) {
         startBonusTeslaStage();
     } else {
-        arcadeStageNum = 1;
+        session.arcadeStageNum = 1;
         startNewMatch();
     }
 });
 
 // Cycle Game Modes: ARCADE CAMPAIGN -> 1P VS CPU -> 2P VERSUS -> BONUS TESLA -> TRAINING DOJO
 btnModeToggle.addEventListener('click', () => {
-    modeIndex = (modeIndex + 1) % GAME_MODES.length;
-    gameMode = GAME_MODES[modeIndex];
+    session.modeIndex = (session.modeIndex + 1) % GAME_MODES.length;
+    session.gameMode = GAME_MODES[session.modeIndex];
     const labels = {
         'ARCADE': 'MODE: ARCADE CAMPAIGN (8-STAGE)',
         'TOURNAMENT': 'MODE: TOURNAMENT (8-STAGE, NO CONT)',
@@ -337,9 +389,9 @@ btnModeToggle.addEventListener('click', () => {
         'BONUS': 'MODE: WRECK BANGLA TESLA!',
         'TRAINING': 'MODE: TRAINING DOJO'
     };
-    btnModeToggle.textContent = labels[gameMode];
-    showHitboxes = gameMode === 'TRAINING';
-    btnHitboxToggle.textContent = showHitboxes ? 'HITBOX VIEW: ON' : 'HITBOX VIEW: OFF';
+    btnModeToggle.textContent = labels[session.gameMode];
+    session.showHitboxes = session.gameMode === 'TRAINING';
+    btnHitboxToggle.textContent = session.showHitboxes ? 'HITBOX VIEW: ON' : 'HITBOX VIEW: OFF';
     sfx.play('bell');
     updateLadderBadge();
     renderCharacterCards();
@@ -378,8 +430,8 @@ btnMute.addEventListener('click', () => {
     function syncRecords() {
         var s = parseInt(safeGetStorage('goli_top_arcade_score', '0'), 10) || 0;
         var r = safeGetStorage('goli_best_street_rank', null);
-        if (typeof savedTopScore !== 'undefined' && savedTopScore > s) s = savedTopScore;
-        if (typeof savedBestRank !== 'undefined' && savedBestRank) r = savedBestRank;
+        if (typeof session.savedTopScore !== 'undefined' && session.savedTopScore > s) s = session.savedTopScore;
+        if (typeof session.savedBestRank !== 'undefined' && session.savedBestRank) r = session.savedBestRank;
         if (s !== lastScore) { lastScore = s; if (scoreEl) scoreEl.textContent = String(s).padStart(6, '0'); }
         if (r !== lastRank) { lastRank = r; if (rankEl) rankEl.textContent = r || '—'; }
     }
@@ -923,7 +975,7 @@ btnMute.addEventListener('click', () => {
             c.translate(pxLeft, gy);
             c.scale(scaleK * 1.5, scaleK * 1.5);
             c.translate(-140, -GROUND_Y);
-            heroL.draw(c);
+            renderFighterRig(c, heroL, { GROUND_Y, matchState: session.matchState, gameMode: session.gameMode, showHitboxes: false });
             c.restore();
         }
 
@@ -946,7 +998,7 @@ btnMute.addEventListener('click', () => {
             c.translate(pxRight, gy);
             c.scale(scaleD * 1.5, scaleD * 1.5);
             c.translate(-820, -GROUND_Y);
-            heroR.draw(c);
+            renderFighterRig(c, heroR, { GROUND_Y, matchState: session.matchState, gameMode: session.gameMode, showHitboxes: false });
             c.restore();
         }
 
@@ -1086,7 +1138,7 @@ btnMute.addEventListener('click', () => {
     // tapping a fighter keeps you on the fighter step, slot auto-advances P1 -> P2 (existing behaviour).
 
     // ---- Core screen switcher ----
-    function showScreen(name) {
+    _showScreenFn = showScreen; function showScreen(name) {
         if (name === 'moves' && currentScreen !== 'moves') movesReturn = currentScreen;
         currentScreen = name;
         ['title', 'mode', 'select', 'fight', 'moves'].forEach(function (n) {
@@ -1098,31 +1150,14 @@ btnMute.addEventListener('click', () => {
             selectStep = 'fighters';
             applySelectStep();
             renderCharacterCards();
-            if (typeof loadStageImage === 'function') loadStageImage(selectedStageIndex);
+            if (typeof loadStageImage === 'function') loadStageImage(session.selectedStageIndex);
         }
         if (name === 'moves') moveListModalEl.classList.remove('hidden');
-        document.body.setAttribute('data-mode', gameMode);
+        document.body.setAttribute('data-mode', session.gameMode);
         window.scrollTo(0, 0);
         GoliEvents.emit('screenChange', name);
         if (typeof resetGameLoopClock === 'function') resetGameLoopClock();
     }
-    window.__goliShowScreen = showScreen;
-    window.__goliState = () => ({
-        p1: typeof p1 !== 'undefined' ? p1 : null,
-        p2: typeof p2 !== 'undefined' ? p2 : null,
-        gameMode: typeof gameMode !== 'undefined' ? gameMode : null,
-        matchState: typeof matchState !== 'undefined' ? matchState : null,
-        hazardsEnabled: typeof hazardsEnabled !== 'undefined' ? hazardsEnabled : null,
-        stageHazard: typeof stageHazard !== 'undefined' ? stageHazard : null,
-        hitStopFrames: typeof hitStopFrames !== 'undefined' ? hitStopFrames : 0,
-        trauma: typeof trauma !== 'undefined' ? trauma : 0,
-        roundTimeLeft: typeof roundTimeLeft !== 'undefined' ? roundTimeLeft : 0,
-        superFlashTimer: typeof superFlashTimer !== 'undefined' ? superFlashTimer : 0,
-        selectedStageIndex: typeof selectedStageIndex !== 'undefined' ? selectedStageIndex : 0,
-        setStage: (idx) => { selectedStageIndex = idx; },
-        setMatchState: (m) => { if (typeof setMatchState === 'function') setMatchState(m); else matchState = m; },
-        triggerHitConfirm: typeof triggerHitConfirm === 'function' ? triggerHitConfirm : null
-    });
 
     var _lastSelectPortrait = window.innerHeight > window.innerWidth;
     function onSelectViewportChange() {
@@ -1152,7 +1187,7 @@ btnMute.addEventListener('click', () => {
     // ---- Mode cards: highlight the card for the currently active mode ----
     function syncModeCards() {
         document.querySelectorAll('.mode-card').forEach(function (card) {
-            var isActive = card.getAttribute('data-target-mode') === gameMode;
+            var isActive = card.getAttribute('data-target-mode') === session.gameMode;
             card.classList.toggle('is-active', isActive);
             card.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         });
@@ -1161,17 +1196,17 @@ btnMute.addEventListener('click', () => {
     // ---- Mode cards: drive the existing mode toggle, then go to fighter pick ----
     function setMode(target) {
         var guard = 0;
-        while (gameMode !== target && guard < GAME_MODES.length + 1) {
+        while (session.gameMode !== target && guard < GAME_MODES.length + 1) {
             btnModeToggle.click();
             guard++;
         }
-        document.body.setAttribute('data-mode', gameMode);
+        document.body.setAttribute('data-mode', session.gameMode);
         syncModeCards();
     }
     document.querySelectorAll('.mode-card').forEach(function (card) {
         card.addEventListener('click', function () {
             setMode(card.getAttribute('data-target-mode'));
-            currentSelectSlot = 'P1';
+            session.currentSelectSlot = 'P1';
             updateSlotToggleUI();
             renderCharacterCards();
             showScreen('select');
@@ -1188,7 +1223,7 @@ btnMute.addEventListener('click', () => {
         showScreen(movesReturn === 'moves' ? 'title' : movesReturn);
     });
     btnModeToggle.addEventListener('click', function () {
-        document.body.setAttribute('data-mode', gameMode);
+        document.body.setAttribute('data-mode', session.gameMode);
         syncModeCards();
     });
 
@@ -1206,12 +1241,12 @@ btnMute.addEventListener('click', () => {
 
     // ---- Sync with canvas-driven states (event-driven, zero polling) ----
     function syncFocusAndSelect() {
-        document.body.setAttribute('data-mode', gameMode);
-        if (currentScreen === 'fight' && matchState === 'SELECT' && !selectOverlayEl.classList.contains('hidden')) {
+        document.body.setAttribute('data-mode', session.gameMode);
+        if (currentScreen === 'fight' && session.matchState === 'SELECT' && !selectOverlayEl.classList.contains('hidden')) {
             showScreen('select');
         }
         var focusStates = ['VS_INTRO', 'INTRO', 'FIGHT', 'ULTI_FREEZE', 'ROUND_OVER'];
-        var focus = currentScreen === 'fight' && focusStates.indexOf(matchState) >= 0;
+        var focus = currentScreen === 'fight' && focusStates.indexOf(session.matchState) >= 0;
         document.body.classList.toggle('playing-focus', focus);
     }
     GoliEvents.on('matchStateChange', syncFocusAndSelect);
@@ -1224,7 +1259,7 @@ btnMute.addEventListener('click', () => {
 
     // ---- Boot: title screen first ----
     selectOverlayEl.classList.add('hidden');
-    document.body.setAttribute('data-mode', gameMode);
+    document.body.setAttribute('data-mode', session.gameMode);
     syncModeCards();
     showScreen('title');
 })();
@@ -1378,7 +1413,7 @@ btnMute.addEventListener('click', () => {
             pctx.save();
             pctx.scale(S, S);
             pctx.translate((W / 2) / S - 480, groundCanvasY / S - GROUND_Y);
-            f.draw(pctx);
+            renderFighterRig(pctx, f, { GROUND_Y, matchState: session.matchState, gameMode: session.gameMode, showHitboxes: false });
             pctx.restore();
         } catch (e) {
             // Fallback: the largest portrait render the game provides
@@ -1391,13 +1426,13 @@ btnMute.addEventListener('click', () => {
     }
 
     function updatePreview() {
-        var slot = (typeof currentSelectSlot !== 'undefined') ? currentSelectSlot : 'P1';
-        var idx = hoverIdx >= 0 ? hoverIdx : (slot === 'P1' ? selectedP1Index : selectedP2Index);
+        var slot = (typeof session.currentSelectSlot !== 'undefined') ? session.currentSelectSlot : 'P1';
+        var idx = hoverIdx >= 0 ? hoverIdx : (slot === 'P1' ? session.selectedP1Index : session.selectedP2Index);
         var char = CHARACTERS[idx];
         if (!char) return;
         lastChar = char; lastSlot = slot;
         panel.setAttribute('data-slot', slot);
-        els.slotTag.textContent = slot === 'P1' ? 'P1' : (gameMode === '2P' ? 'P2' : 'CPU');
+        els.slotTag.textContent = slot === 'P1' ? 'P1' : (session.gameMode === '2P' ? 'P2' : 'CPU');
         els.name.textContent = char.name;
         els.title.textContent = cleanTitle(char.title);
         els.bangla.textContent = char.banglaName || '';
@@ -1417,7 +1452,7 @@ btnMute.addEventListener('click', () => {
             rFill.style.width = Math.round(rng / 5 * 100) + '%';
             rVal.textContent = rng + '/5';
         }
-        if (els.badge) els.badge.textContent = MODE_LABELS[gameMode] || gameMode;
+        if (els.badge) els.badge.textContent = MODE_LABELS[session.gameMode] || session.gameMode;
         drawPreviewFighter(char, slot);
     }
 
@@ -1458,7 +1493,7 @@ btnMute.addEventListener('click', () => {
         var stageBar = document.getElementById('btnStartFight') ? document.getElementById('btnStartFight').parentElement.parentElement : null;
         if (stageBar) layout.style.display = (stageBar.style.display === 'none') ? '' : 'none';
         if (els.badge) {
-            var want = MODE_LABELS[gameMode] || gameMode;
+            var want = MODE_LABELS[session.gameMode] || session.gameMode;
             if (els.badge.textContent !== want) els.badge.textContent = want;
         }
     }
@@ -1507,7 +1542,7 @@ btnMute.addEventListener('click', () => {
  * launchCurrentCampaignStage(), exactly as before.
  ********************************************************************/
 (function () {
-    if (typeof STAGES === 'undefined' || typeof drawStageBackground !== 'function') return;
+    if (typeof STAGES === 'undefined' || !renderer) return;
     var startBtn = document.getElementById('btnStartFight');
     var stageBar = startBtn ? startBtn.parentElement.parentElement : null;
     var topBar = document.getElementById('selectTopBar');
@@ -1525,21 +1560,21 @@ btnMute.addEventListener('click', () => {
 
     function syncArenaUI() {
         document.querySelectorAll('.stage-btn').forEach(function (b) {
-            var on = parseInt(b.getAttribute('data-stage'), 10) === selectedStageIndex;
+            var on = parseInt(b.getAttribute('data-stage'), 10) === session.selectedStageIndex;
             b.classList.toggle('is-selected', on);
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         if (contextEl && typeof CHARACTERS !== 'undefined') {
-            var p1Name = (CHARACTERS[selectedP1Index] || {}).name || '';
-            var p2Name = (CHARACTERS[selectedP2Index] || {}).name || '';
-            var label = MODE_LABELS[gameMode] || gameMode;
-            if (gameMode === 'BONUS' || gameMode === 'TRAINING') {
+            var p1Name = (CHARACTERS[session.selectedP1Index] || {}).name || '';
+            var p2Name = (CHARACTERS[session.selectedP2Index] || {}).name || '';
+            var label = MODE_LABELS[session.gameMode] || session.gameMode;
+            if (session.gameMode === 'BONUS' || session.gameMode === 'TRAINING') {
                 contextEl.textContent = label + ' · ' + p1Name;
             } else {
                 contextEl.textContent = label + ' · ' + p1Name + ' VS ' + p2Name;
             }
         }
-        if (noteEl) noteEl.style.display = (gameMode === 'ARCADE' || gameMode === 'TOURNAMENT') ? '' : 'none';
+        if (noteEl) noteEl.style.display = (session.gameMode === 'ARCADE' || session.gameMode === 'TOURNAMENT') ? '' : 'none';
         var screen = document.getElementById('screen-select');
         var arenaOn = !!(screen && screen.classList.contains('active') && stageBar && stageBar.style.display !== 'none');
         if (topBar) topBar.style.display = arenaOn ? 'none' : '';
@@ -1552,37 +1587,37 @@ btnMute.addEventListener('click', () => {
         var octx = off.getContext('2d');
         if (!octx) return null;
 
-        var savedStage = selectedStageIndex;
-        var savedTick = bgTick;
-        var savedPan = cameraPanX;
-        var savedCheer = crowdCheerTimer;
-        var savedLightning = lightningAlpha;
-        var savedBonus = isBonusStage;
-        var savedP1X = p1 ? p1.x : 240;
-        var savedP2X = p2 ? p2.x : 720;
+        var savedStage = session.selectedStageIndex;
+        var savedTick = session.bgTick;
+        var savedPan = session.cameraPanX;
+        var savedCheer = session.crowdCheerTimer;
+        var savedLightning = session.lightningAlpha;
+        var savedBonus = session.isBonusStage;
+        var savedP1X = session.p1 ? session.p1.x : 240;
+        var savedP2X = session.p2 ? session.p2.x : 720;
         var url = null;
         try {
-            selectedStageIndex = idx;
-            isBonusStage = false;
-            if (p1) p1.x = 240;
-            if (p2) p2.x = 720;
-            cameraPanX = 0;
-            crowdCheerTimer = 90;
+            session.selectedStageIndex = idx;
+            session.isBonusStage = false;
+            if (session.p1) session.p1.x = 240;
+            if (session.p2) session.p2.x = 720;
+            session.cameraPanX = 0;
+            session.crowdCheerTimer = 90;
             // Settle the scene: parallax at rest, waves / mist / launch
             // bob mid-cycle, crowd mid-cheer on the captured frame.
-            for (var i = 0; i < 14; i++) drawStageBackground(octx);
+            for (var i = 0; i < 14; i++) renderer.renderStage(octx, session.getSnapshot());
             url = off.toDataURL('image/jpeg', 0.78);
         } catch (e) {
             url = null;
         }
-        selectedStageIndex = savedStage;
-        bgTick = savedTick;
-        cameraPanX = savedPan;
-        crowdCheerTimer = savedCheer;
-        lightningAlpha = savedLightning;
-        isBonusStage = savedBonus;
-        if (p1) p1.x = savedP1X;
-        if (p2) p2.x = savedP2X;
+        session.selectedStageIndex = savedStage;
+        session.bgTick = savedTick;
+        session.cameraPanX = savedPan;
+        session.crowdCheerTimer = savedCheer;
+        session.lightningAlpha = savedLightning;
+        session.isBonusStage = savedBonus;
+        if (session.p1) session.p1.x = savedP1X;
+        if (session.p2) session.p2.x = savedP2X;
         return url;
     }
 
@@ -1664,7 +1699,7 @@ btnMute.addEventListener('click', () => {
             c.save();
             c.scale(S, S);
             c.translate((W / 2) / S - 480, groundCanvasY / S - GROUND_Y);
-            f.draw(c);
+            renderFighterRig(c, f, { GROUND_Y, matchState: session.matchState, gameMode: session.gameMode, showHitboxes: false });
             c.restore();
         } catch (e) {
             // Fallback: the largest portrait render the game provides
@@ -1677,21 +1712,21 @@ btnMute.addEventListener('click', () => {
     }
 
     function populate() {
-        if (!p1 || !p2 || !p1.char || !p2.char) return;
-        curP1 = p1.char;
-        curP2 = p2.char;
-        els.stage.textContent = (typeof STAGES !== 'undefined' && STAGES[selectedStageIndex])
-            ? STAGES[selectedStageIndex].name
+        if (!session.p1 || !session.p2 || !session.p1.char || !session.p2.char) return;
+        curP1 = session.p1.char;
+        curP2 = session.p2.char;
+        els.stage.textContent = (typeof STAGES !== 'undefined' && STAGES[session.selectedStageIndex])
+            ? STAGES[session.selectedStageIndex].name
             : '';
         els.tagP1.textContent = 'P1';
-        els.tagP2.textContent = gameMode === '2P' ? 'P2' : 'CPU';
+        els.tagP2.textContent = session.gameMode === '2P' ? 'P2' : 'CPU';
         els.nameP1.textContent = curP1.name;
         els.nameP2.textContent = curP2.name;
         els.moveP1.textContent = curP1.specialName || '';
         els.moveP2.textContent = curP2.specialName || '';
         // Rival banter strip: ARCADE only, and only when the player's
         // fighter is facing their named rival. Line rendered as written.
-        var isRival = (gameMode === 'ARCADE' || gameMode === 'TOURNAMENT') && curP1.rivalId && curP1.rivalId === curP2.id && !!curP1.rivalBanter;
+        var isRival = (session.gameMode === 'ARCADE' || session.gameMode === 'TOURNAMENT') && curP1.rivalId && curP1.rivalId === curP2.id && !!curP1.rivalBanter;
         if (isRival) {
             els.banterName.textContent = curP1.name + ':';
             els.banterText.textContent = curP1.rivalBanter;
@@ -1715,7 +1750,7 @@ btnMute.addEventListener('click', () => {
                 7: "Red stone parapets loom over the sacred Pari Bibi plaza. Ancient Mughal flags flutter as the final gate to Dhanmondi is contested.",
                 8: "Night falls across shattered walls and historic rubble. Dorbesh Baba waits inside the broken fortress for the ultimate Dhaka showdown."
             };
-            var curStage = (typeof arcadeStageNum === 'number') ? arcadeStageNum : (selectedStageIndex + 1);
+            var curStage = (typeof session.arcadeStageNum === 'number') ? session.arcadeStageNum : (session.selectedStageIndex + 1);
             var text = STORY_CARDS[curStage] || STORY_CARDS[1];
             storyCardEl.textContent = text;
             storyCardEl.style.display = 'block';
@@ -1725,7 +1760,7 @@ btnMute.addEventListener('click', () => {
     }
 
     // Called by the game logic the moment a versus matchup launches.
-    window.showVsScreen = function () {
+    _showVsScreenFn = function () {
         populate();
         overlay.classList.add('vs-on');
     };
@@ -1801,17 +1836,17 @@ btnMute.addEventListener('click', () => {
     function syncStrip() {
         var fightScreen = document.getElementById('screen-fight');
         var on = !!(fightScreen && fightScreen.classList.contains('active') &&
-            (matchState === 'INTRO' || matchState === 'ROUND_OVER'));
+            (session.matchState === 'INTRO' || session.matchState === 'ROUND_OVER'));
         strip.classList.toggle('ms-on', on);
         if (!on) return;
         try {
-            if (nameEl) nameEl.textContent = (p1 && p1.char) ? p1.char.name : '';
-            if (stageEl) stageEl.textContent = (typeof STAGES !== 'undefined' && STAGES[selectedStageIndex]) ? STAGES[selectedStageIndex].name : '';
+            if (nameEl) nameEl.textContent = (session.p1 && session.p1.char) ? session.p1.char.name : '';
+            if (stageEl) stageEl.textContent = (typeof STAGES !== 'undefined' && STAGES[session.selectedStageIndex]) ? STAGES[session.selectedStageIndex].name : '';
             if (ctxEl) {
-                if (gameMode === 'ARCADE' || gameMode === 'TOURNAMENT') ctxEl.textContent = (gameMode === 'TOURNAMENT' ? 'TOURNAMENT ' : 'STAGE ') + arcadeStageNum + '/8 · ROUND ' + roundNumber;
-                else if (gameMode === 'BONUS') ctxEl.textContent = 'BONUS STAGE';
-                else if (gameMode === 'TRAINING') ctxEl.textContent = 'TRAINING';
-                else ctxEl.textContent = 'ROUND ' + roundNumber + ' · ' + (MODE_LABELS[gameMode] || gameMode);
+                if (session.gameMode === 'ARCADE' || session.gameMode === 'TOURNAMENT') ctxEl.textContent = (session.gameMode === 'TOURNAMENT' ? 'TOURNAMENT ' : 'STAGE ') + session.arcadeStageNum + '/8 · ROUND ' + session.roundNumber;
+                else if (session.gameMode === 'BONUS') ctxEl.textContent = 'BONUS STAGE';
+                else if (session.gameMode === 'TRAINING') ctxEl.textContent = 'TRAINING';
+                else ctxEl.textContent = 'ROUND ' + session.roundNumber + ' · ' + (MODE_LABELS[session.gameMode] || session.gameMode);
             }
         } catch (e) {}
     }
@@ -1885,9 +1920,9 @@ btnMute.addEventListener('click', () => {
 
     function topScoreVal() {
         var s = 0;
-        try { if (typeof savedTopScore !== 'undefined') s = savedTopScore; } catch (e) {}
+        try { if (typeof session.savedTopScore !== 'undefined') s = session.savedTopScore; } catch (e) {}
         if (!s) s = parseInt(safeGetStorage('goli_top_arcade_score', '0'), 10) || 0;
-        try { if (typeof arcadeScore !== 'undefined' && arcadeScore > s) s = arcadeScore; } catch (e) {}
+        try { if (typeof session.arcadeScore !== 'undefined' && session.arcadeScore > s) s = session.arcadeScore; } catch (e) {}
         return s;
     }
 
@@ -1915,7 +1950,7 @@ btnMute.addEventListener('click', () => {
             vctx.save();
             vctx.scale(S, S);
             vctx.translate((W / 2) / S - 480, groundCanvasY / S - GROUND_Y);
-            f.draw(vctx);
+            renderFighterRig(vctx, f, { GROUND_Y, matchState: session.matchState, gameMode: session.gameMode, showHitboxes: false });
             vctx.restore();
         } catch (e) {
             // Fallback: the largest portrait render the game provides
@@ -1931,17 +1966,17 @@ btnMute.addEventListener('click', () => {
     // Returns null for every non-result state and for the Bonus stage.
     function currentResult() {
         try {
-            if (typeof isBonusStage !== 'undefined' && isBonusStage) return null;
-            if (!p1 || !p2 || !p1.char || !p2.char) return null;
-            if (matchState === 'MATCH_OVER') {
-                var champ = p1.roundsWon >= 2 ? p1 : p2;
-                return { kind: 'match', winner: champ, side: champ === p1 ? 'P1' : 'P2' };
+            if (typeof session.isBonusStage !== 'undefined' && session.isBonusStage) return null;
+            if (!session.p1 || !session.p2 || !session.p1.char || !session.p2.char) return null;
+            if (session.matchState === 'MATCH_OVER') {
+                var champ = session.p1.roundsWon >= 2 ? session.p1 : session.p2;
+                return { kind: 'match', winner: champ, side: champ === session.p1 ? 'P1' : 'P2' };
             }
-            if (matchState === 'ARCADE_ENDING') {
-                return { kind: 'ending', winner: p1, side: 'P1' };
+            if (session.matchState === 'ARCADE_ENDING') {
+                return { kind: 'ending', winner: session.p1, side: 'P1' };
             }
-            if (matchState === 'CONTINUE') {
-                return { kind: 'continue', winner: p2, side: 'P2' };
+            if (session.matchState === 'CONTINUE') {
+                return { kind: 'continue', winner: session.p2, side: 'P2' };
             }
         } catch (e) {}
         return null;
@@ -1952,10 +1987,10 @@ btnMute.addEventListener('click', () => {
         var side = res.side;
         curWinner = { fighter: w, side: side };
         els.hero.setAttribute('data-side', side);
-        els.sideTag.textContent = side === 'P1' ? 'P1' : (gameMode === '2P' ? 'P2' : 'CPU');
+        els.sideTag.textContent = side === 'P1' ? 'P1' : (session.gameMode === '2P' ? 'P2' : 'CPU');
         els.winner.textContent = w.char.name;
         els.quote.textContent = w.char.winningQuote || w.char.quote || '';
-        els.score.textContent = pad6(arcadeScore);
+        els.score.textContent = pad6(session.arcadeScore);
         els.topScore.textContent = pad6(topScoreVal());
 
         if (res.kind === 'continue') {
@@ -1973,7 +2008,7 @@ btnMute.addEventListener('click', () => {
             els.primary.textContent = 'REMATCH';
             els.countWrap.hidden = true;
             if (res.kind === 'ending' && typeof getDhakaStreetRank === 'function') {
-                var rank = getDhakaStreetRank(arcadeScore);
+                var rank = getDhakaStreetRank(session.arcadeScore);
                 els.stampGrade.textContent = rank.grade;
                 els.stampTitle.textContent = rank.title;
                 els.stamp.hidden = false;
@@ -2008,11 +2043,11 @@ btnMute.addEventListener('click', () => {
             // Keep the live numbers honest while the result sits up:
             // score lines refresh, and the continue count ticks here
             // exactly as the game's own timer decrements it.
-            els.score.textContent = pad6(arcadeScore);
+            els.score.textContent = pad6(session.arcadeScore);
             els.topScore.textContent = pad6(topScoreVal());
-            if (res.kind === 'continue' && lastCount !== continueTimer) {
-                lastCount = continueTimer;
-                els.countNum.textContent = String(Math.max(0, continueTimer));
+            if (res.kind === 'continue' && lastCount !== session.continueTimer) {
+                lastCount = session.continueTimer;
+                els.countNum.textContent = String(Math.max(0, session.continueTimer));
             }
         }
     }
@@ -2031,16 +2066,16 @@ btnMute.addEventListener('click', () => {
     var shareBtn = document.getElementById('btnVictoryShare');
     if (shareBtn) {
         shareBtn.addEventListener('click', function () {
-            if (!window.GoliShareCard || typeof window.GoliShareCard.downloadShareCard !== 'function') return;
+            
             var charData = (curWinner && curWinner.fighter && curWinner.fighter.char)
                 ? curWinner.fighter.char
-                : (typeof p1 !== 'undefined' && p1 && p1.char ? p1.char : CHARACTERS[0]);
-            var scoreVal = typeof arcadeScore !== 'undefined' ? arcadeScore : 0;
+                : (typeof session.p1 !== 'undefined' && session.p1 && session.p1.char ? session.p1.char : CHARACTERS[0]);
+            var scoreVal = typeof session.arcadeScore !== 'undefined' ? session.arcadeScore : 0;
             var rankObj = typeof getDhakaStreetRank === 'function' ? getDhakaStreetRank(scoreVal) : { grade: 'A', title: 'DHAKA FIGHTER' };
-            window.GoliShareCard.downloadShareCard({
+            downloadShareCard({
                 charData: charData,
                 score: scoreVal,
-                mode: typeof gameMode !== 'undefined' ? gameMode : 'ARCADE',
+                mode: typeof session.gameMode !== 'undefined' ? session.gameMode : 'ARCADE',
                 rank: rankObj,
                 slug: charData && (charData.slug || charData.id),
                 isChallenger: !!(charData && charData.isCustom)
@@ -2090,7 +2125,7 @@ btnMute.addEventListener('click', () => {
     if (!picker || !card || typeof CHARACTERS === 'undefined' ||
         typeof renderFighterPortraitToDataURL !== 'function') return;
 
-    var selected = (typeof selectedP1Index === 'number') ? selectedP1Index : 0;
+    var selected = (typeof session.selectedP1Index === 'number') ? session.selectedP1Index : 0;
 
     function cleanTitle(t) {
         // Titles in the data carry decorative glyphs; the card shows text only.
@@ -2337,7 +2372,7 @@ btnMute.addEventListener('click', () => {
         } catch (e) {}
         if (fightActive) {
             var ms = '';
-            try { ms = matchState; } catch (e) {}
+            var ms = session.matchState || '';
             if (ms === 'MATCH_OVER' || ms === 'ARCADE_ENDING') {
                 return { track: 'ending', vol: MENU_VOL };
             }
@@ -2632,3 +2667,36 @@ btnMute.addEventListener('click', () => {
     if (btnClose) btnClose.addEventListener('click', closeLeaderboard);
     if (btnRefresh) btnRefresh.addEventListener('click', loadLeaderboard);
 })();
+
+    _renderCharacterCardsFn = () => renderCharacterCards();
+
+    // Keep session event hooks synced with UI helpers
+    session.on('scoreChange', () => {
+        const el = document.getElementById('scoreReadout');
+        if (el) el.textContent = String(session.arcadeScore).padStart(6, '0');
+        safeSetStorage('goli_top_arcade_score', String(session.savedTopScore));
+        if (session.savedBestRank) safeSetStorage('goli_best_street_rank', session.savedBestRank);
+        refreshBestLine();
+    });
+    session.on('ladderChange', updateLadderBadge);
+    session.on('vsIntro', () => {
+        if (typeof _showVsScreenFn === 'function') _showVsScreenFn();
+    });
+    session.on('vsIntroEnd', () => {
+        const ov = document.getElementById('vsOverlay');
+        if (ov) ov.classList.remove('vs-on');
+    });
+    session.on('returnToSelect', () => {
+        const selEl = document.getElementById('selectOverlay');
+        if (selEl) selEl.classList.remove('hidden');
+    });
+
+    return {
+        showScreen: (name) => _showScreenFn(name),
+        renderCharacterCards: _renderCharacterCardsFn,
+        refreshBestLine: _refreshBestLineFn,
+        updateLadderBadge: _updateLadderBadgeFn,
+        getMoveListModal: () => moveListModalEl,
+        getSelectOverlay: () => selectOverlayEl
+    };
+}
