@@ -936,7 +936,7 @@ export class Fighter {
                                 s.spawnFloatingText(opponent.x, opponent.y - 145, '🚀 শূন্যে ভাসানো! JUGGLE LAUNCH!', '#38bdf8', 16);
                             } else {
                                 const isAirOverhead = this.state === 'air_punch' || this.state === 'air_kick' || (this.state === 'dir_special' && tickProfile.dirSpecial?.hitProperty === 'overhead');
-                                const isLowSweep = this.state === 'sweep';
+                                const isLowSweep = this.state === 'sweep' || (this.state === 'dir_special' && tickProfile.dirSpecial?.hitProperty === 'low');
                                 let baseDmg = (this.state === 'punch' || this.state === 'air_punch') ? 7 : (this.state === 'dir_special' ? 16 : 12);
                                 if (this.state === 'heavy') baseDmg = 15;
                                 if (tickPassive.type === 'air_damage_bonus' && (this.state === 'air_punch' || this.state === 'air_kick')) {

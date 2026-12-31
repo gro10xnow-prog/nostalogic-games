@@ -20,6 +20,7 @@ export const VALID_PROJ_TYPES = [
 ];
 
 const DEFAULT_COMBAT_PROFILE = Object.freeze({
+    aiArchetype: 'brawler',
     specialProjSpeed: 9.2,
     specialLungeVx: 0,
     specialSfx: 'special',
@@ -42,6 +43,7 @@ const DEFAULT_PASSIVE = Object.freeze({ type: 'none' });
 const BUILTIN_CATALOG_OVERRIDES = {
     kader: {
         combatProfile: {
+            aiArchetype: 'brawler',
             dirSpecial: {
                 vx: 9.5,
                 vy: -11.5,
@@ -58,6 +60,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     haji: {
         combatProfile: {
+            aiArchetype: 'brawler',
             dirSpecial: {
                 projectile: {
                     type: 'shock',
@@ -85,6 +88,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     bagh: {
         combatProfile: {
+            aiArchetype: 'rushdown',
             dirSpecial: {
                 vx: 13.0,
                 vy: -9.5,
@@ -98,6 +102,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     jamuna: {
         combatProfile: {
+            aiArchetype: 'rushdown',
             dirSpecial: {
                 vx: 12.5,
                 vy: 0,
@@ -112,6 +117,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     baul: {
         combatProfile: {
+            aiArchetype: 'zoner',
             dirSpecial: {
                 projectile: {
                     type: 'raga',
@@ -139,6 +145,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     rupa: {
         combatProfile: {
+            aiArchetype: 'rushdown',
             specialProjSpeed: 12.0,
             dirSpecial: {
                 vx: 12.0,
@@ -154,6 +161,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     aparajita: {
         combatProfile: {
+            aiArchetype: 'zoner',
             specialBurn: true,
             specialExtraBurstColor: '#f97316',
             dirSpecial: {
@@ -182,6 +190,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     borobhai: {
         combatProfile: {
+            aiArchetype: 'boss',
             specialProjSpeed: 11.5,
             specialSfx: 'tesla_horn',
             armorOnStates: ['special', 'dir_special'],
@@ -208,6 +217,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     jashim: {
         combatProfile: {
+            aiArchetype: 'brawler',
             specialProjSpeed: 10.5,
             specialLungeVx: 6,
             armorOnStates: ['kick', 'special', 'dir_special'],
@@ -222,7 +232,16 @@ const BUILTIN_CATALOG_OVERRIDES = {
         }
     },
     phatakeshto: {
-        combatProfile: {},
+        combatProfile: {
+            aiArchetype: 'counter',
+            armorOnStates: ['dir_special'],
+            dirSpecial: {
+                vx: 11.0,
+                vy: -4.5,
+                hitProperty: 'overhead',
+                isMeleeDirSpecial: true
+            }
+        },
         passive: {
             type: 'block_rebound',
             blockKnockbackMult: 0.6,
@@ -233,7 +252,28 @@ const BUILTIN_CATALOG_OVERRIDES = {
         }
     },
     shesh_alam: {
-        combatProfile: {},
+        combatProfile: {
+            aiArchetype: 'zoner',
+            dirSpecial: {
+                projectile: {
+                    type: 'shock',
+                    color: '#38bdf8',
+                    vx: 10.5,
+                    vy: 0,
+                    offsetX: 136,
+                    yFromGround: 55,
+                    radius: 68,
+                    damage: 16,
+                    isLow: true,
+                    isBurn: false,
+                    screenShake: 7,
+                    particleOffsetX: 124,
+                    particleYFromGround: 30,
+                    particleColor: '#38bdf8',
+                    particleCount: 20
+                }
+            }
+        },
         passive: {
             type: 'chip_reduction',
             chipMult: 0.136,
@@ -242,7 +282,15 @@ const BUILTIN_CATALOG_OVERRIDES = {
         }
     },
     escobar: {
-        combatProfile: {},
+        combatProfile: {
+            aiArchetype: 'counter',
+            dirSpecial: {
+                vx: 12.2,
+                vy: -3.0,
+                hitProperty: 'low',
+                isMeleeDirSpecial: true
+            }
+        },
         passive: {
             type: 'block_meter_bonus',
             blockJoshMult: 1.2,
@@ -251,7 +299,16 @@ const BUILTIN_CATALOG_OVERRIDES = {
         }
     },
     baba_dewan: {
-        combatProfile: {},
+        combatProfile: {
+            aiArchetype: 'counter',
+            armorOnStates: ['dir_special'],
+            dirSpecial: {
+                vx: 12.8,
+                vy: -3.5,
+                hitProperty: 'mid',
+                isMeleeDirSpecial: true
+            }
+        },
         passive: {
             type: 'counter_hit_josh',
             counterHitJosh: 15,
@@ -261,6 +318,7 @@ const BUILTIN_CATALOG_OVERRIDES = {
     },
     game_baba: {
         combatProfile: {
+            aiArchetype: 'zoner',
             dirSpecial: {
                 projectile: {
                     type: 'drone',
@@ -295,6 +353,7 @@ function mergeCombatProfile(base = {}, override = {}, rawOverride = {}) {
     const dirOv = override.dirSpecial || {};
     const dirRaw = rawOverride.dirSpecial || {};
     return {
+        aiArchetype: rawOverride.aiArchetype ?? override.aiArchetype ?? base.aiArchetype,
         specialProjSpeed: rawOverride.specialProjSpeed ?? override.specialProjSpeed ?? base.specialProjSpeed,
         specialLungeVx: rawOverride.specialLungeVx ?? override.specialLungeVx ?? base.specialLungeVx,
         specialSfx: rawOverride.specialSfx ?? override.specialSfx ?? base.specialSfx,

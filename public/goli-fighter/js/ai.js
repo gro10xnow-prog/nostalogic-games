@@ -1,7 +1,83 @@
 /********************************************************************
  * Goli Fighter — Stateful Tactical CPU AI Controller (Pure ES Module)
  * Zero DOM / Zero Math.random(): uses session.rng.next() exclusively.
+ * Reads declarative aiArchetype from FighterCatalog — zero char.id checks.
  ********************************************************************/
+
+import { getFighterProfile } from './fighter-catalog.js';
+
+const ARCHETYPE_TUNING = Object.freeze({
+    rushdown: Object.freeze({
+        preferredRange: 115,
+        dashChance: 0.038,
+        specialChance: 0.024,
+        cancelMult: 1.3,
+        parryMult: 0.9,
+        whiffPunishMult: 1.15,
+        antiAirMult: 0.9,
+        grabChance: 0.07
+    }),
+    zoner: Object.freeze({
+        preferredRange: 255,
+        dashChance: 0.008,
+        specialChance: 0.075,
+        cancelMult: 0.85,
+        parryMult: 0.8,
+        whiffPunishMult: 0.95,
+        antiAirMult: 1.5,
+        grabChance: 0.03
+    }),
+    counter: Object.freeze({
+        preferredRange: 170,
+        dashChance: 0.016,
+        specialChance: 0.034,
+        cancelMult: 1.1,
+        parryMult: 1.6,
+        whiffPunishMult: 1.45,
+        antiAirMult: 1.25,
+        grabChance: 0.055
+    }),
+    brawler: Object.freeze({
+        preferredRange: 155,
+        dashChance: 0.02,
+        specialChance: 0.038,
+        cancelMult: 1.0,
+        parryMult: 0.85,
+        whiffPunishMult: 1.0,
+        antiAirMult: 1.0,
+        grabChance: 0.085
+    }),
+    boss: Object.freeze({
+        preferredRange: 165,
+        dashChance: 0.026,
+        specialChance: 0.055,
+        cancelMult: 1.25,
+        parryMult: 1.5,
+        whiffPunishMult: 1.3,
+        antiAirMult: 1.3,
+        grabChance: 0.07
+    })
+});
+
+function isOverheadThreat(target, groundY) {
+    if (target.y < groundY - 12) return true;
+    if (target.state === 'air_punch' || target.state === 'air_kick') return true;
+    if (target.state === 'dir_special') {
+        const targetProfile = getFighterProfile(target.char);
+        if (targetProfile.dirSpecial?.hitProperty === 'overhead') return true;
+    }
+    return false;
+}
+
+function applyBlockInput(input, ai, target, groundY) {
+    if (isOverheadThreat(target, groundY)) {
+        // Stand-block by holding back relative to facing
+        if (ai.facing === 1) input.left = true;
+        else input.right = true;
+    } else {
+        input.down = true;
+    }
+}
 
 export function computeAIInput(ai, target, session) {
     const input = { left: false, right: false, up: false, down: false };
@@ -13,6 +89,10 @@ export function computeAIInput(ai, target, session) {
     const rand = () => session.rng.next();
     const groundY = session.GROUND_Y;
     const campaign = session.isCampaignMode();
+    const profile = getFighterProfile(ai.char);
+    const archetype = profile.aiArchetype || 'brawler';
+    const tuning = ARCHETYPE_TUNING[archetype] || ARCHETYPE_TUNING.brawler;
+    const isBoss = archetype === 'boss';
 
     const aiState = ai._ai || (ai._ai = { mode: 'neutral', timer: 0, guardCool: 0 });
     if (aiState.timer > 0) aiState.timer--;
@@ -20,7 +100,6 @@ export function computeAIInput(ai, target, session) {
 
     const dx = target.x - ai.x;
     const absDist = Math.abs(dx);
-    const isBoss = ai.char.id === 'borobhai';
     const isLateOrBoss = isBoss || (campaign && session.arcadeStageNum >= 5);
     const difficultyScale = campaign
         ? Math.min(1.55, 0.78 + session.arcadeStageNum * 0.14 + (isBoss ? 0.2 : 0))
@@ -34,48 +113,48 @@ export function computeAIInput(ai, target, session) {
     }
 
     // Defend or Parry incoming projectiles
-    const incomingProj = session.projectiles.find(p => p.owner !== ai.playerNum && Math.abs(p.x - ai.x) < 135);
+    const incomingProj = session.projectiles.find((p) => p.owner !== ai.playerNum && Math.abs(p.x - ai.x) < 135);
     if (incomingProj) {
         if (isBoss && rand() < 0.28) ai.triggerParry();
-        else if (rand() < 0.55) input.down = true;
+        else if (rand() < 0.55) applyBlockInput(input, ai, target, groundY);
         else if (ai.y >= groundY) input.up = true;
         return input;
     }
 
     // Gatling Combo Chains while active cancel window is open
     if (ai.canCancel && absDist < 140) {
-        if (ai.state === 'punch' && rand() < 0.35 * difficultyScale) {
+        if (ai.state === 'punch' && rand() < 0.35 * difficultyScale * tuning.cancelMult) {
             ai.triggerAttack('kick');
             return input;
         }
-        if ((ai.state === 'kick' || ai.state === 'launcher') && rand() < 0.28 * difficultyScale) {
+        if ((ai.state === 'kick' || ai.state === 'launcher') && rand() < 0.28 * difficultyScale * tuning.cancelMult) {
             const chainMove = (ai.josh >= 33 ? rand() < 0.55 : rand() < 0.35) ? 'special' : 'dir_special_fwd';
             ai.triggerAttack(chainMove);
             return input;
         }
     }
 
-    // Reactive Blocking / Parry against close-range attacks (hold plan across frames)
-    const targetAttacking = ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special'].includes(target.state);
+    // Reactive Blocking (smart high/low) & Parry against close-range / airborne threats
+    const targetAttacking = ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special', 'air_punch', 'air_kick'].includes(target.state);
     const targetRecoveringWhiff = !target.hasDealtHit && target.stateTimer > 0 && target.stateTimer < 10 &&
         ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special', 'grab'].includes(target.state);
 
-    if (targetAttacking && absDist < 155) {
+    if (targetAttacking && absDist < 165) {
         if (aiState.mode === 'guard' && aiState.timer > 0) {
-            input.down = true;
+            applyBlockInput(input, ai, target, groundY);
             return input;
         }
         if (!targetRecoveringWhiff && aiState.guardCool <= 0) {
-            if (isLateOrBoss && rand() < 0.16 * difficultyScale) {
+            if ((isLateOrBoss || archetype === 'counter') && rand() < 0.16 * difficultyScale * tuning.parryMult) {
                 ai.triggerParry();
                 aiState.mode = 'neutral';
                 aiState.guardCool = 12;
                 return input;
             }
-            if (rand() < Math.min(0.68, 0.22 + 0.12 * difficultyScale)) {
+            if (rand() < Math.min(0.72, 0.24 + 0.12 * difficultyScale)) {
                 aiState.mode = 'guard';
                 aiState.timer = 10 + Math.floor(rand() * 6);
-                input.down = true;
+                applyBlockInput(input, ai, target, groundY);
                 return input;
             }
             aiState.guardCool = 10;
@@ -86,7 +165,7 @@ export function computeAIInput(ai, target, session) {
     }
 
     // Anti-Air against jump-ins
-    if (target.y < groundY - 45 && absDist < 130 && ai.y >= groundY - 6 && rand() < 0.14 * difficultyScale) {
+    if (target.y < groundY - 45 && absDist < 135 && ai.y >= groundY - 6 && rand() < 0.14 * difficultyScale * tuning.antiAirMult) {
         ai.triggerAttack(rand() < 0.55 ? 'launcher' : 'dir_special_fwd');
         return input;
     }
@@ -99,33 +178,44 @@ export function computeAIInput(ai, target, session) {
         return input;
     }
 
-    if (absDist >= 185) {
+    // Zoner spacing: retreat/backstep when pressured up close
+    if (archetype === 'zoner' && absDist < 120) {
+        if (dx > 0) input.left = true;
+        else input.right = true;
+        if (rand() < 0.045 * difficultyScale) {
+            ai.triggerDash(-Math.sign(dx || 1));
+        } else if (rand() < tuning.specialChance * difficultyScale) {
+            ai.triggerAttack(profile.dirSpecial?.projectile ? 'dir_special_down' : 'special');
+        }
+        return input;
+    }
+
+    if (absDist >= tuning.preferredRange + 25) {
         if (dx > 0) input.right = true;
         else input.left = true;
 
-        // Occasional forward dash
-        if (absDist > 190 && rand() < 0.018 * difficultyScale) {
+        if (absDist > 190 && rand() < tuning.dashChance * difficultyScale) {
             ai.triggerDash(Math.sign(dx));
         }
-        // Unleash 3-Bar Ultimate, Directional Special, or 1-Bar Special
         if (ai.josh >= 100 && rand() < 0.045 * difficultyScale) {
             ai.triggerAttack('ulti');
-        } else if (absDist < 195 && rand() < 0.025 * difficultyScale) {
-            ai.triggerAttack('dir_special_fwd');
-        } else if (ai.josh >= 33 && rand() < 0.038 * difficultyScale) {
+        } else if (absDist < 205 && rand() < 0.025 * difficultyScale) {
+            ai.triggerAttack(profile.dirSpecial?.projectile ? 'dir_special_down' : 'dir_special_fwd');
+        } else if (rand() < tuning.specialChance * difficultyScale) {
             ai.triggerAttack('special');
         }
     } else if (absDist > 95) {
-        // Footsie Spacing & Whiff Punish (95 < absDist < 185)
-        if (targetRecoveringWhiff && rand() < 0.45 * difficultyScale) {
+        // Footsie Spacing & Whiff Punish
+        if (targetRecoveringWhiff && rand() < 0.45 * difficultyScale * tuning.whiffPunishMult) {
             const punishMove = absDist > 135 ? 'dir_special_fwd' : (rand() < 0.5 ? 'sweep' : 'kick');
             ai.triggerAttack(punishMove);
             return input;
         }
 
         if (aiState.timer <= 0 || (aiState.mode !== 'advance' && aiState.mode !== 'shimmy')) {
-            aiState.mode = aiState.mode === 'advance' ? 'shimmy' : 'advance';
-            aiState.timer = 12 + Math.floor(rand() * 11); // 12-22 frames
+            if (archetype === 'zoner') aiState.mode = 'shimmy';
+            else aiState.mode = aiState.mode === 'advance' ? 'shimmy' : 'advance';
+            aiState.timer = 12 + Math.floor(rand() * 11);
         }
         if (aiState.mode === 'advance') {
             if (dx > 0) input.right = true;
@@ -137,22 +227,24 @@ export function computeAIInput(ai, target, session) {
 
         if (ai.josh >= 100 && absDist > 110 && rand() < 0.03 * difficultyScale) {
             ai.triggerAttack('ulti');
+        } else if (archetype === 'zoner' && rand() < tuning.specialChance * difficultyScale) {
+            ai.triggerAttack(rand() < 0.55 && profile.dirSpecial?.projectile ? 'dir_special_down' : 'special');
         } else if (absDist < 135 && rand() < 0.024 * difficultyScale) {
             ai.triggerAttack(rand() < 0.5 ? 'sweep' : 'kick');
-        } else if (rand() < 0.02 * difficultyScale) {
+        } else if (rand() < 0.022 * difficultyScale) {
             ai.triggerAttack('dir_special_fwd');
         }
     } else {
-        if (targetRecoveringWhiff && rand() < 0.5 * difficultyScale) {
+        if (targetRecoveringWhiff && rand() < 0.5 * difficultyScale * tuning.whiffPunishMult) {
             ai.triggerAttack(rand() < 0.5 ? 'kick' : 'sweep');
             return input;
         }
         const roll = rand();
-        if (target.isBlocking && roll < 0.06 * difficultyScale) {
-            ai.triggerAttack('grab'); // Break player's turtle guard!
-        } else if (roll < 0.06 * difficultyScale) {
+        if (target.isBlocking && roll < tuning.grabChance * difficultyScale) {
+            ai.triggerAttack('grab');
+        } else if (roll < 0.06 * difficultyScale * tuning.cancelMult) {
             ai.triggerAttack('punch');
-        } else if (roll < 0.095 * difficultyScale) {
+        } else if (roll < 0.095 * difficultyScale * tuning.cancelMult) {
             ai.triggerAttack('kick');
         } else if (roll < 0.12 * difficultyScale) {
             ai.triggerAttack('launcher');
@@ -163,7 +255,7 @@ export function computeAIInput(ai, target, session) {
         } else if (roll < 0.19 && ai.josh >= 100) {
             ai.triggerAttack('ulti');
         } else if (roll < 0.23) {
-            input.down = true;
+            applyBlockInput(input, ai, target, groundY);
         }
     }
 
