@@ -2,6 +2,7 @@ import { CHARACTERS } from './data.js';
 import { Fighter } from './fighter.js';
 import { renderFighterRig } from './arena-renderer.js';
 import { GROUND_Y } from './match-session.js';
+import { registerFighter, VALID_PROJ_TYPES } from './fighter-catalog.js';
 import { safeGetStorage, safeSetStorage, announceA11y } from './utils.js';
 
 /********************************************************************
@@ -118,7 +119,7 @@ const global = window;
             ? (src.bodyType || src.body_type)
             : 'athletic';
         const weapon = WEAPON_LABELS[src.weapon] ? src.weapon : 'crank';
-        const projType = ['bell', 'chili', 'claw', 'storm', 'raga', 'leaf', 'agni', 'tesla', 'shock'].includes(src.projType || src.proj_type)
+        const projType = VALID_PROJ_TYPES.includes(src.projType || src.proj_type)
             ? (src.projType || src.proj_type)
             : 'shock';
         const skinColor = src.skinColor || src.skin_color || '#c68642';
@@ -198,13 +199,7 @@ const global = window;
 
     function registerCustomFighter(raw, persistLocal) {
         if (typeof CHARACTERS === 'undefined' || !Array.isArray(CHARACTERS)) return null;
-        const charObj = normalizeFighterToCharacter(raw);
-        const existingIdx = CHARACTERS.findIndex(c => c.id === charObj.id || (c.slug && c.slug === charObj.slug));
-        if (existingIdx >= 0) {
-            CHARACTERS[existingIdx] = charObj;
-        } else {
-            CHARACTERS.push(charObj);
-        }
+        const charObj = registerFighter(normalizeFighterToCharacter(raw));
 
         if (persistLocal) {
             const list = readLocalCustomFighters();
@@ -331,7 +326,9 @@ const global = window;
         if (!modal) return;
         if (modal.parentElement !== document.body) {
             modal.classList.remove('absolute');
-            modal.classList.add('fixed');
+            modal.style.position = 'fixed';
+            modal.style.inset = '0';
+            modal.style.zIndex = '70';
             document.body.appendChild(modal);
         }
 

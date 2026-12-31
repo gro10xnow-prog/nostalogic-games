@@ -5,7 +5,7 @@
 
 import { CHARACTERS, STAGES, STREET_PICKUP_TYPES, loadStageImage } from './data.js';
 import { FIGHTER_SPRITE_REGISTRY, drawArticulatedLimb } from './sprites.js';
-import { drawFitText, getReducedShake } from './utils.js';
+import { drawFitText, getReducedShake, isReducedMotion } from './utils.js';
 import { getDhakaStreetRank } from './match-session.js';
 
 function drawPickupShape(c, type, s) {
@@ -3032,10 +3032,24 @@ function drawHUD(ctx) {
 
     ctx.font = 'bold 10px Rajdhani';
     ctx.save();
+    const reducedFx = isReducedMotion();
+    const p1PassiveActive = (p1.passiveFlashTimer > 0) || (typeof p1.isRageActive === 'function' && p1.isRageActive());
+    if (p1PassiveActive && p1.char.passiveName) {
+        const p1SubW = ctx.measureText(p1.char.passiveName).width;
+        const p1Alpha = reducedFx ? 0.28 : (0.18 + Math.abs(Math.sin(bgTick * 0.2)) * 0.2);
+        ctx.fillStyle = `rgba(251, 191, 36, ${p1Alpha.toFixed(3)})`;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(33, 69, p1SubW + 10, 14, 4);
+        else ctx.rect(33, 69, p1SubW + 10, 14);
+        ctx.fill();
+        ctx.stroke();
+    }
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
     ctx.lineWidth = 2;
     ctx.strokeText(p1.char.passiveName, 38, 79);
-    ctx.fillStyle = '#fde047';
+    ctx.fillStyle = p1PassiveActive ? '#fef08a' : '#fde047';
     ctx.fillText(p1.char.passiveName, 38, 79);
     ctx.restore();
 
@@ -3061,11 +3075,24 @@ function drawHUD(ctx) {
     ctx.font = 'bold 10px Rajdhani';
     ctx.save();
     ctx.textAlign = 'right';
+    const p2SubText = isBonusStage ? '75% GLASS • 50% ROOF • 25% WHEELS • 0% 4x BATTERIES!' : p2.char.passiveName;
+    const p2PassiveActive = !isBonusStage && ((p2.passiveFlashTimer > 0) || (typeof p2.isRageActive === 'function' && p2.isRageActive()));
+    if (p2PassiveActive && p2SubText) {
+        const p2SubW = ctx.measureText(p2SubText).width;
+        const p2Alpha = reducedFx ? 0.28 : (0.18 + Math.abs(Math.sin(bgTick * 0.2)) * 0.2);
+        ctx.fillStyle = `rgba(56, 189, 248, ${p2Alpha.toFixed(3)})`;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(925 - p2SubW - 10, 69, p2SubW + 10, 14, 4);
+        else ctx.rect(925 - p2SubW - 10, 69, p2SubW + 10, 14);
+        ctx.fill();
+        ctx.stroke();
+    }
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
     ctx.lineWidth = 2;
-    const p2SubText = isBonusStage ? '75% GLASS • 50% ROOF • 25% WHEELS • 0% 4x BATTERIES!' : p2.char.passiveName;
     ctx.strokeText(p2SubText, 920, 79);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = p2PassiveActive ? '#bae6fd' : '#38bdf8';
     ctx.fillText(p2SubText, 920, 79);
     ctx.restore();
 

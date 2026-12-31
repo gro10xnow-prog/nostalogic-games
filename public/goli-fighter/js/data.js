@@ -1,5 +1,5 @@
 /********************************************************************
- * 2. BANGLADESHI FIGHTER ROSTER (11 Active Fighters)
+ * 2. BANGLADESHI FIGHTER ROSTER (13 Active Fighters)
  ********************************************************************/
 export const HIDDEN_POOL = [
     {
@@ -409,7 +409,7 @@ export const CHARACTERS = [
         bottomColor: '#f8fafc',
         accentColor: '#f59e0b',
         goldColor: '#fbbf24',
-        passiveName: 'Rubber Rebound',
+        passiveName: 'Rubber Rebound (Block Bounce & +4 Guard)',
         specialName: 'Tyre Roll',
         dirSpecialName: 'Rubber Rebound',
         dirInputHint: 'Fwd + Special',
@@ -561,7 +561,7 @@ export const CHARACTERS = [
         bottomColor: '#090d16',
         accentColor: '#38bdf8',
         goldColor: '#0ea5e9',
-        passiveName: 'Overclocked Reflex (+20% Josh on Air/Special Hit)',
+        passiveName: 'Overclocked Reflex (+4 Bonus Josh on Air/Special Hit)',
         specialName: 'Cyber Drone Strike',
         dirSpecialName: 'Neon Drone Blitz',
         dirInputHint: 'Fwd + Special',

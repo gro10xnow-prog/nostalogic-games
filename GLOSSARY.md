@@ -21,3 +21,9 @@ Canonical terms for the Goli Fighter domain. Pure vocabulary — no implementati
 **Gauntlet**: The standardized 8-stage seeded campaign ladder across Dhaka arenas concluding at Don Boro Bhai (used in Arcade and Tournament modes).
 
 **ArenaRenderer**: The stateless visual presenter that draws an Arena, Fighters, effects, and HUD from a MatchSession snapshot.
+
+**FighterCatalog**: The validated roster seam owning each Fighter's CombatProfile, PassiveTrait descriptor, schema normalization, and custom-fighter registration.
+
+**CombatProfile**: Declarative combat parameters for a Fighter (special projectile speed, lunge, burn flag, armor states, directional special kinematics/projectile/hitbox).
+
+**PassiveTrait**: A declarative always-on combat rule attached to a Fighter that alters mechanics and triggers throttled visual feedback when activated.

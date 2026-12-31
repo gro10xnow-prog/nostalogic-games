@@ -4,6 +4,7 @@
  ********************************************************************/
 
 import { STAGES, STREET_PICKUP_TYPES, WEIGHT_CLASS_CONFIG } from './data.js';
+import { getFighterProfile, getFighterPassive } from './fighter-catalog.js';
 
 const DEFAULT_FALLBACK_WEIGHT = {
     class: 'mid',
@@ -108,9 +109,13 @@ export class Fighter {
         this.armorActive = false;
         this.afterimages = [];
         this.passiveTick = 0;
+        this.passiveFlashTimer = 0;
+        this.passiveCalloutCooldown = 0;
         this.heldPickup = null;
         this.isExSpecial = false;
         this.hitFlashFrames = 0;
+        this.passiveFlashTimer = 0;
+        this.passiveCalloutCooldown = 0;
         this.lastHitTick = -9999;
 
         // Phase 5B Timing & Weight Model Properties
@@ -173,12 +178,35 @@ export class Fighter {
         this.blockSnapTimer = 0;
         this.victoryTimer = 0;
         this.hitFlashFrames = 0;
+        this.passiveFlashTimer = 0;
+        this.passiveCalloutCooldown = 0;
         this.hasTriggeredSuperFlash = false;
         this.lastHitTick = -9999;
     }
 
+    triggerPassiveFeedback(calloutText = null, color = '#fbbf24', flashFrames = 36) {
+        this.passiveFlashTimer = Math.max(this.passiveFlashTimer, flashFrames);
+        if (calloutText && this.passiveCalloutCooldown <= 0) {
+            this.session.spawnFloatingText(this.x, this.y - 160, calloutText, color, 15);
+            this.passiveCalloutCooldown = 60;
+        }
+    }
+
+    gainJosh(amount, { silent = false } = {}) {
+        const passive = getFighterPassive(this.char);
+        let mult = 1.0;
+        if (passive.type === 'josh_gain_mult') {
+            mult = passive.joshGainMult ?? 1.1;
+            if (!silent && amount >= 4) {
+                this.passiveFlashTimer = Math.max(this.passiveFlashTimer, 24);
+            }
+        }
+        this.josh = Math.min(this.maxJosh, this.josh + amount * mult);
+    }
+
     isRageActive() {
-        return this.char.id === 'kader' && (this.hp / this.maxHp) <= 0.32;
+        const p = getFighterPassive(this.char);
+        return p.type === 'low_hp_rage' && (this.hp / this.maxHp) <= (p.rageThreshold ?? 0.32);
     }
 
     // v0.7 Realistic Combo Damage Scaling (100% -> 85% -> 75% -> 65% min 55%)
@@ -192,7 +220,10 @@ export class Fighter {
 
     getDamageMultiplier() {
         let mult = this.char.powerMult;
-        if (this.isRageActive()) mult *= 1.25;
+        if (this.isRageActive()) {
+            const p = getFighterPassive(this.char);
+            mult *= (p.rageMult ?? 1.25);
+        }
         return mult;
     }
 
@@ -218,10 +249,12 @@ export class Fighter {
         s.playSfx('dash');
         s.spawnParticles(this.x, s.GROUND_Y - 8, this.char.projColor, 8);
 
-        if (this.char.id === 'baul' && isBackstep) {
-            this.invulnTimer = 12;
+        const dashPassive = getFighterPassive(this.char);
+        if (dashPassive.type === 'backstep_evade' && isBackstep) {
+            this.invulnTimer = dashPassive.invulnFrames ?? 12;
             s.spawnParticles(this.x, this.y - 65, '#f59e0b', 18);
             s.spawnFloatingText(this.x, this.y - 130, 'ফকিরি মায়া! TELEPORT!', '#c084fc', 13);
+            this.triggerPassiveFeedback(null, '#c084fc', 36);
         }
     }
 
@@ -268,29 +301,21 @@ export class Fighter {
             return;
         }
 
+        const atkProfile = getFighterProfile(this.char);
+        const atkPassive = getFighterPassive(this.char);
+
         // Directional Command Specials (Forward+Special or Down+Special)
         if (type === 'dir_special_fwd' || type === 'dir_special_down') {
             this.state = 'dir_special';
             this.stateTimer = 26;
             this.hasDealtHit = false;
-            if (this.char.id === 'jashim') this.armorActive = true;
-            if (this.char.id === 'kader') {
-                this.vx = this.facing * 9.5;
-                this.vy = -11.5;
-            } else if (this.char.id === 'bagh') {
-                this.vx = this.facing * 13.0;
-                this.vy = -9.5;
-            } else if (this.char.id === 'jamuna') {
-                this.vx = this.facing * 12.5;
-            } else if (this.char.id === 'rupa') {
-                this.vx = this.facing * 12.0;
-                this.vy = -12.2;
-            } else if (this.char.id === 'jashim') {
-                this.vx = this.facing * 9.0;
-            } else if (this.char.id === 'borobhai') {
-                this.armorActive = true;
-                this.vx = this.facing * 11.5;
-                this.vy = -7.5;
+            if (atkProfile.armorOnStates.includes('dir_special')) this.armorActive = true;
+            const ds = atkProfile.dirSpecial || {};
+            if (ds.vx !== null && ds.vx !== undefined) {
+                this.vx = this.facing * ds.vx;
+                if (ds.vy !== null && ds.vy !== undefined && ds.vy !== 0) {
+                    this.vy = ds.vy;
+                }
             } else if (this.weightClass === 'nimble') {
                 this.vx = this.facing * 13.0;
                 this.vy = type === 'dir_special_down' ? -10.5 : -4.0;
@@ -301,6 +326,9 @@ export class Fighter {
             } else {
                 this.vx = this.facing * 11.2;
                 this.vy = type === 'dir_special_down' ? -9.5 : -3.0;
+            }
+            if (atkPassive.type === 'predator_pounce') {
+                this.triggerPassiveFeedback(null, '#f59e0b', 36);
             }
             s.playSfx('special');
             s.spawnFloatingText(this.x, this.y - 142, `★ ${this.char.dirSpecialName.toUpperCase()}!`, '#38bdf8', 15);
@@ -319,9 +347,8 @@ export class Fighter {
             this.stateTimer = 18 + w.recoveryMod;
             this.hasTriggeredSuperFlash = false;
             this.hasDealtHit = false;
-            if (this.char.id === 'jashim' || this.char.id === 'borobhai') this.armorActive = true;
-            if (this.char.id === 'borobhai') s.playSfx('tesla_horn');
-            else s.playSfx('special');
+            if (atkProfile.armorOnStates.includes('special')) this.armorActive = true;
+            s.playSfx(atkProfile.specialSfx || 'special');
             s.spawnFloatingText(
                 this.x,
                 this.y - 140,
@@ -376,7 +403,7 @@ export class Fighter {
             this.actionTick = 0;
             this.stateTimer = isAirborne ? 18 : (22 + w.recoveryMod);
             this.hasDealtHit = false;
-            if (this.char.id === 'jashim') this.armorActive = true;
+            if (atkProfile.armorOnStates.includes('kick')) this.armorActive = true;
             s.playSfx('kick');
         }
     }
@@ -393,6 +420,8 @@ export class Fighter {
         if (this.parryWindow > 0) this.parryWindow--;
         if (this.invulnTimer > 0) this.invulnTimer--;
         if (this.hitFlashFrames > 0) this.hitFlashFrames--;
+        if (this.passiveFlashTimer > 0) this.passiveFlashTimer--;
+        if (this.passiveCalloutCooldown > 0) this.passiveCalloutCooldown--;
 
         // Training Mode Infinite HP & Josh Refill (tick-based: 150 ticks = 2.5s @ 60Hz)
         if (s.gameMode === 'TRAINING') {
@@ -411,18 +440,22 @@ export class Fighter {
             }
         }
 
-        // Passive: Jamuna Express builds static Josh meter when moving/dashing
-        if (this.char.id === 'jamuna' && Math.abs(this.vx) > 2 && s.matchState === 'FIGHT') {
-            this.josh = Math.min(this.maxJosh, this.josh + 0.14);
+        const tickProfile = getFighterProfile(this.char);
+        const tickPassive = getFighterPassive(this.char);
+
+        // Passive: Move-to-charge Josh (Jamuna Express)
+        if (tickPassive.type === 'move_josh_charge' && Math.abs(this.vx) > (tickPassive.minVx ?? 2) && s.matchState === 'FIGHT') {
+            this.gainJosh(tickPassive.joshPerTick ?? 0.14, { silent: true });
+            this.passiveFlashTimer = Math.max(this.passiveFlashTimer, 12);
         }
 
-        // Passive: Syndicate Don "Boro Bhai" passive Chanda Josh regeneration
-        if (this.char.id === 'borobhai' && s.matchState === 'FIGHT') {
-            this.josh = Math.min(this.maxJosh, this.josh + 0.09);
+        // Passive: Syndicate Shield passive Josh regeneration (Dorbesh Baba)
+        if (tickPassive.type === 'syndicate_shield' && s.matchState === 'FIGHT') {
+            this.gainJosh(tickPassive.passiveJoshPerTick ?? 0.09, { silent: true });
         }
 
-        // Passive: Biriyani Ustad periodically tosses a Golden Aloo or Borhani buff
-        if (this.char.id === 'haji' && s.matchState === 'FIGHT' && !s.isBonusStage && this.passiveTick % 440 === 0) {
+        // Passive: Periodic pickup toss (Viral Mizan)
+        if (tickPassive.type === 'periodic_pickup' && s.matchState === 'FIGHT' && !s.isBonusStage && this.passiveTick % (tickPassive.intervalTicks ?? 440) === 0) {
             const isBorhani = rand() > 0.5;
             s.pickups.push({
                 x: Math.max(90, Math.min(stageW - 90, this.x + this.facing * 120)),
@@ -432,6 +465,7 @@ export class Fighter {
                 life: 480
             });
             s.spawnFloatingText(this.x, this.y - 140, isBorhani ? '🥛 শাহী বোরহানি!' : '🥔 কাচ্চির স্পেশাল আলু!', '#fbbf24', 14);
+            this.triggerPassiveFeedback(null, '#fbbf24', 36);
         }
 
         // Record Dash / Ulti / Roll / Directional Special Afterimages
@@ -544,7 +578,7 @@ export class Fighter {
                 this.hasDealtHit = true;
                 this.canCancel = true;
                 const ex = !!this.isExSpecial;
-                const spd = this.char.id === 'borobhai' ? 11.5 : (this.char.id === 'rupa' ? 12 : (this.char.id === 'jashim' ? 10.5 : 9.2));
+                const spd = tickProfile.specialProjSpeed ?? 9.2;
                 s.projectiles.push({
                     owner: this.playerNum,
                     x: this.x + this.facing * 125,
@@ -557,95 +591,48 @@ export class Fighter {
                     color: this.char.projColor,
                     isUlti: false,
                     isLow: false,
-                    isBurn: this.char.id === 'aparajita',
+                    isBurn: !!tickProfile.specialBurn,
                     tick: 0
                 });
-                if (this.char.id === 'jashim') this.vx = this.facing * 6;
+                if (tickProfile.specialLungeVx) this.vx = this.facing * tickProfile.specialLungeVx;
                 s.spawnParticles(this.x + this.facing * 115, this.y - 168, this.char.projColor, ex ? 26 : 18);
-                if (this.char.id === 'aparajita') s.spawnParticles(this.x + this.facing * 115, this.y - 168, '#f97316', 10);
+                if (tickProfile.specialExtraBurstColor) {
+                    s.spawnParticles(this.x + this.facing * 115, this.y - 168, tickProfile.specialExtraBurstColor, 10);
+                }
+                if (tickProfile.specialBurn) this.triggerPassiveFeedback(null, '#f97316', 36);
             }
 
             // Spawn Directional Special Projectiles
             if (this.state === 'dir_special' && this.stateTimer === 15 && !this.hasDealtHit) {
-                if (this.char.id === 'haji') {
+                const dsProj = tickProfile.dirSpecial && tickProfile.dirSpecial.projectile;
+                const dsBanner = tickProfile.dirSpecial && tickProfile.dirSpecial.slamBanner;
+                if (dsProj) {
                     this.hasDealtHit = true;
                     this.canCancel = true;
-                    s.screenShake = 8;
+                    if (dsProj.screenShake) s.screenShake = dsProj.screenShake;
+                    const projY = dsProj.yFromGround !== undefined ? (groundY - dsProj.yFromGround) : (this.y - (dsProj.yFromFighter ?? 165));
                     s.projectiles.push({
                         owner: this.playerNum,
-                        x: this.x + this.facing * 134,
-                        y: groundY - 53,
-                        vx: this.facing * 9.5,
-                        vy: 0,
-                        radius: 67,
-                        damage: Math.round(15 * this.getDamageMultiplier()),
-                        type: 'shock',
-                        color: '#f97316',
+                        x: this.x + this.facing * dsProj.offsetX,
+                        y: projY,
+                        vx: this.facing * dsProj.vx,
+                        vy: dsProj.vy ?? 0,
+                        radius: dsProj.radius,
+                        damage: Math.round(dsProj.damage * this.getDamageMultiplier()),
+                        type: dsProj.type,
+                        color: dsProj.color,
                         isUlti: false,
-                        isLow: true,
+                        isLow: !!dsProj.isLow,
+                        isBurn: !!dsProj.isBurn,
                         tick: 0
                     });
-                    s.spawnParticles(this.x + this.facing * 120, groundY - 24, '#f97316', 18);
-                } else if (this.char.id === 'baul') {
-                    this.hasDealtHit = true;
-                    this.canCancel = true;
-                    s.projectiles.push({
-                        owner: this.playerNum,
-                        x: this.x + this.facing * 180,
-                        y: groundY - 96,
-                        vx: this.facing * 3.5,
-                        vy: -7.5,
-                        radius: 82,
-                        damage: Math.round(16 * this.getDamageMultiplier()),
-                        type: 'raga',
-                        color: '#fde047',
-                        isUlti: false,
-                        isLow: false,
-                        tick: 0
-                    });
-                    s.spawnParticles(this.x + this.facing * 180, groundY - 96, '#fde047', 20);
-                } else if (this.char.id === 'aparajita') {
-                    this.hasDealtHit = true;
-                    this.canCancel = true;
-                    s.screenShake = 7;
-                    s.projectiles.push({
-                        owner: this.playerNum,
-                        x: this.x + this.facing * 144,
-                        y: groundY - 62,
-                        vx: this.facing * 11.2,
-                        vy: 0,
-                        radius: 72,
-                        damage: Math.round(17 * this.getDamageMultiplier()),
-                        type: 'agni',
-                        color: '#f43f5e',
-                        isUlti: false,
-                        isLow: true,
-                        isBurn: true,
-                        tick: 0
-                    });
-                    s.spawnParticles(this.x + this.facing * 132, groundY - 53, '#f43f5e', 22);
-                } else if (this.char.id === 'borobhai') {
-                    s.screenShake = 11;
-                    s.spawnParticles(this.x + this.facing * 108, groundY - 36, '#fde047', 24);
-                    s.spawnFloatingText(this.x, this.y - 300, '💰 সিন্ডিকেট চাঁদা স্ল্যাম! CHANDA SLAM!', '#fde047', 15);
-                } else if (this.char.id === 'game_baba') {
-                    this.hasDealtHit = true;
-                    this.canCancel = true;
-                    s.projectiles.push({
-                        owner: this.playerNum,
-                        x: this.x + this.facing * 125,
-                        y: this.y - 165,
-                        vx: this.facing * 12.5,
-                        vy: 0,
-                        radius: 68,
-                        damage: Math.round(15 * this.getDamageMultiplier()),
-                        type: 'drone',
-                        color: '#38bdf8',
-                        isUlti: false,
-                        isLow: false,
-                        tick: 0
-                    });
-                    s.spawnParticles(this.x + this.facing * 125, this.y - 165, '#38bdf8', 20);
+                    const partY = dsProj.particleYFromGround !== undefined ? (groundY - dsProj.particleYFromGround) : (this.y - (dsProj.particleYFromFighter ?? 165));
+                    s.spawnParticles(this.x + this.facing * (dsProj.particleOffsetX ?? dsProj.offsetX), partY, dsProj.particleColor || dsProj.color, dsProj.particleCount ?? 18);
+                    if (dsProj.isBurn) this.triggerPassiveFeedback(null, '#f97316', 36);
+                } else if (dsBanner) {
+                    if (dsBanner.screenShake) s.screenShake = dsBanner.screenShake;
+                    s.spawnParticles(this.x + this.facing * (dsBanner.particleOffsetX ?? 108), groundY - (dsBanner.particleYFromGround ?? 36), dsBanner.color, dsBanner.particleCount ?? 24);
+                    s.spawnFloatingText(this.x, this.y - 300, dsBanner.text, dsBanner.color, 15);
                 }
             }
 
@@ -667,7 +654,7 @@ export class Fighter {
                         color: this.char.goldColor,
                         isUlti: true,
                         isLow: false,
-                        isBurn: this.char.id === 'aparajita',
+                        isBurn: !!tickProfile.specialBurn,
                         tick: w * 4
                     });
                 }
@@ -857,7 +844,7 @@ export class Fighter {
 
         // Active Melee Hitbox & Binding Action Timings
         const isMeleeAttack = ['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'heavy'].includes(this.state) ||
-            (this.state === 'dir_special' && ['kader', 'bagh', 'jamuna', 'rupa', 'jashim', 'borobhai'].includes(this.char.id));
+            (this.state === 'dir_special' && !!tickProfile.dirSpecial?.isMeleeDirSpecial);
 
         if (isMeleeAttack && !this.hasDealtHit) {
             this.actionTick++;
@@ -915,7 +902,7 @@ export class Fighter {
                             s.spawnParticles(crate.x, crate.y - 25, '#d97706', 14);
                             if (crate.hp <= 0) {
                                 s.spawnFloatingText(crate.x, crate.y - 60, '📦 CRATE SMASHED! +15% JOSH', '#fbbf24', 13);
-                                this.josh = Math.min(this.maxJosh, this.josh + 15);
+                                this.gainJosh(15);
                                 if (this.playerNum === 1) s.addScore(350);
                             }
                         }
@@ -942,18 +929,19 @@ export class Fighter {
                             const scale = this.getComboScaling(this.comboCount);
                             let dealtDmg = 0;
 
-                            if (this.state === 'launcher' || (this.state === 'dir_special' && (this.char.id === 'kader' || this.char.id === 'rupa'))) {
+                            if (this.state === 'launcher' || (this.state === 'dir_special' && tickProfile.dirSpecial?.hitProperty === 'launch')) {
                                 const base = this.state === 'dir_special' ? 16 : 11;
                                 dealtDmg = Math.max(3, Math.round(base * this.getDamageMultiplier() * scale));
                                 opponent.takeDamage(dealtDmg, this.facing, true, 'launch', this);
                                 s.spawnFloatingText(opponent.x, opponent.y - 145, '🚀 শূন্যে ভাসানো! JUGGLE LAUNCH!', '#38bdf8', 16);
                             } else {
-                                const isAirOverhead = this.state === 'air_punch' || this.state === 'air_kick' || (this.state === 'dir_special' && (this.char.id === 'bagh' || this.char.id === 'borobhai'));
+                                const isAirOverhead = this.state === 'air_punch' || this.state === 'air_kick' || (this.state === 'dir_special' && tickProfile.dirSpecial?.hitProperty === 'overhead');
                                 const isLowSweep = this.state === 'sweep';
                                 let baseDmg = (this.state === 'punch' || this.state === 'air_punch') ? 7 : (this.state === 'dir_special' ? 16 : 12);
                                 if (this.state === 'heavy') baseDmg = 15;
-                                if (this.char.id === 'rupa' && (this.state === 'air_punch' || this.state === 'air_kick')) {
-                                    baseDmg = Math.round(baseDmg * 1.15);
+                                if (tickPassive.type === 'air_damage_bonus' && (this.state === 'air_punch' || this.state === 'air_kick')) {
+                                    baseDmg = Math.round(baseDmg * (tickPassive.airDmgMult ?? 1.15));
+                                    this.triggerPassiveFeedback(null, '#10b981', 36);
                                 }
                                 dealtDmg = Math.max(2, Math.round(baseDmg * this.getDamageMultiplier() * scale));
                                 const prop = isLowSweep ? 'low' : (isAirOverhead ? 'overhead' : 'mid');
@@ -994,7 +982,7 @@ export class Fighter {
         if (this.state === 'sweep') {
             hitY = this.y - 82;
             hitH = 82;
-        } else if (this.state === 'launcher' || (this.state === 'dir_special' && this.char.id === 'kader')) {
+        } else if (this.state === 'launcher' || (this.state === 'dir_special' && getFighterProfile(this.char).dirSpecial?.isUppercutHitbox)) {
             hitY = this.y - 300;
             hitH = 163;
         } else if (this.state === 'air_punch' || this.state === 'air_kick') {
@@ -1021,11 +1009,14 @@ export class Fighter {
         if (this.invulnTimer > 0) return;
         this.lastHitTick = s.tick;
 
+        const defPassive = getFighterPassive(this.char);
+        const atkPassive = attacker ? getFighterPassive(attacker.char) : { type: 'none' };
+
         // 1. Just-Frame Fakiri Parry Check
         if (this.parryWindow > 0) {
             this.parryWindow = 0;
             this.state = 'idle';
-            this.josh = Math.min(this.maxJosh, this.josh + 20);
+            this.gainJosh(20);
             s.hitStopFrames = 10;
             s.playSfx('parry');
             if (this.playerNum === 1) s.addScore(800);
@@ -1038,9 +1029,10 @@ export class Fighter {
             return;
         }
 
-        // 2. Baul Mystic Invulnerable Backstep Teleport check
-        if (this.char.id === 'baul' && this.state === 'dash' && Math.sign(this.vx) !== this.facing) {
+        // 2. Backstep Teleport Evade (Laila)
+        if (defPassive.type === 'backstep_evade' && this.state === 'dash' && Math.sign(this.vx) !== this.facing) {
             s.spawnFloatingText(this.x, this.y - 120, '✨ মায়া! EVADED!', '#c084fc', 14);
+            this.triggerPassiveFeedback(null, '#c084fc', 36);
             return;
         }
 
@@ -1053,12 +1045,29 @@ export class Fighter {
         }
 
         if (canBlockThis) {
-            const chipMult = this.char.id === 'borobhai' ? 0.08 : 0.16;
+            const chipMult = defPassive.chipMult ?? 0.16;
             const chip = Math.max(1, Math.round(amount * chipMult));
             this.hp = Math.max(1, this.hp - chip);
-            this.vx = attackerDir * 4.2;
-            this.josh = Math.min(this.maxJosh, this.josh + 6);
+            const kbMult = (defPassive.type === 'block_rebound' && !isSpecialProj) ? (defPassive.blockKnockbackMult ?? 0.6) : 1.0;
+            this.vx = attackerDir * (4.2 * kbMult);
+            const blockJosh = 6 * (defPassive.blockJoshMult ?? 1);
+            this.gainJosh(blockJosh);
+
+            if (defPassive.type === 'chip_reduction') {
+                this.triggerPassiveFeedback(defPassive.callout, defPassive.calloutColor, 36);
+            } else if (defPassive.type === 'syndicate_shield') {
+                this.passiveFlashTimer = Math.max(this.passiveFlashTimer, 24);
+            } else if (defPassive.type === 'block_meter_bonus') {
+                this.triggerPassiveFeedback(defPassive.callout, defPassive.calloutColor, 36);
+            }
+
             this.guardMeter -= Math.max(8, Math.round(amount * 1.4));
+            if (defPassive.type === 'block_rebound' && !isSpecialProj) {
+                this.guardMeter = Math.min(this.maxGuard, this.guardMeter + (defPassive.blockGuardRefund ?? 4));
+                if (attacker) attacker.vx = -attackerDir * (defPassive.attackerBounceVx ?? 5.2);
+                this.triggerPassiveFeedback(defPassive.callout, defPassive.calloutColor, 36);
+            }
+
             if (this.guardMeter <= 0) {
                 this.guardMeter = this.maxGuard;
                 this.state = 'hit';
@@ -1085,6 +1094,7 @@ export class Fighter {
             s.playSfx('block');
             s.triggerHitConfirm(attacker, this, 'block', this.x, this.y - 80, attackerDir, 0);
             s.spawnFloatingText(this.x, this.y - 135, '💪 দেশি ঘি আর্মার! ARMOR!', '#fde047', 16);
+            this.triggerPassiveFeedback(null, '#fde047', 36);
             return;
         }
 
@@ -1151,11 +1161,18 @@ export class Fighter {
         }
 
         this.hp = Math.max(0, this.hp - amount);
-        this.josh = Math.min(this.maxJosh, this.josh + 9);
+        this.gainJosh(9);
+
+        // Passive: Baba Dewan "Dewan Aura" (+15 Josh on Counter-Hit)
+        if (isCounterHit && attacker && atkPassive.type === 'counter_hit_josh') {
+            attacker.gainJosh(atkPassive.counterHitJosh ?? 15);
+            attacker.triggerPassiveFeedback(atkPassive.callout, atkPassive.calloutColor, 36);
+        }
 
         // Passive: Game BABA Arif "Overclocked Reflex" (+4 Josh on Air/Special Hit)
-        if (attacker && attacker.char && attacker.char.id === 'game_baba' && (isSpecialProj || ['special', 'dir_special', 'air_punch', 'air_kick'].includes(attacker.state))) {
-            attacker.josh = Math.min(attacker.maxJosh, attacker.josh + 4);
+        if (attacker && atkPassive.type === 'air_special_josh' && (isSpecialProj || ['special', 'dir_special', 'air_punch', 'air_kick'].includes(attacker.state))) {
+            attacker.gainJosh(atkPassive.airSpecialJosh ?? 4);
+            attacker.triggerPassiveFeedback(atkPassive.callout, atkPassive.calloutColor, 36);
         }
 
         s.triggerHitConfirm(attacker, this, tier, this.x, this.y - 75, attackerDir, (this.vy < 0 ? -0.4 : 0));

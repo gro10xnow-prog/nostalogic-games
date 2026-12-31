@@ -4,7 +4,8 @@
  * All tests and the browser adapter cross this single seam.
  ********************************************************************/
 
-import { CHARACTERS, STAGES, STREET_PICKUP_TYPES } from './data.js';
+import { STAGES, STREET_PICKUP_TYPES } from './data.js';
+import { getRoster } from './fighter-catalog.js';
 import { Fighter } from './fighter.js';
 import { computeAIInput } from './ai.js';
 import { createPrng, DEFAULT_SEED } from './prng.js';
@@ -42,7 +43,7 @@ export function createMatchSession(options = {}) {
     const initialSeed = Number.isFinite(options.seed) ? (options.seed >>> 0) : DEFAULT_SEED;
     const isReducedMotionFn = typeof options.isReducedMotion === 'function' ? options.isReducedMotion : () => false;
     const isReducedShakeFn = typeof options.isReducedShake === 'function' ? options.isReducedShake : () => false;
-    const getRosterFn = typeof options.getRoster === 'function' ? options.getRoster : () => CHARACTERS;
+    const getRosterFn = typeof options.getRoster === 'function' ? options.getRoster : getRoster;
 
     const listeners = new Map();
 
@@ -368,7 +369,8 @@ export function createMatchSession(options = {}) {
             bt.shake = 14;
 
             if (attacker) {
-                attacker.josh = Math.min(attacker.maxJosh, attacker.josh + 12);
+                if (typeof attacker.gainJosh === 'function') attacker.gainJosh(12);
+                else attacker.josh = Math.min(attacker.maxJosh, attacker.josh + 12);
                 attacker.comboCount++;
                 attacker.comboDamage += dmg;
                 attacker.comboResetTimer = 95;
@@ -824,7 +826,8 @@ export function createMatchSession(options = {}) {
                             fighter.hp = Math.min(fighter.maxHp, fighter.hp + 16);
                             session.spawnFloatingText(fighter.x, fighter.y - 130, '🥔 ALOO BUFF! +16 HP!', '#10b981', 15);
                         } else {
-                            fighter.josh = Math.min(fighter.maxJosh, fighter.josh + 34);
+                            if (typeof fighter.gainJosh === 'function') fighter.gainJosh(34);
+                            else fighter.josh = Math.min(fighter.maxJosh, fighter.josh + 34);
                             session.spawnFloatingText(fighter.x, fighter.y - 130, '🥛 BORHANI SPICE! +1 BAR JOSH!', '#38bdf8', 15);
                         }
                         session.playSfx('bell');

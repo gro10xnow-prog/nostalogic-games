@@ -1681,6 +1681,8 @@ body.playing-focus #hubStatusBar {
     display: none;
 }
 #forgeModal {
+    position: fixed;
+    inset: 0;
     z-index: 70;
 }
 .hub-pill {
