@@ -4,7 +4,7 @@
  ********************************************************************/
 
 import { CHARACTERS, STAGES, STREET_PICKUP_TYPES, loadStageImage } from './data.js';
-import { FIGHTER_SPRITE_REGISTRY, drawArticulatedLimb } from './sprites.js';
+import { FIGHTER_SPRITE_REGISTRY, PROP_SPRITE_REGISTRY, drawArticulatedLimb } from './sprites.js';
 import { drawFitText, getReducedShake, isReducedMotion } from './utils.js';
 import { getDhakaStreetRank } from './match-session.js';
 
@@ -1060,7 +1060,9 @@ export function createArenaRenderer(canvas) {
     let ultiCaster = null;
     let p1 = null;
     let p2 = null;
-    let bonusTesla = null;
+    let bonusTeslas = [];
+    let bonusWaveCleared = 0;
+    let bonusWaveTotal = 5;
     let stageHazard = { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [] };
     let stageCrates = [];
     let projectiles = [];
@@ -1101,7 +1103,9 @@ export function createArenaRenderer(canvas) {
         ultiCaster = snap.ultiCaster;
         p1 = snap.p1;
         p2 = snap.p2;
-        bonusTesla = snap.bonusTesla;
+        bonusTeslas = Array.isArray(snap.bonusTeslas) ? snap.bonusTeslas : (snap.bonusTesla ? [snap.bonusTesla] : []);
+        bonusWaveCleared = snap.bonusWaveCleared ?? 0;
+        bonusWaveTotal = snap.bonusWaveTotal ?? 5;
         stageHazard = snap.stageHazard;
         stageCrates = snap.stageCrates;
         projectiles = snap.projectiles;
@@ -1149,22 +1153,41 @@ function drawHitSparks(ctx) {
     ctx.restore();
 }
 
-function drawProjectilesAndEffects(ctx) {
+function drawPaintedTeslaSprite(ctx, frameKey, drawW, drawH, flipDir = 1) {
+    const reg = PROP_SPRITE_REGISTRY.bangla_tesla;
+    const frame = reg && reg.loaded && reg.image && reg.manifest && reg.manifest.frames && reg.manifest.frames[frameKey];
+    if (!frame) return false;
+    ctx.save();
+    ctx.scale(flipDir < 0 ? -1 : 1, 1);
+    ctx.drawImage(reg.image, frame.x, frame.y, frame.w, frame.h, -drawW / 2, -drawH + 10, drawW, drawH);
+    ctx.restore();
+    return true;
+}
 
-    // Draw Bonus Stage Breakable "BANGLA TESLA" (Easybike / Battery Auto-Rickshaw)
-    if (isBonusStage && bonusTesla) {
+function drawBonusTeslas(ctx) {
+    if (!isBonusStage || bonusTeslas.length === 0) return;
+
+    for (let i = 0; i < bonusTeslas.length; i++) {
+        const t = bonusTeslas[i];
+        if (!t) continue;
+        const dmgRatio = Math.max(0, Math.min(1, t.hp / (t.maxHp || 140)));
+        const frameKey = t.stage0 ? 'wrecked' : (t.stage25 ? 'dmg25' : (t.stage50 ? 'dmg50' : (t.stage75 ? 'dmg75' : 'intact')));
+        const shk = t.shake > 0 ? Math.sin(tick * 1.7 + (t.id || i) * 3.1) * t.shake : 0;
+        const dir = t.facing < 0 ? -1 : 1;
+
         ctx.save();
-        const shk = bonusTesla.shake > 0 ? (Math.random() - 0.5) * bonusTesla.shake : 0;
-        if (bonusTesla.shake > 0) bonusTesla.shake *= 0.82;
-        const dropOffset = bonusTesla.stage25 ? 12 : 0; // Drops to the ground when wheels pop off at 25% HP!
-        ctx.translate(bonusTesla.x + shk, bonusTesla.y + dropOffset);
+        ctx.translate(t.x + shk, t.y);
 
-        const dmgRatio = bonusTesla.hp / bonusTesla.maxHp;
+        // Ground contact shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 98, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Neon Cyan/Magenta LED Underglow (Flickers when damaged)
+        // Neon Cyan/Magenta LED Underglow while active
         if (dmgRatio > 0) {
             ctx.save();
-            ctx.globalAlpha = 0.45 + Math.sin(bgTick * 0.4) * 0.25;
+            ctx.globalAlpha = 0.42 + Math.sin(bgTick * 0.4 + i) * 0.2;
             const ledGrad = ctx.createRadialGradient(0, -8, 10, 0, -8, 105);
             ledGrad.addColorStop(0, '#06b6d4');
             ledGrad.addColorStop(0.5, '#ec4899');
@@ -1174,321 +1197,131 @@ function drawProjectilesAndEffects(ctx) {
             ctx.restore();
         }
 
-        // ===== Mishuk palette (deep green + red, per the real Dhaka easybike) =====
-        // Greys as damage passes 25%, scorched near-black shell at stage0.
-        const scorched = !!bonusTesla.stage0;
-        const greyed = dmgRatio <= 0.25;
-        const bodyGreen = scorched ? '#1e293b' : (greyed ? '#475569' : '#16a34a');
-        const bodyDark = scorched ? '#111827' : (greyed ? '#334155' : '#14532d');
-        const bodyLight = scorched ? '#334155' : (greyed ? '#64748b' : '#22c55e');
-        const seatRed = scorched ? '#27272a' : (greyed ? '#7f1d1d' : '#dc2626');
-        const seatDark = scorched ? '#111827' : '#991b1b';
-        const curtainCol = scorched ? '#1f2937' : (greyed ? '#475569' : '#67785f');
-        const frameCol = scorched ? '#030712' : '#14532d';
-        const chromeCol = scorched ? '#334155' : '#cbd5e1';
-        // Windshield-crack replacement: cracks grow on headlight glass + canopy front panel as HP falls 100% -> 75%
-        const crackAmt = Math.max(0, Math.min(1, (1 - dmgRatio) / 0.25));
-        const frontHubY = -16 - (bonusTesla.stage25 ? dropOffset : 0); // front wheel stays grounded when the body slumps
-
-        // Far-side rear wheel (three-wheel layout: 2 rear + 1 front), peeking behind the body
-        if (!bonusTesla.stage25) {
-            ctx.fillStyle = '#111827';
-            ctx.beginPath(); ctx.arc(-56, -14, 13, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#64748b';
-            ctx.beginPath(); ctx.arc(-56, -14, 5, 0, Math.PI * 2); ctx.fill();
-            // Near rear wheel with chrome fender
-            ctx.strokeStyle = chromeCol; ctx.lineWidth = 4; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.arc(-68, -16, 20, Math.PI * 1.08, Math.PI * 1.95); ctx.stroke();
-            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(-68, -16, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-            for (let s = 0; s < 3; s++) {
-                const a = s * Math.PI * 2 / 3 + 0.5;
-                ctx.beginPath(); ctx.moveTo(-68, -16); ctx.lineTo(-68 + Math.cos(a) * 13, -16 + Math.sin(a) * 13); ctx.stroke();
-            }
-            ctx.fillStyle = chromeCol;
-            ctx.beginPath(); ctx.arc(-68, -16, 6, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // ===== Lower body: big boxy battery box under the bench + driver box + floor pan =====
-        ctx.fillStyle = bodyGreen; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(-88, -50, 124, 32, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = bodyDark; ctx.fillRect(-88, -24, 124, 6); // lower skirt shade
-        ctx.fillStyle = bodyGreen;
-        ctx.beginPath(); ctx.roundRect(-26, -52, 60, 34, 5); ctx.fill(); ctx.stroke(); // driver box
-        ctx.fillStyle = bodyDark; ctx.fillRect(30, -36, 26, 14); // floor pan to the front fork
-        ctx.fillStyle = bodyLight; ctx.fillRect(-84, -50, 116, 4); // top edge highlight
-
-        // Open side panel: dark cavity with the exposed 4x 12V battery row
-        ctx.fillStyle = '#0b1220'; ctx.fillRect(-82, -38, 108, 17);
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.strokeRect(-82, -38, 108, 17);
-        for (let b = 0; b < 4; b++) {
-            const bx = -79 + b * 27;
-            ctx.fillStyle = scorched ? '#1e293b' : '#0284c7';
-            ctx.fillRect(bx, -37, 23, 15);
-            ctx.strokeStyle = scorched ? '#475569' : '#fde047'; ctx.lineWidth = 1.2;
-            ctx.strokeRect(bx, -37, 23, 15);
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(bx + 4, -40, 4, 3); ctx.fillRect(bx + 15, -40, 4, 3); // terminals
-            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center';
-            ctx.fillText('12V', bx + 11.5, -27);
-        }
-        // Removed panel door, swung open and hanging at the front of the battery box
-        ctx.save();
-        ctx.translate(28, -22); ctx.rotate(0.5);
-        ctx.fillStyle = bodyDark; ctx.fillRect(0, 0, 5, 20); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.strokeRect(0, 0, 5, 20);
-        ctx.restore();
-
-        // Bangla side banner along the green body strip above the batteries
-        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('বাংলা টেসলা (নো ব্রেক ভিআইপি)', -26, -42);
-
-        // ===== Seats: tall red passenger backrest + bench, red driver saddle =====
-        ctx.fillStyle = seatRed; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.roundRect(-83, -96, 11, 44, 3); ctx.fill(); ctx.stroke(); // passenger backrest (rear)
-        ctx.fillStyle = seatDark; ctx.fillRect(-81, -78, 7, 4);
-        ctx.fillStyle = seatRed;
-        ctx.beginPath(); ctx.roundRect(-88, -61, 58, 10, 3); ctx.fill(); ctx.stroke(); // passenger bench cushion
-        ctx.fillStyle = seatDark; ctx.fillRect(-88, -54, 58, 3);
-        ctx.fillStyle = seatRed;
-        ctx.beginPath(); ctx.roundRect(-22, -59, 52, 9, 4); ctx.fill(); ctx.stroke(); // driver saddle
-        ctx.fillStyle = scorched ? '#111827' : '#ef4444'; ctx.fillRect(-22, -59, 52, 3);
-
-        // Dent marks: dark blotches accumulate on the green panels as damage accrues
-        const dents = [[-66, -27, 6], [-34, -45, 5], [12, -27, 7], [48, -46, 5], [-80, -55, 4], [24, -45, 5], [38, -28, 5], [58, -58, 4]];
-        const dentCount = Math.floor((1 - dmgRatio) * dents.length + 0.001);
-        for (let d = 0; d < dentCount; d++) {
-            const dt = dents[d];
-            ctx.fillStyle = 'rgba(2,6,23,0.5)';
-            ctx.beginPath(); ctx.ellipse(dt[0], dt[1], dt[2], dt[2] * 0.62, 0.4, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.ellipse(dt[0], dt[1], dt[2], dt[2] * 0.62, 0.4, Math.PI * 0.9, Math.PI * 1.7); ctx.stroke();
-        }
-        if (scorched) { // extra scorch blotches on the burnt shell
-            ctx.fillStyle = 'rgba(0,0,0,0.55)';
-            [[-58, -44, 13], [-6, -30, 11], [40, -52, 8], [-76, -70, 9]].forEach(sb => {
-                ctx.beginPath(); ctx.ellipse(sb[0], sb[1], sb[2], sb[2] * 0.6, 0.3, 0, Math.PI * 2); ctx.fill();
-            });
-        }
-
-        // Chrome rear fender over the rear wheel (drawn over the body edge)
-        if (!bonusTesla.stage25) {
-            ctx.strokeStyle = chromeCol; ctx.lineWidth = 4; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.arc(-68, -16, 20, Math.PI * 1.05, Math.PI * 1.98); ctx.stroke();
-        }
-
-        // ===== Passenger canopy: four posts, grey-green curtains, TESLA VIP front valance =====
-        // Dark interior shade behind the bench
-        ctx.fillStyle = 'rgba(2,6,23,0.25)';
-        ctx.fillRect(-90, -102, 92, 44);
-        // Canopy posts (front pair + rear pair, side view) — blackened when scorched
-        ctx.strokeStyle = frameCol; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-        ctx.beginPath();
-        if (!bonusTesla.stage50) {
-            ctx.moveTo(-89, -58); ctx.lineTo(-91, -104);
-            ctx.moveTo(-80, -58); ctx.lineTo(-81, -104);
-            ctx.moveTo(-4, -58); ctx.lineTo(-3, -104);
-            ctx.moveTo(1, -58); ctx.lineTo(3, -104);
-        } else {
-            // Collapsed at 50%: bent, broken posts remain
-            ctx.moveTo(-89, -58); ctx.lineTo(-94, -88);
-            ctx.moveTo(-4, -58); ctx.lineTo(2, -84);
-        }
-        ctx.stroke();
-
-        if (!bonusTesla.stage50) {
-            // Grey-green side curtains (rear curtain down, front curtain rolled up), decorative gold trim
-            ctx.fillStyle = curtainCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(-93, -103, 13, 38, 2); ctx.fill(); ctx.stroke(); // rear curtain
-            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.moveTo(-91, -70); ctx.lineTo(-82, -70); ctx.stroke(); // trim line
-            ctx.fillStyle = curtainCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(-11, -103, 12, 15, 3); ctx.fill(); ctx.stroke(); // rolled front curtain
-            ctx.strokeStyle = '#d97706';
-            ctx.beginPath(); ctx.moveTo(-10, -92); ctx.lineTo(0, -92); ctx.stroke();
-
-            // Boxy canopy roof slab
-            ctx.fillStyle = scorched ? '#111827' : '#2f3b2c'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.roundRect(-95, -120, 100, 7, 2); ctx.fill(); ctx.stroke();
-            // Blue solar panel grid on the canopy top
-            ctx.fillStyle = scorched ? '#172554' : '#1e3a8a';
-            ctx.fillRect(-68, -128, 46, 8);
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2; ctx.strokeRect(-68, -128, 46, 8);
-            ctx.beginPath();
-            ctx.moveTo(-56.5, -128); ctx.lineTo(-56.5, -120);
-            ctx.moveTo(-45, -128); ctx.lineTo(-45, -120);
-            ctx.moveTo(-33.5, -128); ctx.lineTo(-33.5, -120);
-            ctx.stroke();
-            // Front valance band carrying the TESLA VIP banner
-            ctx.fillStyle = scorched ? '#111827' : '#b91c1c'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-            ctx.fillRect(-95, -113, 100, 11); ctx.strokeRect(-95, -113, 100, 11);
-            ctx.fillStyle = '#fde047'; ctx.font = 'bold 8px Bungee, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('TESLA VIP', -45, -104.5);
-            // Progressive cracks across the canopy front panel / valance as HP falls toward 75%
-            if (crackAmt > 0) {
-                ctx.strokeStyle = 'rgba(254,249,195,0.9)'; ctx.lineWidth = 1;
-                const crackSegs = [[-88, -112, -76, -106], [-76, -106, -66, -111], [-62, -103, -52, -109], [-40, -112, -30, -105], [-18, -104, -8, -110]];
-                const nSeg = Math.floor(crackAmt * crackSegs.length + 0.001);
-                ctx.beginPath();
-                for (let cs = 0; cs < nSeg; cs++) { ctx.moveTo(crackSegs[cs][0], crackSegs[cs][1]); ctx.lineTo(crackSegs[cs][2], crackSegs[cs][3]); }
-                ctx.stroke();
-                // Cracks on the front curtain panel too
-                ctx.strokeStyle = 'rgba(2,6,23,0.7)';
-                ctx.beginPath();
-                if (crackAmt > 0.35) { ctx.moveTo(-10, -100); ctx.lineTo(-4, -94); }
-                if (crackAmt > 0.7) { ctx.moveTo(-4, -94); ctx.lineTo(-9, -90); }
-                ctx.stroke();
-            }
-        } else {
-            // Torn curtain shred left hanging from the broken rear post
-            ctx.fillStyle = curtainCol;
-            ctx.beginPath(); ctx.moveTo(-94, -88); ctx.lineTo(-86, -88); ctx.lineTo(-89, -72); ctx.closePath(); ctx.fill();
-        }
-
-        // ===== Motorbike front end (faces RIGHT): green cowl, red coil forks, handlebar, headlight =====
-        // Small front cowl / leg shield
-        ctx.fillStyle = bodyGreen; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(40, -34); ctx.lineTo(46, -68); ctx.lineTo(62, -68); ctx.lineTo(64, -34); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = bodyLight; ctx.fillRect(48, -62, 5, 22);
-
-        // Red coil front forks: twin legs with coil-spring zigzags, headstock to front hub
-        ctx.strokeStyle = scorched ? '#450a0a' : '#b91c1c'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(56, -72); ctx.lineTo(74, frontHubY); ctx.stroke();
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        let coilPrevX = 59, coilPrevY = -64;
-        ctx.moveTo(coilPrevX, coilPrevY);
-        for (let cz = 1; cz <= 5; cz++) {
-            const t = cz / 5;
-            const cxp = 59 + (73 - 59) * t, cyp = -64 + (frontHubY + 6 + 64) * t;
-            ctx.lineTo(cxp + (cz % 2 === 0 ? -3 : 3), cyp);
-        }
-        ctx.stroke();
-        ctx.strokeStyle = chromeCol; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(61, -72); ctx.lineTo(76, frontHubY); ctx.stroke();
-
-        // Upright handlebar with two round mirrors (near mirror is lost at the 75% shatter tier)
-        ctx.strokeStyle = chromeCol; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(57, -70); ctx.lineTo(50, -88); ctx.stroke(); // riser
-        ctx.beginPath(); ctx.moveTo(38, -90); ctx.lineTo(62, -94); ctx.stroke(); // bar
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(38, -90); ctx.lineTo(33, -89); ctx.stroke(); // left grip
-        ctx.beginPath(); ctx.moveTo(62, -94); ctx.lineTo(67, -95); ctx.stroke(); // right grip
-        ctx.strokeStyle = chromeCol; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(44, -91); ctx.lineTo(41, -101); ctx.stroke(); // mirror stalk 1
-        ctx.fillStyle = scorched ? '#7f1d1d' : '#dc2626'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(40, -104, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        if (!bonusTesla.stage75) {
-            ctx.beginPath(); ctx.moveTo(56, -93); ctx.lineTo(57, -104); ctx.stroke();
-            ctx.fillStyle = '#38bdf8';
-            ctx.beginPath(); ctx.arc(58, -107, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else {
-            ctx.strokeStyle = chromeCol; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(56, -93); ctx.lineTo(60, -100); ctx.stroke(); // bent empty stalk
-        }
-
-        // Big square headlight — its glass takes the old windshield-crack damage beat
-        ctx.fillStyle = '#1f2937'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-        ctx.fillRect(59, -93, 21, 21); ctx.strokeRect(59, -93, 21, 21);
-        if (!bonusTesla.stage75) {
-            const hg = ctx.createLinearGradient(62, -90, 77, -75);
-            hg.addColorStop(0, '#e0f2fe'); hg.addColorStop(1, '#38bdf8');
-            ctx.fillStyle = hg; ctx.fillRect(62, -90, 15, 15);
-            ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1; ctx.strokeRect(62, -90, 15, 15);
-            // Spider-web cracks spread over the headlight glass as HP falls toward 75%
-            if (crackAmt > 0) {
-                ctx.strokeStyle = 'rgba(15,23,42,0.85)'; ctx.lineWidth = 1;
-                const web = [[69.5, -82.5, 63, -89], [69.5, -82.5, 76, -89], [69.5, -82.5, 63, -76], [69.5, -82.5, 76, -76], [69.5, -82.5, 69.5, -90], [69.5, -82.5, 69.5, -75]];
-                const nWeb = Math.floor(crackAmt * web.length + 0.001);
-                ctx.beginPath();
-                for (let wli = 0; wli < nWeb; wli++) { ctx.moveTo(web[wli][0], web[wli][1]); ctx.lineTo(web[wli][2], web[wli][3]); }
-                ctx.stroke();
-                if (crackAmt > 0.55) { ctx.beginPath(); ctx.arc(69.5, -82.5, 4, 0, Math.PI * 2); ctx.stroke(); }
-                if (crackAmt > 0.85) { ctx.beginPath(); ctx.arc(69.5, -82.5, 6.5, 0, Math.PI * 2); ctx.stroke(); }
-            }
-            // Headlight beam cone forward (right) while the glass holds
+        // High-beam telegraph / lunge cone
+        if (t.state === 'telegraph' || t.state === 'lunge') {
             ctx.save();
-            ctx.globalAlpha = (0.32 + Math.sin(bgTick * 0.5) * 0.12) * (1 - crackAmt * 0.55);
-            ctx.fillStyle = '#fef08a';
+            ctx.scale(dir, 1);
+            const isTelegraph = t.state === 'telegraph';
+            const pulse = isTelegraph ? (0.45 + Math.abs(Math.sin(tick * 0.6)) * 0.4) : 0.62;
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = isTelegraph ? '#f97316' : '#fef08a';
             ctx.beginPath();
-            ctx.moveTo(80, -84);
-            ctx.lineTo(198, -112);
-            ctx.lineTo(198, -52);
+            ctx.moveTo(78, -86);
+            ctx.lineTo(240, -135);
+            ctx.lineTo(240, -24);
             ctx.closePath();
             ctx.fill();
             ctx.restore();
-        } else {
-            // Shattered headlight: dark glass, full web, no beam
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(62, -90, 15, 15);
-            ctx.strokeStyle = 'rgba(186,230,253,0.8)'; ctx.lineWidth = 1;
+        }
+
+        // Painted Bangla Tesla sprite (fallback minimal box if not loaded yet)
+        if (!drawPaintedTeslaSprite(ctx, frameKey, 240, 180, dir)) {
+            ctx.fillStyle = t.stage0 ? '#1e293b' : '#16a34a';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(69.5, -82.5); ctx.lineTo(63, -89); ctx.moveTo(69.5, -82.5); ctx.lineTo(76, -89);
-            ctx.moveTo(69.5, -82.5); ctx.lineTo(63, -76); ctx.moveTo(69.5, -82.5); ctx.lineTo(76, -76);
-            ctx.moveTo(64, -86); ctx.lineTo(75, -79); ctx.moveTo(75, -86); ctx.lineTo(64, -79);
+            ctx.roundRect(-86, -104, 172, 92, 10);
+            ctx.fill();
             ctx.stroke();
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-84, -104, 120, 18);
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 11px Bungee, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('TESLA VIP', -24, -90);
         }
 
-        // Smoke wisps from the front motor area below 50% HP — darker below 25%
-        if (dmgRatio < 0.5) {
-            const darkSmoke = dmgRatio < 0.25;
-            for (let wi = 0; wi < 3; wi++) {
-                const ph = ((bgTick * 0.016) + wi * 0.34) % 1;
-                const wx = 46 + Math.sin(bgTick * 0.07 + wi * 2.1) * 3 + ph * 7;
-                const wy = -56 - ph * 40;
-                ctx.save();
-                ctx.globalAlpha = (1 - ph) * (darkSmoke ? 0.62 : 0.4);
-                ctx.fillStyle = darkSmoke ? '#111827' : '#cbd5e1';
-                ctx.beginPath(); ctx.arc(wx, wy, 3.5 + ph * 6.5, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            }
-        }
-
-        // Front wheel — the last wheel standing. Rear wheels pop at stage25 (unchanged);
-        // this one starts to wobble as HP nears 25% and keeps wobbling below it.
-        {
-            const wobbleAmt = (dmgRatio < 0.38 && !scorched) ? (0.38 - dmgRatio) * 9 : 0;
-            const wobX = Math.sin(bgTick * 0.85) * wobbleAmt;
-            const fx = 74 + wobX, fy = frontHubY;
-            // Chrome front fender
-            ctx.strokeStyle = chromeCol; ctx.lineWidth = 4; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.arc(fx, fy, 21, Math.PI * 1.12, Math.PI * 1.92); ctx.stroke();
-            // Tyre + silver hub + spokes (spokes tilt with the wobble)
-            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(fx, fy, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Parry-stunned electric spark crown
+        if (t.state === 'stunned' && t.hp > 0) {
             ctx.save();
-            ctx.translate(fx, fy); ctx.rotate(Math.sin(bgTick * 0.7) * 0.14 * (wobbleAmt > 0 ? 1 : 0.25));
-            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-            for (let s = 0; s < 3; s++) {
-                const a = s * Math.PI * 2 / 3 + 0.4;
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); ctx.stroke();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            for (let sp = 0; sp < 4; sp++) {
+                const ang = tick * 0.25 + sp * (Math.PI / 2);
+                const sx = Math.cos(ang) * 44;
+                const sy = -132 + Math.sin(ang) * 14;
+                ctx.beginPath();
+                ctx.moveTo(sx - 6, sy);
+                ctx.lineTo(sx, sy - 9);
+                ctx.lineTo(sx + 6, sy);
+                ctx.stroke();
             }
             ctx.restore();
-            ctx.fillStyle = chromeCol;
-            ctx.beginPath(); ctx.arc(fx, fy, 6.5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Electric Battery Explosion Shockwave Ring at 0% HP!
-        if (bonusTesla.explosionRing && bonusTesla.explosionRing < 220) {
-            bonusTesla.explosionRing += 9;
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 6;
+        // Telegraph warning callout
+        if (t.state === 'telegraph' && t.hp > 0) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(0, -55, bonusTesla.explosionRing, 0, Math.PI * 2);
+            ctx.roundRect(-72, -206, 144, 24, 6);
+            ctx.fill();
             ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'bold 12px Bungee, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚡ PARRY / JUMP!', 0, -190);
+            ctx.restore();
         }
 
-        // Bangla Tesla HP Bar & Destruction Milestone Markers above roof
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-85, -148, 170, 13);
-        ctx.fillStyle = dmgRatio > 0.5 ? '#22d3ee' : (dmgRatio > 0.25 ? '#f59e0b' : '#ef4444');
-        ctx.fillRect(-83, -146, 166 * dmgRatio, 9);
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(-85, -148, 170, 13);
+        // Dhaka street speech bubble
+        if (t.bubble && t.bubbleTimer > 0 && t.hp > 0 && t.state !== 'telegraph') {
+            ctx.save();
+            ctx.font = 'bold 13px "Hind Siliguri", Rajdhani, sans-serif';
+            const bw = Math.max(92, ctx.measureText(t.bubble).width + 20);
+            ctx.fillStyle = 'rgba(255, 251, 235, 0.96)';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-bw / 2, -210, bw, 26, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-6, -184);
+            ctx.lineTo(0, -174);
+            ctx.lineTo(6, -184);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'center';
+            ctx.fillText(t.bubble, 0, -192);
+            ctx.restore();
+        }
+
+        // Mini overhead HP bar for live Teslas
+        if (t.hp > 0) {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-65, -166, 130, 10);
+            ctx.fillStyle = dmgRatio > 0.5 ? '#22d3ee' : (dmgRatio > 0.25 ? '#f59e0b' : '#ef4444');
+            ctx.fillRect(-63, -164, 126 * dmgRatio, 6);
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 1.25;
+            ctx.strokeRect(-65, -166, 130, 10);
+        }
+
         ctx.restore();
+    }
+}
+
+function drawProjectilesAndEffects(ctx) {
+
+    // Electric Battery Explosion Shockwave Rings for Bonus Teslas
+    if (isBonusStage && bonusTeslas.length > 0) {
+        bonusTeslas.forEach((t) => {
+            if (t && t.explosionRing > 0 && t.explosionRing < 220) {
+                ctx.save();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 6;
+                ctx.globalAlpha = Math.max(0, 1 - t.explosionRing / 220);
+                ctx.beginPath();
+                ctx.arc(t.x, t.y - 55, t.explosionRing, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+        });
     }
 
     // Draw Flying Bangla Tesla Debris Pieces
@@ -1706,33 +1539,32 @@ function drawProjectilesAndEffects(ctx) {
             ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
             ctx.fill();
         } else if (p.type === 'tesla') {
-            // Don Boro Bhai's "VIP Protocol" Mini Mishuk — same green/red easybike language, simplified
+            // Don Boro Bhai's "VIP Protocol" Painted Mini Bangla Tesla
             ctx.rotate(-p.tick * 0.22); // Keep upright while ramming forward!
-            // Canopy over the passenger bench (left) with red valance
-            ctx.fillStyle = '#67785f'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-            ctx.fillRect(-24, -14, 20, 12); ctx.strokeRect(-24, -14, 20, 12);
-            ctx.fillStyle = '#b91c1c'; ctx.fillRect(-24, -18, 22, 5); ctx.strokeRect(-24, -18, 22, 5);
-            ctx.fillStyle = '#fde047'; ctx.font = 'bold 5px Bungee, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('VIP', -13, -14.2);
-            // Green body + red bench hint
-            ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(-24, -4, 38, 14, 4); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#dc2626'; ctx.fillRect(-22, -7, 16, 4);
-            // Tiny battery hint under the bench
-            ctx.fillStyle = '#0284c7'; ctx.fillRect(-18, 3, 12, 5);
-            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 4px monospace';
-            ctx.fillText('12V', -12, 7);
-            // Motorbike front: fork, square headlight, front + rear wheels
-            ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(10, -8); ctx.lineTo(19, 8); ctx.stroke();
-            ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
-            ctx.fillRect(11, -13, 8, 7); ctx.strokeRect(11, -13, 8, 7);
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath(); ctx.arc(-15, 11, 6, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(19, 11, 6, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#cbd5e1';
-            ctx.beginPath(); ctx.arc(-15, 11, 2.2, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(19, 11, 2.2, 0, Math.PI * 2); ctx.fill();
+            const dir = p.vx >= 0 ? 1 : -1;
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+            ctx.lineWidth = 2;
+            for (let sl = -1; sl <= 1; sl++) {
+                const len = 16 + ((p.tick + Math.abs(sl) * 5) % 10);
+                ctx.beginPath();
+                ctx.moveTo(-dir * 32, sl * 9);
+                ctx.lineTo(-dir * (32 + len), sl * 9);
+                ctx.stroke();
+            }
+            ctx.save();
+            ctx.translate(0, 14);
+            if (!drawPaintedTeslaSprite(ctx, 'intact', 84, 63, dir)) {
+                ctx.translate(0, -14);
+                ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-24, -4, 38, 14, 4); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#b91c1c'; ctx.fillRect(-24, -18, 22, 5);
+                ctx.fillStyle = '#fde047'; ctx.font = 'bold 5px Bungee, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('VIP', -13, -14.2);
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(-15, 11, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(19, 11, 6, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
         } else if (p.type === 'drone') {
             // Game BABA's Tactical Quad-Rotor Cyber Drone
             ctx.rotate(-p.tick * 0.22);
@@ -1951,45 +1783,6 @@ function drawStageBackground(ctx) {
                 ctx.arc(sx, sy, 3 + ph * 8, 0, Math.PI * 2);
                 ctx.fill();
             }
-            ctx.restore();
-        }
-
-        // Tesla Hazard on Puran Dhaka
-        if (stage.id === 'goli' && stageHazard.active && stageHazard.kind === 'tesla') {
-            ctx.save();
-            ctx.translate(stageHazard.x, GROUND_Y);
-            ctx.save();
-            ctx.globalAlpha = 0.45;
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath();
-            ctx.moveTo(-55, -45);
-            ctx.lineTo(-190, -80);
-            ctx.lineTo(-190, -10);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-
-            ctx.fillStyle = '#eab308';
-            ctx.beginPath();
-            ctx.roundRect(-54, -74, 108, 56, 12);
-            ctx.fill();
-            ctx.strokeStyle = '#ca8a04';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(-44, -68, 30, 24);
-            ctx.fillRect(-6, -68, 50, 24);
-
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath();
-            ctx.arc(-30, -18, 18, 0, Math.PI * 2);
-            ctx.arc(30, -18, 18, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#fde047';
-            ctx.font = 'bold 9px "Press Start 2P"';
-            ctx.fillText('TESLA', -26, -30);
             ctx.restore();
         }
 
@@ -2929,48 +2722,51 @@ function drawStageBackground(ctx) {
         ctx.fill();
     }
 
-    // DEFECT NOTE #6 v1.1.8: Rogue Speeding "Bangla Tesla" Street Hazard renders behind fighters
-    // The Tesla vehicle passes behind or above downed fighters, never becoming their visual support.
+    // Rogue Speeding "Bangla Tesla" Street Hazard renders behind fighters (painted sprite!)
     if (stageHazard.active && stageHazard.kind === 'tesla') {
+        const dir = stageHazard.vx < 0 ? -1 : 1;
         ctx.save();
         ctx.translate(stageHazard.x, GROUND_Y);
 
-        // Blinding High-Beam LED Cone
+        // Trailing speed streaks
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2.5;
+        for (let sl = 0; sl < 3; sl++) {
+            const ly = -35 - sl * 26;
+            ctx.beginPath();
+            ctx.moveTo(-dir * 86, ly);
+            ctx.lineTo(-dir * (140 + sl * 18), ly);
+            ctx.stroke();
+        }
+
+        // Blinding High-Beam LED Cone facing travel direction
         ctx.save();
+        ctx.scale(dir, 1);
         ctx.globalAlpha = 0.45;
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.moveTo(-55, -45);
-        ctx.lineTo(-190, -80);
-        ctx.lineTo(-190, -10);
+        ctx.moveTo(68, -74);
+        ctx.lineTo(220, -118);
+        ctx.lineTo(220, -18);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
 
-        // Yellow & Blue Easybike Body
-        ctx.fillStyle = '#eab308';
-        ctx.beginPath();
-        ctx.roundRect(-54, -74, 108, 56, 12);
-        ctx.fill();
-        ctx.strokeStyle = '#06b6d4';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.fillStyle = '#dc2626';
-        ctx.fillRect(-50, -78, 100, 10);
-        ctx.fillStyle = '#fde047';
-        ctx.font = 'bold 10px Bungee, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('⚡ TESLA - VIP!', 0, -45);
-        ctx.font = 'bold 9px Rajdhani';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText('NO BRAKES!', 0, -32);
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(-34, -12, 13, 0, Math.PI * 2);
-        ctx.arc(34, -12, 13, 0, Math.PI * 2);
-        ctx.fill();
+        if (!drawPaintedTeslaSprite(ctx, 'intact', 210, 158, dir)) {
+            ctx.fillStyle = '#eab308';
+            ctx.beginPath();
+            ctx.roundRect(-54, -74, 108, 56, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-50, -78, 100, 10);
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 10px Bungee, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚡ TESLA - VIP!', 0, -45);
+        }
         ctx.restore();
     }
 }
@@ -3000,8 +2796,10 @@ function drawHUD(ctx) {
     // P2 or Bonus Bangla Tesla Health Bar
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(550, 22, 375, 26);
-    const p2Ratio = isBonusStage && bonusTesla ? (bonusTesla.hp / bonusTesla.maxHp) : (p2.hp / p2.maxHp);
-    const p2LagRatio = isBonusStage && bonusTesla ? p2Ratio : (p2.displayHp / p2.maxHp);
+    const p2Ratio = isBonusStage
+        ? Math.max(0, (bonusWaveTotal - bonusWaveCleared) / Math.max(1, bonusWaveTotal))
+        : (p2.hp / p2.maxHp);
+    const p2LagRatio = isBonusStage ? p2Ratio : (p2.displayHp / p2.maxHp);
     ctx.fillStyle = '#dc2626';
     ctx.fillRect(922 - Math.max(0, p2LagRatio * 369), 25, Math.max(0, p2LagRatio * 369), 20);
     const p2HpW = Math.max(0, p2Ratio * 369);
@@ -3054,7 +2852,9 @@ function drawHUD(ctx) {
     ctx.restore();
 
     // DEFECT NOTE #11 (D2): In-fight CPU name label right-aligned with safe margin inside stage
-    const p2NameText = isBonusStage ? 'ROGUE BANGLA TESLA (VIP)' : p2.char.name.toUpperCase();
+    const p2NameText = isBonusStage
+        ? `BANGLA TESLA GRIDLOCK · ${bonusWaveCleared}/${bonusWaveTotal} CLEARED`
+        : p2.char.name.toUpperCase();
     ctx.font = 'bold 15px "Bungee", sans-serif';
     ctx.textAlign = 'right';
     const p2NameW = ctx.measureText(p2NameText).width;
@@ -3075,7 +2875,9 @@ function drawHUD(ctx) {
     ctx.font = 'bold 10px Rajdhani';
     ctx.save();
     ctx.textAlign = 'right';
-    const p2SubText = isBonusStage ? '75% GLASS • 50% ROOF • 25% WHEELS • 0% 4x BATTERIES!' : p2.char.passiveName;
+    const p2SubText = isBonusStage
+        ? `SHOVE BACK • PARRY [R] LUNGE • CLEAR ALL ${bonusWaveTotal} TESLAS!`
+        : p2.char.passiveName;
     const p2PassiveActive = !isBonusStage && ((p2.passiveFlashTimer > 0) || (typeof p2.isRageActive === 'function' && p2.isRageActive()));
     if (p2PassiveActive && p2SubText) {
         const p2SubW = ctx.measureText(p2SubText).width;
@@ -3522,6 +3324,7 @@ function drawHUD(ctx) {
             }
         }
 
+        drawBonusTeslas(ctx);
         renderFighter(ctx, p1);
         if (!isBonusStage && p2) renderFighter(ctx, p2);
         drawProjectilesAndEffects(ctx);

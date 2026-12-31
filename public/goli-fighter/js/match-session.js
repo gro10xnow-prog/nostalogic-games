@@ -109,6 +109,11 @@ export function createMatchSession(options = {}) {
         clashCooldown: 0,
         stageCrates: [],
         bonusTesla: null,
+        bonusTeslas: [],
+        bonusWaveCleared: 0,
+        bonusWaveTotal: 5,
+        bonusSpawnedCount: 0,
+        bonusSpawnTimer: 0,
         stageHazard: { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [] },
 
         p1: null,
@@ -360,13 +365,53 @@ export function createMatchSession(options = {}) {
             session.playSfx('sweep');
         },
 
-        damageBonusBanglaTesla(dmg, attacker) {
-            const bt = session.bonusTesla;
+        createBonusTesla(side, idNum, fromEdge = false) {
+            const isRight = side === 'right';
+            const x = fromEdge ? (isRight ? 890 : 70) : (isRight ? 760 : 190);
+            const facing = isRight ? -1 : 1;
+            return {
+                id: idNum,
+                side,
+                x,
+                y: GROUND_Y,
+                vx: 0,
+                facing,
+                hp: 140,
+                maxHp: 140,
+                state: 'approach',
+                stateTimer: isRight ? 40 : 75,
+                lungeHitDealt: false,
+                shake: 0,
+                bubble: '',
+                bubbleTimer: 0,
+                despawnTimer: 0,
+                stage75: false,
+                stage50: false,
+                stage25: false,
+                stage0: false,
+                explosionRing: 0
+            };
+        },
+
+        damageBonusBanglaTesla(dmg, attacker, targetTesla = null) {
+            const bt = targetTesla || session.bonusTesla;
             if (!bt || bt.hp <= 0) return;
             const prevPct = bt.hp / bt.maxHp;
             bt.hp = Math.max(0, bt.hp - dmg);
             const newPct = bt.hp / bt.maxHp;
             bt.shake = 14;
+
+            // Physical space-clearing shove backward away from attacker
+            const shoveDir = attacker ? attacker.facing : (session.p1 && bt.x >= session.p1.x ? 1 : -1);
+            bt.vx = (bt.vx || 0) + shoveDir * 5.5;
+
+            // Heavy hits interrupt Tesla telegraph / lunge
+            if (dmg >= 14 && (bt.state === 'telegraph' || bt.state === 'lunge') && bt.hp > 0) {
+                bt.state = 'approach';
+                bt.stateTimer = 42;
+                bt.lungeHitDealt = false;
+                session.spawnFloatingText(bt.x, bt.y - 140, '💥 INTERRUPTED!', '#38bdf8', 15);
+            }
 
             if (attacker) {
                 if (typeof attacker.gainJosh === 'function') attacker.gainJosh(12);
@@ -412,19 +457,207 @@ export function createMatchSession(options = {}) {
             }
             if (bt.hp <= 0 && !bt.stage0) {
                 bt.stage0 = true;
+                bt.state = 'wrecked';
+                bt.despawnTimer = 42;
                 bt.explosionRing = 10;
+                bt.bubble = '';
+                bt.bubbleTimer = 0;
+                session.bonusWaveCleared++;
                 session.playSfx('battery_boom');
-                session.screenShake = 24;
+                session.screenShake = 22;
                 for (let b = 1; b <= 4; b++) {
                     session.spawnDebrisPart(bt.x + (b - 2.5) * 25, bt.y - 45, `12V BAT #${b}`, '#22d3ee', 28, 22);
                 }
                 session.spawnParticles(bt.x, bt.y - 55, '#38bdf8', 55);
                 session.spawnParticles(bt.x, bt.y - 55, '#fde047', 40);
-                session.spawnFloatingText(bt.x, bt.y - 165, '⚡ CHALAN CANCELLED! RASTA CLEAR! +5000 PTS!', '#10b981', 20);
-                session.addScore(5000 + session.roundTimeLeft * 100);
-                session.triggerRoundEnd();
+
+                // Shockwave knocks neighboring live Teslas backward
+                session.bonusTeslas.forEach((other) => {
+                    if (other !== bt && other.hp > 0) {
+                        const pushSign = Math.sign(other.x - bt.x) || 1;
+                        other.vx = (other.vx || 0) + pushSign * 9.5;
+                        other.shake = 10;
+                    }
+                });
+
+                session.spawnFloatingText(
+                    bt.x,
+                    bt.y - 165,
+                    `💥 RASTA CLEAR! ${session.bonusWaveCleared}/${session.bonusWaveTotal}!`,
+                    '#10b981',
+                    20
+                );
+                session.addScore(2500);
+                if (session.bonusWaveCleared >= session.bonusWaveTotal) {
+                    session.addScore(5000 + session.roundTimeLeft * 100);
+                    session.triggerRoundEnd();
+                }
             } else if (bt.hp > 0) {
                 session.spawnFloatingText(bt.x, bt.y - 125, '⚡ ভাঙো বাংলা টেসলা! WRECK IT!', '#fde047', 15);
+            }
+        },
+
+        updateBonusGridlock() {
+            const p1 = session.p1;
+            if (!p1) return;
+            const callouts = ['মামা যাবেন নাকি?!', 'চিপায় দাঁড়ান!', 'রাস্তা আমার!', 'ভাড়া ডাবল!', 'সাইড দেন ওস্তাদ!'];
+            const liveCountOtherThreat = (self) => session.bonusTeslas.some(
+                (o) => o !== self && o.hp > 0 && (o.state === 'telegraph' || o.state === 'lunge')
+            );
+
+            for (let i = 0; i < session.bonusTeslas.length; i++) {
+                const t = session.bonusTeslas[i];
+                if (t.shake > 0) t.shake = Math.max(0, t.shake - 1);
+                if (t.bubbleTimer > 0) t.bubbleTimer--;
+                if (t.explosionRing > 0 && t.explosionRing < 220) t.explosionRing += 14;
+
+                if (t.state === 'wrecked' || t.hp <= 0) {
+                    t.x = Math.max(75, Math.min(STAGE_WIDTH - 75, t.x + (t.vx || 0)));
+                    t.vx = (t.vx || 0) * 0.84;
+                    if (t.despawnTimer > 0) t.despawnTimer--;
+                    continue;
+                }
+
+                if (session.matchState !== 'FIGHT') continue;
+
+                if (t.state !== 'lunge') {
+                    t.facing = p1.x >= t.x ? 1 : -1;
+                }
+                const dx = p1.x - t.x;
+                const dist = Math.abs(dx);
+                t.stateTimer--;
+
+                if (t.state === 'approach') {
+                    if (dist > 148) {
+                        t.vx += Math.sign(dx) * 0.45;
+                        if (t.vx > 2.6) t.vx = 2.6;
+                        if (t.vx < -2.6) t.vx = -2.6;
+                    }
+                    if (dist <= 165 || t.stateTimer <= 0) {
+                        t.state = 'parked_block';
+                        t.stateTimer = 36 + Math.floor(session.rng.next() * 24);
+                        t.bubble = callouts[Math.floor(session.rng.next() * callouts.length)];
+                        t.bubbleTimer = 75;
+                    }
+                } else if (t.state === 'parked_block') {
+                    t.vx += Math.sign(dx || t.facing) * 0.18;
+                    if (t.stateTimer <= 0) {
+                        if (dist < 320 && !liveCountOtherThreat(t)) {
+                            t.state = 'telegraph';
+                            t.stateTimer = 30;
+                            t.vx = 0;
+                            t.lungeHitDealt = false;
+                            t.bubble = 'পিঁপ-পিঁপ! সাইড দেন!';
+                            t.bubbleTimer = 46;
+                            session.playSfx('tesla_horn');
+                        } else {
+                            t.state = 'approach';
+                            t.stateTimer = 40;
+                        }
+                    }
+                } else if (t.state === 'telegraph') {
+                    t.vx *= 0.7;
+                    t.shake = Math.max(t.shake, 4);
+                    if (t.stateTimer <= 0) {
+                        t.state = 'lunge';
+                        t.stateTimer = 16;
+                        t.vx = t.facing * 9.5;
+                        t.lungeHitDealt = false;
+                    }
+                } else if (t.state === 'lunge') {
+                    t.vx = t.facing * 9.5;
+                    const box = p1.getHurtbox();
+                    if (
+                        !t.lungeHitDealt &&
+                        p1.invulnTimer <= 0 &&
+                        p1.state !== 'knockdown' &&
+                        p1.state !== 'ko' &&
+                        rectsOverlap(t.x - 86, t.y - 108, 172, 108, box.x, box.y, box.w, box.h)
+                    ) {
+                        t.lungeHitDealt = true;
+                        const wasParry = p1.parryWindow > 0;
+                        p1.takeDamage(10, t.facing, false, 'mid', null);
+                        if (wasParry) {
+                            t.state = 'stunned';
+                            t.stateTimer = 35;
+                            t.vx = -t.facing * 6.0;
+                            t.bubble = 'ব্রেক ফেল! STUNNED!';
+                            t.bubbleTimer = 45;
+                            session.spawnFloatingText(t.x, t.y - 145, '⚡ TESLA PARRY STUNNED!', '#fde047', 16);
+                        }
+                    }
+                    if (t.state === 'lunge' && t.stateTimer <= 0) {
+                        t.state = 'approach';
+                        t.stateTimer = 48;
+                        t.vx *= 0.4;
+                    }
+                } else if (t.state === 'stunned') {
+                    t.vx *= 0.85;
+                    t.shake = Math.max(t.shake, 3);
+                    if (t.stateTimer <= 0) {
+                        t.state = 'approach';
+                        t.stateTimer = 45;
+                    }
+                }
+
+                // Integrate & clamp
+                t.x += t.vx;
+                t.vx *= 0.86;
+                t.x = Math.max(75, Math.min(STAGE_WIDTH - 75, t.x));
+
+                // Gentle road-hogging shove pushing stationary player aside
+                if (p1.y >= GROUND_Y - 25 && Math.abs(p1.x - t.x) < 92) {
+                    const pushDir = p1.x >= t.x ? 1 : -1;
+                    p1.x = Math.max(55, Math.min(STAGE_WIDTH - 55, p1.x + pushDir * 2.2));
+                }
+            }
+
+            // Separate overlapping live Teslas so they spread across the lane
+            const liveTeslas = session.bonusTeslas.filter((t) => t.hp > 0);
+            for (let i = 0; i < liveTeslas.length; i++) {
+                for (let j = i + 1; j < liveTeslas.length; j++) {
+                    const a = liveTeslas[i];
+                    const b = liveTeslas[j];
+                    const minSep = 155;
+                    const sep = b.x - a.x;
+                    if (Math.abs(sep) < minSep) {
+                        const push = (minSep - Math.abs(sep)) * 0.5;
+                        const dir = sep >= 0 ? 1 : -1;
+                        a.x = Math.max(75, Math.min(STAGE_WIDTH - 75, a.x - dir * push));
+                        b.x = Math.max(75, Math.min(STAGE_WIDTH - 75, b.x + dir * push));
+                    }
+                }
+            }
+
+            // Remove despawned wrecked Teslas
+            const lastWrecked = session.bonusTeslas.find((t) => t.hp <= 0) || session.bonusTesla;
+            session.bonusTeslas = session.bonusTeslas.filter((t) => t.hp > 0 || t.despawnTimer > 0);
+
+            // Spawn reinforcements to keep 2 active up to bonusWaveTotal
+            const remainingLive = session.bonusTeslas.filter((t) => t.hp > 0);
+            if (session.matchState === 'FIGHT' && remainingLive.length < 2 && session.bonusSpawnedCount < session.bonusWaveTotal) {
+                session.bonusSpawnTimer++;
+                if (session.bonusSpawnTimer >= 24) {
+                    let spawnSide = (session.bonusSpawnedCount % 2 === 0) ? 'right' : 'left';
+                    if (remainingLive.length === 1) {
+                        spawnSide = remainingLive[0].x >= STAGE_WIDTH * 0.5 ? 'left' : 'right';
+                    }
+                    const nextTesla = session.createBonusTesla(spawnSide, session.bonusSpawnedCount + 1, true);
+                    nextTesla.bubble = callouts[session.bonusSpawnedCount % callouts.length];
+                    nextTesla.bubbleTimer = 85;
+                    session.bonusTeslas.push(nextTesla);
+                    session.bonusSpawnedCount++;
+                    session.bonusSpawnTimer = 0;
+                    session.playSfx('tesla_horn');
+                }
+            }
+
+            // Keep session.bonusTesla synced to nearest live Tesla (or last wrecked)
+            if (remainingLive.length > 0) {
+                remainingLive.sort((a, b) => Math.abs(a.x - p1.x) - Math.abs(b.x - p1.x));
+                session.bonusTesla = remainingLive[0];
+            } else if (lastWrecked) {
+                session.bonusTesla = lastWrecked;
             }
         },
 
@@ -487,20 +720,20 @@ export function createMatchSession(options = {}) {
         startBonusTeslaStage() {
             session.isBonusStage = true;
             session.selectedStageIndex = 0;
-            session.p1 = new Fighter(1, session.resolveChar(session.selectedP1Index), 220, 1, session);
+            session.p1 = new Fighter(1, session.resolveChar(session.selectedP1Index), 480, 1, session);
             session.p1.josh = 100;
-            session.bonusTesla = {
-                x: 665,
-                y: GROUND_Y,
-                hp: 200,
-                maxHp: 200,
-                shake: 0,
-                stage75: false,
-                stage50: false,
-                stage25: false,
-                stage0: false,
-                explosionRing: 0
-            };
+            session.bonusWaveCleared = 0;
+            session.bonusWaveTotal = 5;
+            session.bonusSpawnedCount = 2;
+            session.bonusSpawnTimer = 0;
+            const t1 = session.createBonusTesla('right', 1, false);
+            t1.bubble = 'মামা যাবেন নাকি?!';
+            t1.bubbleTimer = 95;
+            const t2 = session.createBonusTesla('left', 2, false);
+            t2.bubble = 'চিপায় দাঁড়ান!';
+            t2.bubbleTimer = 95;
+            session.bonusTeslas = [t1, t2];
+            session.bonusTesla = t1;
             session.projectiles = [];
             session.particles = [];
             session.debrisList = [];
@@ -509,11 +742,11 @@ export function createMatchSession(options = {}) {
             session.stageCrates = [];
             session.streetPickups = [];
             session.streetSpawnTimer = 200;
-            session.roundTimeLeft = 35;
+            session.roundTimeLeft = 45;
             session.setMatchState('INTRO');
             session.stateTimer = 90;
-            session.announceText = 'BONUS: WRECK THE BANGLA TESLA!';
-            session.announceSubText = 'ভাঙো বাংলা টেসলা! • Shatter VIP Glass (75%), Roof (50%), Wheels (25%) & 4x Batteries (0%)!';
+            session.announceText = 'BONUS: RASTA CLEAR!';
+            session.announceSubText = 'ভাঙো বাংলা টেসলা! • Clear 5 Gridlock Teslas! Fight, Shove & Parry for Road Space!';
             session.playSfx('tesla_horn');
             session.emit('ladderChange', { stageNum: session.arcadeStageNum, isBonusStage: true, gameMode: session.gameMode });
             session.emit('preloadAssets', { p1Id: session.p1.char.id, p2Id: session.p1.char.id, stageIndex: session.selectedStageIndex });
@@ -531,6 +764,10 @@ export function createMatchSession(options = {}) {
         launchCurrentCampaignStage() {
             session.isBonusStage = false;
             session.bonusTesla = null;
+            session.bonusTeslas = [];
+            session.bonusWaveCleared = 0;
+            session.bonusSpawnedCount = 0;
+            session.bonusSpawnTimer = 0;
 
             if (session.gameMode === 'BONUS') {
                 session.startBonusTeslaStage();
@@ -653,12 +890,18 @@ export function createMatchSession(options = {}) {
             session.stateTimer = 150;
 
             if (session.isBonusStage) {
-                const smashed = session.bonusTesla && session.bonusTesla.hp <= 0;
-                session.announceText = smashed ? 'CHALAN CANCELLED! RASTA CLEAR!' : 'TIME UP!';
-                session.announceSubText = smashed
-                    ? 'সাবাশ ওস্তাদ! All 4 Lead-Acid Batteries detonated! Zero Bangla Teslas left!'
-                    : 'The rogue Bangla Tesla escaped! Hit harder next time!';
-                session.p1.state = 'win';
+                const clearedAll = session.bonusWaveCleared >= session.bonusWaveTotal;
+                if (clearedAll) {
+                    session.announceText = '🏆 RASTA CLEAR! GOLI FREE!';
+                    session.announceSubText = `সাবাশ ওস্তাদ! All ${session.bonusWaveTotal} Gridlock Bangla Teslas wrecked! Dhaka streets are yours!`;
+                    session.p1.state = 'win';
+                } else {
+                    session.announceText = '🚦 JAM-E ATKE GECHEN! GRIDLOCKED!';
+                    session.announceSubText = session.p1.hp <= 0
+                        ? 'Too many Bangla Teslas boxed you in! Parry [R] & shove them back!'
+                        : 'Time up! The Dhaka gridlock won this round — rematch!';
+                    if (session.p1.hp <= 0) session.p1.state = 'ko';
+                }
                 return;
             }
 
@@ -777,13 +1020,19 @@ export function createMatchSession(options = {}) {
                     });
                 }
 
-                if (session.isBonusStage && session.bonusTesla && session.bonusTesla.hp > 0) {
-                    const bt = session.bonusTesla;
-                    if (rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, bt.x - 95, bt.y - 118, 190, 118)) {
-                        session.damageBonusBanglaTesla(p.damage, p.owner === 1 ? p1 : p2);
-                        session.projectiles.splice(i, 1);
-                        continue;
+                if (session.isBonusStage) {
+                    const targets = session.bonusTeslas.length > 0 ? session.bonusTeslas : (session.bonusTesla ? [session.bonusTesla] : []);
+                    let hitBonus = false;
+                    for (let ti = 0; ti < targets.length; ti++) {
+                        const bt = targets[ti];
+                        if (bt && bt.hp > 0 && rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, bt.x - 95, bt.y - 118, 190, 118)) {
+                            session.damageBonusBanglaTesla(p.damage, p.owner === 1 ? p1 : p2, bt);
+                            session.projectiles.splice(i, 1);
+                            hitBonus = true;
+                            break;
+                        }
                     }
+                    if (hitBonus) continue;
                 }
 
                 if (!session.isBonusStage) {
@@ -986,7 +1235,9 @@ export function createMatchSession(options = {}) {
                 d.life--;
                 if (d.life <= 0) session.debrisList.splice(i, 1);
             }
-            if (session.bonusTesla) {
+            if (session.isBonusStage) {
+                session.updateBonusGridlock();
+            } else if (session.bonusTesla) {
                 if (session.bonusTesla.shake > 0) session.bonusTesla.shake--;
                 if (session.bonusTesla.explosionRing > 0) session.bonusTesla.explosionRing += 18;
             }
@@ -1263,6 +1514,9 @@ export function createMatchSession(options = {}) {
                 p1: session.p1,
                 p2: session.p2,
                 bonusTesla: session.bonusTesla,
+                bonusTeslas: session.bonusTeslas,
+                bonusWaveCleared: session.bonusWaveCleared,
+                bonusWaveTotal: session.bonusWaveTotal,
                 stageHazard: session.stageHazard,
                 stageCrates: session.stageCrates,
                 projectiles: session.projectiles,

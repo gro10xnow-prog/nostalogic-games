@@ -495,15 +495,61 @@ export function loadFighterSprite(charId) {
     return entry.loadingPromise;
 }
 
+export const PROP_SPRITE_REGISTRY = {
+    bangla_tesla: {
+        sheetSrc: 'sprites/tesla/tesla_sheet.png',
+        manifestSrc: 'sprites/tesla/tesla_manifest.json',
+        loaded: false,
+        image: null,
+        manifest: null
+    }
+};
+
+export function loadPropSprite(propId) {
+    if (typeof Image === 'undefined') return Promise.resolve(null);
+    const entry = PROP_SPRITE_REGISTRY[propId];
+    if (!entry) return Promise.resolve(null);
+    if (entry.loaded) return Promise.resolve(entry);
+    if (entry.loadingPromise) return entry.loadingPromise;
+
+    entry.loadingPromise = new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+            entry.image = img;
+            fetch(entry.manifestSrc)
+                .then(r => r.json())
+                .then(m => {
+                    entry.manifest = m;
+                    entry.loaded = true;
+                    if (GoliEvents) GoliEvents.emit('propSpriteLoaded', propId);
+                    resolve(entry);
+                })
+                .catch(err => {
+                    console.warn('[Sprites] Prop manifest load error for ' + propId, err);
+                    resolve(entry);
+                });
+        };
+        img.onerror = (e) => {
+            console.warn('[Sprites] Prop sprite sheet load failed for ' + propId, e);
+            resolve(entry);
+        };
+        img.src = entry.sheetSrc;
+    });
+    return entry.loadingPromise;
+}
+
 export function preloadMatchSprites(p1Id, p2Id) {
     return Promise.all([
         loadFighterSprite(p1Id),
-        loadFighterSprite(p2Id)
+        loadFighterSprite(p2Id),
+        loadPropSprite('bangla_tesla')
     ]);
 }
 
 export function initFighterSprites() {
-    // Lazy-loaded per-match; preload only Title Hero face-off pair
+    // Lazy-loaded per-match; preload only Title Hero face-off pair + shared Bangla Tesla prop
     loadFighterSprite('kader');
     loadFighterSprite('borobhai');
+    loadPropSprite('bangla_tesla');
 }

@@ -498,8 +498,22 @@ export class Fighter {
             }
         }
 
-        // Auto-face opponent (or Bangla Tesla target in bonus stage)
-        const targetX = s.isBonusStage && s.bonusTesla ? s.bonusTesla.x : opponent.x;
+        // Auto-face opponent (or nearest live Bangla Tesla target in bonus stage)
+        let targetX = opponent.x;
+        if (s.isBonusStage) {
+            const live = Array.isArray(s.bonusTeslas) ? s.bonusTeslas.filter(t => t && t.hp > 0) : [];
+            if (live.length > 0) {
+                let nearest = live[0];
+                let bestD = Math.abs(nearest.x - this.x);
+                for (let li = 1; li < live.length; li++) {
+                    const d = Math.abs(live[li].x - this.x);
+                    if (d < bestD) { bestD = d; nearest = live[li]; }
+                }
+                targetX = nearest.x;
+            } else if (s.bonusTesla) {
+                targetX = s.bonusTesla.x;
+            }
+        }
         if (!['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'grab_slam', 'grabbed', 'special', 'dir_special', 'ulti', 'dash', 'roll', 'knockdown', 'knockdown_arc', 'wakeup', 'ko'].includes(this.state)) {
             if (targetX > this.x + 8) this.facing = 1;
             else if (targetX < this.x - 8) this.facing = -1;
@@ -908,13 +922,23 @@ export class Fighter {
                         }
                     });
 
-                    // Check Bonus Stage "Bangla Tesla" Easybike Target
-                    if (s.isBonusStage && s.bonusTesla && s.bonusTesla.hp > 0) {
-                        if (s.rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, s.bonusTesla.x - 95, s.bonusTesla.y - 118, 190, 118)) {
+                    // Check Bonus Stage "Bangla Tesla" Easybike Targets (multi-Tesla gridlock!)
+                    if (s.isBonusStage) {
+                        const targets = Array.isArray(s.bonusTeslas) && s.bonusTeslas.length > 0
+                            ? s.bonusTeslas
+                            : (s.bonusTesla ? [s.bonusTesla] : []);
+                        let hitAnyTesla = false;
+                        const dmg = (this.state === 'punch' || this.state === 'air_punch') ? 10 : (this.state === 'dir_special' ? 22 : 16);
+                        for (let ti = 0; ti < targets.length; ti++) {
+                            const bt = targets[ti];
+                            if (bt && bt.hp > 0 && s.rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, bt.x - 95, bt.y - 118, 190, 118)) {
+                                s.damageBonusBanglaTesla(dmg, this, bt);
+                                hitAnyTesla = true;
+                            }
+                        }
+                        if (hitAnyTesla) {
                             this.hasDealtHit = true;
                             this.canCancel = true;
-                            const dmg = (this.state === 'punch' || this.state === 'air_punch') ? 10 : (this.state === 'dir_special' ? 22 : 16);
-                            s.damageBonusBanglaTesla(dmg, this);
                             return;
                         }
                     }
