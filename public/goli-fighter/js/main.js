@@ -14,6 +14,13 @@ import { initUI } from './ui.js';
 import { initCustomFighter } from './custom-fighter.js';
 import { initGuide } from './guide.js';
 import { createGoliPlatformClient } from './platform-client.js';
+import { createInputHub } from './input-hub.js';
+import { createCouchHost } from './couch-host.js';
+
+const inputHub = createInputHub();
+let couchHost = null;
+let prevP1Hp = 0;
+let prevP2Hp = 0;
 
 const FIXED_STEP_MS = 1000 / 60;
 
@@ -34,7 +41,18 @@ const canvas = document.getElementById('gameCanvas');
 const renderer = createArenaRenderer(canvas);
 
 // Bridge headless session events to browser adapters
-session.on('sfx', (type) => sfx.play(type));
+session.on('sfx', (type) => {
+    sfx.play(type);
+    if (couchHost) {
+        if (type === 'parry') {
+            couchHost.emitHaptic(1, 'parry');
+            couchHost.emitHaptic(2, 'parry');
+        } else if (type === 'ko') {
+            couchHost.emitHaptic(1, 'ko');
+            couchHost.emitHaptic(2, 'ko');
+        }
+    }
+});
 session.on('specialCue', (charId) => {
     if (typeof sfx.playSpecialCue === 'function') sfx.playSpecialCue(charId);
 });
@@ -71,6 +89,13 @@ function gameLoop(now) {
     requestAnimationFrame(gameLoop);
 
     if (document.hidden || !isFightScreenActive()) {
+        // Still poll USB/BT gamepads for menu navigation when off fight screen
+        if (!document.hidden && uiApi && typeof navigator !== 'undefined' && navigator.getGamepads) {
+            inputHub.pollGamepads(navigator.getGamepads(), {
+                isFightActive: () => false,
+                onMenuNav: (cmd, slot) => uiApi.handleMenuNav(cmd, slot)
+            }, Date.now());
+        }
         lastFrameTime = now;
         accumulator = 0;
         return;
@@ -80,24 +105,53 @@ function gameLoop(now) {
     const dt = Math.min(now - lastFrameTime, FIXED_STEP_MS * 3);
     lastFrameTime = now;
     accumulator += dt;
+    const wallNow = Date.now();
+
+    if (typeof navigator !== 'undefined' && navigator.getGamepads) {
+        inputHub.pollGamepads(navigator.getGamepads(), {
+            isFightActive: () => session.matchState === 'FIGHT',
+            getFacing: (slot) => {
+                const f = slot === 2 ? session.p2 : session.p1;
+                return f ? f.facing : (slot === 2 ? -1 : 1);
+            },
+            onAction: (slot, action) => session.dispatchAction(slot, action),
+            onMenuNav: (cmd, slot) => uiApi && uiApi.handleMenuNav(cmd, slot)
+        }, wallNow);
+    }
+
+    inputHub.setKeyboardDir(1, {
+        left: !!keys['KeyA'],
+        right: !!keys['KeyD'],
+        up: !!keys['KeyW'],
+        down: !!keys['KeyS']
+    });
+    if (session.gameMode === '2P') {
+        inputHub.setKeyboardDir(2, {
+            left: !!keys['ArrowLeft'],
+            right: !!keys['ArrowRight'],
+            up: !!keys['ArrowUp'],
+            down: !!keys['ArrowDown']
+        });
+    }
 
     while (accumulator >= FIXED_STEP_MS) {
-        const p1Input = {
-            left: !!keys['KeyA'],
-            right: !!keys['KeyD'],
-            up: !!keys['KeyW'],
-            down: !!keys['KeyS']
-        };
-        const p2Input = session.gameMode === '2P'
-            ? {
-                left: !!keys['ArrowLeft'],
-                right: !!keys['ArrowRight'],
-                up: !!keys['ArrowUp'],
-                down: !!keys['ArrowDown']
-            }
-            : null;
+        const p1Input = inputHub.getSlotInput(1, wallNow);
+        const p2Input = session.gameMode === '2P' ? inputHub.getSlotInput(2, wallNow) : null;
         session.step(p1Input, p2Input);
         accumulator -= FIXED_STEP_MS;
+    }
+
+    // Targeted haptic feedback when either fighter takes damage
+    if (couchHost && session.p1 && session.p2) {
+        if (prevP1Hp > 0 && session.p1.hp < prevP1Hp) {
+            couchHost.emitHaptic(1, (prevP1Hp - session.p1.hp) >= 14 ? 'heavy' : 'hit');
+        }
+        if (prevP2Hp > 0 && session.p2.hp < prevP2Hp) {
+            couchHost.emitHaptic(2, (prevP2Hp - session.p2.hp) >= 14 ? 'heavy' : 'hit');
+        }
+        prevP1Hp = session.p1.hp;
+        prevP2Hp = session.p2.hp;
+        couchHost.tick(wallNow);
     }
 
     if (session.tick % 6 === 0) {
@@ -288,6 +342,19 @@ function boot() {
         platform
     });
     initGuide({ session });
+    couchHost = createCouchHost({
+        session,
+        screenFlow: uiApi.screenFlow,
+        inputHub,
+        uiHooks: { handleMenuNav: uiApi.handleMenuNav }
+    });
+    couchHost.mountModal();
+    setInterval(() => {
+        if (couchHost && !isFightScreenActive()) couchHost.tick(Date.now());
+    }, 250);
+    GoliEvents.on('screenChange', () => couchHost && couchHost.sendTelemetry(true, Date.now()));
+    GoliEvents.on('matchStateChange', () => couchHost && couchHost.sendTelemetry(true, Date.now()));
+    window.addEventListener('beforeunload', () => couchHost && couchHost.close());
     uiApi.renderCharacterCards();
     uiApi.refreshBestLine();
     uiApi.updateLadderBadge();
@@ -313,7 +380,8 @@ const isDebugHost = Boolean(
 );
 if (isDebugHost) {
     window.__GOLI_DEBUG__ = Object.freeze({
-        getSnapshot: () => session.getSnapshot()
+        getSnapshot: () => session.getSnapshot(),
+        getCouchState: () => (couchHost ? couchHost.getState() : null)
     });
 }
 

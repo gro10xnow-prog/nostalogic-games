@@ -1,5 +1,5 @@
 const CACHE_NAME = 'nostalogic-shell-v1'
-const GOLI_CACHE_NAME = 'nostalogic-goli-v12'
+const GOLI_CACHE_NAME = 'nostalogic-goli-v13'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
 const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME])
 
@@ -70,6 +70,7 @@ self.addEventListener('fetch', (event) => {
   if (
     path === '/goli-fighter/' ||
     path === '/goli-fighter/index.html' ||
+    path.startsWith('/goli-fighter/controller/') ||
     path.startsWith('/goli-fighter/js/') ||
     path.startsWith('/goli-fighter/styles/')
   ) {

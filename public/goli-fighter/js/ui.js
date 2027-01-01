@@ -364,6 +364,74 @@ export function initUI({ session, renderer, resetGameLoopClock, platform }) {
     session.on('returnToSelect', () => screenFlow.openSelect());
     GoliEvents.on('matchStateChange', () => screenFlow.syncFromMatchState());
 
+    // ---- Unified Remote Menu Navigation (Phone Controller + USB/BT Gamepad) ----
+    const MODE_ORDER = ['ARCADE', 'TOURNAMENT', '1P', '2P', 'BONUS', 'TRAINING'];
+    function handleMenuNav(cmd, slot = 1) {
+        const st = screenFlow.getState();
+        const cur = st.currentScreen;
+        if (cur === 'title') {
+            if (cmd === 'confirm') screenFlow.goTo('mode');
+            else if (cmd === 'bonus') screenFlow.startBonus();
+            return true;
+        }
+        if (cur === 'mode') {
+            if (cmd === 'back') { screenFlow.goHome(); return true; }
+            if (cmd === 'left' || cmd === 'up' || cmd === 'right' || cmd === 'down') {
+                const idx = Math.max(0, MODE_ORDER.indexOf(session.gameMode));
+                const step = (cmd === 'left' || cmd === 'up') ? -1 : 1;
+                const nextMode = MODE_ORDER[(idx + step + MODE_ORDER.length) % MODE_ORDER.length];
+                screenFlow.selectMode(nextMode);
+                return true;
+            }
+            if (cmd === 'confirm') {
+                if (session.gameMode === 'BONUS') screenFlow.startBonus();
+                else screenFlow.goTo('select');
+                return true;
+            }
+            return false;
+        }
+        if (cur === 'select') {
+            if (cmd === 'toggle_arena') {
+                screenFlow.toggleSelectStep();
+                return true;
+            }
+            if (st.selectStep === 'stage') {
+                if (cmd === 'left' || cmd === 'up') { selectUI && selectUI.moveStage(-1); return true; }
+                if (cmd === 'right' || cmd === 'down') { selectUI && selectUI.moveStage(1); return true; }
+                if (cmd === 'confirm') { screenFlow.startFight(); return true; }
+                if (cmd === 'back') { screenFlow.setSelectStep('fighters'); return true; }
+            } else {
+                if (cmd === 'left') { selectUI && selectUI.moveFighter(-1, slot); return true; }
+                if (cmd === 'right') { selectUI && selectUI.moveFighter(1, slot); return true; }
+                if (cmd === 'up') { selectUI && selectUI.moveFighter(-4, slot); return true; }
+                if (cmd === 'down') { selectUI && selectUI.moveFighter(4, slot); return true; }
+                if (cmd === 'confirm') { screenFlow.startFight(); return true; }
+                if (cmd === 'back') { screenFlow.goTo('mode'); return true; }
+            }
+            return false;
+        }
+        if (cur === 'fight') {
+            if (session.matchState === 'VS_INTRO' && cmd === 'confirm') {
+                session.finishVsIntro();
+                return true;
+            }
+            if (['MATCH_OVER', 'CONTINUE', 'ARCADE_ENDING'].includes(session.matchState)) {
+                if (cmd === 'confirm') { screenFlow.rematch(); return true; }
+                if (cmd === 'back') { screenFlow.openSelect(); return true; }
+            }
+            if (cmd === 'back' && session.matchState === 'FIGHT') {
+                screenFlow.openSelect();
+                return true;
+            }
+            return false;
+        }
+        if (cur === 'moves' && (cmd === 'back' || cmd === 'confirm')) {
+            screenFlow.closeMoves();
+            return true;
+        }
+        return false;
+    }
+
     // ---- Boot on Title Screen ----
     if (selectOverlayEl) selectOverlayEl.classList.add('hidden');
     document.body.setAttribute('data-mode', session.gameMode);
@@ -374,6 +442,7 @@ export function initUI({ session, renderer, resetGameLoopClock, platform }) {
         showScreen: (name) => screenFlow.goTo(name),
         toggleMoves: () => screenFlow.toggleMoves(),
         screenFlow,
+        handleMenuNav,
         renderCharacterCards: () => selectUI && selectUI.renderCharacterCards(),
         refreshBestLine,
         updateLadderBadge,

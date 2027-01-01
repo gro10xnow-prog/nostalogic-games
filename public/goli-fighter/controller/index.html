@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#090d16">
+    <title>Goli Fighter — Phone Controller</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="controller.css">
+</head>
+<body data-view="join">
+    <!-- JOIN SCREEN -->
+    <main id="viewJoin" class="pad-view pad-join">
+        <div class="join-card">
+            <div class="join-badge">📱 WIRELESS CONSOLE</div>
+            <h1 class="join-title">GOLI FIGHTER</h1>
+            <p class="join-sub">Enter the 4-letter Room Code shown on the Big Screen</p>
+            <input id="inputRoomCode" class="join-input" type="text" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="4-letter room code">
+            <button id="btnJoinRoom" class="join-btn" type="button">CONNECT CONTROLLER</button>
+            <p id="joinStatus" class="join-status">Ready to pair · Zero login required</p>
+        </div>
+    </main>
+
+    <!-- MENU REMOTE VIEW -->
+    <main id="viewMenu" class="pad-view pad-menu">
+        <header class="pad-topbar">
+            <span id="menuSlotBadge" class="slot-badge is-p1">P1</span>
+            <span id="menuRoomPill" class="room-pill">ROOM ----</span>
+            <button id="btnSwapSlot" class="mini-btn" type="button">SWAP P1/P2</button>
+            <span id="menuRtt" class="rtt-pill">—ms</span>
+        </header>
+        <p id="menuScreenLabel" class="menu-screen-label">BIG SCREEN REMOTE</p>
+        <div class="menu-grid">
+            <div class="menu-dpad" role="group" aria-label="Menu direction pad">
+                <button class="mnav-btn is-up" data-nav="up" type="button" aria-label="Up">▲</button>
+                <button class="mnav-btn is-left" data-nav="left" type="button" aria-label="Left">◀</button>
+                <button class="mnav-btn is-right" data-nav="right" type="button" aria-label="Right">▶</button>
+                <button class="mnav-btn is-down" data-nav="down" type="button" aria-label="Down">▼</button>
+            </div>
+            <div class="menu-actions">
+                <button class="mact-btn is-confirm" data-nav="confirm" type="button">CONFIRM / FIGHT</button>
+                <button class="mact-btn" data-nav="toggle_arena" type="button">🗺️ ARENAS</button>
+                <button class="mact-btn is-back" data-nav="back" type="button">← BACK</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- FORCED-LANDSCAPE ARCADE FIGHTSTICK VIEW -->
+    <main id="viewFight" class="pad-view pad-fight">
+        <header class="fight-topbar">
+            <span id="fightSlotBadge" class="slot-badge is-p1">P1</span>
+            <div class="fight-tel">
+                <div class="fight-tel-head">
+                    <span id="fightFighterName">FIGHTER</span>
+                    <span id="fightHpNum">185/185</span>
+                </div>
+                <div class="tel-bar"><div id="fightHpFill" class="tel-fill is-hp" style="width:100%"></div></div>
+                <div class="tel-bar is-sm"><div id="fightJoshFill" class="tel-fill is-josh" style="width:34%"></div></div>
+            </div>
+            <span id="fightRtt" class="rtt-pill">—ms</span>
+            <button id="btnFightMenu" class="mini-btn" type="button">MENU</button>
+        </header>
+
+        <div class="fight-deck">
+            <div id="padDpad" class="pad-dpad" aria-label="8-way movement pad">
+                <div class="dpad-cross"></div>
+                <span class="dpad-arrow is-u">▲</span>
+                <span class="dpad-arrow is-d">▼</span>
+                <span class="dpad-arrow is-l">◀</span>
+                <span class="dpad-arrow is-r">▶</span>
+                <div id="padThumb" class="dpad-thumb"></div>
+            </div>
+
+            <div class="pad-buttons" role="group" aria-label="Combat buttons">
+                <button class="atk-btn is-punch" data-action="punch" type="button"><span>PUNCH</span></button>
+                <button class="atk-btn is-kick" data-action="kick" type="button"><span>KICK</span></button>
+                <button id="btnPadSpecial" class="atk-btn is-special" data-action="special" type="button"><span>SPEC★</span></button>
+                <button id="btnPadUlti" class="atk-btn is-ulti" data-action="ulti" type="button"><span>ULTI⚡</span></button>
+                <button class="atk-btn is-grab" data-action="grab" type="button"><span>GRAB</span></button>
+                <button class="atk-btn is-parry" data-action="parry" type="button"><span>PARRY</span></button>
+            </div>
+        </div>
+
+        <div id="padRotateHint" class="rotate-hint" aria-live="polite">
+            <div class="rotate-card">
+                <div class="rotate-icon">📱↻</div>
+                <h2>Rotate Sideways!</h2>
+                <p>Hold your phone horizontally for the full arcade fightstick.</p>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="controller.js"></script>
+</body>
+</html>

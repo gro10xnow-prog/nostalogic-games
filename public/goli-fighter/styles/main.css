@@ -2591,5 +2591,196 @@ body.gf-stream-mode #screen-fight section.grid {
     }
 }
 
+/* ====================================================================
+ * PHASE A — COUCH CONSOLE & WIRELESS PHONE CONTROLLER PAIRING MODAL
+ * ==================================================================== */
+.couch-cta-btn { color: #6ee7b7 !important; border-color: rgba(16, 185, 129, 0.55) !important; }
+.couch-mode-btn {
+    background: linear-gradient(180deg, #064e3b, #022c22) !important;
+    border-color: #34d399 !important;
+    color: #d1fae5 !important;
+    font-size: 11px !important;
+    padding: 8px 14px !important;
+}
+.couch-status-pill {
+    position: fixed;
+    left: max(10px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 65;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(2, 6, 23, 0.9);
+    border: 1.5px solid #34d399;
+    color: #a7f3d0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+.couch-status-pill[hidden] { display: none !important; }
+.couch-status-pill[data-p1="reconnecting"],
+.couch-status-pill[data-p2="reconnecting"] { border-color: #fbbf24; color: #fde68a; }
+body.gf-stream-mode .couch-status-pill,
+body.gf-stream-mode #couchPairModal { display: none !important; }
+
+.couch-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(8px);
+}
+.couch-modal-backdrop.hidden { display: none !important; }
+.couch-modal-card {
+    width: min(680px, 100%);
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 18px;
+    border: 2.5px solid #fbbf24;
+    background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+    box-shadow: 0 0 0 3px #006a4e, 0 24px 60px rgba(0, 0, 0, 0.78);
+    padding: 16px 18px;
+    color: #f8fafc;
+}
+.couch-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+}
+.couch-modal-title {
+    margin: 0;
+    font-family: 'Bungee', cursive;
+    font-size: clamp(18px, 3vw, 24px);
+    color: #fde047;
+    letter-spacing: 0.04em;
+}
+.couch-net-status {
+    margin: 2px 0 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #fbbf24;
+}
+.couch-net-status[data-ws="joined"] { color: #34d399; }
+.couch-close-btn {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.couch-modal-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    justify-content: center;
+    padding-top: 14px;
+}
+.couch-qr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+#couchQrCanvas { display: block; width: 210px; height: 210px; image-rendering: pixelated; }
+.couch-qr-hint {
+    margin: 6px 0 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.couch-info-col { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.couch-code-wrap {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(56, 189, 248, 0.5);
+    text-align: center;
+}
+.couch-code-label {
+    display: block;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #38bdf8;
+    letter-spacing: 0.14em;
+}
+.couch-room-code {
+    margin-top: 6px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(22px, 4vw, 30px);
+    color: #fde047;
+    letter-spacing: 0.14em;
+}
+.couch-join-url {
+    margin: 6px 0 0;
+    font-family: monospace;
+    font-size: 10px;
+    color: #94a3b8;
+    word-break: break-all;
+}
+.couch-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.couch-slot-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.75);
+    border: 1.5px solid #334155;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+}
+.couch-slot-card[data-state="connected"] { border-color: #10b981; background: rgba(6, 78, 59, 0.45); color: #a7f3d0; }
+.couch-slot-card[data-state="reconnecting"] { border-color: #f59e0b; background: rgba(120, 53, 15, 0.45); color: #fde68a; }
+.couch-slot-tag { padding: 2px 7px; border-radius: 6px; font-family: 'Bungee', cursive; font-size: 11px; }
+.couch-slot-tag.is-p1 { background: #e11d48; color: #fff; }
+.couch-slot-tag.is-p2 { background: #06b6d4; color: #020617; }
+.couch-actions { display: flex; gap: 8px; }
+.couch-btn {
+    flex: 1;
+    min-height: 42px;
+    border-radius: 10px;
+    border: 1.5px solid #fbbf24;
+    background: rgba(251, 191, 36, 0.14);
+    color: #fde68a;
+    font-family: 'Bungee', cursive;
+    font-size: 11px;
+    cursor: pointer;
+}
+.couch-btn:active { transform: translateY(1px); }
+.couch-usb-note {
+    margin: 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11.5px;
+    color: #94a3b8;
+    text-align: center;
+}
+
+
 
 

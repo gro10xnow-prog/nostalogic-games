@@ -6,6 +6,11 @@
       "statusCode": 308
     },
     {
+      "source": "/goli-fighter/controller",
+      "destination": "/goli-fighter/controller/",
+      "statusCode": 308
+    },
+    {
       "source": "/superleague",
       "destination": "/superleague/",
       "statusCode": 308

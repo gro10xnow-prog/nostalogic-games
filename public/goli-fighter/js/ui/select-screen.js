@@ -600,10 +600,43 @@ window.addEventListener('orientationchange', onSelectViewportChange);
 })();
 
 
+function moveFighter(delta, slotNum = 1) {
+    const len = CHARACTERS.length;
+    if (!len) return;
+    const isP2Slot = slotNum === 2 && session.gameMode === '2P';
+    if (isP2Slot) {
+        session.selectedP2Index = (session.selectedP2Index + delta + len) % len;
+        session.currentSelectSlot = 'P2';
+    } else if (session.currentSelectSlot === 'P2' && slotNum !== 1) {
+        session.selectedP2Index = (session.selectedP2Index + delta + len) % len;
+    } else {
+        session.selectedP1Index = (session.selectedP1Index + delta + len) % len;
+        session.currentSelectSlot = 'P1';
+    }
+    sfx.play('punch');
+    updateSlotToggleUI();
+    renderCharacterCards();
+    GoliEvents.emit('selectChange');
+}
+
+function moveStage(delta) {
+    const len = STAGES.length;
+    if (!len) return;
+    session.selectedStageIndex = (session.selectedStageIndex + delta + len) % len;
+    sfx.play('block');
+    GoliEvents.emit('selectChange');
+    const card = document.querySelector('.stage-btn[data-stage="' + session.selectedStageIndex + '"]');
+    if (card && typeof card.scrollIntoView === 'function') {
+        try { card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch {}
+    }
+}
+
 return {
     renderCharacterCards,
     updateSlotToggleUI,
     syncModeCards,
-    applySelectStep
+    applySelectStep,
+    moveFighter,
+    moveStage
 };
 }

@@ -84,6 +84,9 @@
                 <button id="btnTitleBonus" class="title-menu-item">
                     <span class="mi-arrow" aria-hidden="true">▶</span><span>WRECK THE TESLA</span>
                 </button>
+                <button id="btnConnectPhoneTitle" class="title-menu-item couch-cta-btn" type="button">
+                    <span class="mi-arrow" aria-hidden="true">▶</span><span>📱 CONNECT PHONE</span>
+                </button>
                 <button id="btnTitleMoves" class="title-menu-item">
                     <span class="mi-arrow" aria-hidden="true">▶</span><span>MOVE LIST</span>
                 </button>
@@ -133,6 +136,9 @@
                 <button id="btnModeBack" class="mode-back">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                     <span>BACK</span>
+                </button>
+                <button id="btnConnectPhoneMode" class="mode-back couch-mode-btn" type="button">
+                    <span>📱 CONNECT PHONE</span>
                 </button>
                 <div class="mode-medal" aria-hidden="true">
                     <div class="mode-medal-ring"><div class="mode-medal-disc"></div></div>
@@ -905,6 +911,49 @@
     </div>
 
     <div id="a11yAnnouncer" class="sr-only-live" aria-live="polite" aria-atomic="true"></div>
+    <button id="couchStatusPill" class="couch-status-pill" type="button" hidden aria-label="Manage connected phone controllers"></button>
+
+    <!-- Big-Screen Couch Console Pairing Modal (QR + 4-Letter Room Code) -->
+    <div id="couchPairModal" class="couch-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Connect Phone Controller">
+        <div class="couch-modal-card">
+            <div class="couch-modal-head">
+                <div>
+                    <h2 class="couch-modal-title">📱 COUCH CONSOLE</h2>
+                    <p id="couchNetStatus" class="couch-net-status" data-ws="idle">CONNECTING…</p>
+                </div>
+                <button id="btnCouchClose" class="couch-close-btn" type="button" aria-label="Close pairing modal">✕</button>
+            </div>
+            <div class="couch-modal-body">
+                <div class="couch-qr-box">
+                    <canvas id="couchQrCanvas" width="224" height="224" aria-label="Scan QR code with your phone"></canvas>
+                    <p class="couch-qr-hint">Scan with your phone camera</p>
+                </div>
+                <div class="couch-info-col">
+                    <div class="couch-code-wrap">
+                        <span class="couch-code-label">ROOM CODE</span>
+                        <div id="couchRoomCode" class="couch-room-code">_ _ _ _</div>
+                        <p id="couchJoinUrl" class="couch-join-url"></p>
+                    </div>
+                    <div class="couch-slots">
+                        <div id="couchSlot1" class="couch-slot-card" data-state="disconnected">
+                            <span class="couch-slot-tag is-p1">P1</span>
+                            <span class="couch-slot-status">SCAN FOR P1</span>
+                        </div>
+                        <div id="couchSlot2" class="couch-slot-card" data-state="disconnected">
+                            <span class="couch-slot-tag is-p2">P2</span>
+                            <span class="couch-slot-status">SCAN FOR P2</span>
+                        </div>
+                    </div>
+                    <div class="couch-actions">
+                        <button id="btnCouchCopy" class="couch-btn" type="button">COPY LINK</button>
+                        <button id="btnCouchNewRoom" class="couch-btn" type="button">NEW ROOM</button>
+                    </div>
+                    <p class="couch-usb-note">USB &amp; Bluetooth gamepads also work automatically! Keyboard always stays live.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="hubStatusBar">
         <a href="/" class="hub-pill" id="btnBackToHub" aria-label="Back to Nostalogic Games Hub">← HUB</a>
         <div class="hub-pill" id="hubAuthPill" aria-live="polite">
