@@ -1,6 +1,6 @@
 const CACHE_NAME = 'nostalogic-shell-v1'
 const GOLI_CACHE_NAME = 'nostalogic-goli-v22'
-const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v2'
+const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v3'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
 const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME])
 

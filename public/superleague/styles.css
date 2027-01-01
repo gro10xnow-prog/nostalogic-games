@@ -2675,3 +2675,47 @@ body.sl-board-mode #app-header {
 .stadium-scroller::-webkit-scrollbar {
   display: none;
 }
+
+/* Super League V2 Muse QA fixes: high-contrast lead labels + zero board truncation */
+.leads-banner-card .setup-label {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  margin-bottom: 6px !important;
+  text-align: left !important;
+  letter-spacing: 0.06em !important;
+}
+
+.leads-banner-card .sl-lead-fields > div {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.sl-board-club-chip {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  font-size: 11px !important;
+  padding: 6px 8px !important;
+}
+
+.sl-board-club-chip > span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-weight: 700;
+}
+
+.sl-board-club-chip > strong {
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.sl-board-player-name,
+.sl-board-leader-club {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
