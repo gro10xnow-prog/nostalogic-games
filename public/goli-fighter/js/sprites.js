@@ -93,10 +93,12 @@ export function renderFighterPortraitToDataURL(char) {
             pCtx.arc(0, 0, 42, 0, Math.PI * 2);
             pCtx.fill();
             pCtx.restore();
-            // Render crisp from certified 512x512 painted master frame (idle frame)
-            // Phatakeshto & Dorbesh Baba + all 11 fighters rendered with clean vertical crop
-            const cropH = Math.floor(frame.h * 0.62);
-            pCtx.drawImage(reg.image, frame.x, frame.y, frame.w, cropH, 12, 0, 136, 88);
+            // Bold head-and-shoulders hero portrait crop from 512x512 master idle frame
+            const srcX = Math.floor(frame.w * 0.18);
+            const srcY = Math.floor(frame.h * 0.04);
+            const srcW = Math.floor(frame.w * 0.64);
+            const srcH = Math.floor(frame.h * 0.44);
+            pCtx.drawImage(reg.image, frame.x + srcX, frame.y + srcY, srcW, srcH, 16, 0, 128, 88);
             return pCanvas.toDataURL();
         }
     }

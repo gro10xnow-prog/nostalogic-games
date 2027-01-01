@@ -47,6 +47,7 @@ export function renderFighterRig(ctx, f, opts = {}) {
     const _gameMode = opts.gameMode ?? '1P';
     const _showHitboxes = !!opts.showHitboxes;
     const _hitStopFrames = opts.hitStopFrames ?? 0;
+    const _hideTag = !!opts.hideTag;
         // 1. Silhouette Afterimages (Dash / Roll / Ulti / Directional Special)
         f.afterimages.forEach(ghost => {
             ctx.save();
@@ -329,7 +330,7 @@ export function renderFighterRig(ctx, f, opts = {}) {
                 ctx.restore();
 
                 // Player Indicator Tag above head (only in actual combat matches)
-                if (typeof _matchState !== 'undefined' && (_matchState === 'FIGHT' || _matchState === 'ROUND_OVER' || _matchState === 'VICTORY')) {
+                if (!_hideTag && typeof _matchState !== 'undefined' && (_matchState === 'FIGHT' || _matchState === 'ROUND_OVER' || _matchState === 'VICTORY')) {
                     ctx.save();
                     ctx.font = 'bold 11px Rajdhani';
                     ctx.textAlign = 'center';
@@ -1021,14 +1022,16 @@ export function renderFighterRig(ctx, f, opts = {}) {
         }
 
         // Player Indicator Tag above head
-        ctx.save();
-        ctx.font = 'bold 11px Rajdhani';
-        ctx.textAlign = 'center';
-        const tagY = f.y - f.height - 18;
-        ctx.fillStyle = f.playerNum === 1 ? '#f42a41' : '#06b6d4';
-        const p1Badge = f.isRageActive() ? '🔥 P1 (RAGE!)' : '▼ P1';
-        ctx.fillText(f.playerNum === 1 ? p1Badge : (_gameMode === '2P' ? '▼ P2' : '▼ CPU'), f.x, tagY);
-        ctx.restore();
+        if (!_hideTag) {
+            ctx.save();
+            ctx.font = 'bold 11px Rajdhani';
+            ctx.textAlign = 'center';
+            const tagY = f.y - f.height - 18;
+            ctx.fillStyle = f.playerNum === 1 ? '#f42a41' : '#06b6d4';
+            const p1Badge = f.isRageActive() ? '🔥 P1 (RAGE!)' : '▼ P1';
+            ctx.fillText(f.playerNum === 1 ? p1Badge : (_gameMode === '2P' ? '▼ P2' : '▼ CPU'), f.x, tagY);
+            ctx.restore();
+        }
 }
 
 export function createArenaRenderer(canvas) {
@@ -1181,19 +1184,19 @@ function drawBonusTeslas(ctx) {
         // Ground contact shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
         ctx.beginPath();
-        ctx.ellipse(0, 6, 98, 16, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 6, 152, 22, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // Neon Cyan/Magenta LED Underglow while active
         if (dmgRatio > 0) {
             ctx.save();
             ctx.globalAlpha = 0.42 + Math.sin(bgTick * 0.4 + i) * 0.2;
-            const ledGrad = ctx.createRadialGradient(0, -8, 10, 0, -8, 105);
+            const ledGrad = ctx.createRadialGradient(0, -10, 14, 0, -10, 155);
             ledGrad.addColorStop(0, '#06b6d4');
             ledGrad.addColorStop(0.5, '#ec4899');
             ledGrad.addColorStop(1, 'transparent');
             ctx.fillStyle = ledGrad;
-            ctx.fillRect(-105, -24, 210, 26);
+            ctx.fillRect(-155, -26, 310, 30);
             ctx.restore();
         }
 
@@ -1206,44 +1209,44 @@ function drawBonusTeslas(ctx) {
             ctx.globalAlpha = pulse;
             ctx.fillStyle = isTelegraph ? '#f97316' : '#fef08a';
             ctx.beginPath();
-            ctx.moveTo(78, -86);
-            ctx.lineTo(240, -135);
-            ctx.lineTo(240, -24);
+            ctx.moveTo(118, -128);
+            ctx.lineTo(315, -195);
+            ctx.lineTo(315, -34);
             ctx.closePath();
             ctx.fill();
             ctx.restore();
         }
 
-        // Painted Bangla Tesla sprite (fallback minimal box if not loaded yet)
-        if (!drawPaintedTeslaSprite(ctx, frameKey, 240, 180, dir)) {
+        // Painted Bangla Tesla sprite (full Dhaka Mishuk scale — taller than standing fighters!)
+        if (!drawPaintedTeslaSprite(ctx, frameKey, 360, 270, dir)) {
             ctx.fillStyle = t.stage0 ? '#1e293b' : '#16a34a';
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.roundRect(-86, -104, 172, 92, 10);
+            ctx.roundRect(-130, -170, 260, 150, 12);
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = '#dc2626';
-            ctx.fillRect(-84, -104, 120, 18);
+            ctx.fillRect(-126, -170, 180, 24);
             ctx.fillStyle = '#fde047';
-            ctx.font = 'bold 11px Bungee, sans-serif';
+            ctx.font = 'bold 14px Bungee, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('TESLA VIP', -24, -90);
+            ctx.fillText('TESLA VIP', -36, -153);
         }
 
         // Parry-stunned electric spark crown
         if (t.state === 'stunned' && t.hp > 0) {
             ctx.save();
             ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 3;
             for (let sp = 0; sp < 4; sp++) {
                 const ang = tick * 0.25 + sp * (Math.PI / 2);
-                const sx = Math.cos(ang) * 44;
-                const sy = -132 + Math.sin(ang) * 14;
+                const sx = Math.cos(ang) * 64;
+                const sy = -205 + Math.sin(ang) * 18;
                 ctx.beginPath();
-                ctx.moveTo(sx - 6, sy);
-                ctx.lineTo(sx, sy - 9);
-                ctx.lineTo(sx + 6, sy);
+                ctx.moveTo(sx - 8, sy);
+                ctx.lineTo(sx, sy - 11);
+                ctx.lineTo(sx + 8, sy);
                 ctx.stroke();
             }
             ctx.restore();
@@ -1256,50 +1259,50 @@ function drawBonusTeslas(ctx) {
             ctx.strokeStyle = '#fde047';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect(-72, -206, 144, 24, 6);
+            ctx.roundRect(-78, -302, 156, 26, 6);
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = '#fef08a';
             ctx.font = 'bold 12px Bungee, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('⚡ PARRY / JUMP!', 0, -190);
+            ctx.fillText('⚡ PARRY / JUMP!', 0, -285);
             ctx.restore();
         }
 
         // Dhaka street speech bubble
         if (t.bubble && t.bubbleTimer > 0 && t.hp > 0 && t.state !== 'telegraph') {
             ctx.save();
-            ctx.font = 'bold 13px "Hind Siliguri", Rajdhani, sans-serif';
-            const bw = Math.max(92, ctx.measureText(t.bubble).width + 20);
+            ctx.font = 'bold 14px "Hind Siliguri", Rajdhani, sans-serif';
+            const bw = Math.max(104, ctx.measureText(t.bubble).width + 22);
             ctx.fillStyle = 'rgba(255, 251, 235, 0.96)';
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.roundRect(-bw / 2, -210, bw, 26, 8);
+            ctx.roundRect(-bw / 2, -306, bw, 28, 8);
             ctx.fill();
             ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(-6, -184);
-            ctx.lineTo(0, -174);
-            ctx.lineTo(6, -184);
+            ctx.moveTo(-6, -278);
+            ctx.lineTo(0, -267);
+            ctx.lineTo(6, -278);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = '#0f172a';
             ctx.textAlign = 'center';
-            ctx.fillText(t.bubble, 0, -192);
+            ctx.fillText(t.bubble, 0, -287);
             ctx.restore();
         }
 
         // Mini overhead HP bar for live Teslas
         if (t.hp > 0) {
             ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-65, -166, 130, 10);
+            ctx.fillRect(-80, -258, 160, 12);
             ctx.fillStyle = dmgRatio > 0.5 ? '#22d3ee' : (dmgRatio > 0.25 ? '#f59e0b' : '#ef4444');
-            ctx.fillRect(-63, -164, 126 * dmgRatio, 6);
+            ctx.fillRect(-78, -256, 156 * dmgRatio, 8);
             ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 1.25;
-            ctx.strokeRect(-65, -166, 130, 10);
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(-80, -258, 160, 12);
         }
 
         ctx.restore();
@@ -1311,13 +1314,13 @@ function drawProjectilesAndEffects(ctx) {
     // Electric Battery Explosion Shockwave Rings for Bonus Teslas
     if (isBonusStage && bonusTeslas.length > 0) {
         bonusTeslas.forEach((t) => {
-            if (t && t.explosionRing > 0 && t.explosionRing < 220) {
+            if (t && t.explosionRing > 0 && t.explosionRing < 280) {
                 ctx.save();
                 ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 6;
-                ctx.globalAlpha = Math.max(0, 1 - t.explosionRing / 220);
+                ctx.lineWidth = 7;
+                ctx.globalAlpha = Math.max(0, 1 - t.explosionRing / 280);
                 ctx.beginPath();
-                ctx.arc(t.x, t.y - 55, t.explosionRing, 0, Math.PI * 2);
+                ctx.arc(t.x, t.y - 85, t.explosionRing, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.restore();
             }
@@ -1553,7 +1556,7 @@ function drawProjectilesAndEffects(ctx) {
             }
             ctx.save();
             ctx.translate(0, 14);
-            if (!drawPaintedTeslaSprite(ctx, 'intact', 84, 63, dir)) {
+            if (!drawPaintedTeslaSprite(ctx, 'intact', 96, 72, dir)) {
                 ctx.translate(0, -14);
                 ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.roundRect(-24, -4, 38, 14, 4); ctx.fill(); ctx.stroke();
@@ -2730,12 +2733,12 @@ function drawStageBackground(ctx) {
 
         // Trailing speed streaks
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 3;
         for (let sl = 0; sl < 3; sl++) {
-            const ly = -35 - sl * 26;
+            const ly = -50 - sl * 38;
             ctx.beginPath();
-            ctx.moveTo(-dir * 86, ly);
-            ctx.lineTo(-dir * (140 + sl * 18), ly);
+            ctx.moveTo(-dir * 130, ly);
+            ctx.lineTo(-dir * (205 + sl * 24), ly);
             ctx.stroke();
         }
 
@@ -2745,14 +2748,14 @@ function drawStageBackground(ctx) {
         ctx.globalAlpha = 0.45;
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.moveTo(68, -74);
-        ctx.lineTo(220, -118);
-        ctx.lineTo(220, -18);
+        ctx.moveTo(104, -112);
+        ctx.lineTo(285, -172);
+        ctx.lineTo(285, -26);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
 
-        if (!drawPaintedTeslaSprite(ctx, 'intact', 210, 158, dir)) {
+        if (!drawPaintedTeslaSprite(ctx, 'intact', 320, 240, dir)) {
             ctx.fillStyle = '#eab308';
             ctx.beginPath();
             ctx.roundRect(-54, -74, 108, 56, 12);

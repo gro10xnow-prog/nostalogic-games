@@ -367,7 +367,7 @@ export function createMatchSession(options = {}) {
 
         createBonusTesla(side, idNum, fromEdge = false) {
             const isRight = side === 'right';
-            const x = fromEdge ? (isRight ? 890 : 70) : (isRight ? 760 : 190);
+            const x = fromEdge ? (isRight ? 900 : 60) : (isRight ? 795 : 165);
             const facing = isRight ? -1 : 1;
             return {
                 id: idNum,
@@ -509,10 +509,10 @@ export function createMatchSession(options = {}) {
                 const t = session.bonusTeslas[i];
                 if (t.shake > 0) t.shake = Math.max(0, t.shake - 1);
                 if (t.bubbleTimer > 0) t.bubbleTimer--;
-                if (t.explosionRing > 0 && t.explosionRing < 220) t.explosionRing += 14;
+                if (t.explosionRing > 0 && t.explosionRing < 280) t.explosionRing += 14;
 
                 if (t.state === 'wrecked' || t.hp <= 0) {
-                    t.x = Math.max(75, Math.min(STAGE_WIDTH - 75, t.x + (t.vx || 0)));
+                    t.x = Math.max(110, Math.min(STAGE_WIDTH - 110, t.x + (t.vx || 0)));
                     t.vx = (t.vx || 0) * 0.84;
                     if (t.despawnTimer > 0) t.despawnTimer--;
                     continue;
@@ -572,7 +572,7 @@ export function createMatchSession(options = {}) {
                         p1.invulnTimer <= 0 &&
                         p1.state !== 'knockdown' &&
                         p1.state !== 'ko' &&
-                        rectsOverlap(t.x - 86, t.y - 108, 172, 108, box.x, box.y, box.w, box.h)
+                        rectsOverlap(t.x - 125, t.y - 175, 250, 175, box.x, box.y, box.w, box.h)
                     ) {
                         t.lungeHitDealt = true;
                         const wasParry = p1.parryWindow > 0;
@@ -603,10 +603,10 @@ export function createMatchSession(options = {}) {
                 // Integrate & clamp
                 t.x += t.vx;
                 t.vx *= 0.86;
-                t.x = Math.max(75, Math.min(STAGE_WIDTH - 75, t.x));
+                t.x = Math.max(110, Math.min(STAGE_WIDTH - 110, t.x));
 
                 // Gentle road-hogging shove pushing stationary player aside
-                if (p1.y >= GROUND_Y - 25 && Math.abs(p1.x - t.x) < 92) {
+                if (p1.y >= GROUND_Y - 25 && Math.abs(p1.x - t.x) < 120) {
                     const pushDir = p1.x >= t.x ? 1 : -1;
                     p1.x = Math.max(55, Math.min(STAGE_WIDTH - 55, p1.x + pushDir * 2.2));
                 }
@@ -618,13 +618,13 @@ export function createMatchSession(options = {}) {
                 for (let j = i + 1; j < liveTeslas.length; j++) {
                     const a = liveTeslas[i];
                     const b = liveTeslas[j];
-                    const minSep = 155;
+                    const minSep = 220;
                     const sep = b.x - a.x;
                     if (Math.abs(sep) < minSep) {
                         const push = (minSep - Math.abs(sep)) * 0.5;
                         const dir = sep >= 0 ? 1 : -1;
-                        a.x = Math.max(75, Math.min(STAGE_WIDTH - 75, a.x - dir * push));
-                        b.x = Math.max(75, Math.min(STAGE_WIDTH - 75, b.x + dir * push));
+                        a.x = Math.max(110, Math.min(STAGE_WIDTH - 110, a.x - dir * push));
+                        b.x = Math.max(110, Math.min(STAGE_WIDTH - 110, b.x + dir * push));
                     }
                 }
             }
@@ -1025,7 +1025,7 @@ export function createMatchSession(options = {}) {
                     let hitBonus = false;
                     for (let ti = 0; ti < targets.length; ti++) {
                         const bt = targets[ti];
-                        if (bt && bt.hp > 0 && rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, bt.x - 95, bt.y - 118, 190, 118)) {
+                        if (bt && bt.hp > 0 && rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, bt.x - 135, bt.y - 210, 270, 210)) {
                             session.damageBonusBanglaTesla(p.damage, p.owner === 1 ? p1 : p2, bt);
                             session.projectiles.splice(i, 1);
                             hitBonus = true;

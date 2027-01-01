@@ -12,6 +12,11 @@ const GOLD_STANDARD_SHEETS = [
     { folder: 'viral_mizan', id: 'haji' },
     { folder: 'plabon_escobar', id: 'escobar' },
     { folder: 'dorbesh_baba', id: 'borobhai' },
+    { folder: 'jamuna', id: 'jamuna' },
+    { folder: 'laila', id: 'baul' },
+    { folder: 'rupa', id: 'rupa' },
+    { folder: 'maya', id: 'aparajita' },
+    { folder: 'tiger_pandey', id: 'bagh' },
 ];
 
 const CANONICAL_FRAMES = {
@@ -42,7 +47,7 @@ function readPngSize(filePath) {
     };
 }
 
-describe('Gold-standard fighter sprite sheets (Wave 2A + benchmarks)', () => {
+describe('Gold-standard fighter sprite sheets (Wave 2A/2B/2C + benchmarks)', () => {
     GOLD_STANDARD_SHEETS.forEach(({ folder, id }) => {
         it(`validates ${folder} (id=${id}) sheet dimensions, size budget, and 11-pose manifest`, () => {
             const sheetPath = path.join(SPRITES_DIR, folder, `${folder}_sheet.png`);

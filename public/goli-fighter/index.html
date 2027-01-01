@@ -598,6 +598,10 @@
                                 <div><span>ORIGIN</span><strong id="previewOrigin"></strong></div>
                                 <div><span>WEAPON</span><strong id="previewWeapon"></strong></div>
                             </div>
+                            <div class="preview-moves">
+                                <span id="previewSpecial" class="preview-move-chip is-special"></span>
+                                <span id="previewPassive" class="preview-move-chip is-passive"></span>
+                            </div>
                             <div class="stat-rows">
                                 <div class="stat-row"><span class="stat-label">HP</span><div class="stat-track"><div id="previewHpFill" class="stat-fill stat-hp"></div></div><span id="previewHpVal" class="stat-val"></span></div>
                                 <div class="stat-row"><span class="stat-label">POWER</span><div class="stat-track"><div id="previewPowerFill" class="stat-fill stat-power"></div></div><span id="previewPowerVal" class="stat-val"></span></div>
@@ -623,7 +627,9 @@
                         <p id="arenaCampaignNote" class="arena-note" style="display:none">Arcade Campaign: the ladder picks the arena for each stage.</p>
                     </div>
 
-                    <div class="arena-grid" role="group" aria-label="Choose an arena">
+                    <div class="arena-carousel-wrap">
+                        <button type="button" id="btnArenaPrev" class="arena-nav-btn" aria-label="Previous arenas">‹</button>
+                        <div class="arena-grid" role="group" aria-label="Choose an arena">
                         <button data-stage="0" class="stage-btn arena-card is-selected" aria-pressed="true">
                             <span class="arena-thumb arena-thumb-0">
                                 <span class="arena-thumb-fallback" aria-hidden="true">PURAN DHAKA</span>
@@ -696,6 +702,8 @@
                             <span class="arena-name" data-stage-name>DHANMONDI 32</span>
                             <span class="arena-hazard" data-stage-hazard>Falling plaster dust over the rubble. No crowd. No cheers. Just dust and dusk.</span>
                         </button>
+                        </div>
+                        <button type="button" id="btnArenaNext" class="arena-nav-btn" aria-label="Next arenas">›</button>
                     </div>
 
                     <div class="arena-actions">

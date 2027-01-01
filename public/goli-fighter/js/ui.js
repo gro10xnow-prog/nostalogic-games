@@ -56,10 +56,12 @@ export function initUI({ session, renderer, resetGameLoopClock, platform }) {
     const btnStartFight = document.getElementById('btnStartFight');
     const stageBar = btnStartFight ? btnStartFight.parentElement.parentElement : null;
     const navRow = document.createElement('div');
-    navRow.className = 'flex items-center gap-2 pt-2';
+    navRow.id = 'selectNavRow';
+    navRow.className = 'select-nav-row flex items-center gap-2 pt-1.5';
     navRow.innerHTML =
-        '<button id="btnSelectHome" class="arcade-btn px-3 py-2.5 rounded-lg font-bold text-xs bg-slate-800 text-amber-300 border border-slate-600 shadow-[0_3px_0_#0f172a]">← HOME</button>' +
-        '<button id="btnStepToggle" class="arcade-btn flex-1 px-3 py-2.5 rounded-xl font-arcade text-xs sm:text-sm bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 border border-yellow-200 shadow-[0_3px_0_#78350f]">CHOOSE ARENA →</button>';
+        '<button id="btnSelectHome" class="arcade-btn select-home-btn rounded-lg font-bold text-xs bg-slate-800 text-amber-300 border border-slate-600 shadow-[0_3px_0_#0f172a]">← HOME</button>' +
+        '<button id="btnStepToggle" class="arcade-btn select-arena-btn rounded-xl font-bold text-xs bg-slate-900 text-amber-300 border-2 border-amber-400/70 shadow-[0_3px_0_#0f172a]">🗺️ ARENA: PURAN DHAKA ▸</button>' +
+        '<button id="btnQuickFight" class="arcade-btn arena-start hero-fight-cta font-arcade">⚔️ START KHELA! (FIGHT!)</button>';
     if (selectOverlayEl) selectOverlayEl.appendChild(navRow);
     const btnStepToggle = document.getElementById('btnStepToggle');
 
@@ -169,6 +171,7 @@ export function initUI({ session, renderer, resetGameLoopClock, platform }) {
     on('btnStartBonusDirect', () => screenFlow.startBonus());
     on('btnBonusTest', () => screenFlow.startBonus());
     on('btnStartFight', () => screenFlow.startFight());
+    on('btnQuickFight', () => screenFlow.startFight());
     on('btnResetMatch', () => screenFlow.rematch());
     on('btnOpenSelect', () => screenFlow.openSelect());
     on('btnFocusExit', () => screenFlow.openSelect());

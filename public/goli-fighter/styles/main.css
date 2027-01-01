@@ -2111,3 +2111,450 @@ body.gf-stream-mode #screen-fight section.grid {
     }
 }
 
+/* ====================================================================
+ * UI & MOBILE POLISH PASS — 5 Pinned Fixes
+ * 1. Full head-to-toe #previewCanvas inside #fighterPreview
+ * 2. Clean, decluttered arcade portrait tiles in #charGrid
+ * 3. Prominent glowing START KHELA! (FIGHT!) primary CTA (#btnQuickFight / #btnStartFight)
+ * 4. Sidewise swipeable horizontal Arena showcase carousel
+ * ==================================================================== */
+
+/* Fix 1: #fighterPreview full head-to-toe canvas */
+#fighterPreview {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+#fighterPreview .preview-stage {
+    position: relative !important;
+    flex: 1 1 54% !important;
+    min-height: clamp(120px, 44cqh, 230px) !important;
+    height: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    background: #0b0618 !important;
+}
+#fighterPreview #previewCanvas {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+}
+#fighterPreview .preview-info {
+    flex: 0 0 auto !important;
+    padding: clamp(5px, 1cqh, 10px) clamp(7px, 1cqw, 12px) !important;
+}
+#fighterPreview .preview-desc,
+#fighterPreview .legacy-slot {
+    display: none !important;
+}
+#fighterPreview .preview-name {
+    font-size: clamp(11px, 2.5cqh, 20px) !important;
+    line-height: 1.05 !important;
+    margin: 0 !important;
+}
+#fighterPreview .preview-title,
+#fighterPreview .preview-bangla {
+    font-size: clamp(7.5px, 1.35cqh, 11px) !important;
+    line-height: 1.2 !important;
+    margin-top: 1px !important;
+}
+#fighterPreview .preview-meta {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 4px !important;
+    margin-top: 4px !important;
+}
+#fighterPreview .preview-meta div {
+    padding: 2px 5px !important;
+    min-width: 0 !important;
+}
+#fighterPreview .preview-meta span {
+    display: block !important;
+    font-size: 6px !important;
+    line-height: 1 !important;
+    opacity: 0.75;
+}
+#fighterPreview .preview-meta strong {
+    display: block !important;
+    font-size: clamp(7.5px, 1.35cqh, 10.5px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+.preview-moves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 4px;
+}
+.preview-move-chip {
+    font-size: clamp(6.5px, 1.2cqh, 9.5px);
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.preview-move-chip.is-special {
+    color: #67e8f9;
+    border-color: rgba(56, 189, 248, 0.45);
+}
+.preview-move-chip.is-passive {
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.45);
+}
+#fighterPreview .stat-rows {
+    margin-top: 4px !important;
+    gap: 2px !important;
+}
+
+/* Fix 2: Clean, decluttered arcade portrait tiles in #charGrid */
+#charGrid.char-grid-clean {
+    display: grid !important;
+    gap: clamp(5px, 0.9cqw, 10px) !important;
+    align-content: center !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 2px !important;
+}
+#charGrid.landscape-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+#charGrid.portrait-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+#charGrid .char-card.char-tile {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    padding: clamp(3px, 0.6cqh, 6px) !important;
+    border-radius: 10px !important;
+    border: 2px solid #334155 !important;
+    background: #0f172a !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    gap: 3px !important;
+}
+#charGrid .char-card.char-tile.selected-p1 {
+    border-color: #f42a41 !important;
+    box-shadow: 0 0 14px rgba(244, 42, 65, 0.72), inset 0 0 10px rgba(244, 42, 65, 0.25) !important;
+}
+#charGrid .char-card.char-tile.selected-p2 {
+    border-color: #06b6d4 !important;
+    box-shadow: 0 0 14px rgba(6, 182, 212, 0.72), inset 0 0 10px rgba(6, 182, 212, 0.25) !important;
+}
+#charGrid .char-card.char-tile.selected-both {
+    border-color: #fbbf24 !important;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.72) !important;
+}
+#charGrid .char-card.char-tile.is-locked {
+    opacity: 0.68 !important;
+    background: #020617 !important;
+    border-color: #1e293b !important;
+}
+#charGrid .card-badges {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    display: flex;
+    gap: 2px;
+}
+#charGrid .card-badges .card-slot-badge {
+    font-family: 'Bungee', cursive;
+    font-size: clamp(7px, 1.25cqh, 9.5px) !important;
+    line-height: 1 !important;
+    padding: 2px 5px !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+#charGrid .card-portrait {
+    width: 100%;
+    height: clamp(50px, 16cqh, 112px) !important;
+    border-radius: 7px;
+    border: 1.5px solid #475569;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-color: #111827;
+}
+#charGrid .card-portrait.is-silhouette {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-color: #1e293b;
+}
+#charGrid .card-name {
+    margin: 0 !important;
+    font-size: clamp(7.5px, 1.55cqh, 11.5px) !important;
+    line-height: 1.15 !important;
+    color: #ffffff !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Fix 3: Prominent, unmissable START KHELA! (FIGHT!) hero CTA */
+#selectNavRow.select-nav-row {
+    display: flex !important;
+    align-items: stretch !important;
+    gap: clamp(6px, 1cqw, 12px) !important;
+    padding-top: clamp(4px, 0.9cqh, 8px) !important;
+    flex: 0 0 auto !important;
+}
+#btnSelectHome.select-home-btn {
+    flex: 0 0 auto !important;
+    padding: clamp(6px, 1.1cqh, 12px) clamp(10px, 1.4cqw, 16px) !important;
+    font-size: clamp(9px, 1.7cqh, 12.5px) !important;
+    white-space: nowrap !important;
+}
+#btnStepToggle.select-arena-btn {
+    flex: 1 1 0% !important;
+    padding: clamp(6px, 1.1cqh, 12px) clamp(10px, 1.6cqw, 18px) !important;
+    font-size: clamp(8.5px, 1.6cqh, 12px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+#btnQuickFight.hero-fight-cta,
+#btnStartFight.arena-start {
+    flex: 2 1 0% !important;
+    min-height: clamp(38px, 8cqh, 58px) !important;
+    padding: clamp(8px, 1.4cqh, 14px) clamp(14px, 2cqw, 26px) !important;
+    font-size: clamp(11px, 2.5cqh, 20px) !important;
+    letter-spacing: 0.04em !important;
+    color: #ffffff !important;
+    background: linear-gradient(90deg, #059669 0%, #f59e0b 52%, #e11d48 100%) !important;
+    border: 2.5px solid #fde047 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 #7f1d1d, 0 0 22px rgba(251, 191, 36, 0.55) !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75) !important;
+    animation: heroFightPulse 1.8s ease-in-out infinite;
+    white-space: nowrap !important;
+}
+@keyframes heroFightPulse {
+    0%, 100% { box-shadow: 0 4px 0 #7f1d1d, 0 0 16px rgba(251, 191, 36, 0.45); }
+    50% { box-shadow: 0 4px 0 #7f1d1d, 0 0 30px rgba(251, 191, 36, 0.85); }
+}
+
+/* Fix 4: Sidewise swipeable horizontal Arena showcase carousel */
+.arena-carousel-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 0.8cqw, 10px);
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.arena-nav-btn {
+    flex: 0 0 auto;
+    width: clamp(30px, 4.5cqw, 42px);
+    height: clamp(48px, 12cqh, 76px);
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 2px solid rgba(251, 191, 36, 0.75);
+    color: #fde047;
+    font-size: clamp(20px, 4cqh, 30px);
+    line-height: 1;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 0 #020617;
+    z-index: 3;
+}
+.arena-nav-btn:hover,
+.arena-nav-btn:focus-visible {
+    background: #fbbf24;
+    color: #020617;
+}
+.arena-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch;
+    gap: clamp(10px, 1.5cqw, 16px) !important;
+    padding: 6px 4px 10px !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    align-items: stretch !important;
+    scrollbar-width: thin;
+    scrollbar-color: #fbbf24 rgba(15, 23, 42, 0.5);
+}
+.arena-grid .arena-card {
+    flex: 0 0 clamp(178px, 34cqw, 300px) !important;
+    scroll-snap-align: center !important;
+    border-radius: 12px !important;
+}
+.arena-grid .arena-thumb {
+    aspect-ratio: 16 / 9 !important;
+    max-height: none !important;
+    min-height: clamp(86px, 28cqh, 168px) !important;
+}
+.arena-grid .arena-selected-tag {
+    display: none !important;
+}
+.arena-grid .arena-card.is-selected .arena-selected-tag {
+    display: inline-block !important;
+    font-size: 9px !important;
+    padding: 2px 7px !important;
+}
+.arena-grid .arena-name {
+    font-size: clamp(9.5px, 2cqh, 14px) !important;
+    padding: 4px 8px 0 !important;
+    margin: 4px 0 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
+}
+.arena-grid .arena-hazard {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    padding: 3px 8px 8px !important;
+    font-size: clamp(8px, 1.45cqh, 11px) !important;
+    line-height: 1.28 !important;
+    text-align: center !important;
+    color: #cbd5e1 !important;
+}
+
+@container stage (max-height: 360px) {
+    #fighterPreview {
+        width: clamp(118px, 28cqw, 160px) !important;
+        flex: 0 0 clamp(118px, 28cqw, 160px) !important;
+        max-width: clamp(118px, 28cqw, 160px) !important;
+    }
+    #fighterPreview .preview-stage {
+        min-height: clamp(90px, 42cqh, 150px) !important;
+        height: auto !important;
+        display: flex !important;
+    }
+    #fighterPreview #previewCanvas {
+        display: block !important;
+    }
+    #fighterPreview .preview-meta,
+    #fighterPreview .stat-rows {
+        display: none !important;
+    }
+    #charGrid .card-portrait {
+        height: clamp(44px, 18cqh, 76px) !important;
+    }
+}
+
+/* Mobile / Portrait clean vertical stack (prevents 2-col squish on 390x844 phones) */
+@media (max-width: 640px) {
+    body[data-screen="select"] #stage {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 100dvh !important;
+        aspect-ratio: auto !important;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+    #fighterPreview .preview-slot-tag {
+        position: absolute !important;
+        top: 5px !important;
+        left: 5px !important;
+        z-index: 4 !important;
+    }
+    #fighterPreview .preview-picking {
+        display: none !important;
+    }
+    #fighterPickLayout {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+    }
+    #fighterPreview {
+        flex-direction: row !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 112px !important;
+        height: 112px !important;
+    }
+    #fighterPreview .preview-stage {
+        flex: 0 0 132px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+    }
+    #fighterPreview .preview-info {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        padding: 6px 8px !important;
+        overflow: hidden !important;
+    }
+    #fighterPreview .preview-meta,
+    #fighterPreview .stat-rows {
+        display: none !important;
+    }
+    #charGrid.char-grid-clean,
+    #charGrid.landscape-grid,
+    #charGrid.portrait-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        align-content: start !important;
+        gap: 5px !important;
+        flex: 1 1 0% !important;
+    }
+    #charGrid .card-portrait {
+        height: 62px !important;
+    }
+    #charGrid .card-name {
+        font-size: 8px !important;
+        line-height: 1.1 !important;
+    }
+    #btnSelectHome.select-home-btn {
+        padding: 8px 9px !important;
+        font-size: 9px !important;
+    }
+    #btnStepToggle.select-arena-btn {
+        padding: 8px 8px !important;
+        font-size: 8.5px !important;
+        flex: 0 1 auto !important;
+        max-width: 120px !important;
+    }
+    #btnQuickFight.hero-fight-cta {
+        flex: 1 1 0% !important;
+        font-size: 10.5px !important;
+        padding: 8px 10px !important;
+    }
+    .arena-actions {
+        flex-direction: column !important;
+        gap: 6px !important;
+    }
+    .arena-actions > button {
+        width: 100% !important;
+    }
+}
+
+
+

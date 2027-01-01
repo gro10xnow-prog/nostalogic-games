@@ -931,7 +931,7 @@ export class Fighter {
                         const dmg = (this.state === 'punch' || this.state === 'air_punch') ? 10 : (this.state === 'dir_special' ? 22 : 16);
                         for (let ti = 0; ti < targets.length; ti++) {
                             const bt = targets[ti];
-                            if (bt && bt.hp > 0 && s.rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, bt.x - 95, bt.y - 118, 190, 118)) {
+                            if (bt && bt.hp > 0 && s.rectsOverlap(hitBox.x, hitBox.y, hitBox.w, hitBox.h, bt.x - 135, bt.y - 210, 270, 210)) {
                                 s.damageBonusBanglaTesla(dmg, this, bt);
                                 hitAnyTesla = true;
                             }

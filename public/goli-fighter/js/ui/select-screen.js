@@ -6,7 +6,7 @@ import { CHARACTERS, STAGES } from '../data.js';
 import { Fighter } from '../fighter.js';
 import { renderFighterRig } from '../arena-renderer.js';
 import { GROUND_Y } from '../match-session.js';
-import { renderFighterPortraitToDataURL } from '../sprites.js';
+import { renderFighterPortraitToDataURL, loadFighterSprite } from '../sprites.js';
 import { sfx } from '../sound.js';
 import { GoliEvents, isReducedMotion } from '../utils.js';
 
@@ -22,76 +22,35 @@ let renderCharacterCards = function () {
     ];
 
     if (isPort) {
-        // DEFECT NOTE #8: Item 1, 2, 7 - In portrait frame mode, render all 11 fighters + 2 silhouettes in a 7-column grid
-        charGridEl.className = 'grid grid-cols-7 gap-1 w-full my-0.5';
+        // Clean arcade portrait tiles — big faces & bold names; full stats live in #fighterPreview
+        charGridEl.className = 'char-grid-clean portrait-grid w-full my-0.5';
         charGridEl.style.display = 'grid';
-        charGridEl.style.setProperty('grid-template-columns', 'repeat(7, minmax(0, 1fr))', 'important');
-
-        const SHORT_ORIGIN = {
-            'kader': 'Bangshal',
-            'haji': 'Nazira',
-            'bagh': 'Satkhira',
-            'jamuna': 'Shahbagh',
-            'baul': 'Kushtia',
-            'rupa': 'Sylhet',
-            'aparajita': 'Sonargaon',
-            'borobhai': 'VIP Dock',
-            'phatakeshto': 'Udyan',
-            'shesh_alam': 'Motijheel',
-            'escobar': 'CTG Port',
-            'baba_dewan': 'Dhaka',
-            'game_baba': 'Gaming'
-        };
-
-        const SHORT_SPECIAL = {
-            'kader': 'Wheel Toss',
-            'haji': 'Naga Fire',
-            'bagh': 'Claw Wave',
-            'jamuna': 'Storm Bolt',
-            'baul': 'Sonic Wave',
-            'rupa': 'Razor Swirl',
-            'aparajita': 'Agni Spiral',
-            'borobhai': 'Loan Bless',
-            'phatakeshto': 'Tyre Roll',
-            'shesh_alam': 'Acct Freeze',
-            'escobar': 'Takeover',
-            'baba_dewan': 'Sling-Shock',
-            'game_baba': 'Cyber Drone'
-        };
+        charGridEl.style.gridTemplateColumns = '';
 
         CHARACTERS.forEach((c, idx) => {
             const isP1 = idx === session.selectedP1Index;
             const isP2 = idx === session.selectedP2Index;
             const portraitUrl = renderFighterPortraitToDataURL(c);
-            const shortOrigin = SHORT_ORIGIN[c.id] || c.origin.split(',')[0];
-            const shortSpecial = SHORT_SPECIAL[c.id] || c.specialName.split(' ')[0];
 
             const card = document.createElement('div');
-            card.className = `char-card cursor-pointer rounded-lg p-1 bg-slate-900 border flex flex-col justify-between relative select-none ${
+            card.setAttribute('data-fighter-idx', String(idx));
+            card.className = `char-card char-tile cursor-pointer relative select-none ${
                 isP1 && isP2
-                    ? 'border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.7)]'
+                    ? 'selected-both border-amber-400'
                     : isP1
-                    ? 'selected-p1 border-rose-500'
+                    ? 'selected-p1'
                     : isP2
-                    ? 'selected-p2 border-cyan-400'
-                    : 'border-slate-700 hover:border-amber-400/60'
+                    ? 'selected-p2'
+                    : 'border-slate-700 hover:border-amber-400/70'
             }`;
 
             card.innerHTML = `
-                <div style="min-width:0;">
-                    <div class="flex items-center justify-between gap-0.5 mb-0.5">
-                        <span class="card-origin text-amber-300 font-bold">${shortOrigin}</span>
-                        <div class="flex gap-0.5 shrink-0">
-                            ${isP1 ? '<span class="card-slot-badge font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
-                            ${isP2 ? `<span class="card-slot-badge font-arcade rounded bg-cyan-500 text-slate-950">${session.gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
-                        </div>
-                    </div>
-                    <div class="card-thumb mb-0.5 relative overflow-hidden" style="background-image: url('${portraitUrl}'); background-size: cover; background-position: center; border: 1px solid ${c.projColor};"></div>
-                    <h3 class="font-arcade text-white">${c.name}</h3>
+                <div class="card-badges">
+                    ${isP1 ? '<span class="card-slot-badge bg-rose-600 text-white">P1</span>' : ''}
+                    ${isP2 ? `<span class="card-slot-badge bg-cyan-500 text-slate-950">${session.gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
                 </div>
-                <div class="card-specials">
-                    <div class="text-cyan-300 font-bold truncate">★ ${shortSpecial}</div>
-                </div>
+                <div class="card-portrait" style="background-image: url('${portraitUrl}'); border-color: ${c.projColor};"></div>
+                <h3 class="card-name font-arcade">${c.name}</h3>
             `;
 
             card.addEventListener('click', () => {
@@ -111,36 +70,23 @@ let renderCharacterCards = function () {
             charGridEl.appendChild(card);
         });
 
-        // Silhouette slots 12 & 13 (Bodi & Dana Kata Pori)
         silhouettes.forEach(s => {
             const sCard = document.createElement('div');
-            sCard.className = 'char-card rounded-lg p-1 bg-slate-950/90 border border-slate-800 flex flex-col justify-between relative select-none opacity-75';
+            sCard.className = 'char-card char-tile is-locked relative select-none';
             sCard.innerHTML = `
-                <div style="min-width:0;">
-                    <div class="flex items-center justify-between gap-0.5 mb-0.5">
-                        <span class="card-origin text-slate-400 font-bold">SECRET</span>
-                        <span class="card-slot-badge font-arcade rounded bg-amber-500/20 text-amber-300">SOON</span>
-                    </div>
-                    <div class="card-thumb mb-0.5 flex items-center justify-center bg-slate-900 border border-slate-800">
-                        <span class="font-bangla text-[6px] text-slate-500">${s.bangla}</span>
-                    </div>
-                    <h3 class="font-arcade text-slate-400">${s.name}</h3>
+                <div class="card-badges"><span class="card-slot-badge bg-amber-500/25 text-amber-300">SOON</span></div>
+                <div class="card-portrait is-silhouette">
+                    <span class="font-bangla text-slate-500">${s.bangla}</span>
                 </div>
-                <div class="card-specials text-center text-amber-400 font-arcade">LOCK</div>
+                <h3 class="card-name font-arcade text-slate-400">${s.name}</h3>
             `;
             charGridEl.appendChild(sCard);
         });
 
     } else {
-        charGridEl.className = 'flex flex-col gap-1.5 my-1 w-full';
-        charGridEl.style.display = '';
+        charGridEl.className = 'char-grid-clean landscape-grid w-full my-0.5';
+        charGridEl.style.display = 'grid';
         charGridEl.style.gridTemplateColumns = '';
-
-        const row1El = document.createElement('div');
-        row1El.className = 'grid grid-cols-7 gap-1.5 w-full';
-
-        const row2El = document.createElement('div');
-        row2El.className = 'grid grid-cols-6 gap-1.5 w-[85.7%] mx-auto';
 
         CHARACTERS.forEach((c, idx) => {
             const isP1 = idx === session.selectedP1Index;
@@ -148,41 +94,24 @@ let renderCharacterCards = function () {
             const portraitUrl = renderFighterPortraitToDataURL(c);
 
             const card = document.createElement('div');
-            card.className = `char-card cursor-pointer rounded-xl p-1.5 sm:p-2 bg-slate-900 border-2 flex flex-col justify-between relative select-none ${
+            card.setAttribute('data-fighter-idx', String(idx));
+            card.className = `char-card char-tile cursor-pointer relative select-none ${
                 isP1 && isP2
-                    ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)]'
+                    ? 'selected-both border-amber-400'
                     : isP1
                     ? 'selected-p1'
                     : isP2
                     ? 'selected-p2'
-                    : 'border-slate-700 hover:border-amber-400/60'
+                    : 'border-slate-700 hover:border-amber-400/70'
             }`;
 
             card.innerHTML = `
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-0.5">
-                        <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 whitespace-normal leading-tight">
-                            ${c.origin}
-                        </span>
-                        <div class="flex gap-1 shrink-0">
-                            ${isP1 ? '<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-rose-600 text-white">P1</span>' : ''}
-                            ${isP2 ? `<span class="px-1 py-0.5 text-[8px] font-arcade rounded bg-cyan-500 text-slate-950">${session.gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
-                        </div>
-                    </div>
-
-                    <div class="h-12 rounded-lg mb-1 flex items-center justify-between px-1.5 relative overflow-hidden"
-                         style="background-image: url('${portraitUrl}'); background-size: cover; background-position: center; border: 1.5px solid ${c.projColor}">
-                        <span class="ml-auto font-bangla font-bold text-[10px] text-amber-300 bg-slate-950/80 px-1 py-0.5 rounded border border-amber-400/40">${c.banglaName}</span>
-                    </div>
-
-                    <h3 class="font-arcade text-[10px] sm:text-[11px] text-white leading-tight truncate">${c.name}</h3>
-                    <p class="card-title-line text-[8.5px] sm:text-[9px] text-amber-400 font-semibold mb-0.5 truncate">${String(c.title).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').replace(/\s+/g, ' ').trim()}</p>
+                <div class="card-badges">
+                    ${isP1 ? '<span class="card-slot-badge bg-rose-600 text-white">P1</span>' : ''}
+                    ${isP2 ? `<span class="card-slot-badge bg-cyan-500 text-slate-950">${session.gameMode === '2P' ? 'P2' : 'CPU'}</span>` : ''}
                 </div>
-
-                <div class="border-t border-slate-800 pt-0.5 text-[8.5px] sm:text-[9px] space-y-0.5">
-                    <div class="text-cyan-300 font-bold whitespace-normal leading-tight">★ ${c.specialName}</div>
-                    <div class="text-emerald-400 font-semibold whitespace-normal leading-tight">⚡ ${c.passiveName}</div>
-                </div>
+                <div class="card-portrait" style="background-image: url('${portraitUrl}'); border-color: ${c.projColor};"></div>
+                <h3 class="card-name font-arcade">${c.name}</h3>
             `;
 
             card.addEventListener('click', () => {
@@ -196,49 +125,26 @@ let renderCharacterCards = function () {
                 }
                 updateSlotToggleUI();
                 renderCharacterCards();
+                GoliEvents.emit('selectChange');
             });
 
-            if (idx < 7) {
-                row1El.appendChild(card);
-            } else {
-                row2El.appendChild(card);
-            }
+            charGridEl.appendChild(card);
         });
 
         silhouettes.forEach(s => {
             const sCard = document.createElement('div');
-            sCard.className = 'char-card rounded-xl p-1.5 sm:p-2 bg-slate-950/90 border-2 border-slate-800 flex flex-col justify-between relative select-none opacity-85';
+            sCard.className = 'char-card char-tile is-locked relative select-none';
             sCard.innerHTML = `
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-0.5">
-                        <span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800 truncate">
-                            SECRET
-                        </span>
-                        <span class="px-1 py-0.5 text-[7.5px] font-arcade rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                            COMING SOON
-                        </span>
-                    </div>
-
-                    <div class="h-12 rounded-lg mb-1 flex items-center justify-center relative overflow-hidden bg-slate-900 border border-slate-800 shadow-inner">
-                        <svg class="w-8 h-8 text-slate-700" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/>
-                        </svg>
-                        <span class="absolute bottom-1 right-1 font-bangla font-bold text-[9px] text-slate-400 bg-black/60 px-1 rounded">${s.bangla}</span>
-                    </div>
-
-                    <h3 class="font-arcade text-[10px] sm:text-[11px] text-slate-300 leading-tight truncate">${s.name}</h3>
-                    <p class="card-title-line text-[8.5px] sm:text-[9px] text-slate-400 font-semibold mb-0.5 truncate">${s.title}</p>
+                <div class="card-badges"><span class="card-slot-badge bg-amber-500/25 text-amber-300">SOON</span></div>
+                <div class="card-portrait is-silhouette">
+                    <svg class="w-7 h-7 text-slate-600" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/>
+                    </svg>
                 </div>
-
-                <div class="border-t border-slate-800 pt-0.5 text-[8.5px] text-center">
-                    <span class="text-amber-400 font-arcade text-[8px] tracking-wider animate-pulse">LOCKED</span>
-                </div>
+                <h3 class="card-name font-arcade text-slate-400">${s.name}</h3>
             `;
-            row2El.appendChild(sCard);
+            charGridEl.appendChild(sCard);
         });
-
-        charGridEl.appendChild(row1El);
-        charGridEl.appendChild(row2El);
     }
 }
 
@@ -252,16 +158,33 @@ function updateSlotToggleUI() {
     }
 }
 
-function applySelectStep(step) {
+function updateArenaToggleLabel(step) {
+    if (!btnStepToggle) return;
     if (step === 'fighters') {
-        charGridEl.style.display = '';
+        const curStage = STAGES[session.selectedStageIndex];
+        const stageName = curStage ? curStage.name : 'PURAN DHAKA';
+        btnStepToggle.textContent = `🗺️ ARENA: ${stageName} ▸`;
+    } else {
+        btnStepToggle.textContent = '← BACK TO FIGHTERS';
+    }
+}
+
+function applySelectStep(step) {
+    const quickFightBtn = document.getElementById('btnQuickFight');
+    if (step === 'fighters') {
+        charGridEl.style.display = 'grid';
         if (stageBar) stageBar.style.display = 'none';
-        if (btnStepToggle) btnStepToggle.textContent = 'CHOOSE ARENA →';
+        if (quickFightBtn) quickFightBtn.style.display = '';
     } else {
         charGridEl.style.display = 'none';
         if (stageBar) stageBar.style.display = '';
-        if (btnStepToggle) btnStepToggle.textContent = '← BACK TO FIGHTERS';
+        if (quickFightBtn) quickFightBtn.style.display = 'none';
+        const selCard = document.querySelector(`.stage-btn[data-stage="${session.selectedStageIndex}"]`);
+        if (selCard && selCard.scrollIntoView) {
+            setTimeout(() => selCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 40);
+        }
     }
+    updateArenaToggleLabel(step);
     if (selectOverlayEl) selectOverlayEl.scrollTop = 0;
 }
 
@@ -285,9 +208,23 @@ document.querySelectorAll('.stage-btn').forEach(btn => {
             b.classList.toggle('is-selected', on);
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
+        if (btn.scrollIntoView) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+        updateArenaToggleLabel(screenFlow.getState().selectStep);
         GoliEvents.emit('selectChange');
     });
 });
+
+const btnArenaPrev = document.getElementById('btnArenaPrev');
+const btnArenaNext = document.getElementById('btnArenaNext');
+const arenaGridEl = document.querySelector('.arena-grid');
+if (btnArenaPrev && arenaGridEl) {
+    btnArenaPrev.addEventListener('click', () => arenaGridEl.scrollBy({ left: -260, behavior: 'smooth' }));
+}
+if (btnArenaNext && arenaGridEl) {
+    btnArenaNext.addEventListener('click', () => arenaGridEl.scrollBy({ left: 260, behavior: 'smooth' }));
+}
 
 document.querySelectorAll('.mode-card').forEach(function (card) {
     card.addEventListener('click', function () {
@@ -401,14 +338,14 @@ window.addEventListener('orientationchange', onSelectViewportChange);
             if (typeof Fighter !== 'function') throw new Error('no rig');
             var f = new Fighter(slot === 'P1' ? 1 : 2, char, 480, slot === 'P1' ? 1 : -1);
             f.josh = 0;        // no aura ring on the marquee
-            f.height = 400;    // pushes the in-fight player tag off-canvas
+            f.height = 300;
             f.animTick = tick;
-            // Big Zoomed profile (~2.2x zoom scale, filling >=75% of preview height, centered on chest/head)
-            var S = 0.916, groundCanvasY = 275;
+            // Full head-to-toe framing inside the 380x230 preview box with clean headroom
+            var S = Math.min(0.60, (H - 18) / 345), groundCanvasY = H - 10;
             pctx.save();
             pctx.scale(S, S);
             pctx.translate((W / 2) / S - 480, groundCanvasY / S - GROUND_Y);
-            renderFighterRig(pctx, f, { GROUND_Y, matchState: session.matchState, gameMode: session.gameMode, showHitboxes: false });
+            renderFighterRig(pctx, f, { GROUND_Y, matchState: session.matchState, gameMode: session.gameMode, showHitboxes: false, hideTag: true });
             pctx.restore();
         } catch (e) {
             // Fallback: the largest portrait render the game provides
@@ -434,6 +371,10 @@ window.addEventListener('orientationchange', onSelectViewportChange);
         els.desc.textContent = char.desc || '';
         els.origin.textContent = char.origin || '';
         els.weapon.textContent = char.weaponName || '';
+        var specEl = document.getElementById('previewSpecial');
+        var passEl = document.getElementById('previewPassive');
+        if (specEl) specEl.textContent = '★ ' + (char.specialName || '');
+        if (passEl) passEl.textContent = '⚡ ' + String(char.passiveName || '').split('(')[0].trim();
         els.hpFill.style.width = Math.round(char.maxHp / maxHp * 100) + '%';
         els.hpVal.textContent = String(char.maxHp);
         els.powerFill.style.width = Math.round(char.powerMult / maxPower * 100) + '%';
@@ -484,6 +425,15 @@ window.addEventListener('orientationchange', onSelectViewportChange);
     });
     if (btnModeToggle) btnModeToggle.addEventListener('click', function () { setTimeout(updatePreview, 0); });
 
+    var _selectPreloaded = false;
+    var _spriteRefreshTimer = null;
+    function preloadRosterSpritesForSelect() {
+        if (_selectPreloaded) return;
+        _selectPreloaded = true;
+        CHARACTERS.forEach(function (c) {
+            loadFighterSprite(c.id);
+        });
+    }
     function syncPreviewVisibility() {
         var stageBar = document.getElementById('btnStartFight') ? document.getElementById('btnStartFight').parentElement.parentElement : null;
         if (stageBar) layout.style.display = (stageBar.style.display === 'none') ? '' : 'none';
@@ -491,14 +441,23 @@ window.addEventListener('orientationchange', onSelectViewportChange);
             var want = MODE_LABELS[session.gameMode] || session.gameMode;
             if (els.badge.textContent !== want) els.badge.textContent = want;
         }
+        var screen = document.getElementById('screen-select');
+        if (screen && screen.classList.contains('active')) {
+            preloadRosterSpritesForSelect();
+        }
     }
     syncPreviewVisibility();
     GoliEvents.on('screenChange', function () { syncPreviewVisibility(); updatePreview(); });
     GoliEvents.on('selectStepChange', syncPreviewVisibility);
     GoliEvents.on('spriteLoaded', function () {
         var screen = document.getElementById('screen-select');
-        if (screen && screen.classList.contains('active') && lastChar) {
-            drawPreviewFighter(lastChar, lastSlot);
+        if (screen && screen.classList.contains('active')) {
+            if (_spriteRefreshTimer) clearTimeout(_spriteRefreshTimer);
+            _spriteRefreshTimer = setTimeout(function () {
+                _spriteRefreshTimer = null;
+                renderCharacterCards();
+                if (lastChar) drawPreviewFighter(lastChar, lastSlot);
+            }, 80);
         }
     });
 
