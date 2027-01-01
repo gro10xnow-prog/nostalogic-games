@@ -1,7 +1,8 @@
 const CACHE_NAME = 'nostalogic-shell-v1'
 const GOLI_CACHE_NAME = 'nostalogic-goli-v22'
+const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v2'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
-const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME])
+const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME])
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -75,6 +76,22 @@ self.addEventListener('fetch', (event) => {
     path.startsWith('/goli-fighter/styles/')
   ) {
     event.respondWith(staleWhileRevalidate(event, event.request, GOLI_CACHE_NAME))
+    return
+  }
+
+  if (path.startsWith('/superleague/images/')) {
+    event.respondWith(cacheFirst(event.request, SUPERLEAGUE_CACHE_NAME))
+    return
+  }
+
+  if (
+    path === '/superleague/' ||
+    path === '/superleague/index.html' ||
+    path === '/superleague/styles.css' ||
+    path.startsWith('/superleague/js/') ||
+    path.startsWith('/superleague/data/')
+  ) {
+    event.respondWith(staleWhileRevalidate(event, event.request, SUPERLEAGUE_CACHE_NAME))
     return
   }
 
