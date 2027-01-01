@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { createMatchSession } from '../../public/goli-fighter/js/match-session.js';
+import { COMBAT_CONFIG } from '../../public/goli-fighter/js/data.js';
 import { PROP_SPRITE_REGISTRY } from '../../public/goli-fighter/js/sprites.js';
 
 function startActiveBonus(seed = 2027) {
@@ -119,7 +120,7 @@ describe('Rasta Clear! Multi-Tesla Dhaka Gridlock Bonus Mode', () => {
         s.p1.josh = 30;
         s.p1.invulnTimer = 0;
         s.p1.triggerParry();
-        expect(s.p1.parryWindow).toBe(9);
+        expect(s.p1.parryWindow).toBe(COMBAT_CONFIG.parry.windowF);
 
         s.step({});
         expect(s.p1.hp).toBe(100);

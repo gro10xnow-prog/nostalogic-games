@@ -329,6 +329,37 @@ export function renderFighterRig(ctx, f, opts = {}) {
                 // RESTORE the single outer ctx.save() from line 4225
                 ctx.restore();
 
+                // Diegetic Fakiri Parry golden shield ring & Goli Burst expanding shockwave ring
+                if (f.parryWindow > 0) {
+                    const reduced = isReducedMotion();
+                    const pulse = reduced ? 0.55 : (0.45 + Math.abs(Math.sin((f.animTick || 0) * 0.6)) * 0.35);
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(253, 224, 71, ${pulse.toFixed(2)})`;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y - (f.height || 300) * 0.5, 76, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                if (f.burstRingTimer > 0) {
+                    const reduced = isReducedMotion();
+                    const progress = 1 - (f.burstRingTimer / 20);
+                    const ringR = reduced ? 110 : (40 + progress * 150);
+                    const ringA = Math.max(0.08, (1 - progress) * 0.9);
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${ringA.toFixed(2)})`;
+                    ctx.lineWidth = 7 * (1 - progress * 0.5);
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y - (f.height || 300) * 0.48, ringR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = `rgba(253, 224, 71, ${(ringA * 0.7).toFixed(2)})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y - (f.height || 300) * 0.48, Math.max(12, ringR - 14), 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
                 // Player Indicator Tag above head (only in actual combat matches)
                 if (!_hideTag && typeof _matchState !== 'undefined' && (_matchState === 'FIGHT' || _matchState === 'ROUND_OVER' || _matchState === 'VICTORY')) {
                     ctx.save();
@@ -3008,18 +3039,47 @@ function drawHUD(ctx) {
         );
     }
 
+    // Slim Special Cooldown Pips directly underneath Josh text (y=114)
+    const drawSpecialCooldownBar = (fighter, x, y, width, isLeft) => {
+        const cd = Math.max(0, fighter.specialCooldown || 0);
+        const maxCd = Math.max(1, fighter.specialCooldownMax || 132);
+        const ready = cd <= 0;
+        const fillRatio = ready ? 1 : Math.max(0, Math.min(1, 1 - cd / maxCd));
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(x, y, width, 4);
+        ctx.fillStyle = ready ? '#10b981' : '#f59e0b';
+        const fw = Math.round(fillRatio * width);
+        if (isLeft) ctx.fillRect(x, y, fw, 4);
+        else ctx.fillRect(x + width - fw, y, fw, 4);
+        ctx.strokeStyle = ready ? '#34d399' : '#fbbf24';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(x, y, width, 4);
+        ctx.font = 'bold 9px Rajdhani';
+        ctx.fillStyle = ready ? '#6ee7b7' : '#fcd34d';
+        ctx.textAlign = isLeft ? 'left' : 'right';
+        ctx.fillText(
+            ready ? 'SPEC READY' : `SPEC ${(cd / 60).toFixed(1)}s`,
+            isLeft ? (x + width + 6) : (x - 6),
+            y + 5
+        );
+        ctx.restore();
+    };
+    drawSpecialCooldownBar(p1, 35, 114, 150, true);
+    if (!isBonusStage) drawSpecialCooldownBar(p2, 775, 114, 150, false);
+
     // Combo Counters + v0.7 Total Damage & Scaling Readout
     if (p1.comboCount > 1) {
         ctx.font = 'bold 19px "Bungee", cursive';
         ctx.fillStyle = '#fbbf24';
         ctx.textAlign = 'left';
-        ctx.fillText(`${p1.comboCount} HIT COMBO! (${p1.comboDamage} DMG)`, 38, 130);
+        ctx.fillText(`${p1.comboCount} HIT COMBO! (${p1.comboDamage} DMG)`, 38, 138);
     }
     if (!isBonusStage && p2.comboCount > 1) {
         ctx.font = 'bold 19px "Bungee", cursive';
         ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'right';
-        ctx.fillText(`${p2.comboCount} HIT COMBO! (${p2.comboDamage} DMG)`, 922, 130);
+        ctx.fillText(`${p2.comboCount} HIT COMBO! (${p2.comboDamage} DMG)`, 922, 138);
     }
 
     // Cinematic 3-Bar GOLI FINISHER Freeze-Frame Splash Banner

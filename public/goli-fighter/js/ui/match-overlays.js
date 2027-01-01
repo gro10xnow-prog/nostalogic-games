@@ -241,6 +241,7 @@ export function initMatchOverlays({ session, screenFlow }) {
         quote: document.getElementById('vicQuote'),
         score: document.getElementById('vicScore'),
         topScore: document.getElementById('vicTopScore'),
+        skillStats: document.getElementById('vicSkillStats'),
         stamp: document.getElementById('vicStamp'),
         stampGrade: document.getElementById('vicStampGrade'),
         stampTitle: document.getElementById('vicStampTitle'),
@@ -333,6 +334,23 @@ export function initMatchOverlays({ session, screenFlow }) {
         els.quote.textContent = w.char.winningQuote || w.char.quote || '';
         els.score.textContent = pad6(session.arcadeScore);
         els.topScore.textContent = pad6(topScoreVal());
+
+        if (els.skillStats) {
+            var allStats = session.skillStats || null;
+            var statKey = (session.gameMode === '2P' && side === 'P2') ? 'p2' : 'p1';
+            var st = allStats ? allStats[statKey] : null;
+            if (st) {
+                els.skillStats.innerHTML =
+                    '<span class="vic-skill-pill">PARRIES <strong>' + (st.parries | 0) + '</strong></span>' +
+                    '<span class="vic-skill-pill is-reflect">REFLECTS <strong>' + (st.reflects | 0) + '</strong></span>' +
+                    '<span class="vic-skill-pill is-whiff">WHIFF PUNISH <strong>' + (st.whiffPunishes | 0) + '</strong></span>' +
+                    '<span class="vic-skill-pill is-burst">BURSTS <strong>' + (st.bursts | 0) + '</strong></span>' +
+                    '<span class="vic-skill-pill">MAX COMBO <strong>' + (st.maxCombo | 0) + '</strong></span>';
+                els.skillStats.hidden = false;
+            } else {
+                els.skillStats.hidden = true;
+            }
+        }
 
         if (res.kind === 'continue') {
             els.heading.textContent = 'K.O.!';

@@ -5,6 +5,7 @@
  ********************************************************************/
 
 import { getFighterProfile } from './fighter-catalog.js';
+import { COMBAT_CONFIG } from './data.js';
 
 const ARCHETYPE_TUNING = Object.freeze({
     rushdown: Object.freeze({
@@ -102,8 +103,11 @@ export function computeAIInput(ai, target, session) {
     const absDist = Math.abs(dx);
     const isLateOrBoss = isBoss || (campaign && session.arcadeStageNum >= 5);
     const difficultyScale = campaign
-        ? Math.min(1.55, 0.78 + session.arcadeStageNum * 0.14 + (isBoss ? 0.2 : 0))
-        : (isBoss ? 1.25 : 1.0);
+        ? Math.min(1.45, 0.55 + session.arcadeStageNum * 0.11 + (isBoss ? 0.15 : 0))
+        : (isBoss ? 1.2 : 0.9);
+    const activeOwnProjs = session.projectiles.filter((p) => p && p.owner === ai.playerNum && !p.isUlti && !p.isPickup).length;
+    const canFireSpecial = (ai.specialCooldown ?? 0) <= 0;
+    const canFireProjectile = canFireSpecial && activeOwnProjs < COMBAT_CONFIG.maxActiveProjectilesPerFighter;
 
     // Jump over or Parry rogue "Bangla Tesla" stage hazard!
     if (session.stageHazard.active && Math.abs(session.stageHazard.x - ai.x) < 165 && ai.y >= groundY) {
@@ -112,12 +116,13 @@ export function computeAIInput(ai, target, session) {
         return input;
     }
 
-    // Defend or Parry incoming projectiles
-    const incomingProj = session.projectiles.find((p) => p.owner !== ai.playerNum && Math.abs(p.x - ai.x) < 135);
+    // Defend, Jump over, or Parry incoming projectiles
+    const incomingProj = session.projectiles.find((p) => p.owner !== ai.playerNum && Math.abs(p.x - ai.x) < 165);
     if (incomingProj) {
-        if (isBoss && rand() < 0.28) ai.triggerParry();
-        else if (rand() < 0.55) applyBlockInput(input, ai, target, groundY);
-        else if (ai.y >= groundY) input.up = true;
+        const projRoll = rand();
+        if ((isBoss || archetype === 'counter') && projRoll < 0.22) ai.triggerParry();
+        else if (!incomingProj.isUlti && ai.y >= groundY && projRoll < 0.62) input.up = true;
+        else if (projRoll < 0.92) applyBlockInput(input, ai, target, groundY);
         return input;
     }
 
@@ -127,8 +132,8 @@ export function computeAIInput(ai, target, session) {
             ai.triggerAttack('kick');
             return input;
         }
-        if ((ai.state === 'kick' || ai.state === 'launcher') && rand() < 0.28 * difficultyScale * tuning.cancelMult) {
-            const chainMove = (ai.josh >= 33 ? rand() < 0.55 : rand() < 0.35) ? 'special' : 'dir_special_fwd';
+        if ((ai.state === 'kick' || ai.state === 'launcher') && canFireSpecial && rand() < 0.28 * difficultyScale * tuning.cancelMult) {
+            const chainMove = (canFireProjectile && (ai.josh >= 33 ? rand() < 0.55 : rand() < 0.35)) ? 'special' : 'dir_special_fwd';
             ai.triggerAttack(chainMove);
             return input;
         }
@@ -184,8 +189,11 @@ export function computeAIInput(ai, target, session) {
         else input.right = true;
         if (rand() < 0.045 * difficultyScale) {
             ai.triggerDash(-Math.sign(dx || 1));
-        } else if (rand() < tuning.specialChance * difficultyScale) {
-            ai.triggerAttack(profile.dirSpecial?.projectile ? 'dir_special_down' : 'special');
+        } else if (canFireSpecial && rand() < tuning.specialChance * difficultyScale) {
+            const useDir = profile.dirSpecial?.projectile;
+            if (useDir || canFireProjectile) {
+                ai.triggerAttack(useDir ? 'dir_special_down' : 'special');
+            }
         }
         return input;
     }
@@ -199,15 +207,15 @@ export function computeAIInput(ai, target, session) {
         }
         if (ai.josh >= 100 && rand() < 0.045 * difficultyScale) {
             ai.triggerAttack('ulti');
-        } else if (absDist < 205 && rand() < 0.025 * difficultyScale) {
+        } else if (canFireSpecial && absDist < 205 && rand() < 0.025 * difficultyScale) {
             ai.triggerAttack(profile.dirSpecial?.projectile ? 'dir_special_down' : 'dir_special_fwd');
-        } else if (rand() < tuning.specialChance * difficultyScale) {
+        } else if (canFireProjectile && rand() < tuning.specialChance * difficultyScale) {
             ai.triggerAttack('special');
         }
     } else if (absDist > 95) {
         // Footsie Spacing & Whiff Punish
         if (targetRecoveringWhiff && rand() < 0.45 * difficultyScale * tuning.whiffPunishMult) {
-            const punishMove = absDist > 135 ? 'dir_special_fwd' : (rand() < 0.5 ? 'sweep' : 'kick');
+            const punishMove = (canFireSpecial && absDist > 135) ? 'dir_special_fwd' : (rand() < 0.5 ? 'sweep' : 'kick');
             ai.triggerAttack(punishMove);
             return input;
         }
@@ -227,11 +235,14 @@ export function computeAIInput(ai, target, session) {
 
         if (ai.josh >= 100 && absDist > 110 && rand() < 0.03 * difficultyScale) {
             ai.triggerAttack('ulti');
-        } else if (archetype === 'zoner' && rand() < tuning.specialChance * difficultyScale) {
-            ai.triggerAttack(rand() < 0.55 && profile.dirSpecial?.projectile ? 'dir_special_down' : 'special');
+        } else if (archetype === 'zoner' && canFireSpecial && rand() < tuning.specialChance * difficultyScale) {
+            const useDir = rand() < 0.55 && profile.dirSpecial?.projectile;
+            if (useDir || canFireProjectile) {
+                ai.triggerAttack(useDir ? 'dir_special_down' : 'special');
+            }
         } else if (absDist < 135 && rand() < 0.024 * difficultyScale) {
             ai.triggerAttack(rand() < 0.5 ? 'sweep' : 'kick');
-        } else if (rand() < 0.022 * difficultyScale) {
+        } else if (canFireSpecial && rand() < 0.022 * difficultyScale) {
             ai.triggerAttack('dir_special_fwd');
         }
     } else {
@@ -250,7 +261,7 @@ export function computeAIInput(ai, target, session) {
             ai.triggerAttack('launcher');
         } else if (roll < 0.145 * difficultyScale) {
             ai.triggerAttack('sweep');
-        } else if (roll < 0.17 * difficultyScale) {
+        } else if (canFireSpecial && roll < 0.17 * difficultyScale) {
             ai.triggerAttack('dir_special_fwd');
         } else if (roll < 0.19 && ai.josh >= 100) {
             ai.triggerAttack('ulti');

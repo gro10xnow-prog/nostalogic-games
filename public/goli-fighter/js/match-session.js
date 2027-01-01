@@ -4,7 +4,7 @@
  * All tests and the browser adapter cross this single seam.
  ********************************************************************/
 
-import { STAGES, STREET_PICKUP_TYPES } from './data.js';
+import { STAGES, STREET_PICKUP_TYPES, COMBAT_CONFIG } from './data.js';
 import { getRoster } from './fighter-catalog.js';
 import { Fighter } from './fighter.js';
 import { computeAIInput } from './ai.js';
@@ -86,7 +86,11 @@ export function createMatchSession(options = {}) {
         stateTimer: 0,
         vsTimer: 0,
         roundNumber: 1,
-        roundTimeLeft: 99,
+        roundTimeLeft: COMBAT_CONFIG.roundTimeSec,
+        skillStats: {
+            p1: { parries: 0, reflects: 0, whiffPunishes: 0, bursts: 0, maxCombo: 0 },
+            p2: { parries: 0, reflects: 0, whiffPunishes: 0, bursts: 0, maxCombo: 0 }
+        },
         hitStopFrames: 0,
         screenShake: 0,
         trauma: 0,
@@ -114,7 +118,7 @@ export function createMatchSession(options = {}) {
         bonusWaveTotal: 5,
         bonusSpawnedCount: 0,
         bonusSpawnTimer: 0,
-        stageHazard: { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [] },
+        stageHazard: { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [], hitSet: new Set() },
 
         p1: null,
         p2: null,
@@ -170,6 +174,27 @@ export function createMatchSession(options = {}) {
         },
 
         rectsOverlap,
+
+        recordSkillStat(playerNum, statKey, delta = 1) {
+            const bucket = playerNum === 2 ? session.skillStats.p2 : session.skillStats.p1;
+            if (bucket && typeof bucket[statKey] === 'number') {
+                bucket[statKey] += delta;
+            }
+        },
+
+        recordMaxCombo(playerNum, comboCount) {
+            const bucket = playerNum === 2 ? session.skillStats.p2 : session.skillStats.p1;
+            if (bucket && comboCount > bucket.maxCombo) {
+                bucket.maxCombo = comboCount;
+            }
+        },
+
+        resetSkillStats() {
+            session.skillStats = {
+                p1: { parries: 0, reflects: 0, whiffPunishes: 0, bursts: 0, maxCombo: 0 },
+                p2: { parries: 0, reflects: 0, whiffPunishes: 0, bursts: 0, maxCombo: 0 }
+            };
+        },
 
         addScore(points) {
             session.arcadeScore += points;
@@ -814,6 +839,7 @@ export function createMatchSession(options = {}) {
             if (opts.mode) session.setGameMode(opts.mode);
             session.setSelection(opts);
             session.matchStartTick = session.tick;
+            session.resetSkillStats();
             session.p1 = new Fighter(1, session.resolveChar(session.selectedP1Index), 240, 1, session);
 
             if (session.isCampaignMode()) {
@@ -838,7 +864,7 @@ export function createMatchSession(options = {}) {
             session.hitSparks = [];
             session.floatingTexts = [];
             session.pickups = [];
-            session.stageHazard = { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [] };
+            session.stageHazard = { active: false, warnTimer: 0, x: 0, vx: 0, timer: 380, kind: '', y: 0, vy: 0, warnX: 0, birds: [], hitSet: new Set() };
             session.streetPickups = [];
             session.streetSpawnTimer = session.gameMode === 'TRAINING' ? 50 : 260;
 
@@ -851,7 +877,7 @@ export function createMatchSession(options = {}) {
                 session.stageCrates = [];
             }
 
-            session.roundTimeLeft = 99;
+            session.roundTimeLeft = COMBAT_CONFIG.roundTimeSec;
             session.setMatchState('INTRO');
             session.stateTimer = 105;
 
@@ -991,7 +1017,34 @@ export function createMatchSession(options = {}) {
             const rand = () => session.rng.next();
             const stageId = STAGES[session.selectedStageIndex]?.id;
 
-            // 1. Projectiles
+            // 1. Projectiles (with Projectile-vs-Projectile Clash + Fakiri Parry Reflect!)
+            for (let i = session.projectiles.length - 1; i >= 0; i--) {
+                const a = session.projectiles[i];
+                if (!a || a.isUlti || a.isPickup) continue;
+                let clashed = false;
+                for (let j = i - 1; j >= 0; j--) {
+                    const b = session.projectiles[j];
+                    if (!b || b.isUlti || b.isPickup || a.owner === b.owner) continue;
+                    if (rectsOverlap(
+                        a.x - a.radius, a.y - a.radius, a.radius * 2, a.radius * 2,
+                        b.x - b.radius, b.y - b.radius, b.radius * 2, b.radius * 2
+                    )) {
+                        const midX = (a.x + b.x) * 0.5;
+                        const midY = (a.y + b.y) * 0.5;
+                        session.spawnParticles(midX, midY, '#fde047', 16);
+                        session.spawnParticles(midX, midY, '#38bdf8', 12);
+                        session.playSfx('parry');
+                        session.spawnFloatingText(midX, midY - 28, '⚡ CLASH!', '#fde047', 16);
+                        session.projectiles.splice(i, 1);
+                        session.projectiles.splice(j, 1);
+                        i--;
+                        clashed = true;
+                        break;
+                    }
+                }
+                if (clashed) continue;
+            }
+
             for (let i = session.projectiles.length - 1; i >= 0; i--) {
                 const p = session.projectiles[i];
                 p.x += p.vx;
@@ -1040,8 +1093,37 @@ export function createMatchSession(options = {}) {
                     const attacker = p.owner === 1 ? p1 : p2;
                     const box = target.getHurtbox();
                     if (rectsOverlap(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2, box.x, box.y, box.w, box.h)) {
+                        // Fakiri Parry REFLECTS non-Ulti, non-pickup projectiles!
+                        if (!p.isUlti && !p.isPickup && target.parryWindow > 0) {
+                            target.parryWindow = 0;
+                            target.state = 'idle';
+                            target.stateTimer = 0;
+                            target.gainJosh(COMBAT_CONFIG.parry.reflectJoshGain);
+                            session.hitStopFrames = Math.max(session.hitStopFrames, 8);
+                            session.playSfx('parry');
+                            session.recordSkillStat(target.playerNum, 'parries');
+                            session.recordSkillStat(target.playerNum, 'reflects');
+                            if (target.playerNum === 1) session.addScore(800);
+                            if ((p.reflectCount || 0) < COMBAT_CONFIG.parry.maxReflectCount) {
+                                p.owner = target.playerNum;
+                                const nextSpd = Math.min(COMBAT_CONFIG.parry.reflectMaxSpeed, Math.abs(p.vx) * COMBAT_CONFIG.parry.reflectSpeedMult);
+                                p.vx = (p.vx >= 0 ? -1 : 1) * nextSpd;
+                                p.damage = Math.round(p.damage * COMBAT_CONFIG.parry.reflectDmgMult);
+                                p.reflectCount = (p.reflectCount || 0) + 1;
+                                p.color = '#fde047';
+                                p.x = target.x + Math.sign(p.vx) * (target.width * 0.55 + p.radius + 6);
+                                session.spawnParticles(p.x, p.y, '#fde047', 24);
+                                session.spawnFloatingText(target.x, target.y - 145, `✨ ফকিরি রিফ্লেক্ট! REFLECT! +${COMBAT_CONFIG.parry.reflectJoshGain} JOSH`, '#fde047', 18);
+                                continue;
+                            }
+                            session.spawnParticles(p.x, p.y, '#fde047', 22);
+                            session.spawnFloatingText(target.x, target.y - 145, `✨ PARRY DISSIPATE! +${COMBAT_CONFIG.parry.reflectJoshGain} JOSH`, '#fde047', 16);
+                            session.projectiles.splice(i, 1);
+                            continue;
+                        }
+
                         const prop = p.isLow ? 'low' : 'mid';
-                        target.takeDamage(p.damage, Math.sign(p.vx), true, prop, attacker, !p.isUlti);
+                        target.takeDamage(p.damage, Math.sign(p.vx), true, prop, attacker, !p.isUlti, { isEx: !!p.isEx, isUlti: !!p.isUlti, isStale: !!p.isStale });
                         if (p.isBurn && target.hp > 0 && target.state !== 'ko') {
                             target.hp = Math.max(1, target.hp - 3);
                             session.spawnParticles(p.x, p.y, '#f97316', 12);
@@ -1125,17 +1207,20 @@ export function createMatchSession(options = {}) {
                         hz.kind = 'tesla';
                         hz.x = STAGE_WIDTH + 110;
                         hz.vx = -13.5;
+                        hz.hitSet = new Set();
                         session.playSfx('tesla_horn');
                     }
                 } else {
                     hz.x += hz.vx;
+                    if (!hz.hitSet) hz.hitSet = new Set();
                     [p1, p2].forEach(f => {
-                        if (Math.abs(f.x - hz.x) < 58 && f.y > GROUND_Y - 62 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
-                            f.takeDamage(15, -1, true, 'mid', null);
+                        if (!hz.hitSet.has(f.playerNum) && Math.abs(f.x - hz.x) < 58 && f.y > GROUND_Y - 62 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
+                            hz.hitSet.add(f.playerNum);
+                            f.takeDamage(15, -1, true, 'knockdown', null);
                             session.spawnFloatingText(f.x, f.y - 135, '⚡ বাংলা টেসলা ধাক্কা! NO BRAKES!', '#38bdf8', 17);
                         }
                     });
-                    if (hz.x < -140) { hz.active = false; hz.kind = ''; hz.timer = 540; }
+                    if (hz.x < -140) { hz.active = false; hz.kind = ''; hz.timer = 540; hz.hitSet = new Set(); }
                 }
             } else if (session.hazardsEnabled && !session.isBonusStage && session.matchState === 'FIGHT' && ['diabari', 'park', 'lalbagh', 'dhanmondi32'].includes(stageId)) {
                 if (hz.warnTimer > 0) hz.warnTimer--;
@@ -1159,6 +1244,7 @@ export function createMatchSession(options = {}) {
                     }
                     if (hz.timer <= 0) {
                         hz.active = true;
+                        hz.hitSet = new Set();
                         if (stageId === 'diabari') {
                             hz.kind = 'plane'; hz.x = STAGE_WIDTH + 190; hz.vx = -12;
                         } else if (stageId === 'park') {
@@ -1178,14 +1264,16 @@ export function createMatchSession(options = {}) {
                     }
                 } else if (hz.kind === 'plane') {
                     hz.x += hz.vx;
+                    if (!hz.hitSet) hz.hitSet = new Set();
                     [p1, p2].forEach(f => {
-                        if (Math.abs(f.x - hz.x) < 78 && f.y >= GROUND_Y - 4 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
+                        if (!hz.hitSet.has(f.playerNum) && Math.abs(f.x - hz.x) < 78 && f.y >= GROUND_Y - 4 && f.state !== 'knockdown' && f.state !== 'ko' && f.invulnTimer <= 0) {
+                            hz.hitSet.add(f.playerNum);
                             f.takeDamage(6, -1, true, 'mid', null);
                             f.x = Math.max(55, Math.min(STAGE_WIDTH - 55, f.x + hz.vx * 2.4));
                             session.spawnFloatingText(f.x, f.y - 135, '✈️ PLANE WASH! SHOVED BY THE SLIPSTREAM!', '#bae6fd', 15);
                         }
                     });
-                    if (hz.x < -220) { hz.active = false; hz.kind = ''; hz.timer = 640; }
+                    if (hz.x < -220) { hz.active = false; hz.kind = ''; hz.timer = 640; hz.hitSet = new Set(); }
                 } else if (hz.kind === 'ball') {
                     hz.x += hz.vx; hz.y += hz.vy; hz.vy += 0.24;
                     if (hz.y > GROUND_Y - 12) { hz.y = GROUND_Y - 12; hz.vy *= -0.45; hz.vx *= 0.8; }
@@ -1200,19 +1288,21 @@ export function createMatchSession(options = {}) {
                     if (ballDone) { hz.active = false; hz.kind = ''; hz.timer = 560; }
                 } else if (hz.kind === 'pigeons') {
                     hz.x += hz.vx;
+                    if (!hz.hitSet) hz.hitSet = new Set();
                     [p1, p2].forEach(f => {
-                        if (f.state === 'knockdown' || f.state === 'ko' || f.invulnTimer > 0) return;
+                        if (hz.hitSet.has(f.playerNum) || f.state === 'knockdown' || f.state === 'ko' || f.invulnTimer > 0) return;
                         for (const bd of hz.birds) {
                             const bx = hz.x + bd.dx;
                             const by = 318 + bd.dy + Math.sin(session.bgTick * 0.3 + bd.flap) * 7;
                             if (Math.abs(f.x - bx) < 36 && Math.abs((f.y - 118) - by) < 52) {
+                                hz.hitSet.add(f.playerNum);
                                 f.takeDamage(7, -1, true, 'mid', null);
                                 session.spawnFloatingText(f.x, f.y - 135, '🕊️ PIGEON BURST! STARTLED!', '#fecdd3', 15);
                                 break;
                             }
                         }
                     });
-                    if (hz.x < -240) { hz.active = false; hz.kind = ''; hz.timer = 600; }
+                    if (hz.x < -240) { hz.active = false; hz.kind = ''; hz.timer = 600; hz.hitSet = new Set(); }
                 } else if (hz.kind === 'plaster') {
                     hz.vy += 0.35; hz.y += hz.vy;
                     if (hz.y >= GROUND_Y - 8) {
@@ -1526,6 +1616,7 @@ export function createMatchSession(options = {}) {
                 floatingTexts: session.floatingTexts,
                 pickups: session.pickups,
                 streetPickups: session.streetPickups,
+                skillStats: session.skillStats,
                 rank: getDhakaStreetRank(session.arcadeScore)
             };
         }

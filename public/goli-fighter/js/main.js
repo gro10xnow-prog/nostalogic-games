@@ -100,7 +100,28 @@ function gameLoop(now) {
         accumulator -= FIXED_STEP_MS;
     }
 
+    if (session.tick % 6 === 0) {
+        syncSpecialCooldownButtons();
+    }
+
     renderer.render(session.getSnapshot());
+}
+
+let p1SpecialButtons = null;
+function syncSpecialCooldownButtons() {
+    if (!p1SpecialButtons) {
+        p1SpecialButtons = Array.from(document.querySelectorAll('[data-key="KeyH"]'));
+    }
+    if (!session.p1 || p1SpecialButtons.length === 0) return;
+    const cd = Math.max(0, session.p1.specialCooldown || 0);
+    const maxCd = Math.max(1, session.p1.specialCooldownMax || 132);
+    const cooling = cd > 0;
+    const pct = cooling ? Math.round((cd / maxCd) * 100) + '%' : '0%';
+    for (let i = 0; i < p1SpecialButtons.length; i++) {
+        const btn = p1SpecialButtons[i];
+        btn.classList.toggle('is-cooldown', cooling);
+        btn.style.setProperty('--cd-pct', pct);
+    }
 }
 
 function handleDoubleTapDash(code) {

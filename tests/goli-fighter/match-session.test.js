@@ -8,7 +8,7 @@ import {
     MAX_PROJECTILES,
     MAX_DEBRIS
 } from '../../public/goli-fighter/js/match-session.js';
-import { CHARACTERS } from '../../public/goli-fighter/js/data.js';
+import { CHARACTERS, COMBAT_CONFIG } from '../../public/goli-fighter/js/data.js';
 
 function createFightSession(opts = {}) {
     const session = createMatchSession({ seed: opts.seed ?? 1337 });
@@ -175,13 +175,13 @@ describe('Goli Fighter MatchSession (headless Node simulation)', () => {
         s.p2.josh = 30;
         s.p1.state = 'punch';
         s.dispatchAction(2, 'parry');
-        expect(s.p2.parryWindow).toBe(9);
+        expect(s.p2.parryWindow).toBe(COMBAT_CONFIG.parry.windowF);
 
         s.p2.takeDamage(25, 1, true, 'mid', s.p1);
         expect(s.p2.hp).toBe(100);
-        expect(s.p2.josh).toBe(50);
+        expect(s.p2.josh).toBe(30 + COMBAT_CONFIG.parry.meleeJoshGain);
         expect(s.p1.state).toBe('hit');
-        expect(s.p1.stateTimer).toBe(20);
+        expect(s.p1.stateTimer).toBe(COMBAT_CONFIG.parry.meleeStunF);
         expect(s.floatingTexts.some((ft) => ft.text.includes('FAKIRI PARRY!'))).toBe(true);
     });
 

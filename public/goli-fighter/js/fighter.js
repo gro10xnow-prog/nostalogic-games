@@ -3,7 +3,7 @@
  * Zero DOM / Zero Canvas: rendering lives in arena-renderer.js.
  ********************************************************************/
 
-import { STAGES, STREET_PICKUP_TYPES, WEIGHT_CLASS_CONFIG } from './data.js';
+import { STAGES, STREET_PICKUP_TYPES, WEIGHT_CLASS_CONFIG, COMBAT_CONFIG } from './data.js';
 import { getFighterProfile, getFighterPassive } from './fighter-catalog.js';
 
 const DEFAULT_FALLBACK_WEIGHT = {
@@ -64,7 +64,9 @@ function createNoopSession() {
             return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
         },
         setMatchState(s) { this.matchState = s; },
-        pushParticle(p) { this.particles.push(p); }
+        pushParticle(p) { this.particles.push(p); },
+        recordSkillStat() {},
+        recordMaxCombo() {}
     };
 }
 
@@ -133,6 +135,11 @@ export class Fighter {
         this.blockSnapTimer = 0;
         this.victoryTimer = 0;
         this.hasTriggeredSuperFlash = false;
+        this.specialCooldown = 0;
+        this.specialCooldownMax = COMBAT_CONFIG.specialCooldownTicks;
+        this.recentMoves = [];
+        this.burstRingTimer = 0;
+        this.cooldownHintCooldown = 0;
     }
 
     getWeightConfig() {
@@ -182,6 +189,48 @@ export class Fighter {
         this.passiveCalloutCooldown = 0;
         this.hasTriggeredSuperFlash = false;
         this.lastHitTick = -9999;
+        this.specialCooldown = 0;
+        this.specialCooldownMax = this.getSpecialCooldownDuration();
+        this.recentMoves = [];
+        this.burstRingTimer = 0;
+        this.cooldownHintCooldown = 0;
+    }
+
+    countActiveProjectiles() {
+        const projs = this.session && Array.isArray(this.session.projectiles) ? this.session.projectiles : [];
+        let count = 0;
+        for (let i = 0; i < projs.length; i++) {
+            const p = projs[i];
+            if (p && p.owner === this.playerNum && !p.isUlti && !p.isPickup) count++;
+        }
+        return count;
+    }
+
+    getSpecialCooldownDuration() {
+        return (this.session && this.session.isBonusStage)
+            ? COMBAT_CONFIG.bonusSpecialCooldownTicks
+            : COMBAT_CONFIG.specialCooldownTicks;
+    }
+
+    startSpecialCooldown() {
+        const dur = this.getSpecialCooldownDuration();
+        this.specialCooldown = dur;
+        this.specialCooldownMax = dur;
+    }
+
+    evaluateStaleMove(moveKey) {
+        const s = this.session;
+        const win = COMBAT_CONFIG.stale.windowTicks;
+        this.recentMoves = this.recentMoves.filter((m) => (s.tick - m.tick) <= win);
+        let consec = 0;
+        for (let i = this.recentMoves.length - 1; i >= 0; i--) {
+            if (this.recentMoves[i].key === moveKey) consec++;
+            else break;
+        }
+        const isStale = consec >= (COMBAT_CONFIG.stale.repeatThreshold - 1);
+        this.recentMoves.push({ key: moveKey, tick: s.tick });
+        if (this.recentMoves.length > 6) this.recentMoves.shift();
+        return isStale;
     }
 
     triggerPassiveFeedback(calloutText = null, color = '#fbbf24', flashFrames = 36) {
@@ -227,15 +276,43 @@ export class Fighter {
         return mult;
     }
 
-    // v0.7 Just-Frame Fakiri Parry (9-frame active window)
-    triggerParry() {
-        if (['hit', 'knockdown', 'ko', 'win', 'ulti'].includes(this.state)) return;
+    // v0.7 Just-Frame Fakiri Parry (12-frame active window) + Goli Burst Combo Escape
+    triggerParry(opponent = null) {
+        const s = this.session;
+        if (['hit', 'knockdown_arc'].includes(this.state) && this.josh >= COMBAT_CONFIG.burst.cost) {
+            this.josh -= COMBAT_CONFIG.burst.cost;
+            this.state = 'idle';
+            this.stateTimer = 0;
+            this.actionTick = 0;
+            this.vx = 0;
+            this.vy = 0;
+            this.invulnTimer = COMBAT_CONFIG.burst.invulnF;
+            this.burstRingTimer = COMBAT_CONFIG.burst.ringF;
+            const opp = opponent || (this.playerNum === 1 ? s.p2 : s.p1);
+            if (opp && !s.isBonusStage) {
+                const pushDir = opp.x >= this.x ? 1 : -1;
+                opp.vx = pushDir * COMBAT_CONFIG.burst.pushbackVx;
+                opp.state = 'hit';
+                opp.stateTimer = 14;
+                opp.hitTier = 'light';
+                opp.actionTick = 0;
+            }
+            s.hitStopFrames = Math.max(s.hitStopFrames, 6);
+            s.addTrauma(0.35);
+            s.playSfx('parry');
+            s.spawnParticles(this.x, this.y - 120, '#38bdf8', 22);
+            s.spawnParticles(this.x, this.y - 120, '#fde047', 16);
+            s.spawnFloatingText(this.x, this.y - 155, '💥 গলি বার্স্ট! GOLI BURST!', '#38bdf8', 18);
+            if (typeof s.recordSkillStat === 'function') s.recordSkillStat(this.playerNum, 'bursts');
+            return;
+        }
+        if (['hit', 'knockdown', 'knockdown_arc', 'ko', 'win', 'ulti'].includes(this.state)) return;
         if (this.parryWindow > 0 || this.state === 'parry') return;
         this.state = 'parry';
-        this.stateTimer = 14;
-        this.parryWindow = 9;
+        this.stateTimer = COMBAT_CONFIG.parry.totalF;
+        this.parryWindow = COMBAT_CONFIG.parry.windowF;
         this.vx = 0;
-        this.session.playSfx('dash');
+        s.playSfx('dash');
     }
 
     triggerDash(dir) {
@@ -306,8 +383,17 @@ export class Fighter {
 
         // Directional Command Specials (Forward+Special or Down+Special)
         if (type === 'dir_special_fwd' || type === 'dir_special_down') {
+            if (this.specialCooldown > 0) {
+                if (this.cooldownHintCooldown <= 0) {
+                    s.spawnFloatingText(this.x, this.y - 140, '⏳ RECHARGING!', '#f59e0b', 13);
+                    this.cooldownHintCooldown = 30;
+                }
+                return;
+            }
+            this.startSpecialCooldown();
             this.state = 'dir_special';
-            this.stateTimer = 26;
+            this.stateTimer = 28;
+            this.actionTick = 0;
             this.hasDealtHit = false;
             if (atkProfile.armorOnStates.includes('dir_special')) this.armorActive = true;
             const ds = atkProfile.dirSpecial || {};
@@ -336,15 +422,30 @@ export class Fighter {
         }
 
         if (type === 'special') {
+            if (this.specialCooldown > 0) {
+                if (this.cooldownHintCooldown <= 0) {
+                    s.spawnFloatingText(this.x, this.y - 140, '⏳ RECHARGING!', '#f59e0b', 13);
+                    this.cooldownHintCooldown = 30;
+                }
+                return;
+            }
+            if (this.countActiveProjectiles() >= COMBAT_CONFIG.maxActiveProjectilesPerFighter) {
+                if (this.cooldownHintCooldown <= 0) {
+                    s.spawnFloatingText(this.x, this.y - 140, '⚡ ORB ACTIVE!', '#38bdf8', 13);
+                    this.cooldownHintCooldown = 30;
+                }
+                return;
+            }
             this.isExSpecial = false;
-            if (this.josh >= 33) {
-                this.josh -= 33;
+            if (this.josh >= COMBAT_CONFIG.exSpecial.cost) {
+                this.josh -= COMBAT_CONFIG.exSpecial.cost;
                 this.isExSpecial = true;
             }
+            this.startSpecialCooldown();
             this.state = 'special';
             const w = this.getWeightConfig();
             this.actionTick = 0;
-            this.stateTimer = 18 + w.recoveryMod;
+            this.stateTimer = (this.isExSpecial ? COMBAT_CONFIG.exSpecial.totalF : COMBAT_CONFIG.regularSpecial.totalF) + w.recoveryMod;
             this.hasTriggeredSuperFlash = false;
             this.hasDealtHit = false;
             if (atkProfile.armorOnStates.includes('special')) this.armorActive = true;
@@ -422,6 +523,9 @@ export class Fighter {
         if (this.hitFlashFrames > 0) this.hitFlashFrames--;
         if (this.passiveFlashTimer > 0) this.passiveFlashTimer--;
         if (this.passiveCalloutCooldown > 0) this.passiveCalloutCooldown--;
+        if (this.specialCooldown > 0) this.specialCooldown--;
+        if (this.burstRingTimer > 0) this.burstRingTimer--;
+        if (this.cooldownHintCooldown > 0) this.cooldownHintCooldown--;
 
         // Training Mode Infinite HP & Josh Refill (tick-based: 150 ticks = 2.5s @ 60Hz)
         if (s.gameMode === 'TRAINING') {
@@ -575,45 +679,53 @@ export class Fighter {
         // Handle timed states
         if (this.stateTimer > 0) {
             this.stateTimer--;
-            if (this.state === 'hit') {
+            if (this.state === 'hit' || this.state === 'special') {
                 this.actionTick++;
             }
 
-            // Peak windup trigger for Super Flash (Coil 4F -> trigger at actionTick === 4)
-            if (this.state === 'special' && (this.actionTick === 4 || this.stateTimer === 14) && !this.hasTriggeredSuperFlash) {
+            // Peak windup trigger for Super Flash — EX Specials ONLY (saves regular specials from spam freezes!)
+            if (this.state === 'special' && this.isExSpecial && this.actionTick === 4 && !this.hasTriggeredSuperFlash) {
                 this.hasTriggeredSuperFlash = true;
-                s.superFlashTimer = 14;
+                s.superFlashTimer = COMBAT_CONFIG.exSpecial.superFlashF;
                 s.superFlashCaster = this;
                 s.triggerSpecialCue(this.char.id);
             }
 
             // Release snap -> Spawn Neutral / EX Special Projectile
-            if (this.state === 'special' && (this.actionTick === 6 || this.stateTimer === 12) && !this.hasDealtHit) {
+            const specStartupF = this.isExSpecial ? COMBAT_CONFIG.exSpecial.startupF : COMBAT_CONFIG.regularSpecial.startupF;
+            if (this.state === 'special' && this.actionTick === specStartupF && !this.hasDealtHit) {
                 this.hasDealtHit = true;
                 this.canCancel = true;
                 const ex = !!this.isExSpecial;
+                const isStale = this.evaluateStaleMove('special');
                 const spd = tickProfile.specialProjSpeed ?? 9.2;
+                const baseSpecDmg = ex ? COMBAT_CONFIG.exSpecial.damage : COMBAT_CONFIG.regularSpecial.damage;
+                const staleMult = isStale ? COMBAT_CONFIG.stale.damageMult : 1.0;
                 s.projectiles.push({
                     owner: this.playerNum,
-                    x: this.x + this.facing * 125,
-                    y: this.y - 173,
+                    x: this.x + this.facing * 110,
+                    y: this.y - 165,
                     vx: this.facing * spd,
                     vy: 0,
-                    radius: ex ? 82 : 67,
-                    damage: Math.round((ex ? 19 : 15) * this.getDamageMultiplier()),
+                    radius: ex ? COMBAT_CONFIG.exSpecial.radius : COMBAT_CONFIG.regularSpecial.radius,
+                    damage: Math.max(3, Math.round(baseSpecDmg * this.getDamageMultiplier() * staleMult)),
                     type: this.char.projType,
-                    color: this.char.projColor,
+                    color: isStale ? '#94a3b8' : this.char.projColor,
                     isUlti: false,
+                    isEx: ex,
+                    isStale,
+                    reflectCount: 0,
                     isLow: false,
-                    isBurn: !!tickProfile.specialBurn,
+                    isBurn: !!tickProfile.specialBurn && !isStale,
                     tick: 0
                 });
+                if (isStale) s.spawnFloatingText(this.x, this.y - 120, 'STALE!', '#94a3b8', 12);
                 if (tickProfile.specialLungeVx) this.vx = this.facing * tickProfile.specialLungeVx;
-                s.spawnParticles(this.x + this.facing * 115, this.y - 168, this.char.projColor, ex ? 26 : 18);
-                if (tickProfile.specialExtraBurstColor) {
-                    s.spawnParticles(this.x + this.facing * 115, this.y - 168, tickProfile.specialExtraBurstColor, 10);
+                s.spawnParticles(this.x + this.facing * 105, this.y - 160, isStale ? '#94a3b8' : this.char.projColor, ex ? 24 : 14);
+                if (tickProfile.specialExtraBurstColor && !isStale) {
+                    s.spawnParticles(this.x + this.facing * 105, this.y - 160, tickProfile.specialExtraBurstColor, 10);
                 }
-                if (tickProfile.specialBurn) this.triggerPassiveFeedback(null, '#f97316', 36);
+                if (tickProfile.specialBurn && !isStale) this.triggerPassiveFeedback(null, '#f97316', 36);
             }
 
             // Spawn Directional Special Projectiles
@@ -623,6 +735,8 @@ export class Fighter {
                 if (dsProj) {
                     this.hasDealtHit = true;
                     this.canCancel = true;
+                    const isStale = this.evaluateStaleMove('dir_special');
+                    const staleMult = isStale ? COMBAT_CONFIG.stale.damageMult : 1.0;
                     if (dsProj.screenShake) s.screenShake = dsProj.screenShake;
                     const projY = dsProj.yFromGround !== undefined ? (groundY - dsProj.yFromGround) : (this.y - (dsProj.yFromFighter ?? 165));
                     s.projectiles.push({
@@ -631,18 +745,22 @@ export class Fighter {
                         y: projY,
                         vx: this.facing * dsProj.vx,
                         vy: dsProj.vy ?? 0,
-                        radius: dsProj.radius,
-                        damage: Math.round(dsProj.damage * this.getDamageMultiplier()),
+                        radius: Math.min(dsProj.radius, 42),
+                        damage: Math.max(3, Math.round(dsProj.damage * this.getDamageMultiplier() * staleMult)),
                         type: dsProj.type,
-                        color: dsProj.color,
+                        color: isStale ? '#94a3b8' : dsProj.color,
                         isUlti: false,
+                        isEx: false,
+                        isStale,
+                        reflectCount: 0,
                         isLow: !!dsProj.isLow,
-                        isBurn: !!dsProj.isBurn,
+                        isBurn: !!dsProj.isBurn && !isStale,
                         tick: 0
                     });
+                    if (isStale) s.spawnFloatingText(this.x, this.y - 120, 'STALE!', '#94a3b8', 12);
                     const partY = dsProj.particleYFromGround !== undefined ? (groundY - dsProj.particleYFromGround) : (this.y - (dsProj.particleYFromFighter ?? 165));
                     s.spawnParticles(this.x + this.facing * (dsProj.particleOffsetX ?? dsProj.offsetX), partY, dsProj.particleColor || dsProj.color, dsProj.particleCount ?? 18);
-                    if (dsProj.isBurn) this.triggerPassiveFeedback(null, '#f97316', 36);
+                    if (dsProj.isBurn && !isStale) this.triggerPassiveFeedback(null, '#f97316', 36);
                 } else if (dsBanner) {
                     if (dsBanner.screenShake) s.screenShake = dsBanner.screenShake;
                     s.spawnParticles(this.x + this.facing * (dsBanner.particleOffsetX ?? 108), groundY - (dsBanner.particleYFromGround ?? 36), dsBanner.color, dsBanner.particleCount ?? 24);
@@ -655,18 +773,20 @@ export class Fighter {
                 this.hasDealtHit = true;
                 this.vx = this.facing * 15;
                 s.crowdCheerTimer = 140;
-                for (let w = 0; w < 3; w++) {
+                for (let w = 0; w < COMBAT_CONFIG.ulti.waves; w++) {
                     s.projectiles.push({
                         owner: this.playerNum,
                         x: this.x + this.facing * (108 + w * 100),
                         y: this.y - 163,
                         vx: this.facing * (12.5 + w * 1.5),
                         vy: 0,
-                        radius: 91,
-                        damage: Math.round(13 * this.getDamageMultiplier()),
+                        radius: COMBAT_CONFIG.ulti.radius,
+                        damage: Math.round(COMBAT_CONFIG.ulti.damagePerWave * this.getDamageMultiplier()),
                         type: this.char.projType,
                         color: this.char.goldColor,
                         isUlti: true,
+                        isEx: true,
+                        reflectCount: 0,
                         isLow: false,
                         isBurn: !!tickProfile.specialBurn,
                         tick: w * 4
@@ -887,7 +1007,7 @@ export class Fighter {
 
             if (this.state === 'grab' && activeWindow) {
                 const dist = Math.abs(this.x - opponent.x);
-                if (dist <= 85 && opponent.y >= groundY - 12 && opponent.invulnTimer <= 0 && opponent.state !== 'knockdown' && opponent.state !== 'ko' && opponent.state !== 'knockdown_arc') {
+                if (dist <= 135 && opponent.y >= groundY - 12 && opponent.invulnTimer <= 0 && opponent.state !== 'knockdown' && opponent.state !== 'ko' && opponent.state !== 'knockdown_arc') {
                     this.hasDealtHit = true;
                     this.state = 'grab_slam';
                     this.actionTick = 0;
@@ -951,13 +1071,16 @@ export class Fighter {
                             this.canCancel = true;
 
                             const scale = this.getComboScaling(this.comboCount);
+                            const isStale = this.evaluateStaleMove(this.state);
+                            const staleMult = isStale ? COMBAT_CONFIG.stale.damageMult : 1.0;
                             let dealtDmg = 0;
 
                             if (this.state === 'launcher' || (this.state === 'dir_special' && tickProfile.dirSpecial?.hitProperty === 'launch')) {
                                 const base = this.state === 'dir_special' ? 16 : 11;
-                                dealtDmg = Math.max(3, Math.round(base * this.getDamageMultiplier() * scale));
-                                opponent.takeDamage(dealtDmg, this.facing, true, 'launch', this);
-                                s.spawnFloatingText(opponent.x, opponent.y - 145, '🚀 শূন্যে ভাসানো! JUGGLE LAUNCH!', '#38bdf8', 16);
+                                dealtDmg = Math.max(3, Math.round(base * this.getDamageMultiplier() * scale * staleMult));
+                                opponent.takeDamage(dealtDmg, this.facing, !isStale, isStale ? 'mid' : 'launch', this, false, { isStale });
+                                if (isStale) s.spawnFloatingText(opponent.x, opponent.y - 120, 'STALE!', '#94a3b8', 12);
+                                else s.spawnFloatingText(opponent.x, opponent.y - 145, '🚀 শূন্যে ভাসানো! JUGGLE LAUNCH!', '#38bdf8', 16);
                             } else {
                                 const isAirOverhead = this.state === 'air_punch' || this.state === 'air_kick' || (this.state === 'dir_special' && tickProfile.dirSpecial?.hitProperty === 'overhead');
                                 const isLowSweep = this.state === 'sweep' || (this.state === 'dir_special' && tickProfile.dirSpecial?.hitProperty === 'low');
@@ -967,15 +1090,17 @@ export class Fighter {
                                     baseDmg = Math.round(baseDmg * (tickPassive.airDmgMult ?? 1.15));
                                     this.triggerPassiveFeedback(null, '#10b981', 36);
                                 }
-                                dealtDmg = Math.max(2, Math.round(baseDmg * this.getDamageMultiplier() * scale));
+                                dealtDmg = Math.max(2, Math.round(baseDmg * this.getDamageMultiplier() * scale * staleMult));
                                 const prop = isLowSweep ? 'low' : (isAirOverhead ? 'overhead' : 'mid');
-                                const isHeavyAttack = (this.state === 'heavy' || this.state === 'kick' || this.state === 'air_kick' || this.state === 'dir_special');
-                                opponent.takeDamage(dealtDmg, this.facing, isHeavyAttack, prop, this);
+                                const isHeavyAttack = !isStale && (this.state === 'heavy' || this.state === 'kick' || this.state === 'air_kick' || this.state === 'dir_special');
+                                opponent.takeDamage(dealtDmg, this.facing, isHeavyAttack, prop, this, false, { isStale });
+                                if (isStale) s.spawnFloatingText(opponent.x, opponent.y - 115, 'STALE!', '#94a3b8', 12);
                             }
 
                             this.comboCount++;
                             this.comboDamage += dealtDmg;
                             this.comboResetTimer = 45;
+                            if (typeof s.recordMaxCombo === 'function') s.recordMaxCombo(this.playerNum, this.comboCount);
                             if (this.comboCount === 3) {
                                 s.spawnFloatingText(this.x, this.y - 165, '3-HIT COMBO!', '#38bdf8', 16);
                             } else if (this.comboCount === 5) {
@@ -993,12 +1118,12 @@ export class Fighter {
     }
 
     getAttackHitbox() {
-        if (!['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'dir_special'].includes(this.state)) return null;
-        let reach = 178;
-        if (this.state === 'grab') reach = 134;
-        else if (this.state === 'punch' || this.state === 'air_punch') reach = 163;
-        else if (this.state === 'kick' || this.state === 'air_kick' || this.state === 'sweep') reach = 211;
-        else if (this.state === 'launcher' || this.state === 'dir_special') reach = 197;
+        if (!['punch', 'kick', 'air_punch', 'air_kick', 'launcher', 'sweep', 'grab', 'dir_special', 'heavy'].includes(this.state)) return null;
+        let reach = COMBAT_CONFIG.reach.launcher;
+        if (this.state === 'grab') reach = COMBAT_CONFIG.reach.grab;
+        else if (this.state === 'punch' || this.state === 'air_punch') reach = COMBAT_CONFIG.reach.punch;
+        else if (this.state === 'kick' || this.state === 'air_kick' || this.state === 'sweep') reach = COMBAT_CONFIG.reach.kick;
+        else if (this.state === 'launcher' || this.state === 'dir_special' || this.state === 'heavy') reach = COMBAT_CONFIG.reach.dirSpecial;
 
         const hitX = this.x + (this.facing === 1 ? 24 : -24 - reach);
         let hitY = this.y - 211;
@@ -1027,28 +1152,32 @@ export class Fighter {
     }
 
     // hitProperty: 'mid', 'low', 'overhead', 'launch', 'knockdown'
-    takeDamage(amount, attackerDir, isHeavy, hitProperty = 'mid', attacker = null, isSpecialProj = false) {
+    takeDamage(amount, attackerDir, isHeavy, hitProperty = 'mid', attacker = null, isSpecialProj = false, meta = null) {
         const s = this.session;
         if (s.matchState !== 'FIGHT' && s.matchState !== 'ULTI_FREEZE') return;
         if (this.invulnTimer > 0) return;
         this.lastHitTick = s.tick;
 
+        const isStale = !!(meta && meta.isStale);
+        const isExOrUlti = !!(meta && (meta.isEx || meta.isUlti));
         const defPassive = getFighterPassive(this.char);
         const atkPassive = attacker ? getFighterPassive(attacker.char) : { type: 'none' };
 
-        // 1. Just-Frame Fakiri Parry Check
+        // 1. Just-Frame Fakiri Parry Check (melee; projectiles reflect inside MatchSession)
         if (this.parryWindow > 0) {
             this.parryWindow = 0;
             this.state = 'idle';
-            this.gainJosh(20);
+            this.stateTimer = 0;
+            this.gainJosh(COMBAT_CONFIG.parry.meleeJoshGain);
             s.hitStopFrames = 10;
             s.playSfx('parry');
+            if (typeof s.recordSkillStat === 'function') s.recordSkillStat(this.playerNum, 'parries');
             if (this.playerNum === 1) s.addScore(800);
             s.spawnParticles(this.x + this.facing * 24, this.y - 80, '#fde047', 26);
-            s.spawnFloatingText(this.x, this.y - 140, '✨ ফকিরি প্যারি! FAKIRI PARRY! +20 JOSH', '#fde047', 18);
+            s.spawnFloatingText(this.x, this.y - 140, `✨ ফকিরি প্যারি! FAKIRI PARRY! +${COMBAT_CONFIG.parry.meleeJoshGain} JOSH`, '#fde047', 18);
             if (attacker) {
                 attacker.state = 'hit';
-                attacker.stateTimer = 20;
+                attacker.stateTimer = COMBAT_CONFIG.parry.meleeStunF;
             }
             return;
         }
@@ -1085,7 +1214,11 @@ export class Fighter {
                 this.triggerPassiveFeedback(defPassive.callout, defPassive.calloutColor, 36);
             }
 
-            this.guardMeter -= Math.max(8, Math.round(amount * 1.4));
+            const isRegularProjBlock = isSpecialProj && !isExOrUlti;
+            const guardDrain = isRegularProjBlock
+                ? Math.max(5, Math.round(amount * COMBAT_CONFIG.regularSpecial.guardDrainMult))
+                : Math.max(8, Math.round(amount * 1.4));
+            this.guardMeter -= guardDrain;
             if (defPassive.type === 'block_rebound' && !isSpecialProj) {
                 this.guardMeter = Math.min(this.maxGuard, this.guardMeter + (defPassive.blockGuardRefund ?? 4));
                 if (attacker) attacker.vx = -attackerDir * (defPassive.attackerBounceVx ?? 5.2);
@@ -1122,19 +1255,35 @@ export class Fighter {
             return;
         }
 
-        const isCounterHit = ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special', 'grab'].includes(this.state) && !this.hasDealtHit;
-        if (isCounterHit) {
-            amount = Math.round(amount * 1.2);
+        const inAttackState = ['punch', 'kick', 'heavy', 'launcher', 'sweep', 'special', 'dir_special', 'grab'].includes(this.state);
+        const w = this.getWeightConfig();
+        let activeEnd = 7 + w.startupMod;
+        if (this.state === 'special') activeEnd = this.isExSpecial ? COMBAT_CONFIG.exSpecial.startupF : COMBAT_CONFIG.regularSpecial.startupF;
+        else if (this.state === 'kick') activeEnd = 12 + w.startupMod;
+        else if (this.state === 'heavy' || this.state === 'launcher' || this.state === 'sweep') activeEnd = 17 + w.startupMod;
+        else if (this.state === 'grab') activeEnd = 7;
+        else if (this.state === 'dir_special') activeEnd = 11;
+
+        const isWhiffPunish = inAttackState && (
+            (!this.hasDealtHit && this.actionTick > activeEnd) ||
+            (this.state === 'special' && this.hasDealtHit && this.stateTimer > 0)
+        );
+        const isCounterHit = inAttackState && !isWhiffPunish && !this.hasDealtHit;
+
+        if (isWhiffPunish || isCounterHit) {
+            amount = Math.round(amount * COMBAT_CONFIG.counter.damageMult);
         }
 
         const isKO = (this.hp - amount <= 0);
-        const w = this.getWeightConfig();
+        const isRegularNonExProj = isSpecialProj && !isExOrUlti;
         let tier = 'jab';
         if (isKO) {
             tier = 'ko';
-        } else if (hitProperty === 'knockdown' || (attacker && (attacker.state === 'special' || attacker.state === 'dir_special' || attacker.state === 'grab_slam'))) {
+        } else if (isStale) {
+            tier = 'jab';
+        } else if (hitProperty === 'knockdown' || (isExOrUlti && isSpecialProj) || (!isSpecialProj && attacker && (attacker.state === 'dir_special' || attacker.state === 'grab_slam'))) {
             tier = 'special';
-        } else if (isHeavy || hitProperty === 'launch') {
+        } else if (isRegularNonExProj || isHeavy || hitProperty === 'launch') {
             tier = 'heavy';
         } else if (attacker && (attacker.state === 'kick' || attacker.state === 'air_kick')) {
             tier = 'kick';
@@ -1148,14 +1297,14 @@ export class Fighter {
             this.vx = attackerDir * (5.0 * w.knockbackScalar);
             this.vy = -3.0;
             this.stateTimer = 45;
-        } else if (hitProperty === 'launch') {
+        } else if (hitProperty === 'launch' && !isStale) {
             this.state = 'hit';
             this.hitTier = 'heavy';
             this.stateTimer = 28;
             this.actionTick = 0;
             this.vx = attackerDir * (3.8 * w.knockbackScalar);
             this.vy = -13.2;
-        } else if (tier === 'special' || hitProperty === 'knockdown') {
+        } else if (tier === 'special' || (hitProperty === 'knockdown' && !isStale)) {
             this.state = 'knockdown_arc';
             this.stateTimer = 36;
             this.actionTick = 0;
@@ -1199,8 +1348,14 @@ export class Fighter {
             attacker.triggerPassiveFeedback(atkPassive.callout, atkPassive.calloutColor, 36);
         }
 
-        s.triggerHitConfirm(attacker, this, tier, this.x, this.y - 75, attackerDir, (this.vy < 0 ? -0.4 : 0));
-        if (isCounterHit) {
+        s.triggerHitConfirm(attacker, this, isStale ? 'jab' : tier, this.x, this.y - 75, attackerDir, (this.vy < 0 ? -0.4 : 0));
+        if (isWhiffPunish) {
+            if (attacker) attacker.gainJosh(COMBAT_CONFIG.counter.whiffPunishJoshGain);
+            if (attacker && typeof s.recordSkillStat === 'function') s.recordSkillStat(attacker.playerNum, 'whiffPunishes');
+            s.hitStopFrames = Math.min(8, s.hitStopFrames + 2);
+            s.addTrauma(0.35);
+            s.spawnFloatingText(this.x, this.y - 155, '🎯 WHIFF PUNISH! +20%', '#38bdf8', 17);
+        } else if (isCounterHit) {
             s.hitStopFrames = Math.min(8, s.hitStopFrames + 2);
             s.addTrauma(0.35);
             s.spawnFloatingText(this.x, this.y - 150, '⚡ COUNTER HIT!', '#fbbf24', 17);
