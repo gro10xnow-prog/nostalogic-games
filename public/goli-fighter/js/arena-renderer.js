@@ -1799,19 +1799,30 @@ function drawStageBackground(ctx) {
             stageCrates.forEach(crate => {
                 if (crate.hp <= 0) return;
                 ctx.save();
-                ctx.fillStyle = '#92400e';
-                ctx.fillRect(crate.x - 26, crate.y - 52, 52, 52);
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 2.5;
-                ctx.strokeRect(crate.x - 26, crate.y - 52, 52, 52);
+                const cx = crate.x - 26, cy = crate.y - 52;
+                const wood = ctx.createLinearGradient(cx, cy, cx, crate.y);
+                wood.addColorStop(0, '#b45309');
+                wood.addColorStop(1, '#78350f');
+                ctx.fillStyle = wood;
+                ctx.fillRect(cx, cy, 52, 52);
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(crate.x - 26, crate.y - 52);
-                ctx.lineTo(crate.x + 26, crate.y);
+                ctx.moveTo(cx, cy + 17); ctx.lineTo(cx + 52, cy + 17);
+                ctx.moveTo(cx, cy + 35); ctx.lineTo(cx + 52, cy + 35);
                 ctx.stroke();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(cx, cy, 52, 52);
+                ctx.fillStyle = '#451a03';
+                ctx.fillRect(cx + 4, cy + 4, 4, 4); ctx.fillRect(cx + 44, cy + 4, 4, 4);
+                ctx.fillRect(cx + 4, cy + 44, 4, 4); ctx.fillRect(cx + 44, cy + 44, 4, 4);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fillRect(cx + 6, cy + 19, 40, 14);
                 ctx.fillStyle = '#fef3c7';
-                ctx.font = 'bold 10px Rajdhani';
+                ctx.font = 'bold 9px Rajdhani';
                 ctx.textAlign = 'center';
-                ctx.fillText('চাঁদপুর কার্গো', crate.x, crate.y - 24);
+                ctx.fillText('কার্গো', crate.x, cy + 29);
                 ctx.restore();
             });
         } else if (stage.id === 'tsc') {
@@ -2909,7 +2920,7 @@ function drawHUD(ctx) {
 
     // DEFECT NOTE #11 (D2): In-fight CPU name label right-aligned with safe margin inside stage
     const p2NameText = isBonusStage
-        ? `BANGLA TESLA GRIDLOCK · ${bonusWaveCleared}/${bonusWaveTotal} CLEARED`
+        ? `TESLA GRIDLOCK · ${bonusWaveCleared}/${bonusWaveTotal} CLEARED`
         : p2.char.name.toUpperCase();
     ctx.font = 'bold 15px "Bungee", sans-serif';
     ctx.textAlign = 'right';
@@ -3091,21 +3102,21 @@ function drawHUD(ctx) {
         ctx.fillText(label, isLeft ? (x + width + 6) : (x - 6), y + 6.5);
         ctx.restore();
     };
-    drawSpecialCooldownBar(p1, 35, 117, 132, true);
-    if (!isBonusStage) drawSpecialCooldownBar(p2, 793, 117, 132, false);
+    drawSpecialCooldownBar(p1, 35, 121, 132, true);
+    if (!isBonusStage) drawSpecialCooldownBar(p2, 793, 121, 132, false);
 
     // Combo Counters + v0.7 Total Damage & Scaling Readout
     if (p1.comboCount > 1) {
         ctx.font = 'bold 19px "Bungee", cursive';
         ctx.fillStyle = '#fbbf24';
         ctx.textAlign = 'left';
-        ctx.fillText(`${p1.comboCount} HIT COMBO! (${p1.comboDamage} DMG)`, 38, 138);
+        ctx.fillText(`${p1.comboCount} HIT COMBO! (${p1.comboDamage} DMG)`, 38, 146);
     }
     if (!isBonusStage && p2.comboCount > 1) {
         ctx.font = 'bold 19px "Bungee", cursive';
         ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'right';
-        ctx.fillText(`${p2.comboCount} HIT COMBO! (${p2.comboDamage} DMG)`, 922, 138);
+        ctx.fillText(`${p2.comboCount} HIT COMBO! (${p2.comboDamage} DMG)`, 922, 146);
     }
 
     // Cinematic 3-Bar GOLI FINISHER Freeze-Frame Splash Banner

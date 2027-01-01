@@ -241,4 +241,31 @@ describe('v1.3.0 Polish to 90+ Regression Suite', () => {
         });
         expect(meta.seriesLine).toContain('FASTEST KO 17s');
     });
+
+    it('16. Muse QA fixes: corner wall clamp (84px) after pushbox separation and AI intro grace window', async () => {
+        const s = createMatchSession({ seed: 11 });
+        s.startMatch();
+        s.setMatchState('FIGHT');
+        s.fightStartTick = s.tick;
+        const { computeAIInput } = await import('../../public/goli-fighter/js/ai.js');
+        const calm = computeAIInput(s.p2, s.p1, s);
+        expect(calm.left || calm.right || calm.up || calm.down).toBe(false);
+
+        s.p1.x = 10;
+        s.p2.x = 20;
+        s.p1.vx = 0;
+        s.p1.update(s.p2, { left: false, right: false, up: false, down: false });
+        expect(s.p1.x).toBeGreaterThanOrEqual(84);
+        expect(s.p2.x).toBeGreaterThanOrEqual(84);
+    });
+
+    it('17. Muse QA fixes: PREVIEW badge, hidden arena scrollbar, and 4-character controller copy', () => {
+        const selSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/ui/select-screen.js'), 'utf8');
+        expect(selSrc).toContain("isPreviewing ? 'PREVIEW'");
+        const ctrlHtml = fs.readFileSync(path.resolve('public/goli-fighter/controller/index.html'), 'utf8');
+        expect(ctrlHtml).toContain('4-character Room Code');
+        expect(ctrlHtml).not.toMatch(/4-letter/i);
+        const css = fs.readFileSync(path.resolve('public/goli-fighter/styles/main.css'), 'utf8');
+        expect(css).toContain('scrollbar-width: none;');
+    });
 });

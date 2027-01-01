@@ -86,6 +86,9 @@ export function computeAIInput(ai, target, session) {
     if (session.matchState !== 'FIGHT' || session.isBonusStage || session.gameMode === 'TRAINING') {
         return input;
     }
+    // Brief round-start grace window: hold neutral so CPU never ambushes idle players
+    // right after intro, while still letting reactive blocking handle early jump-ins.
+    const inIntroGrace = typeof session.fightStartTick === 'number' && session.tick - session.fightStartTick < 54;
 
     const rand = () => session.rng.next();
     const groundY = session.GROUND_Y;
@@ -170,6 +173,10 @@ export function computeAIInput(ai, target, session) {
     } else if (aiState.mode === 'guard') {
         aiState.mode = 'neutral';
         aiState.timer = 0;
+    }
+
+    if (inIntroGrace) {
+        return input;
     }
 
     // Anti-Air against jump-ins

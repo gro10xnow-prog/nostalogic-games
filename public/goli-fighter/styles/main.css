@@ -587,6 +587,16 @@ body.playing-focus .fight-status-bar #ladderStatusBadge { width: auto !important
 .title-inner { position: relative; z-index: 10; width: 100%; max-width: 880px; margin: 0 auto;
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(clamp(150px, 26cqh, 230px) + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); }
+@media (min-width: 641px) {
+    body[data-screen="title"] .title-inner {
+        padding-top: calc(56px + env(safe-area-inset-top, 0px));
+    }
+}
+#fighterPreview.is-previewing .preview-slot-tag {
+    background: #334155 !important;
+    color: #fde047 !important;
+    border: 1px solid #fbbf24 !important;
+}
 
 /* Marquee ticker strip */
 .title-marquee { position: relative; width: 100%; max-width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -2465,8 +2475,11 @@ body.gf-stream-mode #screen-fight section.grid {
     flex: 1 1 0% !important;
     min-width: 0 !important;
     align-items: stretch !important;
-    scrollbar-width: thin;
-    scrollbar-color: #fbbf24 rgba(15, 23, 42, 0.5);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.arena-grid::-webkit-scrollbar {
+    display: none;
 }
 .arena-grid .arena-card {
     flex: 0 0 clamp(178px, 34cqw, 300px) !important;

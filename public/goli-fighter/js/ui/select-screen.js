@@ -62,6 +62,7 @@ let renderCharacterCards = function () {
                     session.selectedP2Index = idx;
                     session.currentSelectSlot = 'P1';
                 }
+                if (typeof window !== 'undefined' && window.__gfClearHoverPreview) window.__gfClearHoverPreview();
                 updateSlotToggleUI();
                 renderCharacterCards();
                 GoliEvents.emit('selectChange');
@@ -125,6 +126,7 @@ let renderCharacterCards = function () {
                     session.selectedP2Index = idx;
                     session.currentSelectSlot = 'P1';
                 }
+                if (typeof window !== 'undefined' && window.__gfClearHoverPreview) window.__gfClearHoverPreview();
                 updateSlotToggleUI();
                 renderCharacterCards();
                 GoliEvents.emit('selectChange');
@@ -331,6 +333,7 @@ window.addEventListener('orientationchange', onSelectViewportChange);
     var hoverIdx = -1;
     var tick = 12;
     var lastChar = null, lastSlot = 'P1';
+    window.__gfClearHoverPreview = function () { hoverIdx = -1; };
 
     function drawPreviewFighter(char, slot) {
         if (!pctx || !char) return;
@@ -375,12 +378,15 @@ window.addEventListener('orientationchange', onSelectViewportChange);
 
     function updatePreview() {
         var slot = (typeof session.currentSelectSlot !== 'undefined') ? session.currentSelectSlot : 'P1';
-        var idx = hoverIdx >= 0 ? hoverIdx : (slot === 'P1' ? session.selectedP1Index : session.selectedP2Index);
+        var lockedIdx = (slot === 'P1' ? session.selectedP1Index : session.selectedP2Index);
+        var isPreviewing = hoverIdx >= 0 && hoverIdx !== lockedIdx;
+        var idx = isPreviewing ? hoverIdx : lockedIdx;
         var char = CHARACTERS[idx];
         if (!char) return;
         lastChar = char; lastSlot = slot;
         panel.setAttribute('data-slot', slot);
-        els.slotTag.textContent = slot === 'P1' ? 'P1' : (session.gameMode === '2P' ? 'P2' : 'CPU');
+        panel.classList.toggle('is-previewing', isPreviewing);
+        els.slotTag.textContent = isPreviewing ? 'PREVIEW' : (slot === 'P1' ? 'P1' : (session.gameMode === '2P' ? 'P2' : 'CPU'));
         els.name.textContent = char.name;
         els.title.textContent = cleanTitle(char.title);
         els.bangla.textContent = char.banglaName || '';

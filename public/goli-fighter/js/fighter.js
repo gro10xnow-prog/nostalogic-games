@@ -880,9 +880,10 @@ export class Fighter {
             this.x += Math.sin(s.bgTick * 0.015) * 0.45;
         }
 
-        // Apply Horizontal Velocity & Stage Walls
+        // Apply Horizontal Velocity & Stage Walls (keep full body inside frame)
+        const wallMargin = 84;
         this.x += this.vx;
-        this.x = Math.max(55, Math.min(stageW - 55, this.x));
+        this.x = Math.max(wallMargin, Math.min(stageW - wallMargin, this.x));
 
         // Apply Gravity, Grounding & Landing Recovery
         if (this.state === 'ko' || this.state === 'knockdown' || this.state === 'grab_slam') {
@@ -892,7 +893,7 @@ export class Fighter {
             this.vy += gravity;
             this.y += this.vy;
             this.x += this.vx;
-            this.x = Math.max(55, Math.min(stageW - 55, this.x));
+            this.x = Math.max(wallMargin, Math.min(stageW - wallMargin, this.x));
             if (this.y >= groundY) {
                 this.y = groundY;
                 this.vy = 0;
@@ -979,6 +980,8 @@ export class Fighter {
                     this.x += push;
                     opponent.x -= push;
                 }
+                this.x = Math.max(wallMargin, Math.min(stageW - wallMargin, this.x));
+                opponent.x = Math.max(wallMargin, Math.min(stageW - wallMargin, opponent.x));
             }
         }
 

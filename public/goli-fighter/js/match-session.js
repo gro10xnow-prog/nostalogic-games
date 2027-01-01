@@ -75,6 +75,7 @@ export function createMatchSession(options = {}) {
         showHitboxes: false,
         cpuDifficulty: ['easy', 'street', 'ostaad'].includes(options.cpuDifficulty) ? options.cpuDifficulty : 'street',
         fastestKoSec: null,
+        fightStartTick: -999,
 
         arcadeStageNum: 1,
         arcadeOpponents: [],
@@ -1483,6 +1484,7 @@ export function createMatchSession(options = {}) {
                     session.announceText = '';
                     session.announceSubText = '';
                     session.lastSecondTick = session.tick;
+                    session.fightStartTick = session.tick;
                 }
             } else if (session.matchState === 'FIGHT') {
                 if (session.gameMode !== 'TRAINING' && session.tick - session.lastSecondTick >= 60) {
