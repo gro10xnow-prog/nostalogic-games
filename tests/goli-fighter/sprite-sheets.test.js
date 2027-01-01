@@ -35,33 +35,43 @@ const CANONICAL_FRAMES = {
     victory: { x: 1024, y: 1024 },
 };
 
-function readPngSize(filePath) {
+function readWebpSize(filePath) {
     const buf = fs.readFileSync(filePath);
-    // PNG signature (8 bytes) + IHDR chunk length (4) + "IHDR" (4) + width (4 BE) + height (4 BE)
-    expect(buf[0]).toBe(0x89);
-    expect(buf[1]).toBe(0x50);
-    expect(buf[2]).toBe(0x4e);
-    expect(buf[3]).toBe(0x47);
-    return {
-        width: buf.readUInt32BE(16),
-        height: buf.readUInt32BE(20),
-        bytes: buf.length,
-    };
+    // WebP RIFF container: "RIFF" (0..3), file size (4..7), "WEBP" (8..11)
+    expect(buf.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(buf.toString('ascii', 8, 12)).toBe('WEBP');
+    const chunk = buf.toString('ascii', 12, 16);
+    if (chunk === 'VP8X') {
+        const width = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+        const height = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+        return { width, height, bytes: buf.length };
+    }
+    if (chunk === 'VP8L') {
+        const bits = buf.readUInt32LE(21);
+        const width = (bits & 0x3fff) + 1;
+        const height = ((bits >> 14) & 0x3fff) + 1;
+        return { width, height, bytes: buf.length };
+    }
+    // VP8 lossy frame header
+    const width = buf.readUInt16LE(26) & 0x3fff;
+    const height = buf.readUInt16LE(28) & 0x3fff;
+    return { width, height, bytes: buf.length };
 }
 
-describe('Gold-standard fighter sprite sheets (All 13/13 playable roster)', () => {
+describe('Gold-standard fighter sprite sheets (All 13/13 playable roster — WebP)', () => {
     GOLD_STANDARD_SHEETS.forEach(({ folder, id }) => {
-        it(`validates ${folder} (id=${id}) sheet dimensions, size budget, and 11-pose manifest`, () => {
-            const sheetPath = path.join(SPRITES_DIR, folder, `${folder}_sheet.png`);
+        it(`validates ${folder} (id=${id}) WebP sheet dimensions, size budget, and 11-pose manifest`, () => {
+            const sheetPath = path.join(SPRITES_DIR, folder, `${folder}_sheet.webp`);
             const manifestPath = path.join(SPRITES_DIR, folder, `${folder}_manifest.json`);
 
             expect(fs.existsSync(sheetPath)).toBe(true);
             expect(fs.existsSync(manifestPath)).toBe(true);
+            expect(fs.existsSync(path.join(SPRITES_DIR, folder, `${folder}_sheet.png`))).toBe(false);
 
-            const png = readPngSize(sheetPath);
-            expect(png.width).toBe(2048);
-            expect(png.height).toBe(1536);
-            expect(png.bytes).toBeLessThan(2 * 1024 * 1024);
+            const webp = readWebpSize(sheetPath);
+            expect(webp.width).toBe(2048);
+            expect(webp.height).toBe(1536);
+            expect(webp.bytes).toBeLessThan(650 * 1024);
 
             const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
             expect(manifest.character).toBe(folder);
@@ -69,7 +79,7 @@ describe('Gold-standard fighter sprite sheets (All 13/13 playable roster)', () =
             expect(manifest.frameWidth).toBe(512);
             expect(manifest.frameHeight).toBe(512);
             expect(manifest.pivot).toEqual({ x: 256, y: 480 });
-            expect(manifest.sheet).toBe(`${folder}_sheet.png`);
+            expect(manifest.sheet).toBe(`${folder}_sheet.webp`);
 
             Object.entries(CANONICAL_FRAMES).forEach(([pose, pos]) => {
                 const f = manifest.frames[pose];
@@ -80,6 +90,21 @@ describe('Gold-standard fighter sprite sheets (All 13/13 playable roster)', () =
                 expect(f.h).toBe(512);
             });
         });
+    });
+
+    it('validates shared Bangla Tesla WebP prop sheet and manifest', () => {
+        const sheetPath = path.join(SPRITES_DIR, 'tesla', 'tesla_sheet.webp');
+        const manifestPath = path.join(SPRITES_DIR, 'tesla', 'tesla_manifest.json');
+        expect(fs.existsSync(sheetPath)).toBe(true);
+        expect(fs.existsSync(path.join(SPRITES_DIR, 'tesla', 'tesla_sheet.png'))).toBe(false);
+        const webp = readWebpSize(sheetPath);
+        expect(webp.width).toBe(2560);
+        expect(webp.height).toBe(384);
+        expect(webp.bytes).toBeLessThan(650 * 1024);
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        expect(manifest.frameWidth).toBe(512);
+        expect(manifest.frameHeight).toBe(384);
+        expect(Object.keys(manifest.frames)).toEqual(['intact', 'dmg75', 'dmg50', 'dmg25', 'wrecked']);
     });
 
     it('removes the legacy #0b1328 canvas key-out hack for haji in sprites.js', () => {

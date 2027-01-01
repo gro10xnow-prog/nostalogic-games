@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Goli Fighter: Dhaka Showdown v1.2.6</title>
+    <title>Goli Fighter: Dhaka Showdown v1.3.0</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <script>
@@ -56,7 +56,7 @@
                 </div>
                 <div class="title-medallion" aria-hidden="true">
                     <div class="medal-ring"><div class="medal-disc"></div></div>
-                    <span class="medal-badge">v1.2.6</span>
+                    <span class="medal-badge">v1.3.0</span>
                 </div>
                 <div class="marquee-side marquee-right">
                     <span class="mq-label">BEST DHAKA STREET RANK</span>
@@ -71,7 +71,7 @@
                 <p class="font-bangla title-tagline">গলি ফাইটার • ঢাকার গলিতে আসল খেলা!</p>
             </div>
 
-            <!-- Hero face-off: Kader Mama vs Don Boro Bhai, drawn by the game's own Fighter rig -->
+            <!-- Hero face-off: Chunnu Mama vs Dorbesh Baba, drawn by the game's own Fighter rig -->
             <div class="title-heroes">
                 <canvas id="titleHeroCanvas" width="960" height="300" aria-hidden="true"></canvas>
             </div>
@@ -111,7 +111,7 @@
 
             <p class="title-hint">Turn your phone sideways for the full 16:9 showdown. Keyboard works too:<br>Move <kbd>A</kbd><kbd>D</kbd> · Punch <kbd>F</kbd> · Kick <kbd>G</kbd> · Special <kbd>H</kbd> · Ulti <kbd>Y</kbd></p>
 
-            <!-- Roster strip: all 11 fighters, portraits from the fighter-select renderer -->
+            <!-- Roster strip: all 13 fighters, portraits from the fighter-select renderer -->
             <div class="title-roster">
                 <div class="roster-row" id="titleRosterRow"></div>
                 <p class="roster-meta">13 FIGHTERS · 8 ARENAS · 8-STAGE TOUR</p>
@@ -164,7 +164,7 @@
                         <span class="mode-sub">8-STAGE LADDER</span>
                     </span>
                     <span class="mode-side">
-                        <span class="mode-active-tag">ACTIVE</span>
+                        <span class="mode-active-tag">SELECTED</span>
                         <svg class="mode-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                     </span>
                 </button>
@@ -177,7 +177,7 @@
                         <span class="mode-sub">8-STAGE SEEDED · NO CONTINUES</span>
                     </span>
                     <span class="mode-side">
-                        <span class="mode-active-tag">ACTIVE</span>
+                        <span class="mode-active-tag">SELECTED</span>
                         <svg class="mode-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                     </span>
                 </button>
@@ -190,7 +190,7 @@
                         <span class="mode-sub">QUICK FIGHT</span>
                     </span>
                     <span class="mode-side">
-                        <span class="mode-active-tag">ACTIVE</span>
+                        <span class="mode-active-tag">SELECTED</span>
                         <svg class="mode-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                     </span>
                 </button>
@@ -203,7 +203,7 @@
                         <span class="mode-sub">SAME SCREEN SHOWDOWN</span>
                     </span>
                     <span class="mode-side">
-                        <span class="mode-active-tag">ACTIVE</span>
+                        <span class="mode-active-tag">SELECTED</span>
                         <svg class="mode-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                     </span>
                 </button>
@@ -213,10 +213,10 @@
                     </span>
                     <span class="mode-text">
                         <span class="mode-name">BONUS: WRECK THE TESLA</span>
-                        <span class="mode-sub">WRECK THE TESLA · BONUS ROUND</span>
+                        <span class="mode-sub">RASTA CLEAR · 5 GRIDLOCK TESLAS</span>
                     </span>
                     <span class="mode-side">
-                        <span class="mode-active-tag">ACTIVE</span>
+                        <span class="mode-active-tag">SELECTED</span>
                         <svg class="mode-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                     </span>
                 </button>
@@ -229,7 +229,7 @@
                         <span class="mode-sub">TRAINING DOJO · PRACTICE ARENA</span>
                     </span>
                     <span class="mode-side">
-                        <span class="mode-active-tag">ACTIVE</span>
+                        <span class="mode-active-tag">SELECTED</span>
                         <svg class="mode-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                     </span>
                 </button>
@@ -294,12 +294,12 @@
 
         <!-- Center Status / Quick Mode Switcher -->
         <div class="md:col-span-2 rickshaw-frame rounded-xl p-2 bg-slate-900/90 flex flex-col items-center justify-between text-center">
-            <div class="text-[11px] font-arcade text-amber-400">v1.2.6 ARCADE SCORE</div>
+            <div class="text-[11px] font-arcade text-amber-400">v1.3.0 ARCADE SCORE</div>
             <div id="scoreReadout" class="font-pixel text-xs text-emerald-300 tracking-wider my-0.5">000000</div>
             <div id="bestRecordsLine" class="text-[9px] text-amber-300 font-bold">BEST: 000000 · RANK —</div>
             <button id="btnFocusExit" class="arcade-btn px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold border border-rose-300 shadow-[0_2px_0_#881337]">✕ MENU</button>
             <p class="text-[9px] text-slate-300 leading-tight">
-                Wreck the <span class="text-yellow-300 font-bold">Bangla Tesla</span> & dethrone <span class="text-amber-300 font-bold">Don Boro Bhai</span>!
+                Wreck the <span class="text-yellow-300 font-bold">Bangla Tesla</span> & dethrone <span class="text-amber-300 font-bold">Dorbesh Baba</span>!
             </p>
             <div id="ladderStatusBadge" class="w-full text-[10px] px-1.5 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold">
                 CAMPAIGN STAGE 1 / 8
@@ -376,7 +376,7 @@
             <!-- Bangladesh Sun & Rickshaw Lotus Emblem -->
             <div class="w-10 h-10 rounded-full bg-[#006a4e] border-2 border-[#fbbf24] flex items-center justify-center relative shadow-md shrink-0">
                 <div class="w-5 h-5 rounded-full bg-[#f42a41]"></div>
-                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.2.6</span>
+                <span class="absolute -bottom-1 text-[9px] font-bold bg-amber-400 text-black px-1 rounded">v1.3.0</span>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -384,11 +384,11 @@
                         GOLI FIGHTER: DHAKA SHOWDOWN
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pink-500/30 text-pink-200 border border-pink-400/50">
-                        v1.2.6 SIGNATURE WEAPONS EDITION
+                        v1.3.0 SKILLFUL COMBAT EDITION
                     </span>
                 </div>
                 <p class="text-[11px] text-amber-300/90 font-bangla tracking-wide">
-                    গলি ফাইটার ১.২.২ • 13 Fighters • Signature Weapons & Street Pickups • 8 Living Parallax Dhaka Arenas • Wreck the Bangla Tesla
+                    গলি ফাইটার ১.৩.০ • 13 Fighters • Skillful Combat & Couch Phone Play • 8 Living Dhaka Arenas • Wreck the Bangla Tesla
                 </p>
             </div>
         </div>
@@ -526,6 +526,21 @@
                 <div class="vs-skip">TAP OR PRESS ANY KEY TO SKIP</div>
             </div>
 
+            <!-- In-Fight Pause Menu Overlay (Esc / MENU button) -->
+            <div id="pauseOverlay" class="gf-pause-overlay" role="dialog" aria-modal="true" aria-label="Game Paused">
+                <div class="gf-pause-card rickshaw-frame">
+                    <h2 class="gf-pause-title font-arcade">PAUSED</h2>
+                    <p class="gf-pause-sub">MATCH FROZEN · ESC OR TAP RESUME</p>
+                    <div class="gf-pause-actions">
+                        <button id="btnPauseResume" class="vic-btn vic-btn-primary" type="button">▶ RESUME</button>
+                        <button id="btnPauseMoves" class="vic-btn vic-btn-ghost" type="button">MOVE LIST [TAB]</button>
+                        <button id="btnPauseRematch" class="vic-btn vic-btn-ghost" type="button">REMATCH</button>
+                        <button id="btnPauseSelect" class="vic-btn vic-btn-ghost" type="button">FIGHTER SELECT</button>
+                        <button id="btnPauseMode" class="vic-btn vic-btn-ghost" type="button">MODE SELECT</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Victory Screen (screen 6): winner presentation over the dimmed
                  arena, populated by the Victory script from live game state.
                  Its buttons proxy the EXISTING result actions (REMATCH /
@@ -603,7 +618,7 @@
                             <canvas id="previewCanvas" width="380" height="230"></canvas>
                         </div>
                         <div class="preview-info">
-                            <h3 id="previewName" class="preview-name">Kader Mama</h3>
+                            <h3 id="previewName" class="preview-name">Chunnu Mama</h3>
                             <p id="previewTitle" class="preview-title"></p>
                             <p id="previewBangla" class="preview-bangla font-bangla"></p>
                             <p id="previewDesc" class="preview-desc"></p>
@@ -739,7 +754,7 @@
                     <div>
                         <div class="ml-title-row">
                             <h2 class="ml-title">MOVE LIST</h2>
-                            <span class="ml-version">v1.2.6</span>
+                            <span class="ml-version">v1.3.0</span>
                         </div>
                         <p class="ml-sub">Command card for all 13 fighters. Press <kbd>TAB</kbd> anytime during a match to toggle it.</p>
                     </div>
@@ -771,8 +786,12 @@
                                 <div class="ml-chips"><span class="ml-chip wide">HOLD AWAY</span><span class="ml-chiplabel">OR</span><span class="ml-chip">S</span><span class="ml-chip alt">&#8595;</span></div>
                             </div>
                             <div class="ml-row">
-                                <div class="ml-row-text"><span class="ml-row-kind">Parry</span><span class="ml-row-name">Fakiri Parry (Just-Frame)</span><span class="ml-row-note">Tap right as an attack — or a rogue Bangla Tesla — hits: 0 damage &amp; +20 Josh.</span></div>
+                                <div class="ml-row-text"><span class="ml-row-kind">Parry &amp; Reflect</span><span class="ml-row-name">Fakiri Parry (12-Frame Window)</span><span class="ml-row-note">Tap as a strike lands (0 dmg, +20 Josh, 24f stun) — or parry a Special orb to REFLECT it 1.45× faster for +25% dmg!</span></div>
                                 <div class="ml-chips"><span class="ml-chiplabel">P1</span><span class="ml-chip">R</span><span class="ml-chiplabel">P2</span><span class="ml-chip alt">I</span><span class="ml-chiplabel">TOUCH</span><span class="ml-chip touch wide">PARRY</span></div>
+                            </div>
+                            <div class="ml-row">
+                                <div class="ml-row-text"><span class="ml-row-kind">Escape</span><span class="ml-row-name">Goli Burst (33% Josh · 1 Bar)</span><span class="ml-row-note">Tap Parry while being hit or juggled to blast rivals away with 18 frames of invulnerability.</span></div>
+                                <div class="ml-chips"><span class="ml-chiplabel">WHILE HIT</span><span class="ml-chip">R</span><span class="ml-chip alt">I</span><span class="ml-chip touch wide">PARRY</span></div>
                             </div>
                             <div class="ml-row">
                                 <div class="ml-row-text"><span class="ml-row-kind">Grab</span><span class="ml-row-name">Goli Throw — unblockable, up close</span></div>
@@ -780,11 +799,15 @@
                             </div>
                             <div class="ml-row">
                                 <div class="ml-row-text"><span class="ml-row-kind">Launcher</span><span class="ml-row-name">Uppercut Launcher (Juggle)</span><span class="ml-row-note">Launches your rival airborne for air follow-ups.</span></div>
-                                <div class="ml-chips"><span class="ml-chiplabel">P1</span><span class="ml-chip">S</span><span class="ml-chip">+</span><span class="ml-chip">F</span><span class="ml-chiplabel">P2</span><span class="ml-chip alt">&#8595;</span><span class="ml-chip alt">+</span><span class="ml-chip alt">J</span></div>
+                                <div class="ml-chips"><span class="ml-chiplabel">P1</span><span class="ml-chip">S</span><span class="ml-chip">+</span><span class="ml-chip">F</span><span class="ml-chiplabel">P2</span><span class="ml-chip alt">&#8595;</span><span class="ml-chip alt">+</span><span class="ml-chip alt">J</span><span class="ml-chiplabel">TOUCH</span><span class="ml-chip touch wide">&#9660; + PUNCH</span></div>
                             </div>
                             <div class="ml-row">
-                                <div class="ml-row-text"><span class="ml-row-kind">Special</span><span class="ml-row-name">Command Special — see your fighter's card</span><span class="ml-row-note">Hold a direction with it for the directional version. Spend 1 Josh bar for the EX boosted version.</span></div>
+                                <div class="ml-row-text"><span class="ml-row-kind">Special</span><span class="ml-row-name">Command Special (2.2s Cooldown · 1 Orb Max)</span><span class="ml-row-note">Hold a direction for the directional version. Auto-spends 1 Josh bar (33%) for EX boost. Watch the green SPEC READY bar!</span></div>
                                 <div class="ml-chips"><span class="ml-chiplabel">P1</span><span class="ml-chip">H</span><span class="ml-chiplabel">P2</span><span class="ml-chip alt">L</span><span class="ml-chiplabel">TOUCH</span><span class="ml-chip touch wide">SPEC</span></div>
+                            </div>
+                            <div class="ml-row">
+                                <div class="ml-row-text"><span class="ml-row-kind">Skill Bonus</span><span class="ml-row-name">Whiff Punish (+20%) &amp; Stale Decay (−40%)</span><span class="ml-row-note">Punish a missed swing during recovery for 1.20× dmg + 6 Josh. Repeating the same move 3× in 4s drops damage to 60% — mix up!</span></div>
+                                <div class="ml-chips"><span class="ml-chip wide">MIX UP &amp; PUNISH</span></div>
                             </div>
                             <div class="ml-row ml-row-ulti">
                                 <div class="ml-row-text"><span class="ml-row-kind">Ultimate</span><span class="ml-row-name">3-Bar Goli Finisher — at 100% Josh</span></div>

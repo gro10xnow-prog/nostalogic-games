@@ -58,7 +58,10 @@ export function createBroadcastStore({ search = '', storage = null, onChange = (
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed && typeof parsed === 'object') {
-                    applyPatchInternal(parsed);
+                    // Never auto-hijack normal visits into OBS Stream Mode from localStorage;
+                    // ?stream=1 URL param or explicit user toggle activates Stream Mode.
+                    const { streamMode: _ignoredStream, showCamGuide: _ignoredGuide, ...safePrefs } = parsed;
+                    applyPatchInternal(safePrefs);
                 }
             }
         } catch {}
@@ -229,9 +232,12 @@ export function mountBroadcastStudio({ session, store }) {
         document.body.classList.toggle('gf-stream-mode', st.streamMode);
         document.body.classList.toggle('gf-hide-nadia', st.hideGuide);
         document.body.setAttribute('data-cam-corner', st.camCorner);
+        const activeScreen = document.body.getAttribute('data-screen') || 'title';
+        const inFightOrSelect = activeScreen === 'fight' || activeScreen === 'select';
 
-        // Show esports scoreboard bar when Stream Mode or a FT2/FT3 series is active
-        const showHud = st.streamMode || st.seriesTarget > 0;
+        // Show esports scoreboard bar only on fight/select screens when Stream Mode or FT2/FT3 is active
+        const showHud = (st.streamMode || st.seriesTarget > 0) && inFightOrSelect;
+        document.body.classList.toggle('gf-has-bc-hud', showHud);
         if (els.hud) {
             els.hud.hidden = !showHud;
             if (showHud) {
@@ -261,9 +267,10 @@ export function mountBroadcastStudio({ session, store }) {
             }
         }
 
-        // Hover-only toggle pill so streamers can reopen Broadcast Deck in Stream Mode
+        // Hover-only toggle pill: only visible when Stream/Series is active AND not covering Move List
         if (els.togglePill) {
-            els.togglePill.hidden = !showHud;
+            const anyStreamActive = st.streamMode || st.seriesTarget > 0;
+            els.togglePill.hidden = !anyStreamActive || activeScreen === 'moves';
         }
 
         // Optional 16:9 OBS Webcam alignment guide

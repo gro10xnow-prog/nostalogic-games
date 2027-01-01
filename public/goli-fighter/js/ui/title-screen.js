@@ -169,7 +169,6 @@ export function initTitleScreen({ session }) {
         // Mosque dimensions sized to boldly fill the central skyline opening
         var mw = Math.min(w * 0.36, Math.max(220, h * 0.48));
         var mh = mw * 0.75;
-        var topY = baseY - mh;
 
         var wallColor = '#24081c';
         var wallHighlight = '#4c1135';
@@ -635,7 +634,7 @@ export function initTitleScreen({ session }) {
         });
     }
 
-    function drawHeroes(now) {
+    function drawHeroes() {
         // Replaced by drawTitleKofLineup rendered in backdrop pass
         if (hctx && heroCanvas) {
             hctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);

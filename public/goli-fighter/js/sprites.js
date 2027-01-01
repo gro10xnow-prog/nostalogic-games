@@ -75,13 +75,23 @@ export function renderFighterPortraitToDataURL(char) {
     pCanvas.height = 88;
     const pCtx = pCanvas.getContext('2d');
 
+    const isLightHex = (hex) => {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(hex || ''));
+        if (!m) return false;
+        const lum = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
+        return lum > 0.65;
+    };
+    const bgTop = isLightHex(char.bottomColor)
+        ? (isLightHex(char.topColor) ? '#1e1b4b' : char.topColor)
+        : (char.bottomColor || '#1e1b4b');
+
     // If painted sprite sheet is loaded, draw painted portrait frame
     if (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined' && FIGHTER_SPRITE_REGISTRY[char.id] && FIGHTER_SPRITE_REGISTRY[char.id].loaded) {
         const reg = FIGHTER_SPRITE_REGISTRY[char.id];
         const frame = reg.manifest && reg.manifest.frames && (reg.manifest.frames['idle'] || Object.values(reg.manifest.frames)[0]);
         if (frame && reg.image) {
             const grad = pCtx.createLinearGradient(0, 0, 160, 88);
-            grad.addColorStop(0, char.bottomColor || '#1e1b4b');
+            grad.addColorStop(0, bgTop);
             grad.addColorStop(1, '#090d16');
             pCtx.fillStyle = grad;
             pCtx.fillRect(0, 0, 160, 88);
@@ -94,18 +104,19 @@ export function renderFighterPortraitToDataURL(char) {
             pCtx.fill();
             pCtx.restore();
             // Bold head-and-shoulders hero portrait crop from 512x512 master idle frame
-            const srcX = Math.floor(frame.w * 0.18);
-            const srcY = Math.floor(frame.h * 0.04);
-            const srcW = Math.floor(frame.w * 0.64);
-            const srcH = Math.floor(frame.h * 0.44);
+            const lowerHead = char.id === 'baba_dewan' || char.id === 'game_baba';
+            const srcX = Math.floor(frame.w * (lowerHead ? 0.21 : 0.18));
+            const srcY = Math.floor(frame.h * (lowerHead ? 0.11 : 0.04));
+            const srcW = Math.floor(frame.w * (lowerHead ? 0.58 : 0.64));
+            const srcH = Math.floor(frame.h * (lowerHead ? 0.40 : 0.44));
             pCtx.drawImage(reg.image, frame.x + srcX, frame.y + srcY, srcW, srcH, 16, 0, 128, 88);
             return pCanvas.toDataURL();
         }
     }
 
-    // Radiant Rickshaw Art Backdrop
+    // Radiant Rickshaw Art Backdrop (safe dark fallback for white/light bottomColor)
     const grad = pCtx.createLinearGradient(0, 0, 160, 88);
-    grad.addColorStop(0, char.bottomColor);
+    grad.addColorStop(0, bgTop);
     grad.addColorStop(1, '#090d16');
     pCtx.fillStyle = grad;
     pCtx.fillRect(0, 0, 160, 88);
@@ -347,91 +358,91 @@ export function renderFighterPortraitToDataURL(char) {
 // ====================================================================
 export const FIGHTER_SPRITE_REGISTRY = {
     kader: {
-        sheetSrc: 'sprites/chunnu/chunnu_sheet.png',
+        sheetSrc: 'sprites/chunnu/chunnu_sheet.webp',
         manifestSrc: 'sprites/chunnu/chunnu_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     haji: {
-        sheetSrc: 'sprites/viral_mizan/viral_mizan_sheet.png',
+        sheetSrc: 'sprites/viral_mizan/viral_mizan_sheet.webp',
         manifestSrc: 'sprites/viral_mizan/viral_mizan_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     bagh: {
-        sheetSrc: 'sprites/tiger_pandey/tiger_pandey_sheet.png',
+        sheetSrc: 'sprites/tiger_pandey/tiger_pandey_sheet.webp',
         manifestSrc: 'sprites/tiger_pandey/tiger_pandey_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     jamuna: {
-        sheetSrc: 'sprites/jamuna/jamuna_sheet.png',
+        sheetSrc: 'sprites/jamuna/jamuna_sheet.webp',
         manifestSrc: 'sprites/jamuna/jamuna_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     baul: {
-        sheetSrc: 'sprites/laila/laila_sheet.png',
+        sheetSrc: 'sprites/laila/laila_sheet.webp',
         manifestSrc: 'sprites/laila/laila_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     rupa: {
-        sheetSrc: 'sprites/rupa/rupa_sheet.png',
+        sheetSrc: 'sprites/rupa/rupa_sheet.webp',
         manifestSrc: 'sprites/rupa/rupa_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     aparajita: {
-        sheetSrc: 'sprites/maya/maya_sheet.png',
+        sheetSrc: 'sprites/maya/maya_sheet.webp',
         manifestSrc: 'sprites/maya/maya_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     borobhai: {
-        sheetSrc: 'sprites/dorbesh_baba/dorbesh_baba_sheet.png',
+        sheetSrc: 'sprites/dorbesh_baba/dorbesh_baba_sheet.webp',
         manifestSrc: 'sprites/dorbesh_baba/dorbesh_baba_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     phatakeshto: {
-        sheetSrc: 'sprites/phatakeshto/phatakeshto_sheet.png',
+        sheetSrc: 'sprites/phatakeshto/phatakeshto_sheet.webp',
         manifestSrc: 'sprites/phatakeshto/phatakeshto_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     shesh_alam: {
-        sheetSrc: 'sprites/shesh_alam/shesh_alam_sheet.png',
+        sheetSrc: 'sprites/shesh_alam/shesh_alam_sheet.webp',
         manifestSrc: 'sprites/shesh_alam/shesh_alam_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     escobar: {
-        sheetSrc: 'sprites/plabon_escobar/plabon_escobar_sheet.png',
+        sheetSrc: 'sprites/plabon_escobar/plabon_escobar_sheet.webp',
         manifestSrc: 'sprites/plabon_escobar/plabon_escobar_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     baba_dewan: {
-        sheetSrc: 'sprites/baba_dewan/baba_dewan_sheet.png',
+        sheetSrc: 'sprites/baba_dewan/baba_dewan_sheet.webp',
         manifestSrc: 'sprites/baba_dewan/baba_dewan_manifest.json',
         loaded: false,
         image: null,
         manifest: null
     },
     game_baba: {
-        sheetSrc: 'sprites/game_baba/game_baba_sheet.png',
+        sheetSrc: 'sprites/game_baba/game_baba_sheet.webp',
         manifestSrc: 'sprites/game_baba/game_baba_manifest.json',
         loaded: false,
         image: null,
@@ -476,7 +487,7 @@ export function loadFighterSprite(charId) {
 
 export const PROP_SPRITE_REGISTRY = {
     bangla_tesla: {
-        sheetSrc: 'sprites/tesla/tesla_sheet.png',
+        sheetSrc: 'sprites/tesla/tesla_sheet.webp',
         manifestSrc: 'sprites/tesla/tesla_manifest.json',
         loaded: false,
         image: null,
@@ -527,8 +538,20 @@ export function preloadMatchSprites(p1Id, p2Id) {
 }
 
 export function initFighterSprites() {
-    // Lazy-loaded per-match; preload only Title Hero face-off pair + shared Bangla Tesla prop
+    // Immediate preload for Title Hero face-off pair + shared Bangla Tesla prop
     loadFighterSprite('kader');
     loadFighterSprite('borobhai');
     loadPropSprite('bangla_tesla');
+
+    // Idle preload remaining compact WebP sheets so Move List & Select show 13/13 painted portraits instantly
+    const preloadRest = () => {
+        Object.keys(FIGHTER_SPRITE_REGISTRY).forEach((id) => {
+            if (id !== 'kader' && id !== 'borobhai') loadFighterSprite(id);
+        });
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(preloadRest, { timeout: 1200 });
+    } else if (typeof setTimeout === 'function') {
+        setTimeout(preloadRest, 400);
+    }
 }

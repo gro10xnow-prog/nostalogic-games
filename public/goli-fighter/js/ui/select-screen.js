@@ -76,7 +76,9 @@ let renderCharacterCards = function () {
             sCard.innerHTML = `
                 <div class="card-badges"><span class="card-slot-badge bg-amber-500/25 text-amber-300">SOON</span></div>
                 <div class="card-portrait is-silhouette">
-                    <span class="font-bangla text-slate-500">${s.bangla}</span>
+                    <svg class="w-6 h-6 text-slate-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/>
+                    </svg>
                 </div>
                 <h3 class="card-name font-arcade text-slate-400">${s.name}</h3>
             `;
@@ -219,11 +221,25 @@ document.querySelectorAll('.stage-btn').forEach(btn => {
 const btnArenaPrev = document.getElementById('btnArenaPrev');
 const btnArenaNext = document.getElementById('btnArenaNext');
 const arenaGridEl = document.querySelector('.arena-grid');
+const scrollArenaByCard = (dir) => {
+    if (!arenaGridEl) return;
+    const cards = Array.from(arenaGridEl.querySelectorAll('.arena-card'));
+    if (!cards.length) return;
+    const curLeft = arenaGridEl.scrollLeft;
+    const baseLeft = cards[0].offsetLeft;
+    const offsets = cards.map((c) => Math.max(0, c.offsetLeft - baseLeft));
+    let idx = 0;
+    for (let i = 0; i < offsets.length; i++) {
+        if (offsets[i] <= curLeft + 8) idx = i;
+    }
+    const nextIdx = Math.max(0, Math.min(cards.length - 1, idx + dir));
+    arenaGridEl.scrollTo({ left: offsets[nextIdx], behavior: 'smooth' });
+};
 if (btnArenaPrev && arenaGridEl) {
-    btnArenaPrev.addEventListener('click', () => arenaGridEl.scrollBy({ left: -260, behavior: 'smooth' }));
+    btnArenaPrev.addEventListener('click', () => scrollArenaByCard(-1));
 }
 if (btnArenaNext && arenaGridEl) {
-    btnArenaNext.addEventListener('click', () => arenaGridEl.scrollBy({ left: 260, behavior: 'smooth' }));
+    btnArenaNext.addEventListener('click', () => scrollArenaByCard(1));
 }
 
 document.querySelectorAll('.mode-card').forEach(function (card) {
@@ -532,47 +548,6 @@ window.addEventListener('orientationchange', onSelectViewportChange);
         var screen = document.getElementById('screen-select');
         var arenaOn = !!(screen && screen.classList.contains('active') && stageBar && stageBar.style.display !== 'none');
         if (topBar) topBar.style.display = arenaOn ? 'none' : '';
-    }
-
-    function renderStageThumbnail(idx) {
-        var off = document.createElement('canvas');
-        off.width = 960;
-        off.height = 540;
-        var octx = off.getContext('2d');
-        if (!octx) return null;
-
-        var savedStage = session.selectedStageIndex;
-        var savedTick = session.bgTick;
-        var savedPan = session.cameraPanX;
-        var savedCheer = session.crowdCheerTimer;
-        var savedLightning = session.lightningAlpha;
-        var savedBonus = session.isBonusStage;
-        var savedP1X = session.p1 ? session.p1.x : 240;
-        var savedP2X = session.p2 ? session.p2.x : 720;
-        var url = null;
-        try {
-            session.selectedStageIndex = idx;
-            session.isBonusStage = false;
-            if (session.p1) session.p1.x = 240;
-            if (session.p2) session.p2.x = 720;
-            session.cameraPanX = 0;
-            session.crowdCheerTimer = 90;
-            // Settle the scene: parallax at rest, waves / mist / launch
-            // bob mid-cycle, crowd mid-cheer on the captured frame.
-            for (var i = 0; i < 14; i++) renderer.renderStage(octx, session.getSnapshot());
-            url = off.toDataURL('image/jpeg', 0.78);
-        } catch (e) {
-            url = null;
-        }
-        session.selectedStageIndex = savedStage;
-        session.bgTick = savedTick;
-        session.cameraPanX = savedPan;
-        session.crowdCheerTimer = savedCheer;
-        session.lightningAlpha = savedLightning;
-        session.isBonusStage = savedBonus;
-        if (session.p1) session.p1.x = savedP1X;
-        if (session.p2) session.p2.x = savedP2X;
-        return url;
     }
 
     STAGES.forEach(function (stage, idx) {

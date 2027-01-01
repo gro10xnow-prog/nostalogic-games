@@ -14,7 +14,6 @@ import { sfx } from './sound.js';
 import {
     GoliEvents,
     safeSetStorage,
-    isReducedMotion,
     getReducedShake,
     setReducedShake,
     announceA11y
@@ -24,6 +23,7 @@ export function initUI({ session, renderer, resetGameLoopClock, platform, getBro
     const charGridEl = document.getElementById('charGrid');
     const selectOverlayEl = document.getElementById('selectOverlay');
     const moveListModalEl = document.getElementById('moveListModal');
+    const pauseOverlay = document.getElementById('pauseOverlay');
     const btnModeToggle = document.getElementById('btnModeToggle');
     const btnSelectSlotP1 = document.getElementById('btnSelectSlotP1');
     const btnSelectSlotP2 = document.getElementById('btnSelectSlotP2');
@@ -123,6 +123,10 @@ export function initUI({ session, renderer, resetGameLoopClock, platform, getBro
             if (name === 'fight' && selectOverlayEl) {
                 selectOverlayEl.classList.add('hidden');
             }
+            if (name !== 'fight') {
+                if (typeof session.setPaused === 'function') session.setPaused(false);
+                if (pauseOverlay) pauseOverlay.classList.remove('is-open');
+            }
             if (name === 'moves' && moveListModalEl) {
                 moveListModalEl.classList.remove('hidden');
             } else if (name !== 'moves' && moveListModalEl) {
@@ -174,7 +178,23 @@ export function initUI({ session, renderer, resetGameLoopClock, platform, getBro
     on('btnQuickFight', () => screenFlow.startFight());
     on('btnResetMatch', () => screenFlow.rematch());
     on('btnOpenSelect', () => screenFlow.openSelect());
-    on('btnFocusExit', () => screenFlow.openSelect());
+    const syncPauseOverlay = (paused) => {
+        if (pauseOverlay) pauseOverlay.classList.toggle('is-open', Boolean(paused));
+    };
+    const togglePauseMenu = () => {
+        if (session.matchState === 'FIGHT') {
+            session.setPaused(!session.paused);
+        } else {
+            screenFlow.openSelect();
+        }
+    };
+    session.on('pauseChange', syncPauseOverlay);
+    on('btnFocusExit', togglePauseMenu);
+    on('btnPauseResume', () => session.setPaused(false));
+    on('btnPauseMoves', () => { session.setPaused(false); screenFlow.openMoves(); });
+    on('btnPauseRematch', () => { session.setPaused(false); screenFlow.rematch(); });
+    on('btnPauseSelect', () => { session.setPaused(false); screenFlow.openSelect(); });
+    on('btnPauseMode', () => { session.setPaused(false); screenFlow.goTo('mode'); });
     on('btnModeToggle', () => screenFlow.cycleMode());
 
     // ---- Header utility toggles ----
@@ -253,7 +273,7 @@ export function initUI({ session, renderer, resetGameLoopClock, platform, getBro
         }
 
         function pulseWonBadge() {
-            if (!wonBadgeEl || isReducedMotion()) return;
+            if (!wonBadgeEl) return;
             wonBadgeEl.classList.add('won-pulse');
             if (pulseTimer) clearTimeout(pulseTimer);
             pulseTimer = setTimeout(() => {

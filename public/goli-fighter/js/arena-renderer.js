@@ -3,7 +3,7 @@
  * Renders MatchSession snapshots. Zero simulation mutations.
  ********************************************************************/
 
-import { CHARACTERS, STAGES, STREET_PICKUP_TYPES, loadStageImage } from './data.js';
+import { CHARACTERS, STAGES, loadStageImage } from './data.js';
 import { FIGHTER_SPRITE_REGISTRY, PROP_SPRITE_REGISTRY, drawArticulatedLimb } from './sprites.js';
 import { drawFitText, getReducedShake, isReducedMotion } from './utils.js';
 import { getDhakaStreetRank } from './match-session.js';
@@ -282,29 +282,27 @@ export function renderFighterRig(ctx, f, opts = {}) {
                 // In knockdown/ko, the body lies horizontally; each character's lowest non-transparent
                 // pixel row in their 512x512 frame is mapped below so the downed body lies directly ON the ground strip.
                 const KNOCKDOWN_BODY_BOTTOM = {
-                    kader: 454,
-                    haji: 472, // authentic bottom row after removing navy background plate
-                    bagh: 426,
-                    jamuna: 441,
-                    baul: 511,
-                    rupa: 433,
-                    aparajita: 413,
-                    borobhai: 444,
-                    phatakeshto: 400,
-                    shesh_alam: 425,
-                    escobar: 438
+                    kader: 484,
+                    haji: 484,
+                    bagh: 484,
+                    jamuna: 484,
+                    baul: 484,
+                    rupa: 484,
+                    aparajita: 484,
+                    borobhai: 484,
+                    phatakeshto: 484,
+                    shesh_alam: 484,
+                    escobar: 484,
+                    baba_dewan: 480,
+                    game_baba: 480
                 };
                 const isKnockdown = (f.state === 'ko' || f.state === 'knockdown' || frameKey === 'knockdown');
                 const pivotX = 256 * renderScale;
                 const pivotY = isKnockdown
-                    ? ((KNOCKDOWN_BODY_BOTTOM[charId] || 450) * renderScale - 4)
+                    ? ((KNOCKDOWN_BODY_BOTTOM[charId] || 484) * renderScale - 4)
                     : (480 * renderScale);
 
-                let drawW = fMeta.w;
-                // Clip out baked-in dark rectangular placeholder smear panels from Chunnu special
-                if (charId === 'kader' && frameKey === 'special') {
-                    drawW = 344;
-                }
+                const drawW = fMeta.w;
 
                 ctx.drawImage(
                     spriteEntry.image,
@@ -1086,9 +1084,7 @@ export function createArenaRenderer(canvas) {
     let arcadeScore = 0;
     let continueTimer = 10;
     let roundTimeLeft = 99;
-    let screenShake = 0;
     let showHitboxes = false;
-    let hazardsEnabled = true;
     let announceText = '';
     let announceSubText = '';
     let ultiCaster = null;
@@ -1106,10 +1102,6 @@ export function createArenaRenderer(canvas) {
     let floatingTexts = [];
     let pickups = [];
     let streetPickups = [];
-
-    function isCampaignMode() {
-        return gameMode === 'ARCADE' || gameMode === 'TOURNAMENT';
-    }
 
     function syncSnapshot(snap) {
         GROUND_Y = snap.GROUND_Y;
@@ -1129,9 +1121,7 @@ export function createArenaRenderer(canvas) {
         arcadeScore = snap.arcadeScore;
         continueTimer = snap.continueTimer;
         roundTimeLeft = snap.roundTimeLeft;
-        screenShake = snap.screenShake;
         showHitboxes = snap.showHitboxes;
-        hazardsEnabled = snap.hazardsEnabled;
         announceText = snap.announceText;
         announceSubText = snap.announceSubText;
         ultiCaster = snap.ultiCaster;
@@ -1231,25 +1221,28 @@ function drawBonusTeslas(ctx) {
             ctx.restore();
         }
 
-        // High-beam telegraph / lunge cone
+        // High-beam headlight telegraph / lunge cone (soft gradient, never a flat solid block)
         if (t.state === 'telegraph' || t.state === 'lunge') {
             ctx.save();
             ctx.scale(dir, 1);
             const isTelegraph = t.state === 'telegraph';
-            const pulse = isTelegraph ? (0.45 + Math.abs(Math.sin(tick * 0.6)) * 0.4) : 0.62;
-            ctx.globalAlpha = pulse;
-            ctx.fillStyle = isTelegraph ? '#f97316' : '#fef08a';
+            const pulse = isTelegraph ? (0.28 + Math.abs(Math.sin(tick * 0.55)) * 0.24) : 0.42;
+            const beamGrad = ctx.createLinearGradient(128, -110, 320, -110);
+            beamGrad.addColorStop(0, isTelegraph ? `rgba(251, 146, 60, ${pulse.toFixed(2)})` : `rgba(254, 240, 138, ${pulse.toFixed(2)})`);
+            beamGrad.addColorStop(0.65, isTelegraph ? 'rgba(249, 115, 22, 0.14)' : 'rgba(254, 240, 138, 0.18)');
+            beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = beamGrad;
             ctx.beginPath();
-            ctx.moveTo(118, -128);
-            ctx.lineTo(315, -195);
-            ctx.lineTo(315, -34);
+            ctx.moveTo(128, -126);
+            ctx.lineTo(320, -172);
+            ctx.lineTo(320, -48);
             ctx.closePath();
             ctx.fill();
             ctx.restore();
         }
 
         // Painted Bangla Tesla sprite (full Dhaka Mishuk scale — taller than standing fighters!)
-        if (!drawPaintedTeslaSprite(ctx, frameKey, 360, 270, dir)) {
+        if (!drawPaintedTeslaSprite(ctx, frameKey, 408, 306, dir)) {
             ctx.fillStyle = t.stage0 ? '#1e293b' : '#16a34a';
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 3;
@@ -3039,34 +3032,38 @@ function drawHUD(ctx) {
         );
     }
 
-    // Slim Special Cooldown Pips directly underneath Josh text (y=114)
+    // High-contrast Special Cooldown Pill directly underneath Josh text (y=117)
     const drawSpecialCooldownBar = (fighter, x, y, width, isLeft) => {
         const cd = Math.max(0, fighter.specialCooldown || 0);
         const maxCd = Math.max(1, fighter.specialCooldownMax || 132);
         const ready = cd <= 0;
         const fillRatio = ready ? 1 : Math.max(0, Math.min(1, 1 - cd / maxCd));
+        const label = ready ? 'SPEC READY' : `SPEC ${(cd / 60).toFixed(1)}s`;
         ctx.save();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.fillRect(x, y, width, 4);
+        ctx.font = 'bold 9.5px Rajdhani, sans-serif';
+        const labelW = Math.ceil(ctx.measureText(label).width);
+        const pillW = width + labelW + 16;
+        const pillX = isLeft ? x - 4 : (x + width - pillW + 4);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+        ctx.beginPath();
+        ctx.roundRect(pillX, y - 3, pillW, 13, 6);
+        ctx.fill();
+        ctx.strokeStyle = ready ? 'rgba(52, 211, 153, 0.65)' : 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+        ctx.fillRect(x, y + 1, width, 5);
         ctx.fillStyle = ready ? '#10b981' : '#f59e0b';
         const fw = Math.round(fillRatio * width);
-        if (isLeft) ctx.fillRect(x, y, fw, 4);
-        else ctx.fillRect(x + width - fw, y, fw, 4);
-        ctx.strokeStyle = ready ? '#34d399' : '#fbbf24';
-        ctx.lineWidth = 0.8;
-        ctx.strokeRect(x, y, width, 4);
-        ctx.font = 'bold 9px Rajdhani';
+        if (isLeft) ctx.fillRect(x, y + 1, fw, 5);
+        else ctx.fillRect(x + width - fw, y + 1, fw, 5);
         ctx.fillStyle = ready ? '#6ee7b7' : '#fcd34d';
         ctx.textAlign = isLeft ? 'left' : 'right';
-        ctx.fillText(
-            ready ? 'SPEC READY' : `SPEC ${(cd / 60).toFixed(1)}s`,
-            isLeft ? (x + width + 6) : (x - 6),
-            y + 5
-        );
+        ctx.fillText(label, isLeft ? (x + width + 6) : (x - 6), y + 6.5);
         ctx.restore();
     };
-    drawSpecialCooldownBar(p1, 35, 114, 150, true);
-    if (!isBonusStage) drawSpecialCooldownBar(p2, 775, 114, 150, false);
+    drawSpecialCooldownBar(p1, 35, 117, 132, true);
+    if (!isBonusStage) drawSpecialCooldownBar(p2, 793, 117, 132, false);
 
     // Combo Counters + v0.7 Total Damage & Scaling Readout
     if (p1.comboCount > 1) {

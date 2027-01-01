@@ -36,9 +36,9 @@ const global = window;
     };
 
     const WEIGHT_STATS = {
-        nimble: { maxHp: 98, speed: 6.0, dashSpeed: 14.2, jumpForce: 15.8, powerMult: 0.96, range: 3 },
-        mid:    { maxHp: 110, speed: 5.3, dashSpeed: 12.4, jumpForce: 15.0, powerMult: 1.05, range: 3 },
-        heavy:  { maxHp: 126, speed: 4.3, dashSpeed: 10.4, jumpForce: 13.8, powerMult: 1.18, range: 4 }
+        nimble: { maxHp: 170, speed: 6.0, dashSpeed: 14.2, jumpForce: 15.8, powerMult: 0.96, range: 3 },
+        mid:    { maxHp: 195, speed: 5.3, dashSpeed: 12.4, jumpForce: 15.0, powerMult: 1.05, range: 3 },
+        heavy:  { maxHp: 220, speed: 4.3, dashSpeed: 10.4, jumpForce: 13.8, powerMult: 1.18, range: 4 }
     };
 
     function getQueryParams() {
@@ -83,10 +83,6 @@ const global = window;
     function isStreamMode() {
         const params = getQueryParams();
         return params.get('stream') === '1';
-    }
-
-    function applyStreamMode() {
-        // Stream mode class is owned centrally by broadcast-studio.js
     }
 
     function slugify(text) {
@@ -289,8 +285,15 @@ const global = window;
         const localList = readLocalCustomFighters();
         localList.forEach(item => registerCustomFighter(item, false));
 
-        // 2. Load remote tournament fighters via GoliPlatformClient (guarded)
-        if (_platformRef && typeof _platformRef.listTournamentFighters === 'function') {
+        const p1Slug = getP1SlugFromUrl();
+        const challengerSlug = getChallengerSlugFromUrl();
+        const params = getQueryParams();
+        const wantsRemoteRoster = Boolean(
+            p1Slug || challengerSlug || params.get('forge') === '1' || params.get('preview') === '1'
+        );
+
+        // 2. Only fetch remote tournament fighters when URL params or Forge/Preview request them
+        if (wantsRemoteRoster && _platformRef && typeof _platformRef.listTournamentFighters === 'function') {
             try {
                 const remoteList = await _platformRef.listTournamentFighters(50, isPreviewEnabled());
                 if (Array.isArray(remoteList)) {
@@ -302,8 +305,8 @@ const global = window;
         }
 
         // 3. Resolve ?p1=<slug> and ?challenger=<slug> URL params
-        await resolveSlugIntoRoster(getP1SlugFromUrl(), applyP1BySlug);
-        await resolveSlugIntoRoster(getChallengerSlugFromUrl(), applyChallengerBySlug);
+        await resolveSlugIntoRoster(p1Slug, applyP1BySlug);
+        await resolveSlugIntoRoster(challengerSlug, applyChallengerBySlug);
     }
 
     // ---- Forge Modal UI & Live Fighter Rig Preview ----
@@ -595,7 +598,6 @@ const global = window;
             _showScreenFn = showScreen || null;
             _onRosterUpdatedFn = onRosterUpdated || null;
             _platformRef = platform || null;
-            applyStreamMode();
             initForgeUI();
             hydrateCustomFighters();
         },

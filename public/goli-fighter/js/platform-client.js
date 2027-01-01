@@ -145,6 +145,9 @@ export function createGoliPlatformClient(options = {}) {
         let edgeWroteLeaderboard = false;
         let leaderboardUpdated = false;
 
+        const rawRoom = String(info.roomCode || info.room_code || '').trim().toUpperCase();
+        const roomCode = /^[A-Z0-9]{4,6}$/.test(rawRoom) ? rawRoom : null;
+
         if (credits > 0) {
             try {
                 if (typeof bridge.claimValidatedReward === 'function') {
@@ -157,7 +160,8 @@ export function createGoliPlatformClient(options = {}) {
                         credits,
                         street_rank: bestRank,
                         arcade_clear: arcadeClear,
-                        duration_ms: durationMs
+                        duration_ms: durationMs,
+                        ...(roomCode ? { room_code: roomCode } : {})
                     });
                     awarded = Number(res && res.awarded) || 0;
                     source = (res && res.source) || 'rpc';

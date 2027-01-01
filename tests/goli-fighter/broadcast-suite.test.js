@@ -35,11 +35,12 @@ describe('Phase B — Creator & Tournament Broadcast Suite', () => {
         });
     });
 
-    it('2. persists and restores settings from localStorage', () => {
+    it('2. persists creator prefs in localStorage without auto-hijacking into stream mode on plain load', () => {
         const storage = createMemoryStorage();
         const s1 = createBroadcastStore({ storage });
         s1.update({
             streamMode: true,
+            showCamGuide: true,
             p1Tag: 'PLAYER ONE',
             eventPreset: 'inception',
             camCorner: 'tr',
@@ -49,7 +50,8 @@ describe('Phase B — Creator & Tournament Broadcast Suite', () => {
 
         const s2 = createBroadcastStore({ storage });
         expect(s2.getState()).toMatchObject({
-            streamMode: true,
+            streamMode: false,
+            showCamGuide: false,
             p1Tag: 'PLAYER ONE',
             eventPreset: 'inception',
             eventLabel: EVENT_PRESETS.inception.label,

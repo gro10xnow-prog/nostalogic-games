@@ -12,6 +12,16 @@ const DAILY_CREDIT_CAP = 500;
 const MAX_MATCH_CREDITS = 100;
 const MIN_MATCH_DURATION_MS = 4_000;
 const MAX_SCORE_PER_STAGE = 50_000;
+const RANK_ORDER: Record<string, number> = { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1, ROOKIE: 0 };
+
+function pickBestStreetRank(existing: string | null | undefined, incoming: string | null | undefined): string {
+  const a = String(existing ?? '').trim().toUpperCase();
+  const b = String(incoming ?? '').trim().toUpperCase();
+  const sa = Object.prototype.hasOwnProperty.call(RANK_ORDER, a) ? RANK_ORDER[a] : -1;
+  const sb = Object.prototype.hasOwnProperty.call(RANK_ORDER, b) ? RANK_ORDER[b] : -1;
+  if (sa < 0 && sb < 0) return 'ROOKIE';
+  return sa >= sb ? a : b;
+}
 
 interface RewardPayload {
   match_key?: unknown;
@@ -165,12 +175,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
       ? payload.street_rank.trim().slice(0, 32)
       : null;
 
-  const roomCode =
-    typeof payload.room_code === 'string' && payload.room_code.trim().length === 6
-      ? payload.room_code.trim().toUpperCase()
-      : null;
+  const rawRoom = typeof payload.room_code === 'string' ? payload.room_code.trim().toUpperCase() : '';
+  const roomCode = /^[A-Z0-9]{4,6}$/.test(rawRoom) ? rawRoom : null;
 
-  const arcadeClear = Boolean(payload.arcade_clear) || (mode === 'arcade' && won && stage >= 7);
+  const arcadeClear = Boolean(payload.arcade_clear) || (mode === 'arcade' && won && stage >= 8);
   const award = computeAllowedCredits(mode, stage, won, requestedCredits);
 
   // 3. Service-role client for idempotency, rate-limiting, ledger, and leaderboard writes
@@ -306,7 +314,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       player_id: user.id,
       display_name: displayName,
       top_arcade_score: nextTopScore,
-      best_street_rank: streetRank ?? boardRow?.best_street_rank ?? 'ROOKIE',
+      best_street_rank: pickBestStreetRank(boardRow?.best_street_rank, streetRank),
       arcade_clears: (boardRow?.arcade_clears ?? 0) + (arcadeClear ? 1 : 0),
       matches_won: (boardRow?.matches_won ?? 0) + (won ? 1 : 0),
       updated_at: new Date().toISOString(),

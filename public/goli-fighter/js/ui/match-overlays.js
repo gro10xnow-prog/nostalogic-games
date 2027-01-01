@@ -6,7 +6,7 @@ import { CHARACTERS, STAGES } from '../data.js';
 import { Fighter } from '../fighter.js';
 import { renderFighterRig } from '../arena-renderer.js';
 import { GROUND_Y, getDhakaStreetRank } from '../match-session.js';
-import { renderFighterPortraitToDataURL } from '../sprites.js';
+import { renderFighterPortraitToDataURL, loadFighterSprite } from '../sprites.js';
 import { sfx } from '../sound.js';
 import { downloadShareCard } from '../share-card.js';
 import { GoliEvents, safeGetStorage, isReducedMotion } from '../utils.js';
@@ -549,27 +549,55 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
         });
     }
 
-    CHARACTERS.forEach(function (c, i) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'ml-pick';
-        btn.setAttribute('aria-pressed', 'false');
-        btn.setAttribute('aria-label', 'Show moves for ' + c.name);
-        var img = document.createElement('img');
-        img.alt = '';
-        img.src = renderFighterPortraitToDataURL(c);
-        var label = document.createElement('span');
-        label.textContent = c.name;
-        btn.appendChild(img);
-        btn.appendChild(label);
-        btn.addEventListener('click', function () {
-            selected = i;
-            renderCard();
-            if (typeof sfx !== 'undefined' && sfx && typeof sfx.play === 'function') sfx.play('block');
+    function renderPicker() {
+        picker.innerHTML = '';
+        CHARACTERS.forEach(function (c, i) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ml-pick';
+            btn.setAttribute('aria-pressed', 'false');
+            btn.setAttribute('aria-label', 'Show moves for ' + c.name);
+            var img = document.createElement('img');
+            img.alt = '';
+            img.src = renderFighterPortraitToDataURL(c);
+            var label = document.createElement('span');
+            label.textContent = c.name;
+            btn.appendChild(img);
+            btn.appendChild(label);
+            btn.addEventListener('click', function () {
+                selected = i;
+                renderCard();
+                if (typeof sfx !== 'undefined' && sfx && typeof sfx.play === 'function') sfx.play('block');
+            });
+            picker.appendChild(btn);
         });
-        picker.appendChild(btn);
+        picker.querySelectorAll('.ml-pick').forEach(function (btn, i) {
+            var on = i === selected;
+            btn.classList.toggle('is-sel', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    var _movesRefreshTimer = null;
+    GoliEvents.on('screenChange', function (scr) {
+        if (scr === 'moves') {
+            CHARACTERS.forEach(function (c) { loadFighterSprite(c.id); });
+            renderPicker();
+            renderCard();
+        }
+    });
+    GoliEvents.on('spriteLoaded', function () {
+        var el = document.getElementById('screen-moves');
+        if (!el || !el.classList.contains('active')) return;
+        if (_movesRefreshTimer) clearTimeout(_movesRefreshTimer);
+        _movesRefreshTimer = setTimeout(function () {
+            _movesRefreshTimer = null;
+            renderPicker();
+            renderCard();
+        }, 60);
     });
 
+    renderPicker();
     renderCard();
 })();
 

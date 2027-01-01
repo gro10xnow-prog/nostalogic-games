@@ -83,6 +83,7 @@ export function createMatchSession(options = {}) {
         continueTimer: 10,
 
         matchState: 'SELECT',
+        paused: false,
         stateTimer: 0,
         vsTimer: 0,
         roundNumber: 1,
@@ -217,7 +218,18 @@ export function createMatchSession(options = {}) {
             const prev = session.matchState;
             if (prev === nextState) return;
             session.matchState = nextState;
+            if (nextState !== 'FIGHT' && session.paused) {
+                session.paused = false;
+                session.emit('pauseChange', false);
+            }
             session.emit('matchStateChange', { state: nextState, prev });
+        },
+
+        setPaused(flag) {
+            const next = Boolean(flag) && session.matchState === 'FIGHT';
+            if (session.paused === next) return;
+            session.paused = next;
+            session.emit('pauseChange', next);
         },
 
         setGameMode(mode) {
@@ -553,19 +565,21 @@ export function createMatchSession(options = {}) {
                 t.stateTimer--;
 
                 if (t.state === 'approach') {
-                    if (dist > 148) {
+                    if (dist > 190) {
                         t.vx += Math.sign(dx) * 0.45;
                         if (t.vx > 2.6) t.vx = 2.6;
                         if (t.vx < -2.6) t.vx = -2.6;
                     }
-                    if (dist <= 165 || t.stateTimer <= 0) {
+                    if (dist <= 205 || t.stateTimer <= 0) {
                         t.state = 'parked_block';
                         t.stateTimer = 36 + Math.floor(session.rng.next() * 24);
                         t.bubble = callouts[Math.floor(session.rng.next() * callouts.length)];
                         t.bubbleTimer = 75;
                     }
                 } else if (t.state === 'parked_block') {
-                    t.vx += Math.sign(dx || t.facing) * 0.18;
+                    if (dist > 195) {
+                        t.vx += Math.sign(dx || t.facing) * 0.18;
+                    }
                     if (t.stateTimer <= 0) {
                         if (dist < 320 && !liveCountOtherThreat(t)) {
                             t.state = 'telegraph';
@@ -643,13 +657,13 @@ export function createMatchSession(options = {}) {
                 for (let j = i + 1; j < liveTeslas.length; j++) {
                     const a = liveTeslas[i];
                     const b = liveTeslas[j];
-                    const minSep = 220;
+                    const minSep = 370;
                     const sep = b.x - a.x;
                     if (Math.abs(sep) < minSep) {
                         const push = (minSep - Math.abs(sep)) * 0.5;
-                        const dir = sep >= 0 ? 1 : -1;
-                        a.x = Math.max(110, Math.min(STAGE_WIDTH - 110, a.x - dir * push));
-                        b.x = Math.max(110, Math.min(STAGE_WIDTH - 110, b.x + dir * push));
+                        const dir = sep === 0 ? (a.id <= b.id ? 1 : -1) : (sep > 0 ? 1 : -1);
+                        a.x = Math.max(115, Math.min(STAGE_WIDTH - 115, a.x - dir * push));
+                        b.x = Math.max(115, Math.min(STAGE_WIDTH - 115, b.x + dir * push));
                     }
                 }
             }
@@ -1100,7 +1114,7 @@ export function createMatchSession(options = {}) {
                             target.stateTimer = 0;
                             target.gainJosh(COMBAT_CONFIG.parry.reflectJoshGain);
                             session.hitStopFrames = Math.max(session.hitStopFrames, 8);
-                            session.playSfx('parry');
+                            session.playSfx('reflect');
                             session.recordSkillStat(target.playerNum, 'parries');
                             session.recordSkillStat(target.playerNum, 'reflects');
                             if (target.playerNum === 1) session.addScore(800);
@@ -1369,6 +1383,7 @@ export function createMatchSession(options = {}) {
         },
 
         step(p1Input = {}, p2Input = null) {
+            if (session.paused) return session.getSnapshot();
             session.tick++;
             const safeP1Input = {
                 left: !!p1Input.left,
@@ -1587,6 +1602,7 @@ export function createMatchSession(options = {}) {
                 savedBestRank: session.savedBestRank,
                 continueTimer: session.continueTimer,
                 matchState: session.matchState,
+                paused: session.paused,
                 stateTimer: session.stateTimer,
                 vsTimer: session.vsTimer,
                 roundNumber: session.roundNumber,

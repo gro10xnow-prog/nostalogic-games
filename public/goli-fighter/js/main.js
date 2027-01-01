@@ -269,7 +269,13 @@ function bindInputs() {
             return;
         }
 
-        if (!fightActive) return;
+        if (e.code === 'Escape' && fightActive && session.matchState === 'FIGHT') {
+            e.preventDefault();
+            session.setPaused(!session.paused);
+            return;
+        }
+
+        if (!fightActive || session.paused) return;
 
         // Any keypress skips the VS face-off beat straight into the intro
         if (session.matchState === 'VS_INTRO') {

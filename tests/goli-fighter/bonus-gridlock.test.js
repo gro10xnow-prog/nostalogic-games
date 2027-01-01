@@ -162,11 +162,11 @@ describe('Rasta Clear! Multi-Tesla Dhaka Gridlock Bonus Mode', () => {
 
     it('7. registers PROP_SPRITE_REGISTRY.bangla_tesla and ships valid 5-frame manifest (2560x384)', () => {
         expect(PROP_SPRITE_REGISTRY.bangla_tesla).toBeTruthy();
-        expect(PROP_SPRITE_REGISTRY.bangla_tesla.sheetSrc).toBe('sprites/tesla/tesla_sheet.png');
+        expect(PROP_SPRITE_REGISTRY.bangla_tesla.sheetSrc).toBe('sprites/tesla/tesla_sheet.webp');
         expect(PROP_SPRITE_REGISTRY.bangla_tesla.manifestSrc).toBe('sprites/tesla/tesla_manifest.json');
 
         const manifestPath = path.resolve('public/goli-fighter/sprites/tesla/tesla_manifest.json');
-        const sheetPath = path.resolve('public/goli-fighter/sprites/tesla/tesla_sheet.png');
+        const sheetPath = path.resolve('public/goli-fighter/sprites/tesla/tesla_sheet.webp');
         expect(fs.existsSync(manifestPath)).toBe(true);
         expect(fs.existsSync(sheetPath)).toBe(true);
 

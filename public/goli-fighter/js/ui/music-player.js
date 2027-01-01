@@ -37,14 +37,14 @@ export function initMusicPlayer({ session }) {
     var themeEl = document.createElement('audio');
     themeEl.src = 'music/hau-mau-khau.mp3';
     themeEl.loop = true;
-    themeEl.preload = 'auto';
+    themeEl.preload = 'none';
     themeEl.setAttribute('aria-hidden', 'true');
     themeEl.volume = 0;
 
     var endingEl = document.createElement('audio');
     endingEl.src = 'music/chapter-close.mp3';
     endingEl.loop = true;
-    endingEl.preload = 'auto';
+    endingEl.preload = 'none';
     endingEl.setAttribute('aria-hidden', 'true');
     endingEl.volume = 0;
 
@@ -100,7 +100,6 @@ export function initMusicPlayer({ session }) {
             fightActive = document.getElementById('screen-fight').classList.contains('active');
         } catch (e) {}
         if (fightActive) {
-            var ms = '';
             var ms = session.matchState || '';
             if (ms === 'MATCH_OVER' || ms === 'ARCADE_ENDING') {
                 return { track: 'ending', vol: MENU_VOL };

@@ -299,7 +299,7 @@ export class Fighter {
             }
             s.hitStopFrames = Math.max(s.hitStopFrames, 6);
             s.addTrauma(0.35);
-            s.playSfx('parry');
+            s.playSfx('burst');
             s.spawnParticles(this.x, this.y - 120, '#38bdf8', 22);
             s.spawnParticles(this.x, this.y - 120, '#fde047', 16);
             s.spawnFloatingText(this.x, this.y - 155, '💥 গলি বার্স্ট! GOLI BURST!', '#38bdf8', 18);
@@ -385,6 +385,7 @@ export class Fighter {
         if (type === 'dir_special_fwd' || type === 'dir_special_down') {
             if (this.specialCooldown > 0) {
                 if (this.cooldownHintCooldown <= 0) {
+                    s.playSfx('cooldown');
                     s.spawnFloatingText(this.x, this.y - 140, '⏳ RECHARGING!', '#f59e0b', 13);
                     this.cooldownHintCooldown = 30;
                 }
@@ -424,6 +425,7 @@ export class Fighter {
         if (type === 'special') {
             if (this.specialCooldown > 0) {
                 if (this.cooldownHintCooldown <= 0) {
+                    s.playSfx('cooldown');
                     s.spawnFloatingText(this.x, this.y - 140, '⏳ RECHARGING!', '#f59e0b', 13);
                     this.cooldownHintCooldown = 30;
                 }
@@ -1352,6 +1354,7 @@ export class Fighter {
         if (isWhiffPunish) {
             if (attacker) attacker.gainJosh(COMBAT_CONFIG.counter.whiffPunishJoshGain);
             if (attacker && typeof s.recordSkillStat === 'function') s.recordSkillStat(attacker.playerNum, 'whiffPunishes');
+            s.playSfx('whiff_punish');
             s.hitStopFrames = Math.min(8, s.hitStopFrames + 2);
             s.addTrauma(0.35);
             s.spawnFloatingText(this.x, this.y - 155, '🎯 WHIFF PUNISH! +20%', '#38bdf8', 17);

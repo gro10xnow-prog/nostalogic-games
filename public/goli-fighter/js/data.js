@@ -35,7 +35,7 @@ export const HIDDEN_POOL = [
         introQuote: '"চট্টগ্রামের বলি, এক আছাড়ে সব খালি!"',
         quote: '"চট্টগ্রামের বলি! Ek aachhar-e shob khali!"',
         endingTitle: 'UNDISPUTED EMPEROR OF BOLI KHELA!',
-        endingText: 'After suplexing Boro Bhai and his entire fleet of Bangla Teslas into the Karnaphuli river, Pahalwan Jashim lifts the Golden Jobbarer Boli Shield in Laldighi Maidan to thunderous Dhol beats!',
+        endingText: 'After suplexing Dorbesh Baba and his entire fleet of Bangla Teslas into the Karnaphuli river, Pahalwan Jashim lifts the Golden Jobbarer Boli Shield in Laldighi Maidan to thunderous Dhol beats!',
         desc: 'Colossal Chattogram Boli wrestler with barrel chest, super-armor lariat, and command grab slam.'
     }
 ];
@@ -180,7 +180,7 @@ export const CHARACTERS = [
         introQuote: '"মিটারে যাবেন নাকি হাসপাতালে?"',
         quote: '"সাইড দেন ভাই! Meter-e jaben naki Hospital-e?"',
         endingTitle: 'THE PEDAL KING OF PURAN DHAKA!',
-        endingText: 'With Syndicate Don Boro Bhai defeated and every rogue "Bangla Tesla" banned from Bangshal to Sadarghat, Kader Mama establishes the Golden Pedal Union—turning Old Dhaka into a neon Rickshaw Art paradise!',
+        endingText: 'With Dorbesh Baba defeated and every rogue "Bangla Tesla" banned from Bangshal to Sadarghat, Chunnu Mama establishes the Golden Pedal Union—turning Old Dhaka into a neon Rickshaw Art paradise!',
         desc: 'Athletic street brawler with a spinning Rickshaw wheel toss and rising Handlebar Uppercut.'
     },
     {
@@ -218,8 +218,8 @@ export const CHARACTERS = [
         introQuote: '"কাচ্চিতে আলু ছাড়া কোনো কথা হবে না!"',
         quote: '"এক প্লেট স্পেশাল! Kacchi-te aloo chhara kotha hobe na!"',
         endingTitle: 'THE GRAND SULTAN OF SHAHI KACCHI!',
-        endingText: 'After smashing Boro Bhai’s spice-hoarding syndicate, Viral Mizan opens a 10-story Kacchi Palace in Nazirabazar where every citizen gets extra golden Aloo and unlimited Shahi Borhani!',
-        desc: 'Stout master chef who hurls Naga chili fireballs and slams a Degchi lid for low shockwaves.'
+        endingText: 'After smashing Dorbesh Baba’s syndicate live on stream, Viral Mizan opens a 10-story Kacchi Palace in Nazirabazar with extra golden Aloo and unlimited Shahi Borhani!',
+        desc: 'Hyper-local Dhaka influencer who hurls Naga chili fireballs and slams a Degchi lid for low shockwaves.'
     },
     {
         id: 'bagh',
@@ -332,8 +332,8 @@ export const CHARACTERS = [
         introQuote: '"একতারার সুরে মাটির মানুষ চিনে নাও!"',
         quote: '"মনের মানুষ! Ektarar shure bajimat!"',
         endingTitle: 'THE COSMIC MELODY OF KUSHTIA!',
-        endingText: 'The loud, chaotic horns of Boro Bhai’s Syndicate fade into harmony as Lalon Maya’s Ektara resonates across the Padma—turning every street corner from Dhaka to Kushtia into a peaceful Baul Akhra!',
-        desc: 'Mystic female Baul philosopher with flowing wavy locks, marigold mala, and Ektara soundwaves.'
+        endingText: 'The chaotic horns of Dorbesh Baba’s syndicate fade into harmony as Laila’s golden voice resonates across the Padma—turning every street corner from Dhaka to Kushtia into a peaceful musical akhra!',
+        desc: 'Mystic siren wielding a golden vintage stage microphone, sonic raga waves, and invulnerable petal backsteps.'
     },
     {
         id: 'rupa',
@@ -404,11 +404,11 @@ export const CHARACTERS = [
         weapon: 'dhunuchi',
         weaponName: 'Flaming Dhunuchi on a Chain',
         rivalId: 'borobhai',
-        rivalBanter: '"বড় ভাই! সোনারগাঁওয়ের যাত্রামঞ্চে আজ তোমার সিন্ডিকেটের শেষ অঙ্ক মঞ্চস্থ হবে!"',
-        introQuote: '"যাত্রাপালার মঞ্চ হোক বা রাজপথ—অপরাজিতা কখনো হারে না!"',
+        rivalBanter: '"দরবেশ বাবা! সোনারগাঁওয়ের যাত্রামঞ্চে আজ তোমার সিন্ডিকেটের শেষ অঙ্ক মঞ্চস্থ হবে!"',
+        introQuote: '"যাত্রাপালার মঞ্চ হোক বা রাজপথ—মায়া কখনো হারে না!"',
         quote: '"ধুনুচির আগুন! Behold the Royal Jatra Queen of Bengal!"',
         endingTitle: 'EMPRESS OF THE GOLDEN BENGAL STAGE!',
-        endingText: 'With Don Boro Bhai humbled before cheering crowds, Aparajita restores the historic folk theaters of Sonargaon—lighting up the Meghna riverfront with grand Jatra performances and golden Dhunuchi dances!',
+        endingText: 'With Dorbesh Baba humbled before cheering crowds, Maya restores the historic folk theaters of Sonargaon—lighting up the Meghna riverfront with grand Jatra performances and golden Dhunuchi dances!',
         desc: 'Regal Dhakai Jamdani fire-dancer armed with blazing Dhunuchi censers, rhythmic spinning kicks, and sweeping silk whip-pulls.'
     },
     {
@@ -444,9 +444,9 @@ export const CHARACTERS = [
         rivalId: 'kader',
         rivalBanter: '"রাস্তায় আমার বাংলা টেসলা চলবেই! চাঁদা না দিলে কোনো রিকশা চলবে না!"',
         introQuote: '"চাঁদা রেডি রাখিস! এই শহরের সিন্ডিকেট আমার কথায় চলে!"',
-        quote: '"বড় ভাইয়ের সাথে পাঙ্গা? পুরা শহরের লাইন কেটে দিবো!"',
+        quote: '"দরবেশ বাবার সাথে পাঙ্গা? পুরা শহরের লোন ফ্রিজ করে দিবো!"',
         endingTitle: 'SUPREME SYNDICATE OVERLORD OF DHAKA!',
-        endingText: 'With all street challengers crushed, Don Boro Bhai floods every flyover and highway with neon "VIP Bangla Teslas"—declaring himself the undisputed Boss of the Dhaka Traffic Syndicate!',
+        endingText: 'With all street challengers crushed, Dorbesh Baba floods every flyover and highway with neon "VIP Bangla Teslas"—declaring himself the undisputed Shadow Baron of the Dhaka Syndicate!',
         desc: 'Playable Final Boss! Summons mini rogue Bangla Teslas ("VIP Protocol") and armored Chanda Gold Slams.'
     }
 ,
@@ -486,7 +486,7 @@ export const CHARACTERS = [
         quote: '"খেলা হবে! The rally has spoken!"',
         endingTitle: 'VOICE OF THE PEOPLE!',
         endingText: 'With all challengers subdued, Phatakeshto commands the biggest victory rally in Dhaka history!',
-        desc: 'Orator showman armed with a heavy microphone staff and concussive speech-blast waves.'
+        desc: 'Showman street orator who rolls a reinforced steel radial tyre and rebounds blocked pressure.'
     },
     {
         id: 'shesh_alam',

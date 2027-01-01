@@ -276,6 +276,62 @@ export class SoundEngine {
                 gain.connect(this.ctx.destination);
                 osc.start(now);
                 osc.stop(now + 0.6);
+            } else if (type === 'burst') {
+                // Expanding cyan shockwave whoosh + bass thump
+                [180, 520, 1040].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.02);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.35, now + 0.24);
+                    gain.gain.setValueAtTime(0.26, now + idx * 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.006, now + 0.26);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.02);
+                    osc.stop(now + 0.26);
+                });
+            } else if (type === 'reflect') {
+                // Rising crystal ping-back chime (higher pitch than standard parry)
+                [1174.66, 1567.98, 2093.0].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.025);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.32, now + idx * 0.025 + 0.18);
+                    gain.gain.setValueAtTime(0.28, now + idx * 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.006, now + idx * 0.025 + 0.2);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.025);
+                    osc.stop(now + idx * 0.025 + 0.2);
+                });
+            } else if (type === 'whiff_punish') {
+                // Sharp brass-crack snap rewarding clean spacing
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(740, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.11);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.006, now + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'cooldown') {
+                // Subtle muted click when special is still recharging
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.004, now + 0.05);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
             } else if (type === 'ko') {
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
