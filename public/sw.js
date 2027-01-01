@@ -1,8 +1,9 @@
 const CACHE_NAME = 'nostalogic-shell-v1'
 const GOLI_CACHE_NAME = 'nostalogic-goli-v22'
 const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v3'
+const CRICKET_CACHE_NAME = 'nostalogic-cricket-v2'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
-const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME])
+const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME, CRICKET_CACHE_NAME])
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -92,6 +93,27 @@ self.addEventListener('fetch', (event) => {
     path.startsWith('/superleague/data/')
   ) {
     event.respondWith(staleWhileRevalidate(event, event.request, SUPERLEAGUE_CACHE_NAME))
+    return
+  }
+
+  if (
+    path.startsWith('/cricket-auction/images/crests/') ||
+    path.startsWith('/cricket-auction/images/stadiums/') ||
+    path.startsWith('/cricket-auction/images/coaches/')
+  ) {
+    event.respondWith(cacheFirst(event.request, CRICKET_CACHE_NAME))
+    return
+  }
+
+  if (
+    path === '/cricket-auction/' ||
+    path === '/cricket-auction/index.html' ||
+    path === '/cricket-auction/styles.css' ||
+    path.startsWith('/cricket-auction/js/') ||
+    path.startsWith('/cricket-auction/data/') ||
+    path.startsWith('/cricket-auction/images/players/')
+  ) {
+    event.respondWith(staleWhileRevalidate(event, event.request, CRICKET_CACHE_NAME))
     return
   }
 
