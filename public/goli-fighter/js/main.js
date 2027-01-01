@@ -16,9 +16,12 @@ import { initGuide } from './guide.js';
 import { createGoliPlatformClient } from './platform-client.js';
 import { createInputHub } from './input-hub.js';
 import { createCouchHost } from './couch-host.js';
+import { createBroadcastStore, mountBroadcastStudio } from './broadcast-studio.js';
 
 const inputHub = createInputHub();
 let couchHost = null;
+let broadcastStore = null;
+let broadcastStudio = null;
 let prevP1Hp = 0;
 let prevP2Hp = 0;
 
@@ -334,7 +337,26 @@ function bindInputs() {
 
 function boot() {
     initFighterSprites();
-    uiApi = initUI({ session, renderer, resetGameLoopClock, platform });
+    broadcastStore = createBroadcastStore({
+        search: window.location ? window.location.search : '',
+        storage: (() => { try { return window.localStorage; } catch { return null; } })()
+    });
+    uiApi = initUI({
+        session,
+        renderer,
+        resetGameLoopClock,
+        platform,
+        getBroadcastState: () => (broadcastStore ? broadcastStore.getState() : null)
+    });
+    broadcastStudio = mountBroadcastStudio({ session, store: broadcastStore });
+    session.on('matchComplete', (info) => {
+        if (broadcastStore && info && info.state === 'MATCH_OVER') {
+            broadcastStore.recordMatchResult({ p1Won: !!info.p1Won, p2Won: !info.p1Won });
+            if (broadcastStudio) broadcastStudio.syncUI();
+        }
+    });
+    GoliEvents.on('screenChange', () => broadcastStudio && broadcastStudio.syncUI());
+    GoliEvents.on('matchStateChange', () => broadcastStudio && broadcastStudio.syncUI());
     initCustomFighter({
         session,
         showScreen: uiApi.showScreen,
@@ -381,7 +403,8 @@ const isDebugHost = Boolean(
 if (isDebugHost) {
     window.__GOLI_DEBUG__ = Object.freeze({
         getSnapshot: () => session.getSnapshot(),
-        getCouchState: () => (couchHost ? couchHost.getState() : null)
+        getCouchState: () => (couchHost ? couchHost.getState() : null),
+        getBroadcastState: () => (broadcastStore ? broadcastStore.getState() : null)
     });
 }
 

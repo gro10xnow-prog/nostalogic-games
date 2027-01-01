@@ -11,7 +11,7 @@ import { sfx } from '../sound.js';
 import { downloadShareCard } from '../share-card.js';
 import { GoliEvents, safeGetStorage, isReducedMotion } from '../utils.js';
 
-export function initMatchOverlays({ session, screenFlow }) {
+export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
     let _showVsScreenFn = () => {};
     const finishVsIntro = () => session.finishVsIntro();
 
@@ -429,13 +429,16 @@ export function initMatchOverlays({ session, screenFlow }) {
                 : (typeof session.p1 !== 'undefined' && session.p1 && session.p1.char ? session.p1.char : CHARACTERS[0]);
             var scoreVal = typeof session.arcadeScore !== 'undefined' ? session.arcadeScore : 0;
             var rankObj = typeof getDhakaStreetRank === 'function' ? getDhakaStreetRank(scoreVal) : { grade: 'A', title: 'DHAKA FIGHTER' };
+            var statBucket = (session.skillStats && (session.gameMode === '2P' && curWinner && curWinner.side === 'P2' ? session.skillStats.p2 : session.skillStats.p1)) || null;
             downloadShareCard({
                 charData: charData,
                 score: scoreVal,
                 mode: typeof session.gameMode !== 'undefined' ? session.gameMode : 'ARCADE',
                 rank: rankObj,
                 slug: charData && (charData.slug || charData.id),
-                isChallenger: !!(charData && charData.isCustom)
+                isChallenger: !!(charData && charData.isCustom),
+                skillStats: statBucket,
+                broadcast: typeof getBroadcastState === 'function' ? getBroadcastState() : null
             });
             if (els.hint) {
                 els.hint.hidden = false;

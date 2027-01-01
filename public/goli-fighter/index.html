@@ -87,6 +87,9 @@
                 <button id="btnConnectPhoneTitle" class="title-menu-item couch-cta-btn" type="button">
                     <span class="mi-arrow" aria-hidden="true">▶</span><span>📱 CONNECT PHONE</span>
                 </button>
+                <button id="btnBroadcastTitle" class="title-menu-item bc-cta-btn" type="button">
+                    <span class="mi-arrow" aria-hidden="true">▶</span><span>📺 STREAM MODE</span>
+                </button>
                 <button id="btnTitleMoves" class="title-menu-item">
                     <span class="mi-arrow" aria-hidden="true">▶</span><span>MOVE LIST</span>
                 </button>
@@ -139,6 +142,9 @@
                 </button>
                 <button id="btnConnectPhoneMode" class="mode-back couch-mode-btn" type="button">
                     <span>📱 CONNECT PHONE</span>
+                </button>
+                <button id="btnBroadcastMode" class="mode-back bc-mode-btn" type="button">
+                    <span>📺 STREAM</span>
                 </button>
                 <div class="mode-medal" aria-hidden="true">
                     <div class="mode-medal-ring"><div class="mode-medal-disc"></div></div>
@@ -912,6 +918,111 @@
 
     <div id="a11yAnnouncer" class="sr-only-live" aria-live="polite" aria-atomic="true"></div>
     <button id="couchStatusPill" class="couch-status-pill" type="button" hidden aria-label="Manage connected phone controllers"></button>
+
+    <!-- Phase B: Esports Broadcast Scoreboard Bar -->
+    <div id="broadcastHud" class="bc-hud" hidden aria-live="polite">
+        <span id="bcHudEvent" class="bc-hud-event">DHAKA SHOWDOWN</span>
+        <div class="bc-hud-score">
+            <span id="bcHudP1Name" class="bc-hud-name is-p1">P1</span>
+            <strong id="bcHudP1Wins" class="bc-hud-win is-p1">0</strong>
+            <span id="bcHudFt" class="bc-hud-ft">LIVE</span>
+            <strong id="bcHudP2Wins" class="bc-hud-win is-p2">0</strong>
+            <span id="bcHudP2Name" class="bc-hud-name is-p2">P2</span>
+        </div>
+        <div id="bcHudChamp" class="bc-hud-champ" hidden></div>
+    </div>
+
+    <!-- Hover-only reopen pill during Stream Mode -->
+    <button id="broadcastTogglePill" class="bc-toggle-pill" type="button" hidden aria-label="Open Broadcast Deck (F9)">📺 LIVE DECK (F9)</button>
+
+    <!-- Optional 16:9 OBS Webcam Safe-Zone Alignment Frame -->
+    <div id="obsCamGuide" class="bc-cam-guide" hidden data-corner="br" aria-hidden="true">
+        <span id="obsCamGuideLabel">CAM SAFE-ZONE · BOTTOM RIGHT (16:9)</span>
+    </div>
+
+    <!-- Phase B: Creator & Tournament Broadcast Control Deck Modal -->
+    <div id="broadcastModal" class="couch-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Broadcast Control Deck">
+        <div class="couch-modal-card bc-modal-card">
+            <div class="couch-modal-head">
+                <div>
+                    <h2 class="couch-modal-title">📺 BROADCAST DECK</h2>
+                    <p class="couch-net-status" data-ws="joined">CREATOR &amp; TOURNAMENT STREAM SUITE · HOTKEY F9</p>
+                </div>
+                <button id="btnBroadcastClose" class="couch-close-btn" type="button" aria-label="Close broadcast deck">✕</button>
+            </div>
+            <div class="bc-modal-grid">
+                <div class="bc-panel">
+                    <label class="bc-switch-row">
+                        <span>Clean Stream Mode (OBS Feed)</span>
+                        <input id="bcStreamMode" type="checkbox">
+                    </label>
+                    <label class="bc-field">
+                        <span>Event / Sponsor Preset</span>
+                        <div class="bc-chip-row">
+                            <button type="button" class="bc-chip" data-bc-preset="dhaka">DHAKA</button>
+                            <button type="button" class="bc-chip" data-bc-preset="bkash">bKash</button>
+                            <button type="button" class="bc-chip" data-bc-preset="inception">INCEPTION</button>
+                            <button type="button" class="bc-chip" data-bc-preset="custom">CUSTOM</button>
+                        </div>
+                    </label>
+                    <label class="bc-field">
+                        <span>Event Badge Text</span>
+                        <input id="bcEventLabel" type="text" maxlength="28" placeholder="DHAKA SHOWDOWN">
+                    </label>
+                    <label class="bc-field">
+                        <span>Webcam Safe-Zone Corner</span>
+                        <div class="bc-chip-row">
+                            <button type="button" class="bc-chip" data-bc-cam="off">OFF</button>
+                            <button type="button" class="bc-chip" data-bc-cam="bl">B-LEFT</button>
+                            <button type="button" class="bc-chip" data-bc-cam="br">B-RIGHT</button>
+                            <button type="button" class="bc-chip" data-bc-cam="tr">T-RIGHT</button>
+                        </div>
+                    </label>
+                    <label class="bc-switch-row">
+                        <span>Show 16:9 OBS Cam Alignment Guide</span>
+                        <input id="bcCamGuide" type="checkbox">
+                    </label>
+                    <label class="bc-switch-row">
+                        <span>Hide Nadia Guide Overlay</span>
+                        <input id="bcHideGuide" type="checkbox">
+                    </label>
+                </div>
+                <div class="bc-panel">
+                    <label class="bc-field">
+                        <span>P1 Creator / Player Tag</span>
+                        <input id="bcP1Tag" type="text" maxlength="22" placeholder="e.g. AYMAN SADIQ">
+                    </label>
+                    <label class="bc-field">
+                        <span>P2 Creator / Player Tag</span>
+                        <input id="bcP2Tag" type="text" maxlength="22" placeholder="e.g. TAHSAN">
+                    </label>
+                    <label class="bc-field">
+                        <span>Series Format (Auto-Tracks Match Wins)</span>
+                        <div class="bc-chip-row">
+                            <button type="button" class="bc-chip" data-bc-ft="0">OFF</button>
+                            <button type="button" class="bc-chip" data-bc-ft="2">FT2 (BO3)</button>
+                            <button type="button" class="bc-chip" data-bc-ft="3">FT3 (BO5)</button>
+                        </div>
+                    </label>
+                    <div class="bc-score-ctl">
+                        <div class="bc-score-btns">
+                            <button type="button" id="bcP1Minus" class="bc-mini-btn">− P1</button>
+                            <button type="button" id="bcP1Plus" class="bc-mini-btn">+ P1</button>
+                        </div>
+                        <strong id="bcModalScore" class="bc-modal-score">0 — 0</strong>
+                        <div class="bc-score-btns">
+                            <button type="button" id="bcP2Plus" class="bc-mini-btn">+ P2</button>
+                            <button type="button" id="bcP2Minus" class="bc-mini-btn">− P2</button>
+                        </div>
+                    </div>
+                    <div class="couch-actions">
+                        <button type="button" id="bcResetSeries" class="couch-btn">RESET SCORE</button>
+                        <button type="button" id="btnCopyObsUrl" class="couch-btn bc-obs-btn">COPY OBS URL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Big-Screen Couch Console Pairing Modal (QR + 4-Letter Room Code) -->
     <div id="couchPairModal" class="couch-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Connect Phone Controller">

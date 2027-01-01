@@ -86,9 +86,7 @@ const global = window;
     }
 
     function applyStreamMode() {
-        if (isStreamMode() && document.body) {
-            document.body.classList.add('gf-stream-mode');
-        }
+        // Stream mode class is owned centrally by broadcast-studio.js
     }
 
     function slugify(text) {

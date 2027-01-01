@@ -7,7 +7,36 @@ import { CHARACTERS } from './data.js';
 import { Fighter } from './fighter.js';
 import { renderFighterRig } from './arena-renderer.js';
 import { GROUND_Y, getDhakaStreetRank } from './match-session.js';
+import { EVENT_PRESETS } from './broadcast-studio.js';
 import { announceA11y } from './utils.js';
+
+export function formatShareCardMeta(options = {}) {
+    const isChallenger = Boolean(options.isChallenger || (options.charData && options.charData.isCustom));
+    const bc = options.broadcast && typeof options.broadcast === 'object' ? options.broadcast : null;
+    const presetKey = bc && bc.eventPreset && Object.prototype.hasOwnProperty.call(EVENT_PRESETS, bc.eventPreset)
+        ? bc.eventPreset
+        : 'dhaka';
+    const preset = EVENT_PRESETS[presetKey];
+    const hasCustomEvent = !!(bc && bc.eventLabel && (bc.streamMode || bc.seriesTarget > 0));
+    const badgeLabel = hasCustomEvent ? String(bc.eventLabel).toUpperCase().slice(0, 26) : (isChallenger ? 'CHALLENGER CARD' : 'VICTORY CARD');
+    const badgeBg = hasCustomEvent ? preset.bg : (isChallenger ? '#0284c7' : '#e11d48');
+    const seriesLine = (bc && bc.seriesTarget > 0)
+        ? `${String(bc.p1Tag || 'P1').toUpperCase()} ${bc.p1Wins | 0} - ${bc.p2Wins | 0} ${String(bc.p2Tag || 'P2').toUpperCase()} · FT${bc.seriesTarget}`
+        : '';
+
+    const st = options.skillStats && typeof options.skillStats === 'object' ? options.skillStats : null;
+    const skillPills = st
+        ? [
+            { label: 'PARRIES', value: st.parries | 0, accent: '#fde047' },
+            { label: 'REFLECTS', value: st.reflects | 0, accent: '#facc15' },
+            { label: 'WHIFF', value: st.whiffPunishes | 0, accent: '#38bdf8' },
+            { label: 'BURSTS', value: st.bursts | 0, accent: '#6ee7b7' },
+            { label: 'MAX COMBO', value: st.maxCombo | 0, accent: '#fb923c' }
+        ]
+        : [];
+
+    return { badgeLabel, badgeBg, badgeText: hasCustomEvent ? preset.text : '#ffffff', seriesLine, skillPills };
+}
 
 export function getChallengerUrl(slug) {
     try {
@@ -98,68 +127,89 @@ export function generateShareCard(options = {}) {
         } catch {}
     }
 
-    // 3. Right Column: Marquee Typography, Rank, Score & Challenger Link
+    // 3. Right Column: Marquee Typography, Rank, Score, Skill Stats & Challenger Link
     const rx = 530;
+    const meta = formatShareCardMeta({ charData, isChallenger, skillStats: options.skillStats, broadcast: options.broadcast });
 
-    ctx.fillStyle = isChallenger ? '#0284c7' : '#e11d48';
-    ctx.fillRect(rx, 58, 290, 36);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = meta.badgeBg;
+    ctx.fillRect(rx, 54, 320, 36);
+    ctx.fillStyle = meta.badgeText;
     ctx.font = 'bold 16px Bungee, Rajdhani, sans-serif';
-    ctx.fillText(isChallenger ? 'CHALLENGER CARD' : 'VICTORY CARD', rx + 18, 82);
+    ctx.fillText(meta.badgeLabel, rx + 18, 78);
 
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 20px Rajdhani, sans-serif';
-    ctx.fillText(`${mode} MODE • GOLI FIGHTER`, rx, 134);
+    ctx.fillText(meta.seriesLine || `${mode} MODE • GOLI FIGHTER`, rx, 128);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 54px Bungee, Rajdhani, sans-serif';
+    ctx.font = 'bold 52px Bungee, Rajdhani, sans-serif';
     const fighterName = String((charData && charData.name) || 'DHAKA FIGHTER').toUpperCase().slice(0, 18);
-    ctx.fillText(fighterName, rx, 200);
+    ctx.fillText(fighterName, rx, 192);
 
     if (charData && charData.banglaName) {
         ctx.fillStyle = '#38bdf8';
-        ctx.font = '700 30px "Hind Siliguri", sans-serif';
-        ctx.fillText(charData.banglaName, rx, 242);
+        ctx.font = '700 28px "Hind Siliguri", sans-serif';
+        ctx.fillText(charData.banglaName, rx, 232);
     }
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(rx, 276, 610, 148);
+    ctx.fillRect(rx, 260, 610, 136);
     ctx.strokeStyle = rank.color || '#fbbf24';
     ctx.lineWidth = 3;
-    ctx.strokeRect(rx, 276, 610, 148);
+    ctx.strokeRect(rx, 260, 610, 136);
 
     ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 16px Rajdhani, sans-serif';
-    ctx.fillText('DHAKA STREET RANK', rx + 24, 312);
+    ctx.font = 'bold 15px Rajdhani, sans-serif';
+    ctx.fillText('DHAKA STREET RANK', rx + 24, 294);
     ctx.fillStyle = rank.color || '#fbbf24';
-    ctx.font = 'bold 64px Bungee, sans-serif';
-    ctx.fillText(rank.grade || 'A', rx + 28, 382);
+    ctx.font = 'bold 60px Bungee, sans-serif';
+    ctx.fillText(rank.grade || 'A', rx + 28, 360);
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 20px "Hind Siliguri", Rajdhani, sans-serif';
-    ctx.fillText(String(rank.title || '').slice(0, 26), rx + 105, 368);
+    ctx.font = 'bold 19px "Hind Siliguri", Rajdhani, sans-serif';
+    ctx.fillText(String(rank.title || '').slice(0, 26), rx + 105, 348);
 
     ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 16px Rajdhani, sans-serif';
-    ctx.fillText('SCORE', rx + 400, 312);
+    ctx.font = 'bold 15px Rajdhani, sans-serif';
+    ctx.fillText('SCORE', rx + 400, 294);
     ctx.fillStyle = '#34d399';
     ctx.font = 'bold 34px "Press Start 2P", monospace';
-    ctx.fillText(pad6(score), rx + 398, 370);
+    ctx.fillText(pad6(score), rx + 398, 352);
+
+    // Skill Breakdown Pills (Parries, Reflects, Whiff Punishes, Bursts, Max Combo)
+    if (meta.skillPills.length > 0) {
+        const pillW = 114;
+        const pillGap = 10;
+        meta.skillPills.forEach((p, idx) => {
+            const px = rx + idx * (pillW + pillGap);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.fillRect(px, 410, pillW, 44);
+            ctx.strokeStyle = p.accent;
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(px, 410, pillW, 44);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 11px Rajdhani, sans-serif';
+            ctx.fillText(p.label, px + 8, 426);
+            ctx.fillStyle = p.accent;
+            ctx.font = 'bold 18px Bungee, sans-serif';
+            ctx.fillText(String(p.value), px + 8, 446);
+        });
+    }
 
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(rx, 456, 610, 68);
+    ctx.fillRect(rx, 468, 610, 66);
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2;
-    ctx.strokeRect(rx, 456, 610, 68);
+    ctx.strokeRect(rx, 468, 610, 66);
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 15px Rajdhani, sans-serif';
-    ctx.fillText('FIGHT THIS CHALLENGER:', rx + 20, 482);
+    ctx.fillText('FIGHT THIS CHALLENGER:', rx + 20, 493);
     ctx.fillStyle = '#f8fafc';
     ctx.font = 'bold 18px monospace';
-    ctx.fillText(shareUrl.slice(0, 56), rx + 20, 508);
+    ctx.fillText(shareUrl.slice(0, 56), rx + 20, 519);
 
     ctx.fillStyle = '#fbbf24';
     ctx.font = 'bold 16px Rajdhani, sans-serif';
-    ctx.fillText('NOSTALOGIC GAMES • DHAKA TOURNAMENT EDITION', rx, 566);
+    ctx.fillText('NOSTALOGIC GAMES • DHAKA TOURNAMENT EDITION', rx, 568);
 
     return canvas;
 }

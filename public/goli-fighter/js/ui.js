@@ -20,7 +20,7 @@ import {
     announceA11y
 } from './utils.js';
 
-export function initUI({ session, renderer, resetGameLoopClock, platform }) {
+export function initUI({ session, renderer, resetGameLoopClock, platform, getBroadcastState }) {
     const charGridEl = document.getElementById('charGrid');
     const selectOverlayEl = document.getElementById('selectOverlay');
     const moveListModalEl = document.getElementById('moveListModal');
@@ -150,7 +150,7 @@ export function initUI({ session, renderer, resetGameLoopClock, platform }) {
         btnStepToggle,
         selectOverlayEl
     });
-    initMatchOverlays({ session, screenFlow });
+    initMatchOverlays({ session, screenFlow, getBroadcastState });
     initMusicPlayer({ session });
 
     // ---- Direct ScreenFlow button wiring (zero synthetic .click() chaining) ----
