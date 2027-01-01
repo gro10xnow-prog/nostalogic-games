@@ -14,77 +14,77 @@
       "y": 0,
       "w": 512,
       "h": 512,
-      "file": "01-idle.png"
+      "file": "idle.png"
     },
     "walk": {
       "x": 512,
       "y": 0,
       "w": 512,
       "h": 512,
-      "file": "02-walk.png"
+      "file": "walk.png"
     },
     "jump": {
       "x": 1024,
       "y": 0,
       "w": 512,
       "h": 512,
-      "file": "03-jump.png"
+      "file": "jump.png"
     },
     "jab": {
       "x": 1536,
       "y": 0,
       "w": 512,
       "h": 512,
-      "file": "04-jab.png"
+      "file": "jab.png"
     },
     "heavy": {
       "x": 0,
       "y": 512,
       "w": 512,
       "h": 512,
-      "file": "05-heavy.png"
+      "file": "heavy.png"
     },
     "kick": {
       "x": 512,
       "y": 512,
       "w": 512,
       "h": 512,
-      "file": "06-kick.png"
+      "file": "kick.png"
     },
     "block": {
       "x": 1024,
       "y": 512,
       "w": 512,
       "h": 512,
-      "file": "07-block.png"
+      "file": "block.png"
     },
     "special": {
       "x": 1536,
       "y": 512,
       "w": 512,
       "h": 512,
-      "file": "08-special.png"
+      "file": "special.png"
     },
     "hit": {
       "x": 0,
       "y": 1024,
       "w": 512,
       "h": 512,
-      "file": "09-hit.png"
+      "file": "hit.png"
     },
     "knockdown": {
       "x": 512,
       "y": 1024,
       "w": 512,
       "h": 512,
-      "file": "10-knockdown.png"
+      "file": "knockdown.png"
     },
     "victory": {
       "x": 1024,
       "y": 1024,
       "w": 512,
       "h": 512,
-      "file": "11-victory.png"
+      "file": "victory.png"
     }
   }
 }

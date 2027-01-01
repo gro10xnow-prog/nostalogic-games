@@ -449,30 +449,7 @@ export function loadFighterSprite(charId) {
         const img = new Image();
         img.decoding = 'async';
         img.onload = () => {
-            // Key out raw navy placeholder plate (#0b1328) from Mizan's sprite sheet
-            if (charId === 'haji') {
-                try {
-                    const off = document.createElement('canvas');
-                    off.width = img.naturalWidth || 2048;
-                    off.height = img.naturalHeight || 2048;
-                    const octx = off.getContext('2d');
-                    octx.drawImage(img, 0, 0);
-                    const imgData = octx.getImageData(0, 0, off.width, off.height);
-                    const d = imgData.data;
-                    for (let i = 0; i < d.length; i += 4) {
-                        const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
-                        if (a > 0 && r <= 32 && g <= 38 && b >= 22 && b <= 65) {
-                            d[i + 3] = 0;
-                        }
-                    }
-                    octx.putImageData(imgData, 0, 0);
-                    entry.image = off;
-                } catch (e) {
-                    entry.image = img;
-                }
-            } else {
-                entry.image = img;
-            }
+            entry.image = img;
             fetch(entry.manifestSrc)
                 .then(r => r.json())
                 .then(m => {
