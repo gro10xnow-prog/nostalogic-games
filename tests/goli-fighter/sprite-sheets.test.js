@@ -17,6 +17,8 @@ const GOLD_STANDARD_SHEETS = [
     { folder: 'rupa', id: 'rupa' },
     { folder: 'maya', id: 'aparajita' },
     { folder: 'tiger_pandey', id: 'bagh' },
+    { folder: 'phatakeshto', id: 'phatakeshto' },
+    { folder: 'shesh_alam', id: 'shesh_alam' },
 ];
 
 const CANONICAL_FRAMES = {
@@ -47,7 +49,7 @@ function readPngSize(filePath) {
     };
 }
 
-describe('Gold-standard fighter sprite sheets (Wave 2A/2B/2C + benchmarks)', () => {
+describe('Gold-standard fighter sprite sheets (All 13/13 playable roster)', () => {
     GOLD_STANDARD_SHEETS.forEach(({ folder, id }) => {
         it(`validates ${folder} (id=${id}) sheet dimensions, size budget, and 11-pose manifest`, () => {
             const sheetPath = path.join(SPRITES_DIR, folder, `${folder}_sheet.png`);
