@@ -73,6 +73,8 @@ export function createMatchSession(options = {}) {
         challengerIndex: -1,
         hazardsEnabled: true,
         showHitboxes: false,
+        cpuDifficulty: ['easy', 'street', 'ostaad'].includes(options.cpuDifficulty) ? options.cpuDifficulty : 'street',
+        fastestKoSec: null,
 
         arcadeStageNum: 1,
         arcadeOpponents: [],
@@ -230,6 +232,14 @@ export function createMatchSession(options = {}) {
             if (session.paused === next) return;
             session.paused = next;
             session.emit('pauseChange', next);
+        },
+
+        setCpuDifficulty(level) {
+            const norm = String(level || '').trim().toLowerCase();
+            if (!['easy', 'street', 'ostaad'].includes(norm)) return false;
+            session.cpuDifficulty = norm;
+            session.emit('difficultyChange', norm);
+            return true;
         },
 
         setGameMode(mode) {
@@ -935,6 +945,7 @@ export function createMatchSession(options = {}) {
                     session.announceText = '🏆 RASTA CLEAR! GOLI FREE!';
                     session.announceSubText = `সাবাশ ওস্তাদ! All ${session.bonusWaveTotal} Gridlock Bangla Teslas wrecked! Dhaka streets are yours!`;
                     session.p1.state = 'win';
+                    session.playSfx('crowd_cheer');
                 } else {
                     session.announceText = '🚦 JAM-E ATKE GECHEN! GRIDLOCKED!';
                     session.announceSubText = session.p1.hp <= 0
@@ -961,6 +972,15 @@ export function createMatchSession(options = {}) {
             session.announceText = (session.p1.hp <= 0 || session.p2.hp <= 0)
                 ? (winner === session.p1 && session.p1.hp === session.p1.maxHp ? 'PERFECT K.O.! (নিখুঁত জয়!)' : 'K.O.! (কুপোকাত!)')
                 : 'TIME OVER!';
+            if (session.p1.hp <= 0 || session.p2.hp <= 0) {
+                session.playSfx('crowd_cheer');
+                if (winner === session.p1 && session.p2.hp <= 0) {
+                    const elapsed = Math.max(1, Math.round(COMBAT_CONFIG.roundTimeSec - session.roundTimeLeft));
+                    if (session.fastestKoSec === null || elapsed < session.fastestKoSec) {
+                        session.fastestKoSec = elapsed;
+                    }
+                }
+            }
             session.announceSubText = winner ? `${winner.char.name}: ${winner.char.quote}` : 'DRAW ROUND! সেয়ানে সেয়ানে লড়াই!';
         },
 
@@ -1594,6 +1614,8 @@ export function createMatchSession(options = {}) {
                 currentSelectSlot: session.currentSelectSlot,
                 hazardsEnabled: session.hazardsEnabled,
                 showHitboxes: session.showHitboxes,
+                cpuDifficulty: session.cpuDifficulty,
+                fastestKoSec: session.fastestKoSec,
                 arcadeStageNum: session.arcadeStageNum,
                 arcadeOpponents: session.arcadeOpponents,
                 isBonusStage: session.isBonusStage,

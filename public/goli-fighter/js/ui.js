@@ -13,6 +13,7 @@ import { initMusicPlayer } from './ui/music-player.js';
 import { sfx } from './sound.js';
 import {
     GoliEvents,
+    safeGetStorage,
     safeSetStorage,
     getReducedShake,
     setReducedShake,
@@ -208,6 +209,26 @@ export function initUI({ session, renderer, resetGameLoopClock, platform, getBro
             btnHazardToggle.textContent = session.hazardsEnabled ? '⚡ TESLA HAZARD: ON' : '⚡ TESLA HAZARD: OFF';
         });
     }
+    const syncCpuDiffButtons = () => {
+        document.querySelectorAll('[data-cpu-diff]').forEach((btn) => {
+            const active = btn.getAttribute('data-cpu-diff') === session.cpuDifficulty;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    };
+    const savedDiff = safeGetStorage('goli_cpu_difficulty', 'street');
+    if (typeof session.setCpuDifficulty === 'function') session.setCpuDifficulty(savedDiff);
+    syncCpuDiffButtons();
+    document.querySelectorAll('[data-cpu-diff]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const lvl = btn.getAttribute('data-cpu-diff');
+            if (typeof session.setCpuDifficulty === 'function' && session.setCpuDifficulty(lvl)) {
+                safeSetStorage('goli_cpu_difficulty', lvl);
+                syncCpuDiffButtons();
+                sfx.play('block');
+            }
+        });
+    });
     if (btnHitboxToggle) {
         btnHitboxToggle.addEventListener('click', () => {
             session.showHitboxes = !session.showHitboxes;

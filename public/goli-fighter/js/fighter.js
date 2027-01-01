@@ -139,6 +139,7 @@ export class Fighter {
         this.specialCooldownMax = COMBAT_CONFIG.specialCooldownTicks;
         this.recentMoves = [];
         this.burstRingTimer = 0;
+        this.burstHintShown = false;
         this.cooldownHintCooldown = 0;
     }
 
@@ -193,6 +194,7 @@ export class Fighter {
         this.specialCooldownMax = this.getSpecialCooldownDuration();
         this.recentMoves = [];
         this.burstRingTimer = 0;
+        this.burstHintShown = false;
         this.cooldownHintCooldown = 0;
     }
 
@@ -325,6 +327,7 @@ export class Fighter {
         this.vx = dir * speed;
         s.playSfx('dash');
         s.spawnParticles(this.x, s.GROUND_Y - 8, this.char.projColor, 8);
+        s.spawnParticles(this.x, s.GROUND_Y, '#cbd5e1', 7);
 
         const dashPassive = getFighterPassive(this.char);
         if (dashPassive.type === 'backstep_evade' && isBackstep) {
@@ -591,7 +594,7 @@ export class Fighter {
         }
 
         if (this.displayHp > this.hp) {
-            this.displayHp -= (this.displayHp - this.hp) * 0.15;
+            this.displayHp -= (this.displayHp - this.hp) * 0.06;
         } else {
             this.displayHp = this.hp;
         }
@@ -918,6 +921,7 @@ export class Fighter {
                     this.state = 'landing';
                     this.landingTimer = isHard ? w.hardLandF : w.softLandF;
                     this.isHardLanding = isHard;
+                    s.spawnParticles(this.x, groundY, '#cbd5e1', isHard ? 9 : 4);
                     this.actionTick = 0;
                     this.stateTimer = this.landingTimer;
                     this.vy = 0;
@@ -1337,6 +1341,18 @@ export class Fighter {
 
         this.hp = Math.max(0, this.hp - amount);
         this.gainJosh(9);
+
+        // 1-time contextual onboarding cue teaching Goli Burst inside active combat
+        if (
+            this.playerNum === 1 &&
+            !this.burstHintShown &&
+            !isKO &&
+            this.josh >= COMBAT_CONFIG.burst.cost &&
+            (this.state === 'hit' || this.state === 'knockdown_arc')
+        ) {
+            this.burstHintShown = true;
+            s.spawnFloatingText(this.x, this.y - 178, '💡 TAP [R] TO BURST!', '#38bdf8', 15);
+        }
 
         // Passive: Baba Dewan "Dewan Aura" (+15 Josh on Counter-Hit)
         if (isCounterHit && attacker && atkPassive.type === 'counter_hit_josh') {

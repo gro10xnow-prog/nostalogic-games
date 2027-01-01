@@ -1258,6 +1258,27 @@ function drawBonusTeslas(ctx) {
             ctx.fillText('TESLA VIP', -36, -153);
         }
 
+        // Non-flipped upright canopy plate when Tesla faces left (covers 100% of reversed "PIV ALSET")
+        if (dir < 0 && !t.stage0) {
+            ctx.save();
+            const badgeW = 224;
+            const badgeH = 24;
+            const badgeX = -62;
+            const badgeY = -230;
+            ctx.fillStyle = '#b91c1c';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 13px Bungee, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('★ TESLA VIP ★', badgeX + badgeW / 2, badgeY + 17);
+            ctx.restore();
+        }
+
         // Parry-stunned electric spark crown
         if (t.state === 'stunned' && t.hp > 0) {
             ctx.save();
@@ -2810,6 +2831,10 @@ function drawHUD(ctx) {
     const p1LagW = Math.max(0, (p1.displayHp / p1.maxHp) * 369);
     ctx.fillStyle = '#dc2626';
     ctx.fillRect(38, 25, p1LagW, 20);
+    if (p1.displayHp > p1.hp + 1) {
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillRect(38 + Math.max(0, p1LagW - 3), 25, 3, 20);
+    }
     const p1HpW = Math.max(0, (p1.hp / p1.maxHp) * 369);
     const p1Grad = ctx.createLinearGradient(38, 0, 407, 0);
     p1Grad.addColorStop(0, '#10b981');
@@ -2829,6 +2854,10 @@ function drawHUD(ctx) {
     const p2LagRatio = isBonusStage ? p2Ratio : (p2.displayHp / p2.maxHp);
     ctx.fillStyle = '#dc2626';
     ctx.fillRect(922 - Math.max(0, p2LagRatio * 369), 25, Math.max(0, p2LagRatio * 369), 20);
+    if (!isBonusStage && p2.displayHp > p2.hp + 1) {
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillRect(922 - Math.max(0, p2LagRatio * 369), 25, 3, 20);
+    }
     const p2HpW = Math.max(0, p2Ratio * 369);
     const p2Grad = ctx.createLinearGradient(553, 0, 922, 0);
     p2Grad.addColorStop(0, '#facc15');

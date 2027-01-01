@@ -102,9 +102,12 @@ export function computeAIInput(ai, target, session) {
     const dx = target.x - ai.x;
     const absDist = Math.abs(dx);
     const isLateOrBoss = isBoss || (campaign && session.arcadeStageNum >= 5);
-    const difficultyScale = campaign
+    const CPU_DIFFICULTY_MULT = Object.freeze({ easy: 0.68, street: 1.0, ostaad: 1.28 });
+    const diffMult = CPU_DIFFICULTY_MULT[session.cpuDifficulty] ?? 1.0;
+    const baseDifficultyScale = campaign
         ? Math.min(1.45, 0.55 + session.arcadeStageNum * 0.11 + (isBoss ? 0.15 : 0))
         : (isBoss ? 1.2 : 0.9);
+    const difficultyScale = Math.min(1.65, baseDifficultyScale * diffMult);
     const activeOwnProjs = session.projectiles.filter((p) => p && p.owner === ai.playerNum && !p.isUlti && !p.isPickup).length;
     const canFireSpecial = (ai.specialCooldown ?? 0) <= 0;
     const canFireProjectile = canFireSpecial && activeOwnProjs < COMBAT_CONFIG.maxActiveProjectilesPerFighter;

@@ -180,4 +180,65 @@ describe('v1.3.0 Polish to 90+ Regression Suite', () => {
         expect(css).toContain('top: -42px !important;');
         expect(css).toContain('@container stage (min-height: 361px) and (max-height: 460px)');
     });
+
+    it('12. Tier 2 sound pitch jitter, crowd_cheer SFX, non-flipped TESLA VIP badge, and white HP lag crest', () => {
+        const soundSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/sound.js'), 'utf8');
+        expect(soundSrc).toContain('const jitter = 0.92 + Math.random() * 0.16;');
+        expect(soundSrc).toContain("type === 'crowd_cheer'");
+
+        const arSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/arena-renderer.js'), 'utf8');
+        expect(arSrc).toContain('if (dir < 0 && !t.stage0)');
+        expect(arSrc).toContain("'#fef9c3'");
+    });
+
+    it('13. Tier 2 match-session cpuDifficulty, fastestKoSec KO tracking, and AI scaling', () => {
+        const s = createMatchSession({ seed: 99 });
+        expect(s.cpuDifficulty).toBe('street');
+        expect(s.setCpuDifficulty('ostaad')).toBe(true);
+        expect(s.cpuDifficulty).toBe('ostaad');
+        expect(s.setCpuDifficulty('invalid')).toBe(false);
+
+        const cues = [];
+        s.on('sfx', (t) => cues.push(t));
+        s.startMatch();
+        s.setMatchState('FIGHT');
+        s.roundTimeLeft = 42;
+        s.p2.hp = 0;
+        s.triggerRoundEnd();
+        expect(cues).toContain('crowd_cheer');
+        expect(s.fastestKoSec).toBe(18);
+
+        const aiSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/ai.js'), 'utf8');
+        expect(aiSrc).toContain('CPU_DIFFICULTY_MULT');
+        expect(aiSrc).toContain('easy: 0.68');
+        expect(aiSrc).toContain('ostaad: 1.28');
+    });
+
+    it('14. Tier 2 fighter trailing displayHp (0.06), dash/land dust, and 1-time burstHintShown cue', () => {
+        const fighterSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/fighter.js'), 'utf8');
+        expect(fighterSrc).toContain('0.06');
+        expect(fighterSrc).toContain('burstHintShown');
+        expect(fighterSrc).toContain('TAP [R] TO BURST!');
+
+        const s = createMatchSession({ seed: 5 });
+        const texts = [];
+        s.on('floatingText', (t) => texts.push(t));
+        s.startMatch();
+        s.setMatchState('FIGHT');
+        s.p1.josh = 50;
+        s.p1.burstHintShown = false;
+        s.p1.takeDamage(10, -1, false, 'mid', s.p2);
+        expect(s.p1.burstHintShown).toBe(true);
+    });
+
+    it('15. Tier 2 instant Enter rematch on MATCH_OVER and Fastest KO in Share Card metadata', async () => {
+        const mainSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/main.js'), 'utf8');
+        expect(mainSrc).toContain("if (session.matchState === 'MATCH_OVER')");
+        const { formatShareCardMeta } = await import('../../public/goli-fighter/js/share-card.js');
+        const meta = formatShareCardMeta({
+            fastestKoSec: 17,
+            broadcast: { streamMode: true, seriesTarget: 3, p1Tag: 'A', p2Tag: 'B', p1Wins: 2, p2Wins: 1 }
+        });
+        expect(meta.seriesLine).toContain('FASTEST KO 17s');
+    });
 });

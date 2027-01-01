@@ -70,12 +70,13 @@ export class SoundEngine {
             this.init();
             if (!this.ctx) return;
             const now = this.ctx.currentTime;
+            const jitter = 0.92 + Math.random() * 0.16;
 
             if (type === 'punch') {
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'triangle';
-                osc.frequency.setValueAtTime(210, now);
+                osc.frequency.setValueAtTime(210 * jitter, now);
                 osc.frequency.exponentialRampToValueAtTime(48, now + 0.08);
                 gain.gain.setValueAtTime(0.28, now);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
@@ -87,7 +88,7 @@ export class SoundEngine {
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(type === 'sweep' ? 110 : 150, now);
+                osc.frequency.setValueAtTime((type === 'sweep' ? 110 : 150) * jitter, now);
                 osc.frequency.exponentialRampToValueAtTime(28, now + 0.16);
                 gain.gain.setValueAtTime(0.36, now);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
@@ -123,8 +124,8 @@ export class SoundEngine {
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'square';
-                osc.frequency.setValueAtTime(540, now);
-                osc.frequency.setValueAtTime(820, now + 0.03);
+                osc.frequency.setValueAtTime(540 * jitter, now);
+                osc.frequency.setValueAtTime(820 * jitter, now + 0.03);
                 gain.gain.setValueAtTime(0.2, now);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
                 osc.connect(gain);
@@ -332,6 +333,30 @@ export class SoundEngine {
                 gain.connect(this.ctx.destination);
                 osc.start(now);
                 osc.stop(now + 0.05);
+            } else if (type === 'crowd_cheer') {
+                // Dhaka street crowd roar swell via bandpass-filtered noise buffer
+                const dur = 0.85;
+                const bufLen = Math.floor(this.ctx.sampleRate * dur);
+                const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(480, now);
+                filter.frequency.exponentialRampToValueAtTime(1150, now + 0.35);
+                filter.frequency.exponentialRampToValueAtTime(620, now + dur);
+                filter.Q.value = 0.9;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.16);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + dur);
+                src.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                src.start(now);
+                src.stop(now + dur);
             } else if (type === 'ko') {
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();

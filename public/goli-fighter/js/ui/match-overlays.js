@@ -345,7 +345,10 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
                     '<span class="vic-skill-pill is-reflect">REFLECTS <strong>' + (st.reflects | 0) + '</strong></span>' +
                     '<span class="vic-skill-pill is-whiff">WHIFF PUNISH <strong>' + (st.whiffPunishes | 0) + '</strong></span>' +
                     '<span class="vic-skill-pill is-burst">BURSTS <strong>' + (st.bursts | 0) + '</strong></span>' +
-                    '<span class="vic-skill-pill">MAX COMBO <strong>' + (st.maxCombo | 0) + '</strong></span>';
+                    '<span class="vic-skill-pill">MAX COMBO <strong>' + (st.maxCombo | 0) + '</strong></span>' +
+                    (typeof session.fastestKoSec === 'number' && session.fastestKoSec > 0
+                        ? '<span class="vic-skill-pill is-fast">FASTEST KO <strong>' + session.fastestKoSec + 's</strong></span>'
+                        : '');
                 els.skillStats.hidden = false;
             } else {
                 els.skillStats.hidden = true;
@@ -438,6 +441,7 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
                 slug: charData && (charData.slug || charData.id),
                 isChallenger: !!(charData && charData.isCustom),
                 skillStats: statBucket,
+                fastestKoSec: session.fastestKoSec,
                 broadcast: typeof getBroadcastState === 'function' ? getBroadcastState() : null
             });
             if (els.hint) {

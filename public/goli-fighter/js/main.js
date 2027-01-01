@@ -294,6 +294,10 @@ function bindInputs() {
                 session.triggerContinue();
                 return;
             }
+            if (session.matchState === 'MATCH_OVER') {
+                if (uiApi && uiApi.screenFlow) uiApi.screenFlow.rematch();
+                return;
+            }
             if (session.matchState === 'ARCADE_ENDING') {
                 if (uiApi && uiApi.screenFlow) uiApi.screenFlow.openSelect();
                 else {

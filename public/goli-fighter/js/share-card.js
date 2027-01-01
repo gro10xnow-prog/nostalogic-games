@@ -20,9 +20,15 @@ export function formatShareCardMeta(options = {}) {
     const hasCustomEvent = !!(bc && bc.eventLabel && (bc.streamMode || bc.seriesTarget > 0));
     const badgeLabel = hasCustomEvent ? String(bc.eventLabel).toUpperCase().slice(0, 26) : (isChallenger ? 'CHALLENGER CARD' : 'VICTORY CARD');
     const badgeBg = hasCustomEvent ? preset.bg : (isChallenger ? '#0284c7' : '#e11d48');
-    const seriesLine = (bc && bc.seriesTarget > 0)
+    const fastestKoSec = (typeof options.fastestKoSec === 'number' && options.fastestKoSec > 0)
+        ? Math.round(options.fastestKoSec)
+        : null;
+    const baseSeriesLine = (bc && bc.seriesTarget > 0)
         ? `${String(bc.p1Tag || 'P1').toUpperCase()} ${bc.p1Wins | 0} - ${bc.p2Wins | 0} ${String(bc.p2Tag || 'P2').toUpperCase()} · FT${bc.seriesTarget}`
         : '';
+    const seriesLine = fastestKoSec !== null
+        ? (baseSeriesLine ? `${baseSeriesLine} · FASTEST KO ${fastestKoSec}s` : `FASTEST KO ${fastestKoSec}s`)
+        : baseSeriesLine;
 
     const st = options.skillStats && typeof options.skillStats === 'object' ? options.skillStats : null;
     const skillPills = st
@@ -129,7 +135,13 @@ export function generateShareCard(options = {}) {
 
     // 3. Right Column: Marquee Typography, Rank, Score, Skill Stats & Challenger Link
     const rx = 530;
-    const meta = formatShareCardMeta({ charData, isChallenger, skillStats: options.skillStats, broadcast: options.broadcast });
+    const meta = formatShareCardMeta({
+        charData,
+        isChallenger,
+        skillStats: options.skillStats,
+        broadcast: options.broadcast,
+        fastestKoSec: options.fastestKoSec
+    });
 
     ctx.fillStyle = meta.badgeBg;
     ctx.fillRect(rx, 54, 320, 36);
