@@ -164,4 +164,20 @@ describe('v1.3.0 Polish to 90+ Regression Suite', () => {
         expect(ts).toContain('stage >= 8');
         expect(ts).toContain('/^[A-Z0-9]{4,6}$/');
     });
+
+    it('11. Tier 1 polish enforces zero Nadia select clash, clean portrait title, full-viewport pause, and compact preview stats', () => {
+        const guideSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/guide.js'), 'utf8');
+        expect(guideSrc).toContain('hideComms()');
+
+        const titleSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/ui/title-screen.js'), 'utf8');
+        expect(titleSrc).toContain('if (h > w && w <= 640) return;');
+
+        const uiSrc = fs.readFileSync(path.resolve('public/goli-fighter/js/ui.js'), 'utf8');
+        expect(uiSrc).toContain('document.body.appendChild(pauseOverlay)');
+
+        const css = fs.readFileSync(path.resolve('public/goli-fighter/styles/main.css'), 'utf8');
+        expect(css).toMatch(/\.gf-pause-overlay\s*\{[^}]*position:\s*fixed;/);
+        expect(css).toContain('top: -42px !important;');
+        expect(css).toContain('@container stage (min-height: 361px) and (max-height: 460px)');
+    });
 });

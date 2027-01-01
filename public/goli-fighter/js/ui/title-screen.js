@@ -551,6 +551,9 @@ export function initTitleScreen({ session }) {
 
     function drawTitleKofLineup(c, w, h, now) {
         if (!c) return;
+        // Narrow portrait mobile (e.g. 390x844): let the dusk skyline, mosque & rickshaw breathe cleanly
+        // behind the logo/tagline/2-col button stack with zero hero faces cut across text.
+        if (h > w && w <= 640) return;
         // 1. Chunnu Mama (FAR LEFT BOOKEND - strictly >= 40% stage height at all 4 viewports)
         // Character visible figure height is ~395px in the 512x512 box (pivot y=480 up to head y=85).
         // Setting scale = targetH / 395 ensures the visible figure height equals targetH >= 0.46 * h.

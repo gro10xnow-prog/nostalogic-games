@@ -148,7 +148,7 @@ let lastBeatKey = '';
                     duration: 6000
                 });
             } else if (screenName === 'select') {
-                const { p1, p2 } = getActiveFighters();
+                const { p2 } = getActiveFighters();
                 if (params.get('challenger')) {
                     showComms(`${p2.name} is waiting in the bracket. Lock your fighter and show Dhaka who runs these streets.`, {
                         mood: 'smirk',
@@ -156,11 +156,8 @@ let lastBeatKey = '';
                         duration: 5500
                     });
                 } else {
-                    showComms(`${p1.name} is warmed up. Pick your fighter and step into the ring.`, {
-                        mood: 'hype',
-                        beatKey: 'screen:select',
-                        duration: 4500
-                    });
+                    // Dismiss any lingering Mode Select toast so fighter cards & START KHELA! stay 100% unobstructed
+                    hideComms();
                 }
             } else if (screenName === 'title') {
                 hideComms();

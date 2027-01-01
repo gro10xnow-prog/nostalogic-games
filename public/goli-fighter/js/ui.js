@@ -178,6 +178,9 @@ export function initUI({ session, renderer, resetGameLoopClock, platform, getBro
     on('btnQuickFight', () => screenFlow.startFight());
     on('btnResetMatch', () => screenFlow.rematch());
     on('btnOpenSelect', () => screenFlow.openSelect());
+    if (pauseOverlay && pauseOverlay.parentElement !== document.body) {
+        document.body.appendChild(pauseOverlay);
+    }
     const syncPauseOverlay = (paused) => {
         if (pauseOverlay) pauseOverlay.classList.toggle('is-open', Boolean(paused));
     };
