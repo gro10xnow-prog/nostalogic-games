@@ -139,10 +139,26 @@
         const vote = this.getOverallVote();
         const left = Math.max(1, Config.TERM_MONTHS - State.election.termMonth + 1);
         const body = document.getElementById('poll-body');
-        let html = `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(245,197,24,0.2);padding:8px 12px;border-radius:12px;">
-          <div><strong style="font-family:'Baloo 2',cursive;font-size:15px;">Term ${State.election.termNumber} • ${left} Months Left</strong>
-          <div style="font-size:11px;color:#55486A;">Need 50.0%+ popular vote to keep the Mayor's Chair.</div></div>
+        const hist = Array.isArray(State.election.history) && State.election.history.length >= 2
+          ? State.election.history
+          : [Math.max(15, Math.round(vote - 2)), Math.round(vote)];
+        const sparkPts = hist.map((val, idx) => {
+          const sx = hist.length === 1 ? 10 : 10 + (idx / (hist.length - 1)) * 280;
+          const sy = 44 - (Math.max(0, Math.min(100, val)) / 100) * 38;
+          return `${sx.toFixed(1)},${sy.toFixed(1)}`;
+        }).join(' ');
+
+        let html = `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(245,197,24,0.14);border:1px solid rgba(245,197,24,0.35);padding:8px 12px;border-radius:12px;">
+          <div><strong style="font-family:'Baloo 2',cursive;font-size:15px;color:#F8FAFC;">${State.cityName} • Term ${State.election.termNumber} • ${left}m Left</strong>
+          <div style="font-size:11px;color:#CBD5E1;">Need 50.0%+ popular vote to keep the Mayor's Chair.</div></div>
           <div style="font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;color:${vote >= 50 ? 'var(--leaf-green)' : 'var(--rickshaw-pink)'};">${vote}%</div>
+        </div>
+        <div class="poll-spark-wrap">
+          <div class="poll-spark-head"><span>Approval Trend (Term ${State.election.termNumber})</span><span style="color:#F5C518;">50% Win Line</span></div>
+          <svg viewBox="0 0 300 50" width="100%" height="50" style="display:block;">
+            <line x1="10" y1="25" x2="290" y2="25" stroke="rgba(245,197,24,0.55)" stroke-dasharray="4 4" stroke-width="1.2" />
+            <polyline fill="none" stroke="${vote >= 50 ? '#00DF89' : '#E82975'}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${sparkPts}" />
+          </svg>
         </div>`;
 
         State.wardStats.forEach(w => {
@@ -158,8 +174,32 @@
         if (State.jammedRoads > 0) tips.push('🚦 Add Avenues, Flyovers, or MRT-6 to ease jams');
         if (State.taxRate >= 12) tips.push('💰 Lower Tax Rate below 11% to boost voter mood');
         if (!tips.length) tips.push('✅ Voters are happy! Keep expanding services & MRT-6 for a landslide.');
-        html += `<div class="poll-tip"><strong>Campaign Advisory:</strong> ${tips.join(' • ')}</div>`;
+        html += `<div class="poll-tip"><strong>Campaign Advisory:</strong> ${tips.join(' • ')}</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <button class="btn-gold" id="btn-share-poll">📸 Share Report Card (9:16)</button>
+        </div>`;
         body.innerHTML = html;
+        document.getElementById('btn-share-poll')?.addEventListener('click', () => {
+          if (!window.MayorShareCard) return;
+          const m = State.election.metrics;
+          const tot = Math.max(1, m.totalMonths);
+          window.MayorShareCard.download({
+            won: vote >= 50,
+            vote,
+            cityName: State.cityName,
+            term: State.election.termNumber,
+            population: State.population,
+            treasury: State.treasury,
+            wards: State.wardStats,
+            grades: [
+              { lbl: 'Power', ...this.gradeFor((m.powerOk / tot) * 100) },
+              { lbl: 'Traffic', ...this.gradeFor(100 - (m.jamMonths / tot) * 85 + (State.mrtActive ? 15 : 0)) },
+              { lbl: 'Dry', ...this.gradeFor(100 - (m.floodMonths / tot) * 90) },
+              { lbl: 'Civic', ...this.gradeFor(State.happiness) }
+            ],
+            quote: tips[0]
+          });
+        });
         document.getElementById('poll-modal').classList.add('open');
       },
 
@@ -170,7 +210,7 @@
         const vote = this.getOverallVote();
         const won = vote >= 50.0;
 
-        document.getElementById('el-title').textContent = `🗳️ Term ${State.election.termNumber} Election Night — Dhaka North Votes!`;
+        document.getElementById('el-title').textContent = `🗳️ Term ${State.election.termNumber} Election Night — ${State.cityName} Votes!`;
         const wardsBox = document.getElementById('el-wards');
         const resBox = document.getElementById('el-result-box');
         const liveBanner = document.getElementById('el-live-vote');
@@ -244,15 +284,22 @@
         const gFld = this.gradeFor(100 - (m.floodMonths / tot) * 90);
         const gCiv = this.gradeFor(State.happiness);
 
-        document.getElementById('el-grades').innerHTML = [
+        const gradeItems = [
           { lbl: 'Power & Water', ...gPwr }, { lbl: 'Traffic & MRT', ...gTrf },
           { lbl: 'Monsoon Dry', ...gFld }, { lbl: 'Civic & Bazaar', ...gCiv }
-        ].map(x => `<div class="grade-card"><div class="grade-ltr" style="color:${x.c};">${x.g}</div><div class="grade-lbl">${x.lbl}</div></div>`).join('');
+        ];
+        document.getElementById('el-grades').innerHTML = gradeItems.map(x => `<div class="grade-card"><div class="grade-ltr" style="color:${x.c};">${x.g}</div><div class="grade-lbl">${x.lbl}</div></div>`).join('');
 
         const verdict = document.getElementById('el-verdict');
         const sub = document.getElementById('el-sub');
         const quote = document.getElementById('el-quote');
         const actions = document.getElementById('el-actions');
+
+        const sharePayload = {
+          won, vote, cityName: State.cityName, term: State.election.termNumber,
+          population: State.population, treasury: State.treasury,
+          grades: gradeItems, wards: State.wardStats
+        };
 
         if (won) {
           const grant = 15000 + State.election.termNumber * 5000 + (vote >= 70 ? 5000 : 0);
@@ -262,17 +309,20 @@
           verdict.style.color = 'var(--leaf-green)';
           sub.textContent = `Term ${State.election.termNumber} • ${State.population.toLocaleString()} Citizens • +৳ ${grant.toLocaleString()} Grant • Dhaka South Unlocked!`;
           quote.textContent = State.mrtActive
-            ? '"Metro-6 ar dry rasta diye Dhaka bodle diyechen, Mayor—abar vote dilam!"'
-            : (vote >= 70 ? '"Darun kaj, Mayor! Dry rasta ar bright Dhaka—abar vote dilam!"' : '"Bhalo kaj hoyeche, Mayor—keep fixing traffic and power!"');
+            ? `"Metro-6 ar dry rasta diye ${State.cityName} bodle diyechen, Mayor—abar vote dilam!"`
+            : (vote >= 70 ? '"Darun kaj, Mayor! Dry rasta ar glowing skyline—abar vote dilam!"' : '"Bhalo kaj hoyeche, Mayor—keep fixing traffic and power!"');
+          sharePayload.quote = quote.textContent;
           PlatformSys.checkMilestone('FIRST_ELECTION_WON');
           if (typeof window.NostalogicBridge.claimReward === 'function') {
             window.NostalogicBridge.claimReward('mayor-of-dhaka', 75, 'mayor_el_t' + State.election.termNumber, null, { voteShare: vote, population: State.population });
           }
-          actions.innerHTML = `<button class="btn-primary" id="btn-next-term">🏛️ Begin Term ${State.election.termNumber + 1} (+৳ ${grant.toLocaleString()})</button>`;
+          actions.innerHTML = `<button class="btn-primary" id="btn-next-term">🏛️ Begin Term ${State.election.termNumber + 1} (+৳ ${grant.toLocaleString()})</button>
+            <button class="btn-gold" id="btn-share-election">📸 Share Card (9:16)</button>`;
           document.getElementById('btn-next-term').onclick = () => {
             State.treasury += grant;
             State.election.termNumber++;
             State.election.termMonth = 1;
+            State.election.history = [];
             State.election.metrics = { powerOk: 0, floodMonths: 0, jamMonths: 0, totalMonths: 0 };
             document.getElementById('election-modal').classList.remove('open');
             State.speed = 1; UI.syncSpeedButtons(); UI.syncHUD();
@@ -282,17 +332,20 @@
           State.election.electionsLost++;
           verdict.textContent = `📉 LOST THE CHAIR (${vote}% Vote)`;
           verdict.style.color = 'var(--rickshaw-pink)';
-          sub.textContent = 'You keep the Dhaka North city you built! Fix key issues and run a comeback campaign.';
+          sub.textContent = `You keep the ${State.cityName} city you built! Fix key issues and run a comeback campaign.`;
           quote.textContent = '"Current, pani ar rasta jam thik koren, Mayor—we believe you can turn it around!"';
+          sharePayload.quote = quote.textContent;
           actions.innerHTML = `<button class="btn-primary" id="btn-comeback">🔄 Run Again (Keep My City)</button>
+            <button class="btn-gold" id="btn-share-election">📸 Share Card (9:16)</button>
             <button class="btn-sec" id="btn-fresh-el">🆕 Start Fresh City</button>`;
           document.getElementById('btn-comeback').onclick = () => {
             if (State.treasury < 12000) State.treasury = 12000;
             State.election.termMonth = 1;
+            State.election.history = [];
             State.election.metrics = { powerOk: 0, floodMonths: 0, jamMonths: 0, totalMonths: 0 };
             document.getElementById('election-modal').classList.remove('open');
             State.speed = 1; UI.syncSpeedButtons(); UI.syncHUD();
-            UI.showToast('🔄 Comeback term started! Win back Dhaka North!');
+            UI.showToast(`🔄 Comeback term started! Win back ${State.cityName}!`);
             PlatformSys.autoSave(true);
           };
           document.getElementById('btn-fresh-el').onclick = () => {
@@ -300,6 +353,9 @@
             PlatformSys.resetCityOnly();
           };
         }
+        document.getElementById('btn-share-election')?.addEventListener('click', () => {
+          if (window.MayorShareCard) window.MayorShareCard.download(sharePayload);
+        });
 
         document.getElementById('el-result-box').style.display = 'flex';
         window.NostalogicBridge.emit('ELECTION_COMPLETED', { won, term: State.election.termNumber, voteShare: vote, population: State.population });
@@ -442,7 +498,7 @@
         MapGen.createFresh();
         State.treasury = 50000; State.taxRate = 9; State.month = 1; State.year = 1;
         State.activeModifiers = []; State.ribbonCutDone = false; State.monsoonHadFlood = false;
-        State.election = { termNumber: 1, termMonth: 1, electionsWon: 0, electionsLost: 0, dhakaSouthUnlocked: State.election.dhakaSouthUnlocked, metrics: { powerOk: 0, floodMonths: 0, jamMonths: 0, totalMonths: 0 } };
+        State.election = { termNumber: 1, termMonth: 1, electionsWon: 0, electionsLost: 0, dhakaSouthUnlocked: State.election.dhakaSouthUnlocked, history: [], metrics: { powerOk: 0, floodMonths: 0, jamMonths: 0, totalMonths: 0 } };
         State.platform = keepPlatform;
         TrafficSim.init();
         Sim.recalculateAll();
@@ -526,8 +582,8 @@
         document.getElementById('milestone-list').innerHTML = MILESTONES.map(ms => {
           const done = !!State.platform.milestones[ms.id];
           return `<div class="milestone-row ${done ? 'done' : ''}">
-            <div><strong>${ms.title}</strong> — ${ms.desc}</div>
-            <strong style="font-family:'Baloo 2',cursive;color:${done ? 'var(--leaf-green)' : '#7A5200'};">${done ? '✓ Claimed' : `+${ms.reward} Won`}</strong>
+            <div><strong>${ms.title}</strong> — <span style="color:#CBD5E1;">${ms.desc}</span></div>
+            <strong style="font-family:'Baloo 2',cursive;color:${done ? 'var(--leaf-green)' : '#F5C518'};">${done ? '✓ Claimed' : `+${ms.reward} Won`}</strong>
           </div>`;
         }).join('');
       },
@@ -563,7 +619,7 @@
                 <strong style="font-family:'Baloo 2',cursive;font-size:15px;">🏛️ Dhaka North</strong>
                 <span class="chip ok">${!isSouth ? 'Active City' : 'Playable Now'}</span>
               </div>
-              <div style="font-size:11.5px;color:#4A3E5C;">${CITIES['dhaka-north'].subtitle}</div>
+              <div style="font-size:11.5px;color:#CBD5E1;">${CITIES['dhaka-north'].subtitle}</div>
               ${!isSouth
                 ? `<div style="font-family:'Baloo 2',cursive;font-size:11.5px;color:var(--leaf-green);">Live: Term ${State.election.termNumber} • ${State.population.toLocaleString()} Citizens • ${State.election.electionsWon} Wins</div>`
                 : `<button class="btn-sec" id="btn-play-dhaka-north" style="margin-top:4px;padding:4px 10px;font-size:11.5px;">🏛️ Switch to Dhaka North</button>`}
@@ -573,17 +629,17 @@
                 <strong style="font-family:'Baloo 2',cursive;font-size:15px;">🌉 Dhaka South</strong>
                 <span class="chip ${dsUnlocked ? 'ok' : 'warn'}">${isSouth ? 'Active City' : (dsUnlocked ? '🏆 Unlocked (Stage 2)' : '🔒 Win 1 Election')}</span>
               </div>
-              <div style="font-size:11.5px;color:#4A3E5C;">${CITIES['dhaka-south'].subtitle}</div>
+              <div style="font-size:11.5px;color:#CBD5E1;">${CITIES['dhaka-south'].subtitle}</div>
               ${isSouth
                 ? `<div style="font-family:'Baloo 2',cursive;font-size:11.5px;color:var(--leaf-green);">Live: Term ${State.election.termNumber} • ${State.population.toLocaleString()} Citizens • Buriganga Riverfront</div>`
                 : (dsUnlocked
                   ? `<button class="btn-primary" id="btn-play-dhaka-south" style="margin-top:4px;padding:4px 10px;font-size:11.5px;">🌉 Play Dhaka South</button>`
-                  : `<div style="font-size:11px;color:#6B5D80;">Win Term 1 in Dhaka North to unlock.</div>`)}
+                  : `<div style="font-size:11px;color:#9FB0C3;">Win Term 1 in Dhaka North to unlock.</div>`)}
             </div>
           </div>
-          <div style="font-family:'Baloo 2',cursive;font-weight:800;font-size:13px;margin-top:4px;">The Other Eleven City Corporations (Stage 3 Progression)</div>
+          <div style="font-family:'Baloo 2',cursive;font-weight:800;font-size:13px;margin-top:4px;color:#F5C518;">The Other Eleven City Corporations (Stage 3 Progression)</div>
           <div class="roster-grid-11">
-            ${OTHER_11_CITIES.map(c => `<div class="mini-city"><strong>🔒 ${c.name}</strong><span style="color:#5C4D72;">${c.tag}</span></div>`).join('')}
+            ${OTHER_11_CITIES.map(c => `<div class="mini-city"><strong>🔒 ${c.name}</strong><span style="color:#9FB0C3;">${c.tag}</span></div>`).join('')}
           </div>`;
         document.getElementById('btn-play-dhaka-north')?.addEventListener('click', () => this.switchCity('dhaka-north'));
         document.getElementById('btn-play-dhaka-south')?.addEventListener('click', () => this.switchCity('dhaka-south'));
@@ -703,7 +759,7 @@
     };
 
     const Input = {
-      dragging: false, panning: false, lastX: 0, lastY: 0, pinchDist: 0,
+      dragging: false, panning: false, pinching: false, lastX: 0, lastY: 0, pinchDist: 0,
 
       init() {
         const c = Renderer.canvas;
@@ -716,6 +772,7 @@
         c.addEventListener('contextmenu', e => e.preventDefault());
 
         c.addEventListener('pointerdown', e => {
+          if (this.pinching) return;
           AudioSys.unlock();
           const pt = getXY(e);
           this.lastX = pt.x; this.lastY = pt.y;
@@ -725,7 +782,10 @@
 
           if (e.button === 2 || (State.activeCat === 'inspect' && !State.platform.placingLandmark)) {
             this.panning = true;
-            if (Iso.inBounds(g.x, g.y)) UI.inspectTile(g.x, g.y);
+            if (Iso.inBounds(g.x, g.y)) {
+              UI.inspectTile(g.x, g.y);
+              document.getElementById('tile-inspector')?.classList.add('mobile-open');
+            }
           } else {
             this.dragging = true;
             if (Iso.inBounds(g.x, g.y)) Builder.apply(g.x, g.y);
@@ -733,6 +793,7 @@
         });
 
         c.addEventListener('pointermove', e => {
+          if (this.pinching) return;
           const pt = getXY(e);
           const w = Iso.screenToWorld(pt.x, pt.y);
           const g = Iso.worldToGrid(w.x, w.y);
@@ -752,24 +813,33 @@
         c.addEventListener('wheel', e => {
           e.preventDefault();
           const factor = e.deltaY < 0 ? 1.12 : 0.89;
-          State.camera.zoom = Math.max(0.65, Math.min(1.85, State.camera.zoom * factor));
+          State.camera.zoom = Math.max(0.42, Math.min(1.85, State.camera.zoom * factor));
         }, { passive: false });
 
         c.addEventListener('touchstart', e => {
-          if (e.touches.length === 2) {
+          if (e.touches.length >= 2) {
+            this.pinching = true;
             this.dragging = false; this.panning = false;
             this.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
           }
         }, { passive: true });
         c.addEventListener('touchmove', e => {
-          if (e.touches.length === 2) {
+          if (e.touches.length >= 2) {
             const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
             if (this.pinchDist > 0) {
-              State.camera.zoom = Math.max(0.65, Math.min(1.85, State.camera.zoom * (d / this.pinchDist)));
+              State.camera.zoom = Math.max(0.42, Math.min(1.85, State.camera.zoom * (d / this.pinchDist)));
             }
             this.pinchDist = d;
           }
         }, { passive: true });
+        const endPinch = e => {
+          if (e.touches.length < 2) {
+            this.pinching = false;
+            this.pinchDist = 0;
+          }
+        };
+        c.addEventListener('touchend', endPinch, { passive: true });
+        c.addEventListener('touchcancel', endPinch, { passive: true });
       }
     };
 
@@ -817,8 +887,11 @@
         };
 
         document.getElementById('btn-zoom-in').onclick = () => State.camera.zoom = Math.min(1.85, State.camera.zoom * 1.18);
-        document.getElementById('btn-zoom-out').onclick = () => State.camera.zoom = Math.max(0.65, State.camera.zoom * 0.85);
+        document.getElementById('btn-zoom-out').onclick = () => State.camera.zoom = Math.max(0.42, State.camera.zoom * 0.85);
         document.getElementById('btn-cam-reset').onclick = () => Renderer.centerCamera();
+        document.getElementById('btn-close-insp')?.addEventListener('click', () => {
+          document.getElementById('tile-inspector')?.classList.remove('mobile-open');
+        });
         document.getElementById('btn-fullscreen').onclick = () => {
           if (!document.fullscreenElement) document.getElementById('stage').requestFullscreen?.().catch(() => {});
           else document.exitFullscreen?.().catch(() => {});
@@ -848,6 +921,7 @@
         };
         document.getElementById('chk-sfx').onchange = e => { State.audio.sfx = e.target.checked; saveAudioPrefs(); };
         document.getElementById('chk-amb').onchange = e => { State.audio.amb = e.target.checked; saveAudioPrefs(); };
+        document.getElementById('chk-bgm')?.addEventListener('change', e => { State.audio.bgm = e.target.checked; saveAudioPrefs(); });
         document.getElementById('chk-dusk').onchange = e => { State.audio.duskChime = e.target.checked; saveAudioPrefs(); };
         document.querySelectorAll('.sky-btn').forEach(b => b.onclick = () => {
           State.audio.skyMode = b.dataset.sky;
@@ -864,6 +938,8 @@
         document.getElementById('rng-vol').value = Math.round(State.audio.volume * 100);
         document.getElementById('chk-sfx').checked = State.audio.sfx;
         document.getElementById('chk-amb').checked = State.audio.amb;
+        const bgmChk = document.getElementById('chk-bgm');
+        if (bgmChk) bgmChk.checked = State.audio.bgm !== false;
         document.getElementById('chk-dusk').checked = State.audio.duskChime;
         document.querySelectorAll('.sky-btn').forEach(b => b.classList.toggle('active', b.dataset.sky === State.audio.skyMode));
       },
@@ -893,6 +969,8 @@
       },
 
       syncHUD() {
+        const cityBtn = document.getElementById('btn-cities');
+        if (cityBtn) cityBtn.textContent = `${State.cityId === 'dhaka-south' ? '🌉' : '🏛️'} ${State.cityName}`;
         document.getElementById('hud-treasury').textContent = Math.round(State.treasury).toLocaleString();
         const net = document.getElementById('hud-net');
         net.textContent = `(${State.netCashflow >= 0 ? '+' : ''}${State.netCashflow}/m)`;
@@ -958,21 +1036,50 @@
         }
       },
 
+      jumpToAlert(kind) {
+        let target = null;
+        for (let y = 0; y < Config.GRID_SIZE && !target; y++) {
+          for (let x = 0; x < Config.GRID_SIZE && !target; x++) {
+            const t = State.grid[y][x];
+            if (kind === 'flood' && t.flooded) target = t;
+            else if (kind === 'crisis' && ROAD_TYPES.has(t.type) && t.traffic > 95) target = t;
+            else if (kind === 'power' && ZONE_TYPES.has(t.type) && t.level > 0 && !t.powered) target = t;
+          }
+        }
+        if (target) {
+          Renderer.panToGrid(target.x, target.y, Math.max(State.camera.zoom, 1.0));
+          State.hoverTile = { x: target.x, y: target.y };
+          this.inspectTile(target.x, target.y);
+          document.getElementById('tile-inspector')?.classList.add('mobile-open');
+        } else if (kind === 'power') {
+          this.syncLedger();
+          document.getElementById('budget-modal').classList.add('open');
+        }
+      },
+
       renderAlertStack() {
         const el = document.getElementById('alert-stack');
         const items = [];
-        if (State.loadShedding) items.push({ cls: 'power', txt: '⚡ Load-Shedding Active!' });
-        if (State.floodedCount > 0) items.push({ cls: 'flood', txt: `🌊 ${State.floodedCount} Flooded Blocks` });
-        if (State.jammedRoads > 2) items.push({ cls: 'crisis', txt: `🚦 ${State.jammedRoads} Jammed Roads` });
-        for (const m of State.activeModifiers) items.push({ cls: m.kind || 'event', txt: `${m.label} • ${m.monthsLeft}m` });
-        el.innerHTML = items.slice(0, 4).map(i => `<div class="alert-pill ${i.cls}">${i.txt}</div>`).join('');
+        if (State.loadShedding) items.push({ cls: 'power', kind: 'power', txt: '⚡ Load-Shedding — Tap to View' });
+        if (State.floodedCount > 0) items.push({ cls: 'flood', kind: 'flood', txt: `🌊 ${State.floodedCount} Flooded — Tap to Find` });
+        if (State.jammedRoads > 2) items.push({ cls: 'crisis', kind: 'crisis', txt: `🚦 ${State.jammedRoads} Jams — Tap to Find` });
+        for (const m of State.activeModifiers) items.push({ cls: m.kind || 'event', kind: '', txt: `${m.label} • ${m.monthsLeft}m` });
+        el.innerHTML = items.slice(0, 4).map(i => `<button type="button" class="alert-pill ${i.cls}" data-alert-kind="${i.kind}">${i.txt}</button>`).join('');
+        el.querySelectorAll('[data-alert-kind]').forEach(btn => {
+          const kind = btn.dataset.alertKind;
+          if (!kind) return;
+          btn.onclick = () => this.jumpToAlert(kind);
+        });
       },
 
       inspectTile(x, y) {
         const t = State.grid[y][x];
+        const activeWards = Iso.activeWards();
+        const wardObj = activeWards[t.ward] || activeWards[0];
+        const isSouth = State.cityId === 'dhaka-south';
         const names = {
-          [TILE.GRASS]: 'Open Land', [TILE.WATER]: 'Hatirjheel Lake', [TILE.TREES]: 'Tropical Grove', [TILE.TOWNHALL]: 'City Corp. Bhaban',
-          [TILE.ROAD]: 'Local Road', [TILE.AVENUE]: 'Wide Avenue', [TILE.RICKSHAW]: 'Rickshaw Lane', [TILE.BRIDGE]: 'Hatirjheel Bridge', [TILE.FLYOVER]: 'City Flyover',
+          [TILE.GRASS]: 'Open Land', [TILE.WATER]: isSouth ? 'Buriganga River' : 'Hatirjheel Lake', [TILE.TREES]: 'Tropical Grove', [TILE.TOWNHALL]: 'City Corp. Bhaban',
+          [TILE.ROAD]: 'Local Road', [TILE.AVENUE]: 'Wide Avenue', [TILE.RICKSHAW]: 'Rickshaw Lane', [TILE.BRIDGE]: isSouth ? 'Buriganga Bridge' : 'Hatirjheel Bridge', [TILE.FLYOVER]: 'City Flyover',
           [TILE.RES]: `Residential Lv ${t.level}`, [TILE.COM]: `Commercial Lv ${t.level}`, [TILE.IND]: `Industrial Lv ${t.level}`,
           [TILE.POWER]: 'DESCO Substation', [TILE.SOLAR]: 'Solar Microgrid', [TILE.WATER_PUMP]: 'WASA Water Pump',
           [TILE.BAZAAR]: 'Neighborhood Bazaar', [TILE.MOSQUE]: 'Ward Mosque', [TILE.SCHOOL]: 'Govt. School', [TILE.HOSPITAL]: 'City Hospital',
@@ -980,7 +1087,7 @@
           [TILE.DRAIN]: 'Storm Drain', [TILE.DRAIN_PUMP]: 'Drainage Pump'
         };
         document.getElementById('insp-title').textContent = names[t.type] || 'Tile';
-        document.getElementById('insp-ward').textContent = `${WARDS[t.ward].name} (${State.wardStats[t.ward]?.mood ?? 75}%)`;
+        document.getElementById('insp-ward').textContent = `${wardObj.name} (${State.wardStats[t.ward]?.mood ?? 75}%)`;
 
         const chips = [];
         if (ZONE_TYPES.has(t.type)) {
@@ -997,7 +1104,7 @@
           document.getElementById('insp-sub').textContent = 'Feeds nearby wards & boosts commercial tax.';
           chips.push(t.bazaarState === 'thriving' ? ['ok', '🌟 Thriving'] : (t.bazaarState === 'struggling' ? ['bad', '⚠ Struggling'] : ['warn', '✓ Steady']));
         } else {
-          document.getElementById('insp-sub').textContent = `Grid (${x}, ${y}) • ${WARDS[t.ward].name} Ward`;
+          document.getElementById('insp-sub').textContent = `Grid (${x}, ${y}) • ${wardObj.name} Ward`;
         }
         document.getElementById('insp-chips').innerHTML = chips.map(([c, txt]) => `<span class="chip ${c}">${txt}</span>`).join('');
       },

@@ -18,7 +18,18 @@
 
       centerCamera() {
         const mid = Iso.gridToWorld(Config.GRID_SIZE * 0.5, Config.GRID_SIZE * 0.5);
-        State.camera.x = mid.x; State.camera.y = mid.y; State.camera.zoom = 0.85;
+        State.camera.x = mid.x; State.camera.y = mid.y;
+        const isPortraitPhone = this.h > this.w && this.w <= 720;
+        State.camera.zoom = isPortraitPhone ? 0.50 : 0.85;
+      },
+
+      panToGrid(gx, gy, targetZoom = null) {
+        const pos = Iso.gridToWorld(gx, gy);
+        State.camera.x = pos.x;
+        State.camera.y = pos.y;
+        if (targetZoom) {
+          State.camera.zoom = Math.max(0.42, Math.min(1.85, targetZoom));
+        }
       },
 
       getDuskFactor() {
@@ -39,11 +50,11 @@
       },
 
       getSeasonGroundColors(season, dusk) {
-        if (dusk > 0.6) return ['#0E1525', '#0B111F'];
-        if (season === 'monsoon') return ['#0D1928', '#0A1421'];
-        if (season === 'summer') return ['#151C2C', '#111725'];
-        if (season === 'autumn') return ['#10202C', '#0D1924'];
-        return ['#10192A', '#0D1524'];
+        if (dusk > 0.6) return ['#142036', '#101A2C'];
+        if (season === 'monsoon') return ['#13263B', '#0F1F31'];
+        if (season === 'summer') return ['#1E283D', '#182133'];
+        if (season === 'autumn') return ['#182C3C', '#132432'];
+        return ['#18253A', '#131E30'];
       },
 
       traceDiamond(ctx, cx, cy, w, h) {
@@ -190,10 +201,18 @@
           ctx.beginPath(); ctx.moveTo(p.x - 10, p.y - 5); ctx.lineTo(p.x + 10, p.y + 5); ctx.stroke();
 
           if (t.type === TILE.BRIDGE) {
-            ctx.strokeStyle = '#00F0FF'; ctx.lineWidth = 1.8;
+            ctx.save();
+            ctx.shadowColor = '#00F0FF';
+            ctx.shadowBlur = dusk > 0.25 ? 8 : 3;
+            ctx.strokeStyle = '#00F0FF'; ctx.lineWidth = 1.9;
             ctx.beginPath();
-            ctx.moveTo(p.x - 18, p.y); ctx.quadraticCurveTo(p.x, p.y - 18, p.x + 18, p.y);
+            ctx.moveTo(p.x - 18, p.y); ctx.quadraticCurveTo(p.x, p.y - 19, p.x + 18, p.y);
             ctx.stroke();
+            ctx.strokeStyle = 'rgba(245, 197, 24, 0.75)'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x - 14, p.y - 2); ctx.quadraticCurveTo(p.x, p.y - 14, p.x + 14, p.y - 2);
+            ctx.stroke();
+            ctx.restore();
           }
 
           if (t.type === TILE.FLYOVER) {
@@ -392,7 +411,14 @@
         ctx.save();
         ctx.translate(this.w * 0.5, this.h * 0.5);
         ctx.scale(State.camera.zoom, State.camera.zoom);
-        ctx.translate(-State.camera.x, -State.camera.y);
+        if (!State.started) {
+          // Gentle living-city orbit on Title Screen
+          const orbitX = Math.sin(now * 0.00028) * 58;
+          const orbitY = Math.cos(now * 0.00022) * 26;
+          ctx.translate(-(State.camera.x + orbitX), -(State.camera.y + orbitY));
+        } else {
+          ctx.translate(-State.camera.x, -State.camera.y);
+        }
 
         for (let y = 0; y < Config.GRID_SIZE; y++) {
           for (let x = 0; x < Config.GRID_SIZE; x++) {
@@ -423,11 +449,19 @@
                 if (Math.hypot(rx - x, ry - y) <= rad) {
                   const rp = Iso.gridToWorld(rx, ry);
                   this.traceDiamond(ctx, rp.x, rp.y, Config.TILE_W - 2, Config.TILE_H - 1);
-                  ctx.fillStyle = 'rgba(14, 138, 150, 0.24)';
+                  ctx.fillStyle = 'rgba(0, 240, 255, 0.20)';
                   ctx.fill();
                 }
               }
             }
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, rad * Config.TILE_W * 0.56, rad * Config.TILE_H * 0.56, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
           }
 
           this.traceDiamond(ctx, p.x, p.y, Config.TILE_W, Config.TILE_H);

@@ -143,9 +143,10 @@
         electionsWon: 0,
         electionsLost: 0,
         dhakaSouthUnlocked: false,
+        history: [],
         metrics: { powerOk: 0, floodMonths: 0, jamMonths: 0, totalMonths: 0 }
       },
-      audio: { muted: false, volume: 0.65, sfx: true, amb: true, duskChime: false, skyMode: 'auto' },
+      audio: { muted: false, volume: 0.65, sfx: true, amb: true, bgm: true, duskChime: false, skyMode: 'auto' },
       platform: {
         walletWon: 100,
         milestones: {},
@@ -160,43 +161,52 @@
        NOSTALOGIC BRIDGE v1.0.0 (preserves /js/nostalogic-bridge.js claimReward)
        ------------------------------------------------------------------------- */
     const milestoneListeners = [];
-    window.NostalogicBridge = Object.assign(window.NostalogicBridge || {}, {
-      emit(type, payload = {}) {
-        const msg = { source: 'MAYOR_OF_DHAKA', version: '1.0.0', type, timestamp: Date.now(), payload };
-        try {
-          if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*');
-          window.postMessage(msg, '*');
-        } catch (e) {}
-      },
-      getWalletBalance() { return State.platform.walletWon; },
-      setWalletBalance(won) {
-        const n = Math.max(0, Math.floor(Number(won) || 0));
-        State.platform.walletWon = n;
-        UI.syncHUD();
-        PlatformSys.renderWalletModal();
-      },
-      onMilestone(cb) { if (typeof cb === 'function') milestoneListeners.push(cb); },
-      getSaveData() { return PlatformSys.serialize(); },
-      loadSaveData(jsonStr) { return PlatformSys.deserialize(jsonStr); },
-      getGameStateSummary() {
-        return {
-          city: State.cityName, version: '1.0.0', started: State.started,
-          term: State.election.termNumber, termMonth: State.election.termMonth,
-          population: State.population, treasury: Math.round(State.treasury),
-          happiness: Math.round(State.happiness), electionsWon: State.election.electionsWon,
-          dhakaSouthUnlocked: !!State.election.dhakaSouthUnlocked, walletWon: State.platform.walletWon
-        };
-      },
-      pause() {
-        if (State.speed > 0) State._hostPrevSpeed = State.speed;
-        State.speed = 0;
-        UI.syncSpeedButtons();
-        AudioSys.suspend();
-      },
-      resume() {
-        State.speed = State._hostPrevSpeed || 1;
-        UI.syncSpeedButtons();
-        AudioSys.resume();
-      }
-    });
+    if (typeof window !== 'undefined') {
+      window.NostalogicBridge = Object.assign(window.NostalogicBridge || {}, {
+        emit(type, payload = {}) {
+          const msg = { source: 'MAYOR_OF_DHAKA', version: '2.0.0', type, timestamp: Date.now(), payload };
+          try {
+            if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*');
+            window.postMessage(msg, '*');
+          } catch (e) {}
+        },
+        getWalletBalance() { return State.platform.walletWon; },
+        setWalletBalance(won) {
+          const n = Math.max(0, Math.floor(Number(won) || 0));
+          State.platform.walletWon = n;
+          if (typeof UI !== 'undefined') UI.syncHUD();
+          if (typeof PlatformSys !== 'undefined') PlatformSys.renderWalletModal();
+        },
+        onMilestone(cb) { if (typeof cb === 'function') milestoneListeners.push(cb); },
+        getSaveData() { return PlatformSys.serialize(); },
+        loadSaveData(jsonStr) { return PlatformSys.deserialize(jsonStr); },
+        getGameStateSummary() {
+          return {
+            city: State.cityName, version: '2.0.0', started: State.started,
+            term: State.election.termNumber, termMonth: State.election.termMonth,
+            population: State.population, treasury: Math.round(State.treasury),
+            happiness: Math.round(State.happiness), electionsWon: State.election.electionsWon,
+            dhakaSouthUnlocked: !!State.election.dhakaSouthUnlocked, walletWon: State.platform.walletWon
+          };
+        },
+        pause() {
+          if (State.speed > 0) State._hostPrevSpeed = State.speed;
+          State.speed = 0;
+          if (typeof UI !== 'undefined') UI.syncSpeedButtons();
+          if (typeof AudioSys !== 'undefined') AudioSys.suspend();
+        },
+        resume() {
+          State.speed = State._hostPrevSpeed || 1;
+          if (typeof UI !== 'undefined') UI.syncSpeedButtons();
+          if (typeof AudioSys !== 'undefined') AudioSys.resume();
+        }
+      });
+    }
+
+    if (typeof module !== 'undefined' && module.exports) {
+      module.exports = {
+        Config, TILE, ROAD_TYPES, ZONE_TYPES, WARDS, SOUTH_WARDS,
+        CITIES, TOOLS, UPKEEP, COSMETICS, MILESTONES, OTHER_11_CITIES, State
+      };
+    }
 

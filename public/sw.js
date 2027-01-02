@@ -2,8 +2,9 @@ const CACHE_NAME = 'nostalogic-shell-v3'
 const GOLI_CACHE_NAME = 'nostalogic-goli-v34'
 const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v3'
 const CRICKET_CACHE_NAME = 'nostalogic-cricket-v3'
+const MAYOR_CACHE_NAME = 'nostalogic-mayor-v2'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
-const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME, CRICKET_CACHE_NAME])
+const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME, CRICKET_CACHE_NAME, MAYOR_CACHE_NAME])
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -121,6 +122,20 @@ self.addEventListener('fetch', (event) => {
     path.startsWith('/cricket-auction/images/players/')
   ) {
     event.respondWith(staleWhileRevalidate(event, event.request, CRICKET_CACHE_NAME))
+    return
+  }
+
+  if (path.startsWith('/mayor-of-dhaka/images/')) {
+    event.respondWith(cacheFirst(event.request, MAYOR_CACHE_NAME))
+    return
+  }
+
+  if (
+    path === '/mayor-of-dhaka/' ||
+    path === '/mayor-of-dhaka/index.html' ||
+    path.startsWith('/mayor-of-dhaka/')
+  ) {
+    event.respondWith(staleWhileRevalidate(event, event.request, MAYOR_CACHE_NAME))
     return
   }
 

@@ -223,10 +223,10 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     statusTone: 'live',
     category: 'sim',
     description:
-      'You run Dhaka North. Balance power, monsoon drains, MRT & traffic before Election Night.',
+      'You run Dhaka North & South. Balance power, monsoon drains, MRT & traffic before Election Night — now with mobile portrait & 9:16 Share Cards.',
     playUrl: MAYOR_OF_DHAKA_URL,
     launchTarget: '_self',
-    imageUrl: '/cards/mayor-of-dhaka.jpg',
+    imageUrl: '/mayor-of-dhaka/images/hero-dhaka.webp',
   },
   {
     id: 'gramer-bari',

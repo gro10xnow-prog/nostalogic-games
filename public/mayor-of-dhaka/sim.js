@@ -235,7 +235,7 @@
             this.mrtDir = 1;
             this.mrtDwell = 0.6;
             State.mrtActive = true;
-            PlatformSys.checkMilestone('TRANSIT_PIONEER');
+            if (typeof PlatformSys !== 'undefined') PlatformSys.checkMilestone('TRANSIT_PIONEER');
             return;
           }
           for (const [dx, dy] of dirs) {
@@ -335,12 +335,12 @@
               this.mrtProgress = this.mrtPath.length - 1;
               this.mrtDir = -1;
               this.mrtDwell = 1.2;
-              AudioSys.playMrtChime();
+              if (typeof AudioSys !== 'undefined') AudioSys.playMrtChime();
             } else if (this.mrtProgress <= 0) {
               this.mrtProgress = 0;
               this.mrtDir = 1;
               this.mrtDwell = 1.2;
-              AudioSys.playMrtChime();
+              if (typeof AudioSys !== 'undefined') AudioSys.playMrtChime();
             }
           }
         }
@@ -572,8 +572,8 @@
         };
         State.netCashflow = State.ledger.res + State.ledger.com + State.ledger.ind - srvUpkeep - trnUpkeep;
 
-        if (State.population >= 1000) PlatformSys.checkMilestone('GROWING_WARD');
-        if (State.population >= 10000) PlatformSys.checkMilestone('MEGACITY_MAYOR');
+        if (State.population >= 1000 && typeof PlatformSys !== 'undefined') PlatformSys.checkMilestone('GROWING_WARD');
+        if (State.population >= 10000 && typeof PlatformSys !== 'undefined') PlatformSys.checkMilestone('MEGACITY_MAYOR');
       },
 
       growZones() {
@@ -587,11 +587,11 @@
             if (demand < 30) continue;
 
             if (t.level === 0 && Math.random() < 0.55) {
-              t.level = 1; FX.spawnDust(x, y);
+              t.level = 1; if (typeof FX !== 'undefined') FX.spawnDust(x, y);
             } else if (t.level === 1 && t.powered && t.watered && !t.flooded && Math.random() < 0.25) {
-              t.level = 2; FX.spawnDust(x, y);
+              t.level = 2; if (typeof FX !== 'undefined') FX.spawnDust(x, y);
             } else if (t.level === 2 && t.powered && t.watered && !t.flooded && t.civic >= 12 && Math.random() < 0.14) {
-              t.level = 3; FX.spawnDust(x, y);
+              t.level = 3; if (typeof FX !== 'undefined') FX.spawnDust(x, y);
             }
           }
         }
@@ -603,12 +603,17 @@
         this.recalculateAll();
 
         State.treasury += State.netCashflow;
-        AudioSys.playTaxChime(State.netCashflow >= 0);
+        if (typeof AudioSys !== 'undefined') AudioSys.playTaxChime(State.netCashflow >= 0);
 
         State.election.metrics.totalMonths++;
         if (!State.loadShedding) State.election.metrics.powerOk++;
         if (State.floodedCount > 0) State.election.metrics.floodMonths++;
         if (State.jammedRoads > 2) State.election.metrics.jamMonths++;
+        if (typeof ElectionSys !== 'undefined') {
+          if (!Array.isArray(State.election.history)) State.election.history = [];
+          State.election.history.push(Math.round(ElectionSys.getOverallVote()));
+          if (State.election.history.length > Config.TERM_MONTHS) State.election.history.shift();
+        }
 
         State.month++;
         if (State.month > 12) { State.month = 1; State.year++; }
@@ -616,7 +621,7 @@
 
         const newSeason = this.getSeason().key;
         if (prevSeason === 'monsoon' && newSeason === 'autumn') {
-          if (!State.monsoonHadFlood && State.population > 100) {
+          if (!State.monsoonHadFlood && State.population > 100 && typeof PlatformSys !== 'undefined') {
             PlatformSys.checkMilestone('FIRST_MONSOON_DRY');
           }
           State.monsoonHadFlood = false;
@@ -629,18 +634,20 @@
         if (State.eventCooldown > 0) State.eventCooldown--;
 
         const left = Config.TERM_MONTHS - State.election.termMonth + 1;
-        if (left === 3) UI.showToast('🗳️ Election Campaign begins! 3 months left to win Dhaka North!');
+        if (left === 3 && typeof UI !== 'undefined') UI.showToast(`🗳️ Election Campaign begins! 3 months left to win ${State.cityName}!`);
 
         if (State.election.termMonth > Config.TERM_MONTHS) {
-          ElectionSys.startElectionNight();
+          if (typeof ElectionSys !== 'undefined') ElectionSys.startElectionNight();
         } else {
-          EventsSys.maybeTrigger();
+          if (typeof EventsSys !== 'undefined') EventsSys.maybeTrigger();
         }
 
         TrafficSim.syncCount();
-        UI.syncHUD();
-        UI.renderAlertStack();
-        PlatformSys.autoSave(true);
+        if (typeof UI !== 'undefined') {
+          UI.syncHUD();
+          UI.renderAlertStack();
+        }
+        if (typeof PlatformSys !== 'undefined') PlatformSys.autoSave(true);
       }
     };
 
@@ -674,17 +681,22 @@
 
       apply(gx, gy) {
         const check = this.canPlace(gx, gy);
-        if (!check.ok) return false;
+        if (!check.ok) {
+          if (typeof AudioSys !== 'undefined' && AudioSys.playError) AudioSys.playError();
+          return false;
+        }
         const t = State.grid[gy][gx];
 
         if (State.platform.placingLandmark) {
           State.platform.landmarks.push({ id: State.platform.placingLandmark, x: gx, y: gy });
           FX.spawnDust(gx, gy);
           FX.spawnConfetti(30);
-          AudioSys.playTaxChime(true);
-          PlatformSys.cancelLandmarkPlacement();
-          PlatformSys.autoSave(false);
-          UI.showToast('✨ Landmark placed in Dhaka North!');
+          if (typeof AudioSys !== 'undefined') AudioSys.playTaxChime(true);
+          if (typeof PlatformSys !== 'undefined') {
+            PlatformSys.cancelLandmarkPlacement();
+            PlatformSys.autoSave(false);
+          }
+          if (typeof UI !== 'undefined') UI.showToast(`✨ Landmark placed in ${State.cityName}!`);
           return true;
         }
 
@@ -692,24 +704,33 @@
           const lmIdx = State.platform.landmarks.findIndex(l => l.x === gx && l.y === gy);
           if (lmIdx >= 0) {
             State.platform.landmarks.splice(lmIdx, 1);
-            FX.spawnDust(gx, gy); AudioSys.playBulldoze(); return true;
+            FX.spawnDust(gx, gy);
+            if (typeof AudioSys !== 'undefined') AudioSys.playBulldoze();
+            return true;
           }
           if (t.type === TILE.TREES) {
-            if (State.treasury < 50) { FX.addPopup(gx, gy, 'Need ৳ 50', '#E82975'); return false; }
+            if (State.treasury < 50) {
+              FX.addPopup(gx, gy, 'Need ৳ 50', '#E82975');
+              if (typeof AudioSys !== 'undefined' && AudioSys.playError) AudioSys.playError();
+              return false;
+            }
             State.treasury -= 50; t.type = TILE.GRASS;
             FX.addPopup(gx, gy, '-৳ 50', '#E82975');
           } else {
             const refund = 150;
             State.treasury += refund; t.type = TILE.GRASS; t.level = 0;
-            FX.addPopup(gx, gy, `+৳ ${refund}`, '#2E9E5B');
+            FX.addPopup(gx, gy, `+৳ ${refund}`, '#00DF89');
           }
-          FX.spawnDust(gx, gy); AudioSys.playBulldoze();
-          TrafficSim.rebuildMrtPath(); Sim.recalculateAll(); UI.syncHUD();
+          FX.spawnDust(gx, gy);
+          if (typeof AudioSys !== 'undefined') AudioSys.playBulldoze();
+          TrafficSim.rebuildMrtPath(); Sim.recalculateAll();
+          if (typeof UI !== 'undefined') UI.syncHUD();
           return true;
         }
 
         if (State.treasury < check.cost) {
           FX.addPopup(gx, gy, 'Insufficient Funds!', '#E82975');
+          if (typeof AudioSys !== 'undefined' && AudioSys.playError) AudioSys.playError();
           return false;
         }
 
@@ -718,16 +739,22 @@
         t.level = 0;
         FX.spawnDust(gx, gy);
         FX.addPopup(gx, gy, `-৳ ${check.cost}`, '#F5C518');
-        AudioSys.playBuild((this.pitchStep++) % 6);
+        if (typeof AudioSys !== 'undefined') AudioSys.playBuild((this.pitchStep++) % 6);
 
         if (t.type === TILE.MRT_TRACK || t.type === TILE.MRT_STATION) TrafficSim.rebuildMrtPath();
-        if (t.type === TILE.FLYOVER) EventsSys.triggerRibbonCutting('City Flyover');
-        if (t.type === TILE.MRT_STATION) EventsSys.triggerRibbonCutting('Dhaka MRT Station');
+        if (t.type === TILE.FLYOVER && typeof EventsSys !== 'undefined') EventsSys.triggerRibbonCutting('City Flyover');
+        if (t.type === TILE.MRT_STATION && typeof EventsSys !== 'undefined') EventsSys.triggerRibbonCutting('Dhaka MRT Station');
 
         Sim.recalculateAll();
         TrafficSim.syncCount();
-        UI.syncHUD();
-        UI.inspectTile(gx, gy);
+        if (typeof UI !== 'undefined') {
+          UI.syncHUD();
+          UI.inspectTile(gx, gy);
+        }
         return true;
       }
     };
+
+    if (typeof module !== 'undefined' && module.exports) {
+      module.exports = { Iso, MapGen, FX, TrafficSim, Sim, Builder };
+    }

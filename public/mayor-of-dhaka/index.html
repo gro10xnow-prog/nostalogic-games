@@ -10,14 +10,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Mobile Portrait Guard -->
-  <div id="portrait-guard">
-    <div class="rotate-badge">📱</div>
-    <h2>Rotate to Landscape</h2>
-    <p>Mayor of Dhaka is designed for a crisp 16:9 city view. Please rotate your phone sideways to take the Mayor's Chair!</p>
-  </div>
-
-  <!-- Strict 16:9 Stage -->
+  <!-- Strict 16:9 Stage (Desktop/Landscape) & Full-Screen 100dvh (Mobile Portrait) -->
   <div id="stage">
     <canvas id="game-canvas"></canvas>
 
@@ -88,6 +81,7 @@
         </div>
         <div class="pop-row"><label><input type="checkbox" id="chk-sfx" checked /> UI &amp; Build SFX</label></div>
         <div class="pop-row"><label><input type="checkbox" id="chk-amb" checked /> Street &amp; Rain Ambience</label></div>
+        <div class="pop-row"><label><input type="checkbox" id="chk-bgm" checked /> Midnight Ambient Music</label></div>
         <div class="pop-row"><label><input type="checkbox" id="chk-dusk" /> Respectful Dusk Chime</label></div>
         <div style="font-family:'Baloo 2',cursive;font-size:11px;font-weight:800;margin-top:2px;">Sky Mode</div>
         <div class="sky-btns">
@@ -127,6 +121,7 @@
           <div class="insp-head">
             <div class="insp-title" id="insp-title">Dhaka North</div>
             <div class="insp-ward" id="insp-ward">Gulshan</div>
+            <button id="btn-close-insp" title="Close Inspector" aria-label="Close Inspector">×</button>
           </div>
           <div class="insp-sub" id="insp-sub">Tap any tile to inspect roads, buildings, utilities &amp; ward mood.</div>
           <div class="insp-chips" id="insp-chips"></div>
@@ -148,7 +143,7 @@
               <div class="ledger-row"><span>Residential Tax</span><strong id="led-res">৳ 0</strong></div>
               <div class="ledger-row"><span>Commercial &amp; Bazaar</span><strong id="led-com">৳ 0</strong></div>
               <div class="ledger-row"><span>Industrial Tax</span><strong id="led-ind">৳ 0</strong></div>
-              <div class="ledger-row" style="border-top:1px dashed #ccc;padding-top:3px;"><span>Total Income</span><strong id="led-inc" style="color:var(--leaf-green);">৳ 0</strong></div>
+              <div class="ledger-row" style="border-top:1px dashed rgba(0,240,255,0.22);padding-top:3px;"><span>Total Income</span><strong id="led-inc" style="color:var(--leaf-green);">৳ 0</strong></div>
             </div>
             <div class="ledger-box">
               <h4>Monthly Upkeep &amp; Grid</h4>
@@ -164,7 +159,7 @@
           <div class="tax-box">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <strong style="font-family:'Baloo 2',cursive;">Municipal Tax Rate: <span id="led-tax-val">9%</span></strong>
-              <span id="led-tax-hint" style="font-size:11px;font-weight:700;color:#55486A;">Balanced for voters</span>
+              <span id="led-tax-hint" style="font-size:11px;font-weight:700;color:#FDE68A;">Balanced for voters</span>
             </div>
             <input type="range" id="rng-tax" min="5" max="15" value="9" />
           </div>
@@ -207,14 +202,14 @@
         <div class="modal-body">
           <div id="el-live-vote" class="el-live-banner">Counting Dhaka North ballots...</div>
           <div id="el-wards" style="display:flex;flex-direction:column;gap:6px;"></div>
-          <div id="el-result-box" style="display:none;flex-direction:column;gap:8px;border-top:2px dashed rgba(30,22,43,0.2);padding-top:8px;">
+          <div id="el-result-box" style="display:none;flex-direction:column;gap:8px;border-top:2px dashed rgba(0,240,255,0.25);padding-top:8px;">
             <div style="text-align:center;">
               <div id="el-verdict" style="font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;"></div>
-              <div id="el-sub" style="font-size:12px;font-weight:600;color:#55486A;"></div>
+              <div id="el-sub" style="font-size:12px;font-weight:600;color:#CBD5E1;"></div>
             </div>
             <div class="grade-grid" id="el-grades"></div>
             <div class="voter-quote" id="el-quote"></div>
-            <div id="el-actions" style="display:flex;justify-content:center;gap:10px;margin-top:4px;"></div>
+            <div id="el-actions" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px;"></div>
           </div>
         </div>
       </div>
@@ -228,10 +223,10 @@
           <button class="modal-close" data-close="wallet-modal">✕</button>
         </div>
         <div class="modal-body">
-          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(245,197,24,0.2);border:1.5px solid var(--marigold);border-radius:12px;padding:7px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(245,197,24,0.14);border:1.5px solid var(--marigold);border-radius:12px;padding:7px 12px;">
             <div>
-              <strong style="font-family:'Baloo 2',cursive;font-size:14px;">Balance: <span id="shop-won-bal">100</span> Won</strong>
-              <div style="font-size:11px;color:#55486A;">Spend on beauty, never on winning. 100% cosmetic landmarks &amp; skins.</div>
+              <strong style="font-family:'Baloo 2',cursive;font-size:14px;color:#F8FAFC;">Balance: <span id="shop-won-bal">100</span> Won</strong>
+              <div style="font-size:11px;color:#CBD5E1;">Spend on beauty, never on winning. 100% cosmetic landmarks &amp; skins.</div>
             </div>
             <span class="chip ok">Zero Pay-to-Win</span>
           </div>
@@ -262,7 +257,7 @@
           <button class="modal-close" data-close="save-modal">✕</button>
         </div>
         <div class="modal-body">
-          <p style="font-size:12px;color:#4A3E5C;">Your Dhaka North city auto-saves every month. Export or import JSON below, or reset your city while keeping your Won credits &amp; unlocked cosmetics.</p>
+          <p style="font-size:12px;color:#CBD5E1;">Your city auto-saves every month. Export or import JSON below, or reset your city while keeping your Won credits &amp; unlocked cosmetics.</p>
           <textarea id="save-json-area" placeholder="Save JSON will appear here..."></textarea>
           <div style="display:flex;flex-wrap:wrap;gap:7px;">
             <button class="btn-gold" id="btn-save-now">💾 Save Now</button>
@@ -277,8 +272,9 @@
 
     <!-- Title Overlay -->
     <div id="title-overlay">
+      <div id="title-hero-bg" aria-hidden="true"></div>
       <div class="title-card">
-        <div class="brand-tag">NOSTALOGIC GAMES • BRIGHT DHAKA</div>
+        <div class="brand-tag">NOSTALOGIC GAMES • MIDNIGHT DHAKA</div>
         <h1>MAYOR OF DHAKA</h1>
         <div class="title-tagline">You run the city. They vote on it.</div>
         <div class="title-actions">
@@ -286,7 +282,7 @@
           <button class="btn-title-sec" id="btn-new-city" style="display:none;">🆕 New City</button>
           <button class="btn-title-sec" id="btn-title-roster">🗺️ 13 Cities</button>
         </div>
-        <div class="title-footnote">v1.0.0 Launch Build • Dhaka North • 16:9 Web &amp; Mobile Landscape</div>
+        <div class="title-footnote">v2.0 Gold Edition • Dhaka North &amp; South • Desktop &amp; Mobile Portrait</div>
       </div>
     </div>
   </div>
@@ -295,6 +291,7 @@
   <script src="config.js"></script>
   <script src="audio.js"></script>
   <script src="sim.js"></script>
+  <script src="share-card.js"></script>
   <script src="renderer.js"></script>
   <script src="ui.js"></script>
 </body>
