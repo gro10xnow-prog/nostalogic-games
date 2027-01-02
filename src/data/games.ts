@@ -210,7 +210,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     statusTone: 'live',
     category: 'arcade',
     description:
-      '3D kart time-trial racer — hit the apex, beat the clock, and chase the lap record.',
+      'Courtside Go Kart Dhaka 2026 — 3D night circuit with turbo boost pads, minimap & 9:16 lap ticket.',
     playUrl: GRID_RACING_URL,
     launchTarget: '_self',
     imageUrl: '/grid-racing/icon.webp',
