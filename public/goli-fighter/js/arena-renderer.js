@@ -3,7 +3,7 @@
  * Renders MatchSession snapshots. Zero simulation mutations.
  ********************************************************************/
 
-import { CHARACTERS, STAGES, loadStageImage } from './data.js';
+import { CHARACTERS, COMBAT_CONFIG, STAGES, loadStageImage } from './data.js';
 import { FIGHTER_SPRITE_REGISTRY, PROP_SPRITE_REGISTRY, drawArticulatedLimb } from './sprites.js';
 import { drawFitText, getReducedShake, isReducedMotion } from './utils.js';
 import { getDhakaStreetRank } from './match-session.js';
@@ -2836,47 +2836,85 @@ function drawStageBackground(ctx) {
 function drawHUD(ctx) {
     ctx.save();
 
-    // P1 Health Bar
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(35, 22, 375, 26);
-    const p1LagW = Math.max(0, (p1.displayHp / p1.maxHp) * 369);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(38, 25, p1LagW, 20);
-    if (p1.displayHp > p1.hp + 1) {
-        ctx.fillStyle = '#fef9c3';
-        ctx.fillRect(38 + Math.max(0, p1LagW - 3), 25, 3, 20);
-    }
-    const p1HpW = Math.max(0, (p1.hp / p1.maxHp) * 369);
-    const p1Grad = ctx.createLinearGradient(38, 0, 407, 0);
-    p1Grad.addColorStop(0, '#10b981');
-    p1Grad.addColorStop(1, '#facc15');
-    ctx.fillStyle = p1Grad;
-    ctx.fillRect(38, 25, p1HpW, 20);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(35, 22, 375, 26);
+    // Helper: draw Eclipse-Cleaver style skewed parallelogram health bar
+    const drawSkewedBar = (x, y, w, h, skew, fillRatio, lagRatio, isLeft, danger) => {
+        const pathSkew = (bx, by, bw, bh, sk) => {
+            ctx.beginPath();
+            ctx.moveTo(bx + sk, by);
+            ctx.lineTo(bx + bw + sk, by);
+            ctx.lineTo(bx + bw - sk, by + bh);
+            ctx.lineTo(bx - sk, by + bh);
+            ctx.closePath();
+        };
+        const sk = isLeft ? skew : -skew;
 
-    // P2 or Bonus Bangla Tesla Health Bar
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(550, 22, 375, 26);
+        // Outer dark bezel
+        pathSkew(x, y, w, h, sk);
+        ctx.fillStyle = '#070a14';
+        ctx.fill();
+
+        // Clipped inner bar track
+        ctx.save();
+        pathSkew(x + 3, y + 3, w - 6, h - 6, sk * 0.85);
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(x - 16, y, w + 32, h);
+
+        // Trailing damage chunk (amber-red/cream flash edge)
+        const lagW = Math.max(0, Math.min(1, lagRatio)) * (w - 6);
+        const fillW = Math.max(0, Math.min(1, fillRatio)) * (w - 6);
+        if (lagW > fillW + 0.5) {
+            ctx.fillStyle = '#94a3b8';
+            if (isLeft) ctx.fillRect(x + 3 + (w - 6 - lagW), y + 3, lagW, h - 6);
+            else ctx.fillRect(x + 3, y + 3, lagW, h - 6);
+            ctx.fillStyle = '#f43f5e';
+            if (isLeft) ctx.fillRect(x + 3 + (w - 6 - lagW), y + 3, 4, h - 6);
+            else ctx.fillRect(x + 3 + lagW - 4, y + 3, 4, h - 6);
+        }
+
+        // Main health fill draining toward the center timer (arcade style)
+        const hpGrad = ctx.createLinearGradient(x, y, x + w, y);
+        if (danger) {
+            hpGrad.addColorStop(0, '#ef4444');
+            hpGrad.addColorStop(0.55, '#f97316');
+            hpGrad.addColorStop(1, '#fef08a');
+        } else if (isLeft) {
+            hpGrad.addColorStop(0, '#10b981');
+            hpGrad.addColorStop(0.5, '#facc15');
+            hpGrad.addColorStop(1, '#fef9c3');
+        } else {
+            hpGrad.addColorStop(0, '#fef9c3');
+            hpGrad.addColorStop(0.5, '#facc15');
+            hpGrad.addColorStop(1, '#10b981');
+        }
+        ctx.fillStyle = hpGrad;
+        if (isLeft) ctx.fillRect(x + 3 + (w - 6 - fillW), y + 3, fillW, h - 6);
+        else ctx.fillRect(x + 3, y + 3, fillW, h - 6);
+
+        // Top gloss highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fillRect(x - 16, y + 3, w + 32, 6);
+        ctx.restore();
+
+        // Crisp metallic outline
+        pathSkew(x, y, w, h, sk);
+        ctx.strokeStyle = danger ? '#fb7185' : '#fef3c7';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+    };
+
+    // P1 Skewed Arcade Health Bar
+    const p1Ratio = Math.max(0, p1.hp / Math.max(1, p1.maxHp));
+    const p1LagRatio = Math.max(0, p1.displayHp / Math.max(1, p1.maxHp));
+    drawSkewedBar(36, 22, 374, 26, 9, p1Ratio, p1LagRatio, true, p1Ratio < 0.26);
+
+    // P2 or Bonus Bangla Tesla Skewed Arcade Health Bar
     const p2Ratio = isBonusStage
         ? Math.max(0, (bonusWaveTotal - bonusWaveCleared) / Math.max(1, bonusWaveTotal))
-        : (p2.hp / p2.maxHp);
-    const p2LagRatio = isBonusStage ? p2Ratio : (p2.displayHp / p2.maxHp);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(922 - Math.max(0, p2LagRatio * 369), 25, Math.max(0, p2LagRatio * 369), 20);
-    if (!isBonusStage && p2.displayHp > p2.hp + 1) {
-        ctx.fillStyle = '#fef9c3';
-        ctx.fillRect(922 - Math.max(0, p2LagRatio * 369), 25, 3, 20);
-    }
-    const p2HpW = Math.max(0, p2Ratio * 369);
-    const p2Grad = ctx.createLinearGradient(553, 0, 922, 0);
-    p2Grad.addColorStop(0, '#facc15');
-    p2Grad.addColorStop(1, '#10b981');
-    ctx.fillStyle = p2Grad;
-    ctx.fillRect(922 - p2HpW, 25, p2HpW, 20);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.strokeRect(550, 22, 375, 26);
+        : Math.max(0, p2.hp / Math.max(1, p2.maxHp));
+    const p2LagRatio = isBonusStage ? p2Ratio : Math.max(0, p2.displayHp / Math.max(1, p2.maxHp));
+    drawSkewedBar(550, 22, 374, 26, 9, p2Ratio, p2LagRatio, false, !isBonusStage && p2Ratio < 0.26);
 
     // Fighter Names & Passive Subtitles (Item 4: Dark backing pill + dark stroke for high contrast)
     const p1NameText = p1.char.name.toUpperCase();
@@ -3404,23 +3442,104 @@ function drawHUD(ctx) {
         drawStageBackground(ctx);
 
         if (snap.superFlashTimer > 0) {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.40)';
-            ctx.fillRect(-10, -10, canvas.width + 20, canvas.height + 20);
-            if (snap.superFlashCaster) {
+            const cw = canvas.width;
+            const ch = canvas.height;
+            const reduced = isReducedMotion();
+            const maxFlash = Math.max(1, COMBAT_CONFIG.exSpecial?.superFlashF || 12);
+            const prog = 1 - Math.min(1, snap.superFlashTimer / maxFlash);
+            const easeOut = 1 - Math.pow(1 - prog, 3);
+
+            // 1. Cinema dim + radial golden burst around caster
+            ctx.fillStyle = 'rgba(3, 2, 10, 0.72)';
+            ctx.fillRect(-10, -10, cw + 20, ch + 20);
+            const caster = snap.superFlashCaster;
+            const isLeft = !caster || caster.x < cw * 0.5;
+            if (caster) {
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
                 const burstGrad = ctx.createRadialGradient(
-                    snap.superFlashCaster.x, snap.superFlashCaster.y - 120, 10,
-                    snap.superFlashCaster.x, snap.superFlashCaster.y - 120, 240
+                    caster.x, caster.y - 120, 12,
+                    caster.x, caster.y - 120, 290
                 );
-                burstGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
-                burstGrad.addColorStop(0.35, 'rgba(251, 191, 36, 0.5)');
+                burstGrad.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+                burstGrad.addColorStop(0.32, 'rgba(251, 191, 36, 0.55)');
                 burstGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
                 ctx.fillStyle = burstGrad;
                 ctx.beginPath();
-                ctx.arc(snap.superFlashCaster.x, snap.superFlashCaster.y - 120, 240, 0, Math.PI * 2);
+                ctx.arc(caster.x, caster.y - 120, 290, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
+            }
+
+            // 2. Diagonal arcade speedlines
+            if (!reduced) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.32)';
+                ctx.lineWidth = 3;
+                for (let i = 0; i < 14; i++) {
+                    const yBase = ((i * 53 + snap.superFlashTimer * 29) % (ch + 120)) - 60;
+                    const len = 180 + (i % 4) * 90;
+                    const xStart = isLeft ? -80 + easeOut * (cw * 0.25 + (i % 3) * 140) : cw + 80 - easeOut * (cw * 0.25 + (i % 3) * 140);
+                    const dir = isLeft ? 1 : -1;
+                    ctx.beginPath();
+                    ctx.moveTo(xStart, yBase);
+                    ctx.lineTo(xStart + dir * len, yBase - 42);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 3. Skewed diagonal black-and-gold cut-in banner with EX move callout
+            ctx.save();
+            const bandCenterY = ch * 0.38;
+            ctx.translate(cw * 0.5, bandCenterY);
+            ctx.rotate(-0.085);
+            const bandH = 88;
+            const slideW = cw * 1.25 * Math.min(1, 0.45 + easeOut * 0.65);
+            ctx.fillStyle = '#09090f';
+            ctx.fillRect(-slideW * 0.5, -bandH * 0.5, slideW, bandH);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-slideW * 0.5, -bandH * 0.5, slideW, 6);
+            ctx.fillRect(-slideW * 0.5, bandH * 0.5 - 6, slideW, 6);
+
+            if (caster && caster.char) {
+                const moveTitle = String(caster.char.specialName || 'SUPER STRIKE').toUpperCase();
+                const fighterTag = String(caster.char.name || '').toUpperCase();
+                const textOffsetX = isLeft ? 78 : -78;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = 'italic 900 40px "Bungee", "Rajdhani", sans-serif';
+                ctx.lineWidth = 8;
+                ctx.strokeStyle = '#020617';
+                ctx.strokeText(moveTitle, textOffsetX, -2);
+                ctx.fillStyle = '#fef9c3';
+                ctx.fillText(moveTitle, textOffsetX, -2);
+                ctx.font = '700 14px "Rajdhani", sans-serif';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText(fighterTag + '  •  EX SPECIAL', textOffsetX, 28);
+            }
+            ctx.restore();
+
+            // 4. Sliding hero sprite bust cut-in on caster side
+            if (caster && caster.char) {
+                const entry = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY[caster.char.id] : null;
+                const frame = entry?.loaded && entry?.image && (entry.manifest?.frames?.special || entry.manifest?.frames?.idle);
+                if (frame) {
+                    const bustH = 390;
+                    const aspect = frame.w / Math.max(1, frame.h);
+                    const bustW = bustH * aspect;
+                    const targetX = isLeft ? 165 : cw - 165;
+                    const startX = isLeft ? -140 : cw + 140;
+                    const bx = reduced ? targetX : startX + (targetX - startX) * easeOut;
+                    ctx.save();
+                    ctx.translate(bx, ch * 0.56);
+                    if (!isLeft) ctx.scale(-1, 1);
+                    ctx.shadowColor = '#facc15';
+                    ctx.shadowBlur = 24;
+                    ctx.drawImage(entry.image, frame.x, frame.y, frame.w, frame.h, -bustW * 0.5, -bustH * 0.56, bustW, bustH);
+                    ctx.restore();
+                }
             }
         }
 

@@ -1,66 +1,78 @@
 /********************************************************************
- * Goli Fighter — Background Music Crossfader (Independent <audio>)
+ * Goli Fighter — Arcade Multi-Track BGM & Announcer Crossfader
+ * Preserves Firoz's original songs (`hau-mau-khau.mp3`, `chapter-close.mp3`)
+ * and upgrades Select / Fight / Announcer seamlessly from `./audio/manifest.json`.
+ * Zero 404s when optional manifest entries are null.
+ * Pauses BGM automatically while the full-screen intro video plays.
  ********************************************************************/
 
 import { GoliEvents, safeGetStorage, safeSetStorage } from '../utils.js';
 
 export function initMusicPlayer({ session }) {
-/********************************************************************
- * GAME MUSIC — Firoz's own songs (presentation only, no game logic)
- * Two looping <audio> tracks, independent of the Web Audio SFX/Dhol
- * engine:
- *  - "Hau Mau Khau" (music/hau-mau-khau.mp3): the main theme. Plays
- *    on Title, Mode Select, Fighter Select, Arena Select and the
- *    Move List at menu volume, and continues into fights at 40% of
- *    menu volume. Moving between menu screens never restarts it —
- *    one persistent element, only the target volume changes.
- *  - "Chapter Close" (music/chapter-close.mp3): the ending theme.
- *    Plays on the Victory screen (MATCH_OVER) and the Arcade Ending
- *    (ARCADE_ENDING), reached with a ~600ms crossfade from the theme
- *    and crossfaded back when play returns to the menus.
- * Autoplay policy: nothing is attempted before the first user
- * interaction (tap / click / keypress — dismissing the boot splash
- * counts; the splash itself stays silent because no interaction has
- * happened yet). Every play() rejection is caught silently and the
- * start is retried on the next interaction and by the state poller.
- * The MUSIC toggle (Title screen + in-game header) persists in
- * localStorage under 'goli_music_enabled', following the game's
- * existing goli_* key pattern. Music pauses while the tab is hidden
- * and resumes on return when MUSIC is ON.
- ********************************************************************/
 (function () {
-    var MENU_VOL = 0.8;
-    var FIGHT_VOL = MENU_VOL * 0.4;   // fights: ~40% of menu volume
-    var FADE_MS = 600;                // track crossfade
+    var MENU_VOL = 0.78;
+    var SELECT_VOL = 0.72;
+    var FIGHT_VOL = 0.56;
+    var FADE_MS = 550;
     var STORE_KEY = 'goli_music_enabled';
 
-    var themeEl = document.createElement('audio');
-    themeEl.src = 'music/hau-mau-khau.mp3';
-    themeEl.loop = true;
-    themeEl.preload = 'none';
-    themeEl.setAttribute('aria-hidden', 'true');
-    themeEl.volume = 0;
+    function makeAudio(src) {
+        var el = document.createElement('audio');
+        el.src = src;
+        el.loop = true;
+        el.preload = 'none';
+        el.setAttribute('aria-hidden', 'true');
+        el.volume = 0;
+        document.body.appendChild(el);
+        return el;
+    }
 
-    var endingEl = document.createElement('audio');
-    endingEl.src = 'music/chapter-close.mp3';
-    endingEl.loop = true;
-    endingEl.preload = 'none';
-    endingEl.setAttribute('aria-hidden', 'true');
-    endingEl.volume = 0;
+    var tracks = {
+        theme: makeAudio('music/hau-mau-khau.mp3'),
+        ending: makeAudio('music/chapter-close.mp3'),
+        select: null,
+        fight: null
+    };
+    var announcerClips = {};
 
-    document.body.appendChild(themeEl);
-    document.body.appendChild(endingEl);
+    // Load optional upgrade manifest cleanly (zero 404s for missing entries)
+    fetch('audio/manifest.json', { cache: 'no-cache' })
+        .then(function (res) { return (res && res.ok) ? res.json() : null; })
+        .then(function (manifest) {
+            if (!manifest || typeof manifest !== 'object') return;
+            if (manifest.menuBgm) tracks.theme = makeAudio('audio/' + manifest.menuBgm);
+            if (manifest.selectBgm) tracks.select = makeAudio('audio/' + manifest.selectBgm);
+            if (manifest.fightBgm) tracks.fight = makeAudio('audio/' + manifest.fightBgm);
+            if (manifest.announcer && typeof manifest.announcer === 'object') {
+                Object.keys(manifest.announcer).forEach(function (k) {
+                    var f = manifest.announcer[k];
+                    if (f) {
+                        var a = document.createElement('audio');
+                        a.src = 'audio/' + f;
+                        a.preload = 'auto';
+                        a.setAttribute('aria-hidden', 'true');
+                        announcerClips[k] = a;
+                    }
+                });
+            }
+            applyMusic();
+        })
+        .catch(function () {});
 
     var musicOn = true;
     var savedMusic = safeGetStorage(STORE_KEY, null);
     if (savedMusic !== null) musicOn = savedMusic !== '0';
 
-    var interacted = false;  // first tap / click / keypress seen
-    var sounding = null;     // 'theme' | 'ending' | null — track faded in (or fading in)
+    var interacted = false;
+    var sounding = null;
+    var lastMatchState = '';
 
-    function elFor(track) { return track === 'ending' ? endingEl : themeEl; }
+    function allTrackEls() {
+        return Object.keys(tracks).map(function (k) { return tracks[k]; }).filter(Boolean);
+    }
 
     function fadeTo(el, target, ms, pauseAtEnd) {
+        if (!el) return;
         if (el._gfFade) { clearInterval(el._gfFade); el._gfFade = null; }
         var start = el.volume;
         var diff = target - start;
@@ -84,57 +96,80 @@ export function initMusicPlayer({ session }) {
     }
 
     function tryPlay(el) {
+        if (!el) return;
         try {
             var p = el.play();
-            if (p && typeof p.catch === 'function') {
-                p.catch(function () { /* blocked — retried on next interaction */ });
-            }
+            if (p && typeof p.catch === 'function') p.catch(function () {});
         } catch (e) {}
     }
 
-    // What should be audible right now, from the live screen + match
-    // state (read-only — the same live state the Victory overlay reads).
+    function playAnnouncer(key) {
+        if (!musicOn || !interacted || document.hidden) return;
+        var clip = announcerClips[key];
+        if (!clip) return;
+        try {
+            clip.currentTime = 0;
+            clip.volume = 0.95;
+            tryPlay(clip);
+        } catch (e) {}
+    }
+
+    function isIntroVideoPlaying() {
+        return Boolean(document.getElementById('gfIntroVideoOverlay'));
+    }
+
     function currentContext() {
         var fightActive = false;
+        var selectActive = false;
         try {
-            fightActive = document.getElementById('screen-fight').classList.contains('active');
+            fightActive = Boolean(document.getElementById('screen-fight')?.classList.contains('active'));
+            selectActive = Boolean(document.getElementById('screen-select')?.classList.contains('active'));
         } catch (e) {}
+
         if (fightActive) {
             var ms = session.matchState || '';
             if (ms === 'MATCH_OVER' || ms === 'ARCADE_ENDING') {
-                return { track: 'ending', vol: MENU_VOL };
+                return { key: 'ending', vol: MENU_VOL };
             }
-            return { track: 'theme', vol: FIGHT_VOL };
+            return tracks.fight
+                ? { key: 'fight', vol: FIGHT_VOL }
+                : { key: 'theme', vol: MENU_VOL * 0.4 };
         }
-        return { track: 'theme', vol: MENU_VOL };
+        if (selectActive && tracks.select) {
+            return { key: 'select', vol: SELECT_VOL };
+        }
+        return { key: 'theme', vol: MENU_VOL };
     }
 
     function applyMusic() {
-        if (!musicOn || !interacted || document.hidden) return;
+        if (!musicOn || !interacted || document.hidden || isIntroVideoPlaying()) {
+            if (isIntroVideoPlaying()) stopMusicNow();
+            return;
+        }
         var want = currentContext();
-        var wantEl = elFor(want.track);
-        var otherEl = elFor(want.track === 'theme' ? 'ending' : 'theme');
-        if (sounding !== want.track) {
-            // Track switch (or first start): crossfade — new track in
-            // from silence, old track out, then pause the old one.
+        var wantEl = tracks[want.key] || tracks.theme;
+        if (!wantEl) return;
+
+        if (sounding !== want.key) {
+            Object.keys(tracks).forEach(function (k) {
+                var el = tracks[k];
+                if (!el || el === wantEl) return;
+                if (!el.paused || el.volume > 0) fadeTo(el, 0, FADE_MS, true);
+            });
             if (wantEl.paused) { wantEl.volume = 0; tryPlay(wantEl); }
             fadeTo(wantEl, want.vol, FADE_MS, false);
-            if (!otherEl.paused || otherEl.volume > 0) fadeTo(otherEl, 0, FADE_MS, true);
-            sounding = want.track;
+            sounding = want.key;
         } else if (wantEl.paused) {
-            // Was paused underneath us (tab hidden, blocked start):
-            // bring the same track back with a fade-in.
             wantEl.volume = 0;
             tryPlay(wantEl);
             fadeTo(wantEl, want.vol, FADE_MS, false);
         } else if (!wantEl._gfFade && Math.abs(wantEl.volume - want.vol) > 0.02) {
-            // Same track, new context (menu <-> fight): volume only.
-            fadeTo(wantEl, want.vol, 450, false);
+            fadeTo(wantEl, want.vol, 420, false);
         }
     }
 
     function stopMusicNow() {
-        [themeEl, endingEl].forEach(function (el) {
+        allTrackEls().forEach(function (el) {
             if (el._gfFade) { clearInterval(el._gfFade); el._gfFade = null; }
             el.volume = 0;
             try { el.pause(); } catch (e) {}
@@ -142,7 +177,29 @@ export function initMusicPlayer({ session }) {
         sounding = null;
     }
 
-    // ---- MUSIC toggle (Title screen + in-game header, kept in sync) ----
+    function handleMatchState() {
+        var ms = session.matchState || '';
+        if (ms && ms !== lastMatchState) {
+            lastMatchState = ms;
+            if (ms === 'INTRO') {
+                var roundNum = ((session.p1?.roundsWon || 0) + (session.p2?.roundsWon || 0)) + 1;
+                if (roundNum >= 3) playAnnouncer('finalRound');
+                else if (roundNum === 2) playAnnouncer('round2');
+                else playAnnouncer('round1');
+            } else if (ms === 'FIGHT') {
+                playAnnouncer('fight');
+            } else if (ms === 'ROUND_OVER') {
+                var p1Full = session.p1 && session.p1.hp >= session.p1.maxHp;
+                var p2Full = session.p2 && session.p2.hp >= session.p2.maxHp;
+                if (p1Full || p2Full) playAnnouncer('perfect');
+                else playAnnouncer('ko');
+            } else if (ms === 'MATCH_OVER' || ms === 'ARCADE_ENDING') {
+                playAnnouncer('winner');
+            }
+        }
+        applyMusic();
+    }
+
     function syncToggleLabels() {
         var label = musicOn ? 'MUSIC: ON' : 'MUSIC: OFF';
         var headerBtn = document.getElementById('btnMusicToggle');
@@ -160,8 +217,8 @@ export function initMusicPlayer({ session }) {
         musicOn = !musicOn;
         safeSetStorage(STORE_KEY, musicOn ? '1' : '0');
         syncToggleLabels();
-        if (!musicOn) stopMusicNow();       // OFF stops immediately
-        else { interacted = true; applyMusic(); }  // ON resumes this screen's track
+        if (!musicOn) stopMusicNow();
+        else { interacted = true; applyMusic(); }
     }
 
     var headerToggle = document.getElementById('btnMusicToggle');
@@ -170,8 +227,6 @@ export function initMusicPlayer({ session }) {
     if (titleToggle) titleToggle.addEventListener('click', toggleMusic);
     syncToggleLabels();
 
-    // ---- First interaction starts the music; listeners stay on so a
-    // blocked play() is retried on the next interaction. ----
     function onInteraction() {
         interacted = true;
         applyMusic();
@@ -180,22 +235,12 @@ export function initMusicPlayer({ session }) {
         window.addEventListener(evt, onInteraction, true);
     });
 
-    // ---- Tab hidden: pause. Tab visible: resume if MUSIC is ON. ----
     document.addEventListener('visibilitychange', function () {
-        if (document.hidden) {
-            [themeEl, endingEl].forEach(function (el) {
-                if (el._gfFade) { clearInterval(el._gfFade); el._gfFade = null; }
-                el.volume = 0;
-                try { el.pause(); } catch (e) {}
-            });
-            sounding = null;  // applyMusic restarts the context track on return
-        } else {
-            applyMusic();
-        }
+        if (document.hidden) stopMusicNow();
+        else applyMusic();
     });
 
-    // ---- Follow screen / match-state changes (event-driven) ----
     GoliEvents.on('screenChange', applyMusic);
-    GoliEvents.on('matchStateChange', applyMusic);
+    GoliEvents.on('matchStateChange', handleMatchState);
 })();
 }

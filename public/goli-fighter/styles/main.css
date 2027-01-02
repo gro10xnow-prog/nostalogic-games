@@ -141,11 +141,11 @@ img, canvas, svg { max-width: 100%; }
     box-shadow: 0 0 20px rgba(6, 182, 212, 0.7), inset 0 0 12px rgba(6, 182, 212, 0.4);
 }
 
-/* Scanline overlay for authentic retro arcade look */
+/* Subtle scanline sheen — crisp painted art with light arcade texture */
 .scanlines {
     background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%, 
-        rgba(0, 0, 0, 0.22) 50%
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.06) 50%
     );
     background-size: 100% 4px;
     pointer-events: none;

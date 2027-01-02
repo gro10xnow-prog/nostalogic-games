@@ -1,0 +1,5 @@
+{
+  "studioLogo": "studio-logo.mp4",
+  "opening": "goli-opening.mp4",
+  "_note": "Drop MP4 files into public/goli-fighter/video/ and set filename strings here (e.g. \"studioLogo\": \"studio-logo.mp4\"). Leave null for zero-404 fallback to the built-in CSS boot splash."
+}

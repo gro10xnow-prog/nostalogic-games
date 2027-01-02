@@ -9,6 +9,7 @@ import { GROUND_Y } from '../match-session.js';
 import { FIGHTER_SPRITE_REGISTRY, renderFighterPortraitToDataURL } from '../sprites.js';
 import { sfx } from '../sound.js';
 import { GoliEvents, safeGetStorage, safeGetSession, safeSetSession, isReducedMotion } from '../utils.js';
+import { loadVideoManifest, getIntroPlaylist, playIntroSequence } from './intro-video.js';
 
 export function initTitleScreen({ session }) {
 /********************************************************************
@@ -806,10 +807,22 @@ export function initTitleScreen({ session }) {
         try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
         el = null;
     }
+    var pendingPlaylist = [];
+    loadVideoManifest().then(function (m) {
+        pendingPlaylist = getIntroPlaylist(m);
+        if (typeof window !== 'undefined') {
+            window.gfPlayOpening = function () {
+                return pendingPlaylist.length > 0 ? playIntroSequence({ playlist: pendingPlaylist }) : Promise.resolve({ played: 0, skipped: false });
+            };
+        }
+    });
     function finish() {
         if (done) return;
         done = true;
         try { window.removeEventListener('keydown', onKey, true); } catch (e) {}
+        if (pendingPlaylist.length > 0 && !reduced) {
+            playIntroSequence({ playlist: pendingPlaylist });
+        }
         try {
             el.style.animation = 'none'; // hand control from the CSS failsafe to the fade
             el.classList.add('splash-out');

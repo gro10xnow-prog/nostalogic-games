@@ -274,13 +274,67 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
         var W = canvas.width, H = canvas.height;
         vctx.clearRect(0, 0, W, H);
         var ftr = curWinner.fighter;
-        // Arena-floor glow in the winning side's tint
-        var grad = vctx.createRadialGradient(W / 2, H * 0.78, 30, W / 2, H * 0.78, 250);
-        grad.addColorStop(0, curWinner.side === 'P1' ? 'rgba(244, 42, 65, 0.4)' : 'rgba(6, 182, 212, 0.4)');
+        // Arena-floor glow + arcade lightning / radial ticks / embers behind winner
+        var isP1Win = curWinner.side === 'P1';
+        var accentHex = isP1Win ? '#facc15' : '#22d3ee';
+        var grad = vctx.createRadialGradient(W / 2, H * 0.62, 24, W / 2, H * 0.62, 280);
+        grad.addColorStop(0, isP1Win ? 'rgba(250, 204, 21, 0.36)' : 'rgba(6, 182, 212, 0.38)');
+        grad.addColorStop(0.55, isP1Win ? 'rgba(244, 42, 65, 0.18)' : 'rgba(14, 165, 233, 0.16)');
         grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         vctx.fillStyle = grad;
         vctx.fillRect(0, 0, W, H);
-        vctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+
+        // Radial comic burst ticks around hero center
+        vctx.save();
+        vctx.translate(W / 2, H * 0.48);
+        for (var rt = 0; rt < 16; rt++) {
+            var ang = (rt / 16) * Math.PI * 2 + (tick * 0.015);
+            vctx.rotate(ang);
+            vctx.fillStyle = isP1Win ? 'rgba(250, 204, 21, 0.32)' : 'rgba(34, 211, 238, 0.30)';
+            vctx.beginPath();
+            vctx.moveTo(118, -3);
+            vctx.lineTo(150 + ((rt % 3) * 14), 0);
+            vctx.lineTo(118, 3);
+            vctx.closePath();
+            vctx.fill();
+            vctx.rotate(-ang);
+        }
+        vctx.restore();
+
+        // Stylized arcade lightning bolt slicing vertically behind winner
+        if (!isReducedMotion()) {
+            vctx.save();
+            vctx.globalCompositeOperation = 'lighter';
+            var boltShift = Math.sin(tick * 0.45) * 6;
+            vctx.strokeStyle = accentHex;
+            vctx.lineWidth = 10;
+            vctx.globalAlpha = 0.25;
+            vctx.beginPath();
+            vctx.moveTo(W * 0.36 + boltShift, 0);
+            vctx.lineTo(W * 0.28 + boltShift, H * 0.32);
+            vctx.lineTo(W * 0.42 + boltShift, H * 0.46);
+            vctx.lineTo(W * 0.32 + boltShift, H * 0.85);
+            vctx.stroke();
+
+            vctx.strokeStyle = '#fef9c3';
+            vctx.lineWidth = 3;
+            vctx.globalAlpha = 0.78;
+            vctx.stroke();
+
+            // Rising embers
+            for (var em = 0; em < 18; em++) {
+                var ex = ((em * 67 + tick * 1.4) % W);
+                var ey = H - (((em * 53 + tick * 3.8) % H));
+                vctx.fillStyle = (em % 2 === 0) ? '#fde047' : accentHex;
+                vctx.globalAlpha = 0.35 + (em % 4) * 0.14;
+                vctx.beginPath();
+                vctx.arc(ex, ey, 1.5 + (em % 3), 0, Math.PI * 2);
+                vctx.fill();
+            }
+            vctx.restore();
+        }
+
+        vctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
         vctx.fillRect(0, H - 26, W, 26);
         try {
             var f = new Fighter(ftr.playerNum, ftr.char, 480, curWinner.side === 'P1' ? 1 : -1);

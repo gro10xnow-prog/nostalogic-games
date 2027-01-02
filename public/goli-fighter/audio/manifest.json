@@ -1,0 +1,15 @@
+{
+  "menuBgm": null,
+  "selectBgm": "select-bgm.mp3",
+  "fightBgm": "fight-bgm.mp3",
+  "announcer": {
+    "round1": null,
+    "round2": null,
+    "finalRound": null,
+    "fight": null,
+    "ko": null,
+    "perfect": null,
+    "winner": null
+  },
+  "_note": "Drop MP3/OGG/WebM audio files into public/goli-fighter/audio/ and set filename strings here to upgrade music & add announcer voice lines with zero 404s."
+}

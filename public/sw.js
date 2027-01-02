@@ -1,5 +1,5 @@
 const CACHE_NAME = 'nostalogic-shell-v1'
-const GOLI_CACHE_NAME = 'nostalogic-goli-v22'
+const GOLI_CACHE_NAME = 'nostalogic-goli-v25'
 const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v3'
 const CRICKET_CACHE_NAME = 'nostalogic-cricket-v2'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
@@ -63,7 +63,8 @@ self.addEventListener('fetch', (event) => {
   if (
     path.startsWith('/goli-fighter/sprites/') ||
     path.startsWith('/goli-fighter/assets/') ||
-    path.startsWith('/goli-fighter/music/')
+    path.startsWith('/goli-fighter/music/') ||
+    path.startsWith('/goli-fighter/audio/')
   ) {
     event.respondWith(cacheFirst(event.request, GOLI_CACHE_NAME))
     return
