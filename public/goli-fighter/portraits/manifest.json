@@ -15,5 +15,41 @@
     "shout": "bagh_shout.webp",
     "victory": "bagh_victory.webp"
   },
-  "_note": "Drop transparent RGBA WebP files into public/goli-fighter/portraits/ and map filenames by data.js fighter id. Leave null for zero-404 graceful fallback."
+  "jamuna": {
+    "shout": "jamuna_shout.webp",
+    "victory": "jamuna_victory.webp"
+  },
+  "baul": {
+    "shout": "baul_shout.webp",
+    "victory": "baul_victory.webp"
+  },
+  "rupa": {
+    "shout": "rupa_shout.webp",
+    "victory": "rupa_victory.webp"
+  },
+  "aparajita": {
+    "shout": "aparajita_shout.webp",
+    "victory": "aparajita_victory.webp"
+  },
+  "borobhai": {
+    "shout": "borobhai_shout.webp",
+    "victory": "borobhai_victory.webp"
+  },
+  "phatakeshto": {
+    "shout": "phatakeshto_shout.webp",
+    "victory": "phatakeshto_victory.webp"
+  },
+  "shesh_alam": {
+    "shout": "shesh_alam_shout.webp",
+    "victory": "shesh_alam_victory.webp"
+  },
+  "baba_dewan": {
+    "shout": "baba_dewan_shout.webp",
+    "victory": "baba_dewan_victory.webp"
+  },
+  "game_baba": {
+    "shout": "game_baba_shout.webp",
+    "victory": "game_baba_victory.webp"
+  },
+  "_note": "All 13/13 roster fighters mapped to transparent RGBA WebPs (shout cut-in + full-body victory art)."
 }
