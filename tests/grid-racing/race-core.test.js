@@ -7,6 +7,8 @@ describe('GRID Racing v1.5 Gold checks', () => {
   it('ships valid share-card.js rank thresholds and keeps icon.webp intact', () => {
     const dir = path.resolve('public/grid-racing')
     expect(fs.existsSync(path.join(dir, 'icon.webp'))).toBe(true)
+    expect(fs.existsSync(path.join(dir, 'images', 'hero-grid.webp'))).toBe(true)
+    expect(fs.statSync(path.join(dir, 'images', 'hero-grid.webp')).size).toBeLessThan(240 * 1024)
     expect(fs.existsSync(path.join(dir, 'share-card.js'))).toBe(true)
 
     const src = fs.readFileSync(path.join(dir, 'share-card.js'), 'utf8')

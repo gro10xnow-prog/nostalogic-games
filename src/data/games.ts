@@ -213,7 +213,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
       'Courtside Go Kart Dhaka 2026 — 3D night circuit with turbo boost pads, minimap & 9:16 lap ticket.',
     playUrl: GRID_RACING_URL,
     launchTarget: '_self',
-    imageUrl: '/grid-racing/icon.webp',
+    imageUrl: '/grid-racing/images/hero-grid.webp',
   },
   {
     id: 'mayor-of-dhaka',
