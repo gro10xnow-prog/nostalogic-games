@@ -142,6 +142,12 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
         }
         drawVsFighter(els.canvasP1, curP1, 1, 1);
         drawVsFighter(els.canvasP2, curP2, 2, -1);
+
+        // Live Dhaka arena backdrop behind VS diagonal crimson/cyan split
+        var stObj = (typeof STAGES !== 'undefined' && STAGES[session.selectedStageIndex]) ? STAGES[session.selectedStageIndex] : null;
+        if (stObj && stObj.file) {
+            overlay.style.setProperty('--gf-stage-bg', `url("${stObj.file}")`);
+        }
     }
 
     // Called by the game logic the moment a versus matchup launches.
@@ -466,6 +472,11 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
             }
         }
         drawVictoryFighter();
+        var vicOv = document.getElementById('victoryOverlay');
+        if (vicOv && typeof STAGES !== 'undefined' && STAGES[session.selectedStageIndex]) {
+            var vSt = STAGES[session.selectedStageIndex];
+            if (vSt.file) vicOv.style.setProperty('--gf-stage-bg', `url("${vSt.file}")`);
+        }
     }
 
     function syncVictory() {
@@ -550,6 +561,11 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
                     _lastVicBreath = ts;
                     tick += 2;
                     drawVictoryFighter();
+        var vicOv = document.getElementById('victoryOverlay');
+        if (vicOv && typeof STAGES !== 'undefined' && STAGES[session.selectedStageIndex]) {
+            var vSt = STAGES[session.selectedStageIndex];
+            if (vSt.file) vicOv.style.setProperty('--gf-stage-bg', `url("${vSt.file}")`);
+        }
                 }
             }
             requestAnimationFrame(vicBreathLoop);

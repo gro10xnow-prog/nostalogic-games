@@ -7,6 +7,7 @@ import { Fighter } from '../fighter.js';
 import { renderFighterRig } from '../arena-renderer.js';
 import { GROUND_Y } from '../match-session.js';
 import { renderFighterPortraitToDataURL, loadFighterSprite } from '../sprites.js';
+import { getFighterPortrait } from '../portraits.js';
 import { sfx } from '../sound.js';
 import { GoliEvents, isReducedMotion } from '../utils.js';
 
@@ -353,6 +354,21 @@ window.addEventListener('orientationchange', onSelectViewportChange);
         pctx.restore();
         pctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
         pctx.fillRect(0, H - 18, W, 18);
+        var shoutImg = getFighterPortrait(char.id, 'shout');
+        if (shoutImg) {
+            var sp = shoutImg.naturalWidth / Math.max(1, shoutImg.naturalHeight);
+            var dh = H - 8;
+            var dw = dh * sp;
+            if (dw > W - 12) { dw = W - 12; dh = dw / Math.max(0.4, sp); }
+            pctx.save();
+            pctx.translate(W / 2, H);
+            if (slot !== 'P1') pctx.scale(-1, 1);
+            pctx.shadowColor = slot === 'P1' ? '#facc15' : '#22d3ee';
+            pctx.shadowBlur = 22;
+            pctx.drawImage(shoutImg, -dw / 2, -dh, dw, dh);
+            pctx.restore();
+            return;
+        }
         try {
             if (typeof Fighter !== 'function') throw new Error('no rig');
             var f = new Fighter(slot === 'P1' ? 1 : 2, char, 480, slot === 'P1' ? 1 : -1);

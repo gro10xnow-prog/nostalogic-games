@@ -3479,3 +3479,208 @@ body:has(#pauseOverlay.is-open) .fight-status-bar {
 
 
 
+
+
+/* ============================================================================
+ * ECLIPSE CLEAVER GOLD-STANDARD UI PASS (v1.3.x · sw v33)
+ * Unifies Mode Select, Fighter/Arena Select, VS Face-Off, Victory Screen,
+ * Move List, and Pause Menu under one skewed-obsidian-and-gold design system.
+ * Zero changes to required DOM IDs, mobile portrait guards, or test contracts.
+ * ============================================================================ */
+
+/* --- Slice 1: Living Mode Select --- */
+.mode-living-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+.mode-living-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+    filter: saturate(1.1) contrast(1.06);
+    transition: opacity 0.25s ease;
+}
+.mode-living-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(6, 4, 16, 0.94) 0%, rgba(6, 4, 16, 0.72) 52%, rgba(6, 4, 16, 0.24) 100%),
+        linear-gradient(180deg, rgba(6, 4, 16, 0.55) 0%, rgba(6, 4, 16, 0.18) 50%, rgba(6, 4, 16, 0.92) 100%);
+}
+.mode-living-bust {
+    position: absolute;
+    right: -1%;
+    bottom: 0;
+    height: 88%;
+    max-width: 46%;
+    object-fit: contain;
+    object-position: bottom right;
+    opacity: 0.92;
+    transform: translateX(0);
+    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 767px) {
+    .mode-living-bust { opacity: 0.2; max-width: 72%; right: -10%; }
+}
+
+#screen-mode .mode-skyline,
+#screen-mode .mode-fx { opacity: 0.18; }
+#screen-mode .mode-medal { display: none !important; }
+#screen-mode .mode-inner { position: relative; z-index: 5; }
+#screen-mode .mode-heading {
+    font-style: italic;
+    letter-spacing: 0.04em;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 18px rgba(250, 204, 21, 0.28);
+}
+#screen-mode .mode-card {
+    background: linear-gradient(90deg, rgba(12, 10, 28, 0.9), rgba(18, 14, 40, 0.72));
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-left: 5px solid #f42a41;
+    transform: skewX(-6deg);
+    backdrop-filter: blur(8px);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+#screen-mode .mode-card > * { transform: skewX(6deg); }
+#screen-mode .mode-card:hover,
+#screen-mode .mode-card:focus-visible,
+#screen-mode .mode-card.is-active {
+    border-color: #facc15;
+    border-left-color: #facc15;
+    background: linear-gradient(90deg, rgba(244, 42, 65, 0.28), rgba(16, 12, 34, 0.88));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(250, 204, 21, 0.35);
+    transform: skewX(-6deg) translateX(6px);
+}
+@media (min-width: 768px) {
+    #screen-mode .mode-inner { align-items: flex-start; max-width: 100%; padding-inline: 32px; }
+    #screen-mode .mode-list { max-width: 520px; width: 100%; }
+}
+
+/* --- Slice 2: Fighter & Arena Select Skewed Arcade Chrome --- */
+#selectOverlay .select-heading {
+    font-style: italic;
+    letter-spacing: 0.04em;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9);
+}
+#selectOverlay .char-grid-clean { scrollbar-width: none; }
+#selectOverlay .char-grid-clean::-webkit-scrollbar { display: none; }
+#selectOverlay .char-tile {
+    transform: skewX(-5deg);
+    border-width: 2px;
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+#selectOverlay .char-tile > * { transform: skewX(5deg); }
+#selectOverlay .char-tile:hover {
+    transform: skewX(-5deg) scale(1.04);
+    z-index: 5;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+}
+#selectOverlay .char-tile.selected-p1 {
+    border-color: #f42a41 !important;
+    box-shadow: 0 0 16px rgba(244, 42, 65, 0.65);
+}
+#selectOverlay .char-tile.selected-p2 {
+    border-color: #22d3ee !important;
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.65);
+}
+#selectOverlay .arena-card {
+    transform: skewX(-5deg);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#selectOverlay .arena-card.is-selected,
+#selectOverlay .arena-card:hover {
+    border-color: #facc15;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(250, 204, 21, 0.45);
+    transform: skewX(-5deg) translateY(-2px);
+}
+#btnStartFight {
+    font-style: italic !important;
+    letter-spacing: 0.06em !important;
+    transform: skewX(-8deg);
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.45), 0 6px 20px rgba(0, 0, 0, 0.7) !important;
+    border: 2px solid #fef08a !important;
+}
+#btnStartFight:hover { transform: skewX(-8deg) scale(1.03); }
+
+/* --- Slice 3: VS Face-Off & Victory Screen Stage Backdrops + Skewed Typography --- */
+#vsOverlay {
+    background-image: var(--gf-stage-bg, none);
+    background-size: cover;
+    background-position: center;
+}
+#vsOverlay .vs-bg-p1 { opacity: 0.58; }
+#vsOverlay .vs-bg-p2 { opacity: 0.58; }
+#vsOverlay .vs-name {
+    font-style: italic !important;
+    letter-spacing: 0.04em !important;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95) !important;
+}
+#vsOverlay .vs-plate {
+    transform: skewX(-10deg);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+#vsOverlay .vs-mark {
+    font-style: italic !important;
+    text-shadow: 0 0 28px rgba(250, 204, 21, 0.85), 0 6px 20px rgba(0, 0, 0, 0.95) !important;
+}
+
+#victoryOverlay {
+    background:
+        linear-gradient(90deg, rgba(6, 4, 16, 0.62) 0%, rgba(6, 4, 16, 0.86) 58%, rgba(6, 4, 16, 0.94) 100%),
+        var(--gf-stage-bg, none) center / cover no-repeat !important;
+}
+#victoryOverlay .vic-heading {
+    font-style: italic !important;
+    letter-spacing: 0.06em !important;
+    text-shadow: 0 0 26px rgba(250, 204, 21, 0.55), 0 4px 18px rgba(0, 0, 0, 0.95) !important;
+}
+#victoryOverlay .vic-score {
+    transform: skewX(-8deg);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    background: rgba(7, 4, 18, 0.78);
+}
+#victoryOverlay .vic-skill-pill {
+    transform: skewX(-8deg);
+    background: rgba(7, 4, 18, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+#victoryOverlay .vic-btn {
+    transform: skewX(-8deg);
+    font-style: italic;
+    letter-spacing: 0.06em;
+}
+#victoryOverlay .vic-btn-primary {
+    border: 2px solid #fef08a;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.4);
+}
+
+/* --- Slice 4: Move List & Pause Menu Skewed Glass Cards --- */
+.gf-pause-card {
+    background: linear-gradient(155deg, rgba(12, 10, 28, 0.96), rgba(6, 4, 16, 0.96)) !important;
+    border: 2px solid rgba(250, 204, 21, 0.65) !important;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85), 0 0 32px rgba(250, 204, 21, 0.2) !important;
+}
+.gf-pause-title {
+    font-style: italic !important;
+    letter-spacing: 0.08em !important;
+}
+.gf-pause-actions .vic-btn {
+    transform: skewX(-8deg);
+    font-style: italic;
+    letter-spacing: 0.06em;
+}
+#screen-moves {
+    background: radial-gradient(circle at 80% 15%, rgba(244, 42, 65, 0.16), rgba(7, 4, 18, 0.96) 58%) !important;
+}
+#screen-moves .rickshaw-frame {
+    border-color: rgba(250, 204, 21, 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+}

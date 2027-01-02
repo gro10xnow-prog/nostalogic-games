@@ -3186,27 +3186,44 @@ function drawHUD(ctx) {
         ctx.restore();
     }
 
-    // Center Screen Round / K.O. Announcements
+    // Center Screen Round / K.O. Announcements — Eclipse-Cleaver Diagonal Sliced Metallic Slash Banner
     if (announceText && matchState !== 'ULTI_FREEZE') {
         ctx.save();
-        ctx.fillStyle = 'rgba(9, 13, 22, 0.78)';
-        ctx.fillRect(0, 190, canvas.width, 130);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(-5, 190, canvas.width + 10, 130);
+        const cw = canvas.width;
+        const cy = 248;
+        const isKo = /K\.?O\.?|PERFECT|WINNER/i.test(announceText);
+        const accentColor = isKo ? '#f42a41' : '#facc15';
 
-        ctx.font = 'bold 38px "Bungee", cursive';
+        ctx.translate(cw * 0.5, cy);
+        ctx.rotate(-0.06);
+
+        // Dark diagonal slash plate
+        ctx.fillStyle = 'rgba(7, 4, 18, 0.88)';
+        ctx.fillRect(-cw * 0.65, -58, cw * 1.3, 116);
+        // Top & bottom metallic highlight rails
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(-cw * 0.65, -58, cw * 1.3, 6);
+        ctx.fillRect(-cw * 0.65, 52, cw * 1.3, 6);
+        // Subtle inner cyan speed streak
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.22)';
+        ctx.fillRect(-cw * 0.65, -10, cw * 1.3, 4);
+
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#fbbf24';
-        ctx.shadowColor = '#f42a41';
-        ctx.shadowBlur = 15;
-        ctx.fillText(announceText, canvas.width / 2, 248);
+        ctx.textBaseline = 'middle';
+        ctx.font = 'italic 900 44px "Bungee", "Rajdhani", sans-serif';
+        ctx.lineWidth = 9;
+        ctx.strokeStyle = '#020617';
+        ctx.strokeText(announceText, 0, announceSubText ? -10 : 0);
+        ctx.fillStyle = '#fef9c3';
+        ctx.shadowColor = accentColor;
+        ctx.shadowBlur = 18;
+        ctx.fillText(announceText, 0, announceSubText ? -10 : 0);
 
         if (announceSubText) {
             ctx.shadowBlur = 0;
-            ctx.font = 'bold 18px "Hind Siliguri", "Rajdhani", sans-serif';
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillText(announceSubText, canvas.width / 2, 290);
+            ctx.font = '800 18px "Hind Siliguri", "Rajdhani", sans-serif';
+            ctx.fillStyle = accentColor;
+            ctx.fillText(announceSubText, 0, 30);
         }
         ctx.restore();
     }
