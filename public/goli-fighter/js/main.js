@@ -7,6 +7,7 @@
 import { createMatchSession, GROUND_Y } from './match-session.js';
 import { createArenaRenderer } from './arena-renderer.js';
 import { initFighterSprites, preloadMatchSprites, loadPropSprite } from './sprites.js';
+import { initPortraitManifest, preloadMatchPortraits } from './portraits.js';
 import { loadStageImage } from './data.js';
 import { sfx } from './sound.js';
 import { GoliEvents, safeGetStorage, isReducedMotion, getReducedShake } from './utils.js';
@@ -61,6 +62,7 @@ session.on('specialCue', (charId) => {
 });
 session.on('preloadAssets', ({ p1Id, p2Id, stageIndex }) => {
     preloadMatchSprites(p1Id, p2Id);
+    preloadMatchPortraits(p1Id, p2Id);
     loadPropSprite('bangla_tesla');
     loadStageImage(stageIndex);
 });
@@ -347,6 +349,7 @@ function bindInputs() {
 
 function boot() {
     initFighterSprites();
+    initPortraitManifest();
     broadcastStore = createBroadcastStore({
         search: window.location ? window.location.search : '',
         storage: (() => { try { return window.localStorage; } catch { return null; } })()

@@ -1,0 +1,19 @@
+{
+  "kader": {
+    "shout": "kader_shout.webp",
+    "victory": "kader_victory.webp"
+  },
+  "escobar": {
+    "shout": "escobar_shout.webp",
+    "victory": "escobar_victory.webp"
+  },
+  "haji": {
+    "shout": "haji_shout.webp",
+    "victory": "haji_victory.webp"
+  },
+  "bagh": {
+    "shout": "bagh_shout.webp",
+    "victory": "bagh_victory.webp"
+  },
+  "_note": "Drop transparent RGBA WebP files into public/goli-fighter/portraits/ and map filenames by data.js fighter id. Leave null for zero-404 graceful fallback."
+}

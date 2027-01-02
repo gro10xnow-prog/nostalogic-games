@@ -7,6 +7,7 @@ import { Fighter } from '../fighter.js';
 import { renderFighterRig } from '../arena-renderer.js';
 import { GROUND_Y, getDhakaStreetRank } from '../match-session.js';
 import { renderFighterPortraitToDataURL, loadFighterSprite } from '../sprites.js';
+import { getFighterPortrait } from '../portraits.js';
 import { sfx } from '../sound.js';
 import { downloadShareCard } from '../share-card.js';
 import { GoliEvents, safeGetStorage, isReducedMotion } from '../utils.js';
@@ -60,6 +61,20 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
         if (!c) return;
         var W = canvas.width, H = canvas.height;
         c.clearRect(0, 0, W, H);
+        var shoutImg = getFighterPortrait(char.id, 'shout');
+        if (shoutImg) {
+            var asp = shoutImg.naturalWidth / Math.max(1, shoutImg.naturalHeight);
+            var dh = Math.min(H - 12, W / Math.max(0.4, asp));
+            var dw = dh * asp;
+            c.save();
+            c.translate(W / 2, H);
+            if (facing < 0) c.scale(-1, 1);
+            c.shadowColor = playerNum === 1 ? '#facc15' : '#22d3ee';
+            c.shadowBlur = 22;
+            c.drawImage(shoutImg, -dw / 2, -dh, dw, dh);
+            c.restore();
+            return;
+        }
         try {
             var f = new Fighter(playerNum, char, 480, facing);
             f.josh = 0;        // no aura ring on the marquee
@@ -336,6 +351,20 @@ export function initMatchOverlays({ session, screenFlow, getBroadcastState }) {
 
         vctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
         vctx.fillRect(0, H - 26, W, 26);
+        var vicImg = getFighterPortrait(ftr.char.id, 'victory');
+        if (vicImg) {
+            var vasp = vicImg.naturalWidth / Math.max(1, vicImg.naturalHeight);
+            var vdh = Math.min(H - 18, (W - 24) / Math.max(0.4, vasp));
+            var vdw = vdh * vasp;
+            vctx.save();
+            vctx.translate(W / 2, H - 14);
+            if (curWinner.side === 'P2') vctx.scale(-1, 1);
+            vctx.shadowColor = isP1Win ? '#facc15' : '#22d3ee';
+            vctx.shadowBlur = 24;
+            vctx.drawImage(vicImg, -vdw / 2, -vdh, vdw, vdh);
+            vctx.restore();
+            return;
+        }
         try {
             var f = new Fighter(ftr.playerNum, ftr.char, 480, curWinner.side === 'P1' ? 1 : -1);
             f.josh = 0;        // no aura ring on the marquee

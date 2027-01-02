@@ -5,6 +5,7 @@
 
 import { CHARACTERS, COMBAT_CONFIG, STAGES, loadStageImage } from './data.js';
 import { FIGHTER_SPRITE_REGISTRY, PROP_SPRITE_REGISTRY, drawArticulatedLimb } from './sprites.js';
+import { getFighterPortrait } from './portraits.js';
 import { drawFitText, getReducedShake, isReducedMotion } from './utils.js';
 import { getDhakaStreetRank } from './match-session.js';
 
@@ -3521,11 +3522,26 @@ function drawHUD(ctx) {
             }
             ctx.restore();
 
-            // 4. Sliding hero sprite bust cut-in on caster side
+            // 4. Sliding hero cut-in on caster side (Step 5: prefers high-res `shout.webp` bust, falls back to combat sprite frame)
             if (caster && caster.char) {
+                const shoutImg = getFighterPortrait(caster.char.id, 'shout');
                 const entry = (typeof FIGHTER_SPRITE_REGISTRY !== 'undefined') ? FIGHTER_SPRITE_REGISTRY[caster.char.id] : null;
                 const frame = entry?.loaded && entry?.image && (entry.manifest?.frames?.special || entry.manifest?.frames?.idle);
-                if (frame) {
+                if (shoutImg) {
+                    const bustH = 440;
+                    const aspect = shoutImg.naturalWidth / Math.max(1, shoutImg.naturalHeight);
+                    const bustW = bustH * aspect;
+                    const targetX = isLeft ? 190 : cw - 190;
+                    const startX = isLeft ? -180 : cw + 180;
+                    const bx = reduced ? targetX : startX + (targetX - startX) * easeOut;
+                    ctx.save();
+                    ctx.translate(bx, ch);
+                    if (!isLeft) ctx.scale(-1, 1);
+                    ctx.shadowColor = '#facc15';
+                    ctx.shadowBlur = 28;
+                    ctx.drawImage(shoutImg, -bustW * 0.5, -bustH, bustW, bustH);
+                    ctx.restore();
+                } else if (frame) {
                     const bustH = 390;
                     const aspect = frame.w / Math.max(1, frame.h);
                     const bustW = bustH * aspect;
