@@ -10,8 +10,10 @@ import { FIGHTER_SPRITE_REGISTRY, renderFighterPortraitToDataURL } from '../spri
 import { sfx } from '../sound.js';
 import { GoliEvents, safeGetStorage, safeGetSession, safeSetSession, isReducedMotion } from '../utils.js';
 import { loadVideoManifest, getIntroPlaylist, playIntroSequence } from './intro-video.js';
+import { initLivingTitleMenu } from './living-title.js';
 
 export function initTitleScreen({ session }) {
+    try { initLivingTitleMenu(); } catch {}
 /********************************************************************
  * ARCADE MARQUEE TITLE SCREEN (presentation only — game logic untouched)
  * - Records read live from the game's own localStorage persistence.
