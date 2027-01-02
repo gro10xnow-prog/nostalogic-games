@@ -32,6 +32,10 @@ const PLAY_BUTTON_STYLES: Record<string, string> = {
   '08': 'bg-[#2FA84F] text-white',
   '09': 'bg-[#6C2BD9] text-white',
   '10': 'bg-[#0E7C7B] text-white',
+  '11': 'bg-[#E93A7D] text-white',
+  '12': 'bg-[#2FA84F] text-white',
+  '13': 'bg-[#FF9F1C] text-[#241E33]',
+  '14': 'bg-[#F5B301] text-[#241E33]',
 }
 
 export function GameCard({ game, onOpenWaitlist }: GameCardProps) {
@@ -39,21 +43,28 @@ export function GameCard({ game, onOpenWaitlist }: GameCardProps) {
     PLAY_BUTTON_STYLES[game.indexLabel] ?? 'bg-[#2FA84F] text-white'
 
   return (
-    <article className="festival-card group flex min-w-0 flex-col overflow-hidden">
-      <div className="festival-art-strip relative aspect-[16/10] w-full overflow-hidden bg-[#FFFBF2]">
+    <article className="festival-card group flex min-w-0 flex-col overflow-hidden transition duration-200 hover:-translate-y-1">
+      <div className="festival-art-strip relative aspect-[16/10] w-full overflow-hidden bg-[#070412]">
         {game.imageUrl ? (
           <img
             src={game.imageUrl}
             alt={game.title}
             loading="lazy"
-            className="block h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            decoding="async"
+            className="block h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="bg-alpana-dots flex h-full w-full flex-col items-center justify-center bg-[#241E33] px-4 text-center text-[#FFF3DC]">
-            <span className="rounded-full border border-[#FF9F1C] bg-[#FF9F1C]/20 px-3 py-1 font-display text-[11px] font-bold tracking-[0.18em] text-[#FF9F1C] uppercase">
+          <div
+            className="flex h-full w-full flex-col items-center justify-center px-4 text-center text-[#FFF3DC]"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 25%, #2b1055 0%, #0b0618 78%)',
+            }}
+          >
+            <span className="rounded-full border border-[#FACC15] bg-[#FACC15]/15 px-3 py-1 font-display text-[11px] font-bold tracking-[0.18em] text-[#FACC15] uppercase">
               {game.indexLabel} · DHAKA STREET ARCADE
             </span>
-            <span className="mt-2 font-display text-2xl font-extrabold tracking-tight">
+            <span className="mt-2 font-display text-2xl font-extrabold italic tracking-tight">
               {game.title}
             </span>
           </div>
