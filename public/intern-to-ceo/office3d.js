@@ -75,8 +75,20 @@
         floorMesh.rotation.x = -Math.PI / 2;
         scene.add(floorMesh);
 
+        // Woven Dhaka geometric center rug (echoes hero.webp)
+        var rugColors = ['#E93A7D', '#0E7C7B', '#FF9F1C', '#2FA84F'];
+        rugColors.forEach(function (col, idx) {
+          var strip = new THREE.Mesh(
+            new THREE.PlaneGeometry(5.6, 0.85),
+            new THREE.MeshLambertMaterial({ color: col }),
+          );
+          strip.rotation.x = -Math.PI / 2;
+          strip.position.set(0, 0.015, -0.5 + (idx - 1.5) * 0.85);
+          scene.add(strip);
+        });
+
         var grid = new THREE.GridHelper(14, 14, '#241E33', '#D6C4A3');
-        grid.position.y = 0.01;
+        grid.position.y = 0.02;
         scene.add(grid);
 
         var wallMat = new THREE.MeshLambertMaterial({ color: '#FFFBF2' });
@@ -96,14 +108,49 @@
 
         // Rickshaw-inspired wall art on back wall
         var artFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 0.08), trimMat);
-        artFrame.position.set(-2.6, 1.8, -5.82);
+        artFrame.position.set(-4.3, 1.8, -5.82);
         scene.add(artFrame);
         var artInner = new THREE.Mesh(
           new THREE.BoxGeometry(2.3, 0.95, 0.1),
           new THREE.MeshLambertMaterial({ color: '#E93A7D' }),
         );
-        artInner.position.set(-2.6, 1.8, -5.8);
+        artInner.position.set(-4.3, 1.8, -5.8);
         scene.add(artInner);
+        var artGold = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 0.55, 0.12),
+          new THREE.MeshLambertMaterial({ color: '#F5B301' }),
+        );
+        artGold.position.set(-4.3, 1.8, -5.79);
+        scene.add(artGold);
+
+        // Sunlit Dhaka Skyline Window overlooking teal rooftops & afternoon sky
+        var winFrame = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.85, 0.08), trimMat);
+        winFrame.position.set(0, 1.72, -5.82);
+        scene.add(winFrame);
+        var winSky = new THREE.Mesh(
+          new THREE.BoxGeometry(3.9, 1.55, 0.1),
+          new THREE.MeshBasicMaterial({ color: '#7DD3FC' }),
+        );
+        winSky.position.set(0, 1.72, -5.80);
+        scene.add(winSky);
+        var bldgSpec = [
+          [-1.4, 0.65, 0.45, '#0E7C7B'],
+          [-0.8, 0.95, 0.52, '#2FA84F'],
+          [-0.15, 0.72, 0.48, '#D97757'],
+          [0.5, 1.05, 0.55, '#0E7490'],
+          [1.2, 0.68, 0.5, '#F59E0B'],
+        ];
+        bldgSpec.forEach(function (b) {
+          var mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(b[2], b[1], 0.12),
+            new THREE.MeshBasicMaterial({ color: b[3] }),
+          );
+          mesh.position.set(b[0], 0.95 + b[1] * 0.5, -5.78);
+          scene.add(mesh);
+        });
+        var winMullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.65, 0.13), trimMat);
+        winMullion.position.set(0, 1.72, -5.76);
+        scene.add(winMullion);
 
         // 1. KAJ Workstation (desk + monitor + file stack)
         var kajGroup = new THREE.Group();

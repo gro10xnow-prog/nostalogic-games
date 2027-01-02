@@ -3,8 +3,9 @@ const GOLI_CACHE_NAME = 'nostalogic-goli-v34'
 const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v3'
 const CRICKET_CACHE_NAME = 'nostalogic-cricket-v3'
 const MAYOR_CACHE_NAME = 'nostalogic-mayor-v4'
+const INTERN_CACHE_NAME = 'nostalogic-intern-v1'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
-const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME, CRICKET_CACHE_NAME, MAYOR_CACHE_NAME])
+const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME, CRICKET_CACHE_NAME, MAYOR_CACHE_NAME, INTERN_CACHE_NAME])
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -136,6 +137,20 @@ self.addEventListener('fetch', (event) => {
     path.startsWith('/mayor-of-dhaka/')
   ) {
     event.respondWith(staleWhileRevalidate(event, event.request, MAYOR_CACHE_NAME))
+    return
+  }
+
+  if (path.startsWith('/intern-to-ceo/assets/')) {
+    event.respondWith(cacheFirst(event.request, INTERN_CACHE_NAME))
+    return
+  }
+
+  if (
+    path === '/intern-to-ceo/' ||
+    path === '/intern-to-ceo/index.html' ||
+    path.startsWith('/intern-to-ceo/')
+  ) {
+    event.respondWith(staleWhileRevalidate(event, event.request, INTERN_CACHE_NAME))
     return
   }
 

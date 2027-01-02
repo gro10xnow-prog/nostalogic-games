@@ -197,7 +197,7 @@ export const GAMES_SLATE: readonly GameEntry[] = [
     statusTone: 'live',
     category: 'sim',
     description:
-      'Bangladesh Edition branching career sim — climb from Dhaka intern to CEO.',
+      'Bangladesh Edition career sim — 14 Dhaka dilemmas, 30s 3D office shift & downloadable 9:16 CEO Certificate.',
     playUrl: INTERN_TO_CEO_URL,
     launchTarget: '_self',
     imageUrl: '/intern-to-ceo/assets/hero.webp',

@@ -136,6 +136,14 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
   .bars{grid-template-columns:1fr 1fr}
   .kit,.ceo-types{grid-template-columns:1fr}
 }
+@media(max-width:600px){
+  .topbar-in{padding:8px 12px;gap:8px}
+  .topbar-title{font-size:12px;letter-spacing:.04em}
+  #authStatusPill{display:none}
+  .hub-back{padding:5px 10px;font-size:12px}
+  #muteAudioBtn{padding:4px 8px;font-size:11px}
+}
+.best-pill{margin-top:8px;background:#FFF3DC;color:#241E33;border:1.5px dashed #241E33;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -203,6 +211,7 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
       <label class="small" for="playerName" style="font-weight:700;display:block;margin-top:14px">Tomar naam</label>
       <input class="name-input" id="playerName" value="Tanvir" maxlength="18" oninput="updateName()">
       <div class="post-badge">Current Post: <span id="currentPost">Intern</span></div>
+      <div class="best-pill" id="bestBadge">Best: Intern · 🔥 Streak 0</div>
 
       <div class="stat"><div class="stat-row"><span>💼 Kaj (Actual Work)</span><span id="v-kaj">20</span></div><div class="stat-track"><div class="stat-fill" id="f-kaj" style="width:20%;background:#0A8A67"></div></div></div>
       <div class="stat"><div class="stat-row"><span>🛢️ Tel &amp; Network</span><span id="v-tel">10</span></div><div class="stat-track"><div class="stat-fill" id="f-tel" style="width:10%;background:#FFB81C"></div></div></div>
@@ -233,10 +242,10 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
         <div id="office3d-canvas" style="width:100%;height:260px;position:relative;cursor:pointer;touch-action:none;"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 12px;border-top:2px solid #241E33;background:#FFFBF2;">
           <div style="display:flex;align-items:center;gap:4px;" aria-label="Movement controls">
-            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(-1,0)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">◀</button>
-            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(0,-1)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▲</button>
-            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(0,1)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▼</button>
-            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(1,0)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▶</button>
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(-1,0)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" onpointercancel="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">◀</button>
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(0,-1)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" onpointercancel="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▲</button>
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(0,1)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" onpointercancel="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▼</button>
+            <button type="button" onpointerdown="if(office3d)office3d.setJoystickVector(1,0)" onpointerup="if(office3d)office3d.setJoystickVector(0,0)" onpointerleave="if(office3d)office3d.setJoystickVector(0,0)" onpointercancel="if(office3d)office3d.setJoystickVector(0,0)" style="cursor:pointer;min-height:34px;min-width:34px;border:1.5px solid #241E33;background:#fff;border-radius:8px;font-weight:800;">▶</button>
           </div>
           <div style="display:flex;flex:1 1 200px;gap:6px;">
             <button type="button" onclick="CorporateEngine.performStationAction('kaj')" style="cursor:pointer;flex:1;min-height:36px;border:1.5px solid #241E33;background:#0E7C7B;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">💻 KAJ</button>
@@ -268,6 +277,7 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
         <div class="delta" style="justify-content:center" id="finalStats"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px">
           <button class="btn btn-primary" onclick="restartGame()">↺ Abar Khelo, Abar CEO Hao</button>
+          <button type="button" class="btn btn-ghost" id="dlCertBtn" onclick="downloadCeoCertificate()" style="border-color:#0E7C7B;color:#0E7C7B;">📸 Download Certificate (9:16)</button>
           <button type="button" class="btn btn-ghost" onclick="shareToWhatsApp()" style="border-color:#2FA84F;color:#2FA84F;">📲 Share to WhatsApp</button>
           <a class="btn btn-ghost" href="#ceo-types">Shob CEO Type Dekho</a>
         </div>
@@ -320,6 +330,7 @@ footer{padding:26px 0 34px;border-top:2px solid var(--ink);color:var(--muted);fo
 <script src="assets/Tone.js"></script>
 <script src="scenarios.js"></script>
 <script src="audio.js"></script>
+<script src="share-card.js"></script>
 <script src="office3d.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -367,6 +378,13 @@ window.CorporateEngine.bind({
     if(md) md.style.display = info.mdActive ? 'block' : 'none';
   }
 });
+function renderBest(){
+  var el=document.getElementById('bestBadge');
+  if(!el || !window.CorporateEngine || !window.CorporateEngine.getBestProgress) return;
+  var bp=window.CorporateEngine.getBestProgress();
+  var rName=RANKS[Math.min(RANKS.length-1, bp.bestRank||0)]||'Intern';
+  el.textContent='Best: '+rName+' · 🔥 Streak '+(bp.bestStreak||0);
+}
 function updateName(){var n=document.getElementById('playerName').value.trim()||'Tanvir';document.getElementById('avatar').textContent=n.charAt(0).toUpperCase();document.getElementById('certName').textContent=n}
 function renderLadder(){var el=document.getElementById('ladder');el.innerHTML='';RANKS.forEach(function(r,i){var li=document.createElement('li');if(i<state.rank)li.className='done';if(i===state.rank)li.className='now';li.innerHTML='<span class="dot">'+(i+1)+'</span>'+r+(i===8?' 👑':'');el.appendChild(li)})}
 function renderStats(){[['kaj',state.kaj],['tel',state.tel],['pop',state.pop],['pat',state.pat]].forEach(function(p){document.getElementById('v-'+p[0]).textContent=p[1];document.getElementById('f-'+p[0]).style.width=p[1]+'%'})}
@@ -405,7 +423,7 @@ function pick(choice,btn){
   document.getElementById('oDelta').innerHTML=d.map(function(x){return '<span>'+x+'</span>'}).join('');
   document.getElementById('outcome').classList.add('show');
   document.getElementById('nextBtn').classList.add('show');
-  renderStats();renderLadder();document.getElementById('currentPost').textContent=RANKS[state.rank];
+  renderStats();renderLadder();renderBest();document.getElementById('currentPost').textContent=RANKS[state.rank];
   if(newRank>oldRank){if(window.CorporateAudio)window.CorporateAudio.play('promo');showToast('🎉 Promotion! Ekhon tumi: '+RANKS[newRank])}
   if(newRank>=5 && oldRank<5){window.CorporateEngine.claimMilestone('manager5',3,{rank:newRank,kaj:state.kaj,tel:state.tel,pop:state.pop});}
   if(state.pat<=15){showToast('⚠️ Dhoirjo pray shesh! Cha break nao.')}
@@ -445,6 +463,18 @@ function showEnding(){
   document.getElementById('ending').classList.add('show');
   updateName();showToast('🏆 Obhinondon! Tumi CEO!');
 }
+function downloadCeoCertificate(){
+  if(!window.CorporateShareCard) return;
+  var name=(document.getElementById('certName')||{}).textContent||'Tanvir';
+  var title=(document.getElementById('endTitle')||{}).textContent||'Complete CEO';
+  var text=(document.getElementById('endText')||{}).textContent||'';
+  window.CorporateShareCard.download({
+    name:name, title:title, text:text,
+    kaj:state.kaj, tel:state.tel, pop:state.pop, pat:state.pat,
+    bestStreak:state.bestStreak||0, badges:state.badges||[]
+  });
+  showToast('📸 9:16 CEO Certificate downloaded!');
+}
 function shareToWhatsApp(){
   var title=(document.getElementById('endTitle')||{}).textContent||'CEO';
   var name=(document.getElementById('certName')||{}).textContent||'Player';
@@ -454,16 +484,36 @@ function shareToWhatsApp(){
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');
 }
 function restartGame(){
-  state={idx:0,kaj:20,tel:10,pop:15,pat:70,cha:2,badges:[],rank:0};
-  document.getElementById('chaCount').textContent='Cha remaining today: 2';
+  window.CorporateEngine.reset();
+  state = window.CorporateEngine.state;
+  document.getElementById('chaCount').textContent='Cha remaining today: '+state.cha;
   document.getElementById('playArea').style.display='block';
   document.getElementById('ending').classList.remove('show');
-  renderScenario();updateName();
+  renderScenario();updateName();renderBest();
   document.getElementById('game').scrollIntoView({behavior:'smooth'});
 }
-renderScenario();updateName();
+window.addEventListener('keydown',function(e){
+  var tag=(e.target && e.target.tagName || '').toLowerCase();
+  if(tag==='input'||tag==='textarea') return;
+  var k=e.key;
+  if(k==='1'){window.CorporateEngine.performStationAction('kaj');}
+  else if(k==='2'){window.CorporateEngine.performStationAction('cha');}
+  else if(k==='3'){window.CorporateEngine.performStationAction('tel');}
+  else if(office3d && office3d.setJoystickVector){
+    if(k==='a'||k==='A'||k==='ArrowLeft') office3d.setJoystickVector(-1,0);
+    else if(k==='d'||k==='D'||k==='ArrowRight') office3d.setJoystickVector(1,0);
+    else if(k==='w'||k==='W'||k==='ArrowUp') office3d.setJoystickVector(0,-1);
+    else if(k==='s'||k==='S'||k==='ArrowDown') office3d.setJoystickVector(0,1);
+  }
+});
+window.addEventListener('keyup',function(e){
+  var k=e.key;
+  if(office3d && office3d.setJoystickVector && ['a','A','d','D','w','W','s','S','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(k)>=0){
+    office3d.setJoystickVector(0,0);
+  }
+});
+renderScenario();updateName();renderBest();
 </script>
-<a href="/" style="position:fixed;top:10px;right:12px;z-index:9999;background:#070B12;color:#00F0FF;border:1px solid rgba(0,240,255,0.45);padding:5px 10px;border-radius:8px;font:700 11px system-ui;text-decoration:none;">← HUB</a>
 <script src="/js/nostalogic-bridge.js"></script>
 <script>
 (function(){
