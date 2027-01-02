@@ -5,8 +5,9 @@ const CRICKET_CACHE_NAME = 'nostalogic-cricket-v3'
 const MAYOR_CACHE_NAME = 'nostalogic-mayor-v4'
 const INTERN_CACHE_NAME = 'nostalogic-intern-v1'
 const GRID_CACHE_NAME = 'nostalogic-grid-v1'
+const BAARI_CACHE_NAME = 'nostalogic-baari-v1'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
-const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME, CRICKET_CACHE_NAME, MAYOR_CACHE_NAME, INTERN_CACHE_NAME, GRID_CACHE_NAME])
+const ACTIVE_CACHES = new Set([CACHE_NAME, GOLI_CACHE_NAME, SUPERLEAGUE_CACHE_NAME, CRICKET_CACHE_NAME, MAYOR_CACHE_NAME, INTERN_CACHE_NAME, GRID_CACHE_NAME, BAARI_CACHE_NAME])
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -166,6 +167,20 @@ self.addEventListener('fetch', (event) => {
     path.startsWith('/grid-racing/')
   ) {
     event.respondWith(staleWhileRevalidate(event, event.request, GRID_CACHE_NAME))
+    return
+  }
+
+  if (path === '/baari-jai/hero.webp') {
+    event.respondWith(cacheFirst(event.request, BAARI_CACHE_NAME))
+    return
+  }
+
+  if (
+    path === '/baari-jai/' ||
+    path === '/baari-jai/index.html' ||
+    path.startsWith('/baari-jai/')
+  ) {
+    event.respondWith(staleWhileRevalidate(event, event.request, BAARI_CACHE_NAME))
     return
   }
 
