@@ -601,6 +601,7 @@
         State.cityId = cityId === 'dhaka-south' ? 'dhaka-south' : 'dhaka-north';
         State.cityName = (CITIES[State.cityId] || CITIES['dhaka-north']).name;
         this.resetCityOnly();
+        if (typeof Renderer !== 'undefined' && Renderer.seedBoats) Renderer.seedBoats();
         State.started = true;
         document.getElementById('title-overlay').classList.add('hidden');
         this.closeModals();
@@ -1153,6 +1154,7 @@
 
     window.onload = () => {
       MapGen.createFresh();
+      if (typeof SpriteBank !== 'undefined') SpriteBank.init();
       Renderer.init();
       Input.init();
       UI.init();

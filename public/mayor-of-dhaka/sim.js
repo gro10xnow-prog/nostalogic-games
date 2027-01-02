@@ -70,6 +70,22 @@
             State.grid[y][16].type = State.grid[y][16].type === TILE.WATER ? TILE.BRIDGE : TILE.ROAD;
           }
           State.grid[9][12].type = TILE.TOWNHALL;
+
+          // Cozy Old Dhaka starter neighborhood (safe power/water budget)
+          const southStarter = [
+            [10, 9, TILE.BAZAAR, 0],
+            [14, 9, TILE.MOSQUE, 0],
+            [9, 9, TILE.RES, 1],
+            [11, 11, TILE.RES, 1],
+            [13, 11, TILE.COM, 1],
+            [10, 11, TILE.RICKSHAW_STAND, 0]
+          ];
+          for (const [sx, sy, stp, slv] of southStarter) {
+            if (Iso.inBounds(sx, sy) && State.grid[sy][sx].type === TILE.GRASS) {
+              State.grid[sy][sx].type = stp;
+              State.grid[sy][sx].level = slv;
+            }
+          }
         } else {
           const lakeCoords = [
             [7,15],[8,15],[9,15],[10,15],[11,15],[12,15],[13,15],[14,15],[15,15],
@@ -89,6 +105,22 @@
           }
 
           State.grid[10][12].type = TILE.TOWNHALL;
+
+          // Cozy Hatirjheel starter neighborhood (frame 1 looks alive & safe on power/water!)
+          const northStarter = [
+            [10, 10, TILE.BAZAAR, 0],
+            [14, 10, TILE.MOSQUE, 0],
+            [9, 10, TILE.RES, 1],
+            [13, 12, TILE.RES, 1],
+            [14, 12, TILE.COM, 1],
+            [10, 12, TILE.RICKSHAW_STAND, 0]
+          ];
+          for (const [sx, sy, stp, slv] of northStarter) {
+            if (Iso.inBounds(sx, sy) && State.grid[sy][sx].type === TILE.GRASS) {
+              State.grid[sy][sx].type = stp;
+              State.grid[sy][sx].level = slv;
+            }
+          }
         }
 
         for (let y = 0; y < Config.GRID_SIZE; y++) {
@@ -737,6 +769,7 @@
         State.treasury -= check.cost;
         t.type = check.override ?? State.activeTool.tile;
         t.level = 0;
+        t.spawnTime = (typeof performance !== 'undefined' ? performance.now() : Date.now());
         FX.spawnDust(gx, gy);
         FX.addPopup(gx, gy, `-৳ ${check.cost}`, '#F5C518');
         if (typeof AudioSys !== 'undefined') AudioSys.playBuild((this.pitchStep++) % 6);

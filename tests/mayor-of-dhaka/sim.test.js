@@ -116,7 +116,9 @@ describe('Mayor of Dhaka simulation engine', () => {
     expect(m.State.loadShedding).toBe(true)
 
     const pwrPlot = findGrassTile(m)
-    pwrPlot.type = m.TILE.POWER // +120 MW => 160 MW total
+    pwrPlot.type = m.TILE.POWER // +120 MW
+    const pwrPlot2 = findGrassTile(m)
+    pwrPlot2.type = m.TILE.POWER // +120 MW (safely covers starter + 10 Lv2 IND)
     m.Sim.recalculateAll()
     expect(m.State.powerCap).toBeGreaterThanOrEqual(m.State.powerUse)
     expect(m.State.loadShedding).toBe(false)
@@ -155,12 +157,30 @@ describe('Mayor of Dhaka simulation engine', () => {
     }
   })
 
-  it('ships valid hero WebP asset, share-card.js, and removes portrait-guard lock', () => {
+  it('ships valid hero WebP asset, share-card.js, 10 diorama sprites, and removes portrait-guard lock', () => {
     const dir = path.resolve('public/mayor-of-dhaka')
     const heroPath = path.join(dir, 'images', 'hero-dhaka.webp')
     expect(fs.existsSync(heroPath)).toBe(true)
     expect(fs.statSync(heroPath).size).toBeLessThan(250 * 1024)
     expect(fs.existsSync(path.join(dir, 'share-card.js'))).toBe(true)
+    expect(fs.existsSync(path.join(dir, 'sprites.js'))).toBe(true)
+    const spriteNames = [
+      'townhall.webp',
+      'townhall_rickshaw.webp',
+      'mosque.webp',
+      'bazaar.webp',
+      'hospital.webp',
+      'school.webp',
+      'res_lv3.webp',
+      'com_lv3.webp',
+      'ind_lv2.webp',
+      'mrt_station.webp',
+    ]
+    for (const file of spriteNames) {
+      const spPath = path.join(dir, 'images', 'sprites', file)
+      expect(fs.existsSync(spPath)).toBe(true)
+      expect(fs.statSync(spPath).size).toBeLessThan(90 * 1024)
+    }
     const css = fs.readFileSync(path.join(dir, 'styles.css'), 'utf8')
     expect(css).toContain('#portrait-guard { display: none !important; }')
     expect(css).toContain('@media (orientation: portrait)')
