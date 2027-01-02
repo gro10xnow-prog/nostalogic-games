@@ -19,16 +19,28 @@ import { bindAuctionView, renderAuctionView, openSquadModal, bindBoardView, rend
 import { bindLedgerSeasonChamp, renderLedger, renderSeason, renderChampion } from './ui/ledger-season-champ.js';
 
 const TOK_KEY = 'ccl_client_token_v1';
+const HOST_STATE_PREFIX = 'ccl_host_room_';
 const DIFF_KEY = 'ccl_bot_diff_v1';
 const PACE_KEY = 'ccl_pace_v1';
 const NAME_KEY = 'ccl_coach_name_v1';
 
 const getToken = () => {
   try {
-    let t = sessionStorage.getItem(TOK_KEY);
-    if (!t) { t = 'ccl_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem(TOK_KEY, t); }
+    let t = localStorage.getItem(TOK_KEY) || sessionStorage.getItem(TOK_KEY);
+    if (!t) { t = 'ccl_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+    localStorage.setItem(TOK_KEY, t);
+    sessionStorage.setItem(TOK_KEY, t);
     return t;
   } catch { return 'ccl_' + Math.random().toString(36).slice(2, 10); }
+};
+const saveHostRoomState = (code, data) => {
+  try { if (code && data) localStorage.setItem(HOST_STATE_PREFIX + code, JSON.stringify(data)); } catch {}
+};
+const loadHostRoomState = (code) => {
+  try { const raw = code ? localStorage.getItem(HOST_STATE_PREFIX + code) : null; return raw ? JSON.parse(raw) : null; } catch { return null; }
+};
+const clearHostRoomState = (code) => {
+  try { if (code) localStorage.removeItem(HOST_STATE_PREFIX + code); } catch {}
 };
 const readPref = (k, ok, fb) => { try { const v = localStorage.getItem(k); return ok.includes(v) ? v : fb; } catch { return fb; } };
 const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -194,22 +206,30 @@ function finishSolo() {
   setScreen('ledger'); renderActive();
 }
 
-function teardownRoom() {
+function teardownRoom({ clearSaved = false } = {}) {
   clearAllTimers();
+  if (clearSaved && app.room && app.isHost) clearHostRoomState(app.room.getRoomCode());
   if (app.room) { app.room.close(); app.room = null; }
   app.roomSnap = null; app.isBoardSpec = false;
   document.getElementById('hostDisconnectOverlay').hidden = true;
+  if (clearSaved && window.history?.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
 }
 
-function openRoom({ role, roomCode, boardOnly = false }) {
+function openRoom({ role, roomCode, boardOnly = false, initialState = null }) {
   teardownRoom();
   app.mode = 'room'; app.isHost = role === 'host'; app.isBoardSpec = role === 'guest' && boardOnly; app.rewardClaimed = false;
   app.room = createRoomController({
     role, roomCode, clientToken: app.token, displayName: app.name, isBoardSpectator: app.isBoardSpec,
-    players: CRICKET_PLAYERS, pace: app.pace, botDifficulty: app.diff,
+    players: CRICKET_PLAYERS, pace: app.pace, botDifficulty: app.diff, initialState,
     onState: (snap) => {
       app.roomSnap = snap;
       if (snap.myClubId) app.myClubId = snap.myClubId;
+      if (app.isHost && app.room) {
+        const exported = app.room.exportRoomState();
+        if (exported) saveHostRoomState(app.room.getRoomCode(), exported);
+      }
       document.getElementById('hostDisconnectOverlay').hidden = !snap.hostDisconnected;
       document.getElementById('pauseOverlay').hidden = !snap.paused || app.screen === 'doors';
       const target = (app.isBoardSpec && snap.phase === 'auction') || (app.boardOpen && snap.phase === 'auction') ? 'board' : snap.phase;
@@ -221,19 +241,28 @@ function openRoom({ role, roomCode, boardOnly = false }) {
       renderActive();
     },
     onEvent: (ev) => {
+      if (ev.type === 'room_not_found') {
+        toast(`No live host found for room ${ev.roomCode} — check the code or ask the host to reopen.`);
+        teardownRoom({ clearSaved: true }); app.mode = 'solo'; app.isHost = true; setScreen('doors');
+        return;
+      }
       if (ev.type === 'rejected') { toast(ev.reason || 'Action rejected'); return; }
       sfx.play(ev.type, ev);
     },
     onStatus: () => { if (app.screen === 'lobby') renderActive(); }
   });
   app.room.connect();
+  if (app.isHost && window.history?.replaceState) {
+    window.history.replaceState(null, '', `${window.location.pathname}?room=${app.room.getRoomCode()}&host=1`);
+  }
   if (app.isHost) {
     app.timers.push(setInterval(() => app.room?.tickHostSecond(), 1000));
     app.timers.push(setInterval(() => app.room?.tryHostBotBid(), 1400));
   } else {
-    app.timers.push(setInterval(() => { app.room?.sendPing(); app.room?.checkHostHeartbeat(); }, 3000));
+    app.timers.push(setInterval(() => { app.room?.sendPing(); app.room?.checkHostHeartbeat(); }, 2000));
   }
-  setScreen(boardOnly ? 'board' : 'lobby');
+  const startScreen = boardOnly ? 'board' : (initialState?.phase || 'lobby');
+  setScreen(startScreen);
   renderActive();
 }
 
@@ -255,8 +284,8 @@ function boot() {
   document.getElementById('btn-toggle-sfx')?.addEventListener('click', () => { sfx.toggleMute(); updateSfxBtn(); });
   document.getElementById('btn-open-pause')?.addEventListener('click', () => togglePause(true));
   document.getElementById('btn-pause-resume')?.addEventListener('click', () => togglePause(false));
-  document.getElementById('btn-pause-home')?.addEventListener('click', () => { togglePause(false); teardownRoom(); app.mode = 'solo'; app.isHost = true; setScreen('doors'); });
-  document.getElementById('btn-disconnect-home')?.addEventListener('click', () => { teardownRoom(); app.mode = 'solo'; app.isHost = true; setScreen('doors'); });
+  document.getElementById('btn-pause-home')?.addEventListener('click', () => { togglePause(false); teardownRoom({ clearSaved: true }); app.mode = 'solo'; app.isHost = true; setScreen('doors'); });
+  document.getElementById('btn-disconnect-home')?.addEventListener('click', () => { teardownRoom({ clearSaved: true }); app.mode = 'solo'; app.isHost = true; setScreen('doors'); });
   document.getElementById('btn-continue-solo')?.addEventListener('click', () => {
     const fork = app.room?.continueSoloFromSnapshot();
     teardownRoom(); app.mode = 'solo'; app.isHost = true;
@@ -285,7 +314,12 @@ function boot() {
       openRoom({ role: 'guest', roomCode: code });
     },
     onPlaySolo: () => { teardownRoom(); app.mode = 'solo'; app.isHost = true; setScreen('lobby'); renderActive(); },
-    onChangeName: (v) => { app.name = String(v || 'Coach').trim().slice(0, 24) || 'Coach'; savePref(NAME_KEY, app.name); },
+    onChangeName: (v) => {
+      app.name = String(v || 'Coach').trim().slice(0, 24) || 'Coach';
+      savePref(NAME_KEY, app.name);
+      if (app.mode === 'room' && app.room) app.room.renameCoach(app.name);
+      else renderActive();
+    },
     onSetDiff: (d) => { app.diff = d; savePref(DIFF_KEY, d); if (app.mode === 'room') app.room?.setRoomOptions({ botDifficulty: d }); else if (app.soloAuction) applyDifficultyPreset(app.soloAuction, d); renderActive(); },
     onSetPace: (p) => { app.pace = p; savePref(PACE_KEY, p); if (app.mode === 'room') app.room?.setRoomOptions({ pace: p }); else if (app.soloAuction) applyPacePreset(app.soloAuction, p); renderActive(); },
     onCopyLink: async () => {
@@ -298,7 +332,7 @@ function boot() {
       else { if (!app.soloAuction) startSoloAuction(); setScreen('board'); }
       renderActive();
     },
-    onBack: () => { teardownRoom(); app.mode = 'solo'; app.isHost = true; setScreen('doors'); },
+    onBack: () => { teardownRoom({ clearSaved: true }); app.mode = 'solo'; app.isHost = true; setScreen('doors'); },
     onStart: () => { if (app.mode === 'room' && app.room) app.room.startAuction(); else startSoloAuction(); }
   });
 
@@ -392,8 +426,15 @@ function boot() {
 
   const params = new URLSearchParams(window.location.search);
   const rc = normalizeRoomCode(params.get('room'));
-  if (rc.length === 6) openRoom({ role: 'guest', roomCode: rc, boardOnly: params.get('board') === '1' });
-  else setScreen('doors');
+  if (rc.length === 6) {
+    const savedHost = params.get('host') === '1' ? loadHostRoomState(rc) : null;
+    if (savedHost && savedHost.roomCode === rc) {
+      openRoom({ role: 'host', roomCode: rc, initialState: savedHost });
+      toast(`Restored live room ${rc} after reload!`);
+    } else {
+      openRoom({ role: 'guest', roomCode: rc, boardOnly: params.get('board') === '1' });
+    }
+  } else setScreen('doors');
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

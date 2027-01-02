@@ -29,6 +29,7 @@ import {
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const HOST_SILENCE_MS = 12000;
 const GUEST_OFFLINE_MS = 8000;
+const JOIN_TIMEOUT_MS = 6000;
 
 export function generateRoomCode(rng = Math.random) {
   let out = '';
@@ -55,6 +56,7 @@ export function createRoomController({
   players = [],
   pace = 'standard',
   botDifficulty = 'rival',
+  initialState = null,
   rng = Math.random,
   channelFactory = createRealtimeChannel,
   nowFn = () => Date.now(),
@@ -66,33 +68,61 @@ export function createRoomController({
   const topic = `realtime:ccl:${code}`;
   let channel = null;
   let wsStatus = 'idle';
-  let seq = 0;
+  let seq = initialState?.seq || 0;
   let lastAcceptedSeq = -1;
   let lastHostHeardAt = nowFn();
+  let hasHeardHost = false;
+  let joinAttemptedAt = 0;
+  let joinTimeoutFired = false;
   let hostDisconnected = false;
 
-  let phase = 'lobby';
-  let roomPace = PACE_PRESETS[pace] ? pace : 'standard';
-  let roomDiff = BOT_DIFFICULTIES[botDifficulty] ? botDifficulty : 'rival';
-  let paused = false;
+  let phase = initialState?.phase || 'lobby';
+  let roomPace = PACE_PRESETS[initialState?.pace || pace] ? (initialState?.pace || pace) : 'standard';
+  let roomDiff = BOT_DIFFICULTIES[initialState?.botDifficulty || botDifficulty] ? (initialState?.botDifficulty || botDifficulty) : 'rival';
+  let paused = Boolean(initialState?.paused);
 
   const seats = new Map();
-  let clubs = cloneInitialFranchises();
-  let auction = null;
-  let season = null;
+  let clubs = initialState?.clubs ? initialState.clubs.map((c) => ({ ...c, squad: [...(c.squad || [])] })) : cloneInitialFranchises();
+  let auction = initialState?.auction
+    ? {
+      ...initialState.auction,
+      clubs: (initialState.auction.clubs || []).map((c) => ({ ...c, squad: [...(c.squad || [])] })),
+      passedClubIds: new Set(Array.isArray(initialState.auction.passedClubIds) ? initialState.auction.passedClubIds : []),
+      humanClubIds: new Set(Array.isArray(initialState.auction.humanClubIds) ? initialState.auction.humanClubIds : []),
+      rng
+    }
+    : null;
+  let season = initialState?.season || null;
   let latestSnapshot = null;
 
   if (role === 'host') {
-    seats.set(clientToken, {
-      token: clientToken,
-      name: String(displayName || 'Host Coach').slice(0, 24),
-      clubId: isBoardSpectator ? null : 'f1',
-      stadium: 'Mirpur Thunderdome',
-      ready: true,
-      lastSeenAt: nowFn(),
-      isHost: true,
-      isSpectator: Boolean(isBoardSpectator)
-    });
+    if (Array.isArray(initialState?.members) && initialState.members.length > 0) {
+      initialState.members.forEach((m) => {
+        if (!m?.token) return;
+        seats.set(m.token, {
+          token: m.token,
+          name: String(m.name || 'Coach').slice(0, 24),
+          clubId: m.clubId || null,
+          stadium: m.stadium || 'Mirpur Thunderdome',
+          ready: Boolean(m.ready),
+          lastSeenAt: nowFn(),
+          isHost: m.token === clientToken || Boolean(m.isHost),
+          isSpectator: Boolean(m.isSpectator)
+        });
+      });
+    }
+    if (!seats.has(clientToken)) {
+      seats.set(clientToken, {
+        token: clientToken,
+        name: String(displayName || 'Host Coach').slice(0, 24),
+        clubId: isBoardSpectator ? null : 'f1',
+        stadium: 'Mirpur Thunderdome',
+        ready: true,
+        lastSeenAt: nowFn(),
+        isHost: true,
+        isSpectator: Boolean(isBoardSpectator)
+      });
+    }
   }
 
   function makeFullSnapshot() {
@@ -170,6 +200,8 @@ export function createRoomController({
     if (typeof incomingSeq === 'number' && incomingSeq < lastAcceptedSeq) return;
     if (typeof incomingSeq === 'number') lastAcceptedSeq = incomingSeq;
     lastHostHeardAt = nowFn();
+    hasHeardHost = true;
+    joinTimeoutFired = false;
     hostDisconnected = false;
     phase = snap.phase || phase;
     roomPace = snap.pace || roomPace;
@@ -236,6 +268,15 @@ export function createRoomController({
       if (channel && channel.getStatus() === 'joined') channel.sendBroadcast('ccl_msg', nextEnv('presence_pong', { clientToken: tok }));
       return;
     }
+    if (type === 'rename_coach') {
+      const clean = String(payload?.name || '').trim().slice(0, 24);
+      if (clean) {
+        seat.name = clean;
+        syncManagers();
+        hostBroadcast(phase === 'lobby' ? 'lobby_state' : 'state_snapshot', { snapshot: makeFullSnapshot() });
+      }
+      return;
+    }
     if (type === 'claim_club' && phase === 'lobby' && !seat.isSpectator) {
       const taken = [...seats.values()].some((s) => s.token !== tok && !s.isSpectator && s.clubId === payload.clubId);
       if (!taken && clubs.some((c) => c.id === payload.clubId)) {
@@ -289,7 +330,7 @@ export function createRoomController({
   function handleGuestIncoming(env) {
     if (!env || typeof env !== 'object') return;
     const { type, seq: incomingSeq, payload } = env;
-    if (type === 'presence_pong') { if (payload?.clientToken === clientToken) lastHostHeardAt = nowFn(); return; }
+    if (type === 'presence_pong') { if (payload?.clientToken === clientToken) { lastHostHeardAt = nowFn(); hasHeardHost = true; } return; }
     if (typeof incomingSeq === 'number' && incomingSeq < lastAcceptedSeq) return;
     if (type === 'welcome_snapshot' || type === 'state_snapshot') {
       if (payload?.targetToken && payload.targetToken !== clientToken) return;
@@ -322,8 +363,10 @@ export function createRoomController({
         wsStatus = st;
         onStatus(st);
         if (st === 'joined') {
-          if (role === 'guest') guestSend('join_request', { clientToken, name: displayName, isBoardSpectator });
-          else hostBroadcast('state_snapshot', { targetToken: null, snapshot: makeFullSnapshot() });
+          if (role === 'guest') {
+            if (!joinAttemptedAt) joinAttemptedAt = nowFn();
+            guestSend('join_request', { clientToken, name: displayName, isBoardSpectator });
+          } else hostBroadcast('state_snapshot', { targetToken: null, snapshot: makeFullSnapshot() });
         }
       },
       onEvent: (ev, data) => {
@@ -453,9 +496,44 @@ export function createRoomController({
     requestSwap: (starterName, benchName) => role === 'host' ? handleHostIncoming('request_swap', { clientToken, starterName, benchName }) : guestSend('request_swap', { clientToken, starterName, benchName }),
     requestBalance: (balance) => role === 'host' ? handleHostIncoming('request_balance', { clientToken, balance }) : guestSend('request_balance', { clientToken, balance }),
     sendPing: () => { if (role === 'guest') guestSend('presence_ping', { clientToken }); },
+    renameCoach: (newName) => {
+      const clean = String(newName || '').trim().slice(0, 24);
+      if (!clean) return;
+      if (role === 'host') handleHostIncoming('rename_coach', { clientToken, name: clean });
+      else guestSend('rename_coach', { clientToken, name: clean });
+    },
+    exportRoomState: () => {
+      if (role !== 'host') return null;
+      return {
+        roomCode: code,
+        seq,
+        phase,
+        pace: roomPace,
+        botDifficulty: roomDiff,
+        paused,
+        members: [...seats.values()].map((s) => ({ ...s })),
+        clubs: (auction ? auction.clubs : clubs).map((c) => ({ ...c, squad: [...(c.squad || [])] })),
+        auction: auction
+          ? {
+            ...auction,
+            clubs: auction.clubs.map((c) => ({ ...c, squad: [...(c.squad || [])] })),
+            passedClubIds: [...(auction.passedClubIds || [])],
+            humanClubIds: [...(auction.humanClubIds || [])],
+            rng: undefined
+          }
+          : null,
+        season: season ? { ...season, rounds: season.rounds.map((rd) => ({ ...rd, matches: rd.matches.map((m) => ({ ...m })) })) } : null
+      };
+    },
     checkHostHeartbeat: () => {
       if (role !== 'guest') return false;
-      if (nowFn() - lastHostHeardAt > HOST_SILENCE_MS) {
+      const now = nowFn();
+      if (!hasHeardHost && joinAttemptedAt > 0 && !joinTimeoutFired && (now - joinAttemptedAt) > JOIN_TIMEOUT_MS) {
+        joinTimeoutFired = true;
+        onEvent({ type: 'room_not_found', roomCode: code });
+        return true;
+      }
+      if (hasHeardHost && (now - lastHostHeardAt) > HOST_SILENCE_MS) {
         hostDisconnected = true;
         if (latestSnapshot) { latestSnapshot = { ...latestSnapshot, hostDisconnected: true }; onState(latestSnapshot); }
         return true;

@@ -222,7 +222,8 @@ export function computeStandings(clubs, rounds) {
   rows.sort((a, b) => {
     if (b.pts !== a.pts) return b.pts - a.pts;
     if (b.nrr !== a.nrr) return b.nrr - a.nrr;
-    return b.w - a.w;
+    if (b.w !== a.w) return b.w - a.w;
+    return String(a.clubId).localeCompare(String(b.clubId));
   });
   return rows;
 }
