@@ -141,82 +141,257 @@ img, canvas, svg { max-width: 100%; }
     box-shadow: 0 0 20px rgba(6, 182, 212, 0.7), inset 0 0 12px rgba(6, 182, 212, 0.4);
 }
 
-/* Living Title Menu Carousel (Eclipse Cleaver-style stage + giant hero bust swap) */
-.title-living-layer {
+/* Full-Bleed Eclipse-Cleaver Style Living Home Screen (desktop/landscape >= 680px) */
+.ec-home {
+    display: none;
     position: absolute;
     inset: 0;
-    z-index: 2;
+    z-index: 20;
     overflow: hidden;
-    pointer-events: none;
+    background: #070412;
 }
-.title-living-bg {
+@media (min-width: 680px) {
+    body[data-screen="title"] #screen-title .ec-home {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px 28px 14px;
+    }
+    body[data-screen="title"] #screen-title .title-inner,
+    body[data-screen="title"] #screen-title #titleBgCanvas,
+    body[data-screen="title"] #screen-title .title-fx {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+.ec-bg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.48;
-    filter: saturate(1.12) contrast(1.06);
-    transition: opacity 0.35s ease;
+    opacity: 0.92;
+    transform: scale(1.02);
+    transition: opacity 0.22s ease;
+    pointer-events: none;
 }
-.title-living-scrim {
+.ec-bg.is-fading { opacity: 0.25; }
+.ec-rain {
     position: absolute;
     inset: 0;
-    background:
-        linear-gradient(90deg, rgba(6, 3, 18, 0.88) 0%, rgba(6, 3, 18, 0.66) 52%, rgba(6, 3, 18, 0.28) 100%),
-        linear-gradient(180deg, rgba(6, 3, 18, 0.45) 0%, rgba(6, 3, 18, 0.15) 45%, rgba(6, 3, 18, 0.88) 100%);
+    pointer-events: none;
+    background-image: repeating-linear-gradient(108deg, transparent 0 42px, rgba(255, 255, 255, 0.045) 42px 43px);
 }
-.title-living-bust {
+.ec-scrim {
     position: absolute;
-    right: -1%;
-    bottom: 0;
-    height: 90%;
-    max-width: 48%;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(6, 4, 16, 0.88) 0%, rgba(6, 4, 16, 0.56) 44%, rgba(6, 4, 16, 0.14) 76%, rgba(6, 4, 16, 0.36) 100%),
+        linear-gradient(180deg, rgba(6, 4, 16, 0.52) 0%, rgba(6, 4, 16, 0.06) 36%, rgba(6, 4, 16, 0.34) 68%, rgba(6, 4, 16, 0.94) 100%);
+}
+.ec-hero {
+    position: absolute;
+    right: 2%;
+    bottom: 62px;
+    height: 85%;
+    max-width: 50%;
     object-fit: contain;
     object-position: bottom right;
-    opacity: 0.94;
+    z-index: 2;
+    opacity: 1;
     transform: translateX(0) scale(1);
-    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
 }
-.title-living-badge {
-    position: absolute;
-    right: 22px;
-    bottom: 18px;
-    z-index: 4;
+.ec-hero.is-fading { opacity: 0; transform: translateX(30px) scale(0.97); }
+
+.ec-top-row, .ec-mid-copy, .ec-bottom {
+    position: relative;
+    z-index: 5;
+}
+.ec-top-row {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
-    padding: 6px 14px;
-    background: rgba(6, 3, 18, 0.78);
-    border-right: 4px solid #facc15;
-    transform: skewX(-10deg);
+    align-items: flex-start;
+    gap: 8px;
 }
-.title-living-badge .tlb-stage {
+.ec-brand { display: flex; flex-direction: column; }
+.ec-brand-main {
+    font-family: "Bungee", "Rajdhani", sans-serif;
+    font-style: italic;
+    font-size: clamp(20px, 2.3vw, 28px);
+    letter-spacing: 0.04em;
+    color: #fef3c7;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9), 0 0 18px rgba(250, 204, 21, 0.32);
+    line-height: 1;
+}
+.ec-brand-sub {
     font-family: "Rajdhani", sans-serif;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.16em;
-    color: #94a3b8;
+    letter-spacing: 0.22em;
+    color: #facc15;
+    margin-top: 3px;
 }
-.title-living-badge .tlb-name {
-    font-family: "Bungee", "Rajdhani", sans-serif;
-    font-size: 18px;
-    line-height: 1.05;
-    letter-spacing: 0.04em;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-}
-.title-living-badge .tlb-tag {
+.ec-record-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(6, 4, 16, 0.72);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    padding: 5px 12px;
+    border-radius: 6px;
+    transform: skewX(-10deg);
     font-family: "Rajdhani", sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fef08a;
+}
+.ec-rec-lbl { color: #94a3b8; font-size: 11px; letter-spacing: 0.14em; }
+
+.ec-mid-copy {
+    max-width: 54%;
+    margin-top: auto;
+    margin-bottom: 18px;
+}
+.ec-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Rajdhani", sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
     color: #e2e8f0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 }
-@media (max-width: 767px) {
-    .title-living-bust { opacity: 0.22; max-width: 72%; right: -8%; height: 78%; }
-    .title-living-badge { display: none; }
+.ec-eyebrow i { display: inline-block; width: 42px; height: 4px; background: #f42a41; transform: skewX(-18deg); }
+.ec-headline {
+    font-family: "Bungee", "Rajdhani", sans-serif;
+    font-style: italic;
+    font-size: clamp(38px, 6.2vw, 72px);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-shadow: 0 6px 26px rgba(0, 0, 0, 0.92), 0 0 24px rgba(0, 0, 0, 0.55);
+    margin: 6px 0 10px;
 }
+.ec-desc {
+    font-family: "Rajdhani", sans-serif;
+    font-size: clamp(13px, 1.4vw, 17px);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #f1f5f9;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    max-width: 500px;
+}
+
+.ec-bottom { display: flex; flex-direction: column; gap: 10px; }
+.ec-carousel {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+}
+.ec-card {
+    position: relative;
+    height: 76px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    background: #0a0816;
+    border-radius: 4px;
+    overflow: visible;
+    cursor: pointer;
+    padding: 0;
+    transition: height 0.18s ease, transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.ec-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.62;
+    border-radius: 2px;
+    transition: opacity 0.18s ease;
+}
+.ec-card-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 25%, rgba(0, 0, 0, 0.9) 100%);
+    border-radius: 2px;
+}
+.ec-card-label {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 100%;
+    padding: 0 4px 6px;
+    font-family: "Rajdhani", sans-serif;
+    font-style: italic;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #e2e8f0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+}
+.ec-card-badge {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%) skewX(-12deg);
+    z-index: 6;
+    background: #facc15;
+    color: #140c00;
+    font-family: "Rajdhani", sans-serif;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 1px 7px;
+    border-radius: 2px;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+.ec-card.is-active {
+    height: 98px;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 18px rgba(244, 42, 65, 0.45);
+}
+.ec-card.is-active img { opacity: 1; }
+.ec-card.is-active .ec-card-label { color: #ffffff; font-size: 13px; padding-bottom: 8px; }
+
+.ec-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+}
+.ec-keys {
+    display: flex;
+    gap: 16px;
+    font-family: "Rajdhani", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #cbd5e1;
+}
+.ec-keys kbd { margin-right: 4px; font-size: 10px; padding: 1px 5px; }
+.ec-hero-tag {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: "Rajdhani", sans-serif;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+.ec-hero-tag strong { font-size: 15px; }
+.ec-hero-tag span { font-size: 12px; color: #e2e8f0; }
 
 /* Subtle scanline sheen — crisp painted art with light arcade texture */
 .scanlines {

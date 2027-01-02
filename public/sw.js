@@ -1,5 +1,5 @@
 const CACHE_NAME = 'nostalogic-shell-v1'
-const GOLI_CACHE_NAME = 'nostalogic-goli-v30'
+const GOLI_CACHE_NAME = 'nostalogic-goli-v32'
 const SUPERLEAGUE_CACHE_NAME = 'nostalogic-superleague-v3'
 const CRICKET_CACHE_NAME = 'nostalogic-cricket-v3'
 const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/favicon.svg']
